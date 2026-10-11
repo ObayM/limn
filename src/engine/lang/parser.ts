@@ -10,6 +10,7 @@ import type {
   WrongAnswer,
   ExerciseCommon,
   HotspotTarget,
+  PartKind,
 } from './ast';
 import { CompileError } from './errors';
 
@@ -346,6 +347,16 @@ function makeParser(tokens: Token[]) {
         return parsePlane3(ln);
       case 'label3':
         return parseLabel3(ln);
+      case 'battery':
+      case 'resistor':
+      case 'lamp':
+      case 'rheostat':
+      case 'switch':
+      case 'wire':
+      case 'ammeter':
+      case 'voltmeter':
+      case 'node':
+        return parsePart(ln);
       case 'slider':
         return parseSlider(ln);
       case 'toggle':
@@ -1376,6 +1387,23 @@ function makeParser(tokens: Token[]) {
     const props = parsePropsBlock();
     endStmt();
     return { k: 'label3', id, at, text, props, ln };
+  }
+
+  function parsePart(ln: number): Stmt {
+    const kind = eatIdent() as PartKind;
+    let id: Expr | null = null;
+    if (!check('LP')) {
+      id = parseId();
+      eat('ASSIGN');
+    }
+    const pts = [parseOr()];
+    while (check('ARROW')) {
+      pos++;
+      pts.push(parseOr());
+    }
+    const props = parsePropsBlock();
+    endStmt();
+    return { k: 'part', kind, id, pts, props, ln };
   }
 
   function parseVector(ln: number): Stmt {

@@ -1,0 +1,330 @@
+import type { KeyboardEvent } from 'react';
+import { evalBool, interpolate } from '@/engine/runtime/eval';
+import { useScene, type CircuitView } from '@/engine/runtime/SceneProvider';
+import { useSceneText } from '@/engine/artex/context';
+import { isClosed, partPower } from '@/engine/circuit/scene';
+import { isAutoId, isPart, nodeKey, type PartIR } from '@/engine/circuit/parts';
+import { LABEL_HALO } from '@/engine/colors';
+import type { PrimProps } from '@/engine/renderers/svg/types';
+
+const INK = 'var(--color-neutral-700)';
+const DEAD = 'var(--color-neutral-300)';
+const WIRE = 3.5;
+const BODY = 2;
+const READOUT_FONT = 'ui-monospace, SFMono-Regular, Menlo, monospace';
+
+type V2 = [number, number];
+const add = (a: V2, b: V2, k = 1): V2 => [a[0] + b[0] * k, a[1] + b[1] * k];
+
+function potentialColor(v: number | undefined, circuit: CircuitView): string {
+  if (v === undefined || !Number.isFinite(v) || circuit.short) return DEAD;
+  const t = Math.round(Math.max(0, Math.min(1, v / circuit.vmax)) * 100);
+  return `color-mix(in oklch, var(--scene-danger) ${t}%, var(--scene-primary))`;
+}
+
+const reading = (x: number) => (Number.isFinite(x) ? x.toFixed(Math.abs(x) >= 10 ? 1 : 2) : '?');
+
+export default function Part({ obj, scope, cx }: PrimProps) {
+  const { circuit, set, ir } = useScene();
+  const sceneText = useSceneText();
+  const part = obj as PartIR;
+  if (!circuit) return null;
+
+  const p1: V2 = [cx.toX(part.from[0]), cx.toY(part.from[1])];
+  const p2: V2 = [cx.toX(part.to[0]), cx.toY(part.to[1])];
+  if (![...p1, ...p2].every(Number.isFinite)) return null;
+  const va = circuit.V[nodeKey(part.from)];
+  const vb = circuit.V[nodeKey(part.to)];
+  const ca = potentialColor(va, circuit);
+  const cb = potentialColor(vb, circuit);
+
+  const dots = [part.from, part.to]
+    .filter((pt) => (circuit.degree[nodeKey(pt)] ?? 0) >= 3)
+    .map((pt) => (
+      <circle
+        key={nodeKey(pt)}
+        cx={cx.toX(pt[0])}
+        cy={cx.toY(pt[1])}
+        r={4.5}
+        style={{ fill: potentialColor(circuit.V[nodeKey(pt)], circuit) }}
+      />
+    ));
+
+  if (part.kind === 'node') {
+    const text = part.label ? interpolate(part.label, scope) : part.id;
+    return (
+      <g>
+        <circle cx={p1[0]} cy={p1[1]} r={4.5} fill={INK} />
+        <text
+          x={p1[0] - 8}
+          y={p1[1] - 9}
+          textAnchor="end"
+          fontSize={15}
+          fontWeight={700}
+          fill={INK}
+          stroke={LABEL_HALO}
+          strokeWidth={3}
+          paintOrder="stroke"
+        >
+          {sceneText(text)}
+        </text>
+      </g>
+    );
+  }
+
+  const len = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+  const u: V2 = [(p2[0] - p1[0]) / len, (p2[1] - p1[1]) / len];
+  const mid: V2 = [(p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2];
+  const centre: V2 = [cx.W / 2, cx.H / 2];
+  const flip = (mid[0] - centre[0]) * -u[1] + (mid[1] - centre[1]) * u[0] < 0 ? -1 : 1;
+  const n: V2 = [-u[1] * flip, u[0] * flip];
+  const angle = (Math.atan2(u[1], u[0]) * 180) / Math.PI;
+
+  const lead = (from: V2, to: V2, color: string, key: string) => (
+    <line
+      key={key}
+      x1={from[0]}
+      y1={from[1]}
+      x2={to[0]}
+      y2={to[1]}
+      strokeWidth={WIRE}
+      strokeLinecap="round"
+      style={{ stroke: color }}
+    />
+  );
+  const withLeads = (half: number) => [
+    lead(p1, add(mid, u, -half), ca, 'la'),
+    lead(add(mid, u, half), p2, cb, 'lb'),
+  ];
+
+  const others = ir.objects
+    .filter((o): o is PartIR => isPart(o) && o !== obj && o.kind !== 'node')
+    .filter((o) => !o.visibleIf || evalBool(o.visibleIf, scope))
+    .map((o) => [
+      [cx.toX(o.from[0]), cx.toY(o.from[1])],
+      [cx.toX(o.to[0]), cx.toY(o.to[1])],
+    ]);
+  const side = (gap: number, text: string, mono = false) => {
+    const width = text.length * (mono ? 8.5 : 9);
+    const box = (d: V2) => {
+      const at = add(mid, d, gap);
+      const horizontal = Math.abs(d[0]) > 0.5;
+      const x0 = horizontal ? (d[0] > 0 ? at[0] : at[0] - width) : at[0] - width / 2;
+      return { at, x0, x1: x0 + width, y0: at[1] - 9, y1: at[1] + 9 };
+    };
+    const inside = (d: V2) => {
+      const b = box(d);
+      return b.x0 > 2 && b.x1 < cx.W - 2 && b.y0 > 2 && b.y1 < cx.H - 2;
+    };
+    const clear = (d: V2) => {
+      const b = box(d);
+      return !others.some(([q1, q2]) =>
+        Array.from({ length: 17 }, (_, i) => i / 16).some((t) => {
+          const x = q1[0] + (q2[0] - q1[0]) * t;
+          const y = q1[1] + (q2[1] - q1[1]) * t;
+          return x > b.x0 - 4 && x < b.x1 + 4 && y > b.y0 - 4 && y < b.y1 + 4;
+        })
+      );
+    };
+    const back: V2 = [-n[0], -n[1]];
+    const dir = [n, back].find((d) => inside(d) && clear(d)) ?? [n, back].find(inside) ?? n;
+    const at = add(mid, dir, gap);
+    const anchor = Math.abs(dir[0]) > 0.5 ? (dir[0] > 0 ? 'start' : 'end') : 'middle';
+    return (
+      <text
+        x={at[0]}
+        y={at[1]}
+        textAnchor={anchor}
+        dominantBaseline="central"
+        fontSize={mono ? 14 : 15}
+        fontWeight={mono ? 600 : 700}
+        fill={INK}
+        stroke={LABEL_HALO}
+        strokeWidth={3}
+        paintOrder="stroke"
+        style={mono ? { fontFamily: READOUT_FONT, fontVariantNumeric: 'tabular-nums' } : undefined}
+      >
+        {sceneText(text)}
+      </text>
+    );
+  };
+  const label = part.label ? interpolate(part.label, scope) : null;
+
+  if (part.kind === 'wire') {
+    return (
+      <g>
+        {lead(p1, p2, ca, 'w')}
+        {dots}
+        {label && side(14, label)}
+      </g>
+    );
+  }
+
+  if (part.kind === 'resistor' || part.kind === 'rheostat') {
+    const half = Math.max(6, Math.min(22, len / 2 - 6));
+    return (
+      <g>
+        {withLeads(half)}
+        <rect
+          x={mid[0] - half}
+          y={mid[1] - 7}
+          width={half * 2}
+          height={14}
+          rx={2}
+          fill={LABEL_HALO}
+          stroke={INK}
+          strokeWidth={BODY}
+          transform={`rotate(${angle} ${mid[0]} ${mid[1]})`}
+        />
+        {part.kind === 'rheostat' && (
+          <path
+            d={`M ${add(add(mid, u, -half - 4), n, -12).join(' ')} L ${add(add(mid, u, half + 2), n, 12).join(' ')}`}
+            stroke={INK}
+            strokeWidth={BODY}
+            strokeLinecap="round"
+            fill="none"
+          />
+        )}
+        {dots}
+        {label && side(22, label)}
+      </g>
+    );
+  }
+
+  if (part.kind === 'lamp') {
+    const r = Math.max(6, Math.min(13, len / 2 - 6));
+    const power = partPower(circuit, part) / (circuit.full[part.id] || 1);
+    const glow = Number.isFinite(power) ? Math.max(0, Math.min(1, power)) : 0;
+    const k = r * 0.7;
+    const d1 = add(add(mid, u, -k), n, -k);
+    const d2 = add(add(mid, u, k), n, k);
+    const d3 = add(add(mid, u, -k), n, k);
+    const d4 = add(add(mid, u, k), n, -k);
+    return (
+      <g>
+        {withLeads(r)}
+        <circle
+          cx={mid[0]}
+          cy={mid[1]}
+          r={r}
+          stroke={INK}
+          strokeWidth={BODY}
+          style={{
+            fill: `color-mix(in oklch, var(--scene-warning) ${Math.round(glow * 100)}%, ${LABEL_HALO})`,
+          }}
+        />
+        <path
+          d={`M ${d1.join(' ')} L ${d2.join(' ')} M ${d3.join(' ')} L ${d4.join(' ')}`}
+          stroke={INK}
+          strokeWidth={BODY}
+        />
+        {dots}
+        {label && side(r + 10, label)}
+      </g>
+    );
+  }
+
+  if (part.kind === 'battery') {
+    const plus = add(mid, u, 4);
+    const minus = add(mid, u, -4);
+    return (
+      <g>
+        {lead(p1, minus, ca, 'la')}
+        {lead(plus, p2, cb, 'lb')}
+        <line
+          x1={add(plus, n, 14)[0]}
+          y1={add(plus, n, 14)[1]}
+          x2={add(plus, n, -14)[0]}
+          y2={add(plus, n, -14)[1]}
+          stroke={INK}
+          strokeWidth={2.5}
+        />
+        <line
+          x1={add(minus, n, 7)[0]}
+          y1={add(minus, n, 7)[1]}
+          x2={add(minus, n, -7)[0]}
+          y2={add(minus, n, -7)[1]}
+          stroke={INK}
+          strokeWidth={5}
+        />
+        {dots}
+        {label && side(24, label)}
+      </g>
+    );
+  }
+
+  if (part.kind === 'switch') {
+    const closed = isClosed(part, scope);
+    const half = Math.max(6, Math.min(14, len / 2 - 6));
+    const a = add(mid, u, -half);
+    const b = add(mid, u, half);
+    const tip = closed ? b : add(add(a, u, half * 2 * Math.cos(0.5)), n, half * 2 * Math.sin(0.5));
+    const toggle = part.bind ? () => set(part.bind!, !closed) : undefined;
+    const onKey = (e: KeyboardEvent) => {
+      if (!toggle || (e.key !== 'Enter' && e.key !== ' ')) return;
+      e.preventDefault();
+      toggle();
+    };
+    return (
+      <g
+        role={toggle ? 'switch' : undefined}
+        aria-checked={toggle ? closed : undefined}
+        aria-label={toggle ? (isAutoId(part.id) ? 'switch' : `switch ${part.id}`) : undefined}
+        tabIndex={toggle ? 0 : undefined}
+        className={
+          toggle
+            ? 'outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500'
+            : undefined
+        }
+        onClick={toggle}
+        onKeyDown={onKey}
+        style={toggle ? { cursor: 'pointer' } : undefined}
+      >
+        {toggle && <circle cx={mid[0]} cy={mid[1]} r={Math.max(22, half + 8)} fill="transparent" />}
+        {lead(p1, a, ca, 'la')}
+        {lead(b, p2, cb, 'lb')}
+        <line
+          x1={a[0]}
+          y1={a[1]}
+          x2={tip[0]}
+          y2={tip[1]}
+          stroke={INK}
+          strokeWidth={WIRE}
+          strokeLinecap="round"
+        />
+        <circle cx={a[0]} cy={a[1]} r={3.5} fill={LABEL_HALO} stroke={INK} strokeWidth={BODY} />
+        <circle cx={b[0]} cy={b[1]} r={3.5} fill={LABEL_HALO} stroke={INK} strokeWidth={BODY} />
+        {dots}
+        {label && side(20, label)}
+      </g>
+    );
+  }
+
+  const r = Math.max(8, Math.min(15, len / 2 - 6));
+  const ammeter = part.kind === 'ammeter';
+  const value = ammeter
+    ? Math.abs(circuit.I[part.id] ?? 0)
+    : Number.isFinite((va ?? NaN) - (vb ?? NaN))
+      ? Math.abs(va - vb)
+      : 0;
+  return (
+    <g>
+      {withLeads(r)}
+      <circle cx={mid[0]} cy={mid[1]} r={r} fill={LABEL_HALO} stroke={INK} strokeWidth={BODY} />
+      <text
+        x={mid[0]}
+        y={mid[1]}
+        textAnchor="middle"
+        dominantBaseline="central"
+        fontSize={15}
+        fontWeight={700}
+        fill={INK}
+      >
+        {ammeter ? 'A' : 'V'}
+      </text>
+      {dots}
+      {side(r + 10, `${circuit.short ? '?' : reading(value)} ${ammeter ? 'A' : 'V'}`, true)}
+      {label && side(r + 30, label)}
+    </g>
+  );
+}

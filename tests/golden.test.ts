@@ -10,7 +10,13 @@ const fixture = (name: string) =>
   readFileSync(fileURLToPath(new URL(`./fixtures/${name}`, import.meta.url)), 'utf8');
 
 describe('scene compiler goldens', () => {
-  for (const name of ['basics.prism', 'shapes.prism', 'logic.prism', 'timeline.prism']) {
+  for (const name of [
+    'basics.prism',
+    'shapes.prism',
+    'logic.prism',
+    'timeline.prism',
+    'circuit.prism',
+  ]) {
     it(`compiles ${name} to stable IR`, () => {
       expect(compile(fixture(name))).toMatchSnapshot();
     });

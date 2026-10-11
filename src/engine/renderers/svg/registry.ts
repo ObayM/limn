@@ -11,6 +11,7 @@ import Polygon from './primitives/Polygon';
 import Vector from './primitives/Vector';
 import Arc from './primitives/Arc';
 import Image from './primitives/Image';
+import Part from './primitives/Part';
 
 // type -> renderer. adding a primitive is just dropping one in here (like blockRegistry)
 export const svgPrimitives: Record<string, ComponentType<PrimProps>> = {
@@ -25,4 +26,5 @@ export const svgPrimitives: Record<string, ComponentType<PrimProps>> = {
   vector: Vector,
   arc: Arc,
   image: Image,
+  part: Part,
 };

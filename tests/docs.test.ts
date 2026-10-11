@@ -43,6 +43,17 @@ const GRAMMAR_KEYWORDS = [
   'polygon3',
   'plane3',
   'label3',
+  // circuits
+  'circuit',
+  'battery',
+  'resistor',
+  'lamp',
+  'rheostat',
+  'switch',
+  'wire',
+  'ammeter',
+  'voltmeter',
+  'node',
   // controls
   'slider',
   'toggle',

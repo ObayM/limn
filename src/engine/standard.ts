@@ -3,6 +3,7 @@ import type { SceneIR } from '@/engine/ir/types';
 import type { ExprIR } from '@/engine/expr';
 import { evalExpr, evalText } from '@/engine/expr';
 import type { Finding } from './verify';
+import { solveScene } from '@/engine/circuit/scene';
 
 export const BANNED_PHRASES = [
   'note that',
@@ -30,11 +31,19 @@ function initialScope(scene: SceneIR | undefined): Scope {
   return scope;
 }
 
+function withReadings(slide: SlideIR, scope: Scope): Scope {
+  if (slide.scene?.space.type !== 'circuit') return scope;
+  const objects = [...slide.scene.objects, ...(slide.pane?.objects ?? [])];
+  return { ...scope, ...solveScene(objects, scope).scope };
+}
+
 function isInteractive(scene: SceneIR | undefined): boolean {
   if (!scene) return false;
   if (scene.controls?.length) return true;
   return (scene.objects ?? []).some(
-    (o) => o.type === 'point' && Boolean((o as { draggable?: unknown }).draggable)
+    (o) =>
+      (o.type === 'point' && Boolean((o as { draggable?: unknown }).draggable)) ||
+      (o.type === 'part' && Boolean(o.bind))
   );
 }
 
@@ -89,7 +98,7 @@ function checkGoals(slide: SlideIR, out: Finding[]) {
   slide.goals.forEach((g, i) => {
     let met = false;
     try {
-      met = Boolean(evalExpr(g.when as ExprIR, scope as never));
+      met = Boolean(evalExpr(g.when as ExprIR, withReadings(slide, scope) as never));
     } catch {
       met = false;
     }
@@ -105,7 +114,9 @@ function checkGoals(slide: SlideIR, out: Finding[]) {
     if (g.showme) {
       let lands = false;
       try {
-        lands = Boolean(evalExpr(g.when as ExprIR, { ...scope, ...g.showme.set } as never));
+        lands = Boolean(
+          evalExpr(g.when as ExprIR, withReadings(slide, { ...scope, ...g.showme.set }) as never)
+        );
       } catch {
         lands = false;
       }

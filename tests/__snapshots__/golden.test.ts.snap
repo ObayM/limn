@@ -201,6 +201,239 @@ exports[`scene compiler goldens > compiles basics.prism to stable IR 1`] = `
 }
 `;
 
+exports[`scene compiler goldens > compiles circuit.prism to stable IR 1`] = `
+{
+  "controls": [
+    {
+      "as": "toggle",
+      "bind": "both",
+      "label": "second lamp",
+    },
+    {
+      "as": "slider",
+      "bind": "r",
+    },
+  ],
+  "objects": [
+    {
+      "emf": 12,
+      "from": [
+        0,
+        0,
+      ],
+      "id": "B",
+      "kind": "battery",
+      "label": "12 V",
+      "rin": 0.5,
+      "to": [
+        0,
+        4,
+      ],
+      "type": "part",
+    },
+    {
+      "bind": "k",
+      "from": [
+        0,
+        4,
+      ],
+      "id": "S",
+      "kind": "switch",
+      "to": [
+        4,
+        4,
+      ],
+      "type": "part",
+    },
+    {
+      "from": [
+        4,
+        4,
+      ],
+      "id": "__part_0",
+      "kind": "wire",
+      "to": [
+        8,
+        4,
+      ],
+      "type": "part",
+    },
+    {
+      "from": [
+        8,
+        4,
+      ],
+      "id": "Rh",
+      "kind": "rheostat",
+      "label": {
+        "parts": [
+          {
+            "k": "id",
+            "name": "r",
+          },
+          " Ω",
+        ],
+      },
+      "ohm": {
+        "k": "id",
+        "name": "r",
+      },
+      "to": [
+        8,
+        0,
+      ],
+      "type": "part",
+    },
+    {
+      "from": [
+        8,
+        4,
+      ],
+      "id": "__part_1",
+      "kind": "wire",
+      "to": [
+        10,
+        4,
+      ],
+      "type": "part",
+    },
+    {
+      "from": [
+        10,
+        4,
+      ],
+      "id": "L2",
+      "kind": "lamp",
+      "ohm": 6,
+      "to": [
+        10,
+        0,
+      ],
+      "type": "part",
+      "visibleIf": {
+        "k": "id",
+        "name": "both",
+      },
+    },
+    {
+      "from": [
+        10,
+        0,
+      ],
+      "id": "__part_2",
+      "kind": "wire",
+      "to": [
+        8,
+        0,
+      ],
+      "type": "part",
+    },
+    {
+      "from": [
+        8,
+        0,
+      ],
+      "full": 12,
+      "id": "L1",
+      "kind": "lamp",
+      "ohm": 2,
+      "to": [
+        4,
+        0,
+      ],
+      "type": "part",
+    },
+    {
+      "from": [
+        4,
+        0,
+      ],
+      "id": "A",
+      "kind": "ammeter",
+      "to": [
+        2,
+        0,
+      ],
+      "type": "part",
+    },
+    {
+      "from": [
+        2,
+        0,
+      ],
+      "id": "__part_3",
+      "kind": "wire",
+      "to": [
+        0,
+        0,
+      ],
+      "type": "part",
+    },
+    {
+      "from": [
+        8,
+        4,
+      ],
+      "id": "a",
+      "kind": "node",
+      "to": [
+        8,
+        4,
+      ],
+      "type": "part",
+    },
+    {
+      "anchor": "middle",
+      "id": "__lbl_4",
+      "text": {
+        "parts": [
+          "I = ",
+          {
+            "k": "id",
+            "name": "I_A",
+          },
+          " A",
+        ],
+      },
+      "type": "label",
+      "x": 4,
+      "y": 2,
+    },
+  ],
+  "space": {
+    "alt": "a battery driving a lamp and a resistor, with a switch to add a second lamp",
+    "aspect": "equal",
+    "axes": false,
+    "type": "circuit",
+    "xDomain": [
+      -1,
+      11,
+    ],
+    "yDomain": [
+      -1,
+      5,
+    ],
+  },
+  "state": {
+    "both": {
+      "init": false,
+      "type": "boolean",
+    },
+    "k": {
+      "init": true,
+      "type": "boolean",
+    },
+    "r": {
+      "init": 4,
+      "max": 12,
+      "min": 1,
+      "type": "number",
+    },
+  },
+  "version": 2,
+}
+`;
+
 exports[`scene compiler goldens > compiles logic.prism to stable IR 1`] = `
 {
   "objects": [

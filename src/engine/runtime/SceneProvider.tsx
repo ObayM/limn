@@ -1,7 +1,23 @@
 'use client';
-import React, { createContext, useContext, useCallback, useEffect, useRef, useState } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import type { SceneIR, Scope } from '@/engine/ir/types';
 import { evalNumber } from './eval';
+import {
+  circuitReference,
+  solveScene,
+  type CircuitReference,
+  type CircuitSolution,
+} from '@/engine/circuit/scene';
+
+export type CircuitView = CircuitSolution & CircuitReference;
 
 type SceneCtx = {
   scope: Scope;
@@ -12,6 +28,7 @@ type SceneCtx = {
   attention: Attention;
   setAttention: (a: Attention) => void;
   traces: Record<string, [number, number][]>;
+  circuit: CircuitView | null;
 };
 
 const MAX_TRACE = 600;
@@ -102,10 +119,22 @@ export function SceneProvider({
     setScope(initScope(ir));
   }
 
+  const reference = useMemo(
+    () => (ir.space.type === 'circuit' ? circuitReference(ir) : null),
+    [ir]
+  );
+  const circuit = useMemo(
+    () => (reference ? { ...solveScene(ir.objects, scope), ...reference } : null),
+    [ir, scope, reference]
+  );
+  const view = useMemo(() => (circuit ? { ...scope, ...circuit.scope } : scope), [scope, circuit]);
+
   useEffect(() => {
     scopeRef.current = scope;
-    onScopeChangeRef.current?.(scope);
   }, [scope]);
+  useEffect(() => {
+    onScopeChangeRef.current?.(view);
+  }, [view]);
 
   // scopeRef leads and the state mirrors it, so a set() followed synchronously
   // by an animate() reads the value the user just produced, not last render's
@@ -117,11 +146,13 @@ export function SceneProvider({
         (o) => o.type === 'point' && (o as { trace?: boolean }).trace
       ) as unknown as { id: string; x: never; y: never }[];
       if (!traced.length) return;
+      const at =
+        ir.space.type === 'circuit' ? { ...next, ...solveScene(ir.objects, next).scope } : next;
       setTraces((prev) => {
         const out = { ...prev };
         for (const o of traced) {
-          const x = evalNumber(o.x, next);
-          const y = evalNumber(o.y, next);
+          const x = evalNumber(o.x, at);
+          const y = evalNumber(o.y, at);
           if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
           const path = out[o.id] ?? [];
           const last = path[path.length - 1];
@@ -210,7 +241,9 @@ export function SceneProvider({
   );
 
   return (
-    <Ctx.Provider value={{ scope, set, setMany, animate, ir, attention, setAttention, traces }}>
+    <Ctx.Provider
+      value={{ scope: view, set, setMany, animate, ir, attention, setAttention, traces, circuit }}
+    >
       {children}
     </Ctx.Provider>
   );

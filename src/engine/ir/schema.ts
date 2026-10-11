@@ -31,7 +31,7 @@ const stateVar = z.discriminatedUnion('type', [numberVar, booleanVar, enumVar]);
 // yDomain is required for everything except numberline (which is 1D)
 const space = z
   .object({
-    type: z.enum(['plane', 'numberline', 'geometry', 'free', 'space3']),
+    type: z.enum(['plane', 'numberline', 'geometry', 'free', 'space3', 'circuit']),
     xDomain: z.tuple([z.number(), z.number()]),
     yDomain: z.tuple([z.number(), z.number()]).optional(),
     zDomain: z.tuple([z.number(), z.number()]).optional(),
@@ -276,6 +276,35 @@ const label3Obj = z.object({
   ...objBase,
 });
 
+// --- circuits -----------------------------------------------------------------
+// one circuit part between two grid points; parts join where their ends meet.
+// a battery's + terminal is at `to`. a node is a named point, so from equals to.
+export const PART_KINDS = [
+  'battery',
+  'resistor',
+  'lamp',
+  'rheostat',
+  'switch',
+  'wire',
+  'ammeter',
+  'voltmeter',
+  'node',
+] as const;
+const partObj = z.object({
+  type: z.literal('part'),
+  kind: z.enum(PART_KINDS),
+  from: z.tuple([z.number(), z.number()]),
+  to: z.tuple([z.number(), z.number()]),
+  emf: expr.optional(),
+  rin: expr.optional(),
+  ohm: expr.optional(),
+  closed: expr.optional(),
+  bind: z.string().optional(),
+  full: z.number().optional(),
+  label: liveText.optional(),
+  ...objBase,
+});
+
 const sceneObject = z.discriminatedUnion('type', [
   curveObj,
   areaObj,
@@ -293,6 +322,7 @@ const sceneObject = z.discriminatedUnion('type', [
   polygon3Obj,
   plane3Obj,
   label3Obj,
+  partObj,
   repeatObj,
 ]);
 

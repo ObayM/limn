@@ -1,3 +1,7 @@
+import type { PART_KINDS } from '@/engine/ir/schema';
+
+export type PartKind = (typeof PART_KINDS)[number];
+
 export type Expr =
   | { k: 'num'; v: number }
   | { k: 'bool'; v: boolean }
@@ -43,6 +47,7 @@ export type Stmt =
   | { k: 'polygon3'; id: Expr; pts: Expr[]; props: PropMap; ln: number }
   | { k: 'plane3'; id: Expr; props: PropMap; ln: number }
   | { k: 'label3'; id: Expr | null; at: Expr; text: Expr; props: PropMap; ln: number }
+  | { k: 'part'; kind: PartKind; id: Expr | null; pts: Expr[]; props: PropMap; ln: number }
   | { k: 'slider'; bind: string; props: PropMap; ln: number }
   | { k: 'toggle'; bind: string; props: PropMap; ln: number }
   | { k: 'stepper'; bind: string; props: PropMap; ln: number }

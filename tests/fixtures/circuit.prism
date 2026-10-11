@@ -1,0 +1,22 @@
+scene circuit {
+  x: [-1, 11]
+  y: [-1, 5]
+  alt: "a battery driving a lamp and a resistor, with a switch to add a second lamp"
+  bool k = true
+  bool both = false
+  param r = 4 { range: [1, 12] }
+  battery B = (0, 0) -> (0, 4) { emf: 12, rin: 0.5, label: "12 V" }
+  switch S = (0, 4) -> (4, 4) { closed: k }
+  wire (4, 4) -> (8, 4)
+  rheostat Rh = (8, 4) -> (8, 0) { ohm: r, label: "${r} Ω" }
+  wire (8, 4) -> (10, 4)
+  lamp L2 = (10, 4) -> (10, 0) { ohm: 6, show: both }
+  wire (10, 0) -> (8, 0)
+  lamp L1 = (8, 0) -> (4, 0) { ohm: 2, full: 12 }
+  ammeter A = (4, 0) -> (2, 0)
+  wire (2, 0) -> (0, 0)
+  node a = (8, 4)
+  label at (4, 2) = "I = ${I_A} A" { anchor: middle }
+  toggle both { label: "second lamp" }
+  slider r
+}

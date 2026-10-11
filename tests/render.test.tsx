@@ -221,6 +221,44 @@ describe('curve breaks its stroke across a vertical asymptote', () => {
   });
 });
 
+describe('circuit render (SSR smoke)', () => {
+  const ir = compile(
+    readFileSync(fileURLToPath(new URL('./fixtures/circuit.prism', import.meta.url)), 'utf8')
+  );
+  const html = renderToStaticMarkup(<Scene ir={ir} />);
+
+  it('draws every part, the live reading and a tappable switch', () => {
+    expect(html).toContain('<svg');
+    expect(html).toContain('role="switch"');
+    expect(html).toContain('aria-checked="true"');
+    expect(html).toContain('>A<');
+    expect(html).toContain('I = ');
+  });
+
+  it('colours wires by potential and emits no NaN coordinates', () => {
+    expect(html).toContain('color-mix(in oklch, var(--scene-danger)');
+    expect(html).not.toContain('NaN');
+  });
+
+  it('leaves a hidden lamp out of the drawing', () => {
+    expect(html.match(/data-obj="L2"/g)).toBeNull();
+  });
+
+  it('keeps a lamp unlit, not black, while the battery is shorted', () => {
+    const shorted = compile(`scene circuit {
+  x: [-1, 5]
+  y: [-1, 5]
+  battery B = (0, 0) -> (0, 4) { emf: 6 }
+  wire (0, 4) -> (4, 4)
+  lamp L = (4, 4) -> (4, 0) { ohm: 2 }
+  wire (4, 0) -> (0, 0)
+  wire (0, 4) -> (0, 0)
+}`);
+    const out = renderToStaticMarkup(<Scene ir={shorted} />);
+    expect(out).not.toContain('NaN');
+  });
+});
+
 describe('space3 render (SSR smoke)', () => {
   const ir = compile(`scene space3 {
   x: [-4, 4]

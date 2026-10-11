@@ -1,5 +1,5 @@
 import type { Expr, PropMap, Stmt, SlideStmt, Branch } from './ast';
-import type { SceneIR, PaneIR } from '@/engine/ir/types';
+import type { SceneIR, PaneIR, SceneObject } from '@/engine/ir/types';
 import type { LessonIR } from '@/engine/ir/lesson';
 import type { ExprIR, NumExpr, UnOp, BinOp, Value } from '@/engine/expr';
 import { sceneSchema, MAX_CURVE_STEPS } from '@/engine/ir/schema';
@@ -20,6 +20,7 @@ import {
   type ColorToken,
 } from '@/engine/roles';
 import { LESSON_DIFFICULTIES, LESSON_ICONS, LESSON_KINDS, SLIDE_BEATS } from './icons';
+import { circuitNames, isAutoId, isPart, nodeKey, type PartIR } from '@/engine/circuit/parts';
 
 type CompileScope = Record<string, number | boolean>;
 type Macros = Map<string, { params: string[]; body: Stmt[] }>;
@@ -350,6 +351,7 @@ type PaneLink = {
   shared?: SceneIR['state'];
   stateOnly?: boolean;
   attention?: Attention[];
+  derived?: string[];
 };
 
 const DECLARING = new Set([
@@ -383,6 +385,10 @@ export function emit(
   const morphs: { from: string; to: string; by: ExprIR; ln: number }[] = [];
   const attention: Attention[] = link.attention ?? [];
   let autoLabelId = 0;
+  let circuit = false;
+  let inPart = false;
+  const derivedRefs: { name: string; ln: number }[] = [];
+  const partLines = new Map<object, number>();
   // vars bound by an enclosing `repeat` — valid runtime ids inside its body,
   // resolved by the renderer at expand time, not here
   let repeatVars: string[] = [];
@@ -391,12 +397,21 @@ export function emit(
   // like `x` in a curve). typos and use-before-declare become compile errors
   // here instead of silent zeros at runtime.
   function checkRuntime(expr: Expr, cScope: CompileScope, ln: number, extra: string[] = []): void {
-    const allowed = [...repeatVars, ...extra];
+    const allowed = [...repeatVars, ...extra, ...(link.derived ?? [])];
     const walk = (e: Expr): void => {
       switch (e.k) {
         case 'id': {
           const ok =
             e.name in cScope || e.name in ir.state || e.name in CONSTS || allowed.includes(e.name);
+          if (!ok && circuit && CIRCUIT_NAME.test(e.name)) {
+            if (inPart)
+              throw new CompileError(
+                `"${e.name}" is read off the circuit, so it can't set up a part; use state`,
+                ln
+              );
+            derivedRefs.push({ name: e.name, ln });
+            return;
+          }
           if (!ok) {
             const cands = [
               ...Object.keys(cScope),
@@ -551,6 +566,92 @@ export function emit(
     ir.state[name] = def;
   }
 
+  function emitPart(s: Extract<Stmt, { k: 'part' }>, cScope: CompileScope, text: unknown) {
+    const pts = s.pts.map((p) => {
+      if (p.k !== 'tuple' || p.items.length !== 2)
+        throw new CompileError(`${s.kind} points are (x, y) pairs`, s.ln);
+      return [cNum(p.items[0], cScope, s.ln), cNum(p.items[1], cScope, s.ln)] as [number, number];
+    });
+    const named = s.id ? evalId(s.id, cScope, s.ln) : null;
+    const push = (obj: any) => {
+      applyCommon(obj, s.props, cScope, s.ln);
+      if (obj.alpha !== undefined || obj.draw !== undefined || obj.ghost !== undefined)
+        throw new CompileError(
+          `a ${s.kind} is either in the circuit or not; use show: instead of alpha:, draw: or ghost:`,
+          s.ln
+        );
+      partLines.set(obj, s.ln);
+      ir.objects.push(obj);
+    };
+    if (s.kind === 'node') {
+      if (!named) throw new CompileError('a node needs a name, like node a = (0, 4)', s.ln);
+      if (pts.length !== 1) throw new CompileError('a node is one point, like (0, 4)', s.ln);
+      push({
+        id: named,
+        type: 'part',
+        kind: 'node',
+        from: pts[0],
+        to: pts[0],
+        ...(text !== undefined && { label: text }),
+      });
+      return;
+    }
+    if (pts.length < 2)
+      throw new CompileError(`${s.kind} needs two ends, like (0, 0) -> (0, 4)`, s.ln);
+    if (s.kind !== 'wire' && pts.length > 2)
+      throw new CompileError(`only a wire can bend; ${s.kind} goes between two points`, s.ln);
+    if (named && pts.length > 2)
+      throw new CompileError(
+        'a bent wire has no single current, so it cannot be named; name one straight piece',
+        s.ln
+      );
+    for (let i = 1; i < pts.length; i++) {
+      if (nodeKey(pts[i - 1]) === nodeKey(pts[i]))
+        throw new CompileError(`${s.kind} starts and ends at the same point`, s.ln);
+    }
+    const need = (key: string) => {
+      const v = propLowerR(s.props, key, cScope, s.ln);
+      if (v == null) throw new CompileError(`${s.kind} needs ${key}:`, s.ln);
+      return v;
+    };
+    const extra: any = {};
+    if (s.kind === 'battery') {
+      extra.emf = need('emf');
+      const rin = propLowerR(s.props, 'rin', cScope, s.ln);
+      if (rin != null) extra.rin = rin;
+    }
+    if (s.kind === 'resistor' || s.kind === 'lamp' || s.kind === 'rheostat')
+      extra.ohm = need('ohm');
+    if (s.kind === 'lamp') {
+      const full = propNum(s.props, 'full', s.ln, cScope);
+      if (full != null) {
+        if (!(full > 0)) throw new CompileError('full: is a power in watts, above 0', s.ln);
+        extra.full = full;
+      }
+    }
+    if (s.kind === 'switch') {
+      const closed = s.props.get('closed');
+      if (closed === undefined || closed === true)
+        throw new CompileError(
+          'switch needs closed: a bool to flip it by tapping, or true/false',
+          s.ln
+        );
+      if (closed.k === 'id' && ir.state[closed.name]?.type === 'boolean') extra.bind = closed.name;
+      else extra.closed = lowerR(closed, cScope, s.ln);
+    }
+    for (let i = 1; i < pts.length; i++) {
+      push({
+        id: named ?? `__part_${autoLabelId++}`,
+        type: 'part',
+        kind: s.kind,
+        from: pts[i - 1],
+        to: pts[i],
+        ...extra,
+        ...(text !== undefined && i === 1 && { label: text }),
+      });
+    }
+  }
+
   function run(stmts: Stmt[], cScope: CompileScope) {
     for (const s of stmts) emitStmt(s, cScope);
   }
@@ -631,6 +732,11 @@ export function emit(
         const revealed = ir.objects;
         ir.objects = savedObjects;
         if (!revealed.length) throw new CompileError('reveal body has no objects', s.ln);
+        if (revealed.some(isPart))
+          throw new CompileError(
+            'a circuit part cannot be revealed; give it show: with a bool and set that instead',
+            s.ln
+          );
         for (const obj of revealed) obj.phase = 'reveal';
         ir.objects.push(...revealed);
         break;
@@ -663,6 +769,12 @@ export function emit(
         if (!xV || xV === true || xV.k !== 'list')
           throw new CompileError('scene needs x: [min, max]', s.ln);
         const isNumberline = s.spaceType === 'numberline';
+        circuit = s.spaceType === 'circuit';
+        if (circuit) {
+          for (const key of ['grid', 'axes', 'aspect'])
+            if (s.props.has(key))
+              throw new CompileError(`a circuit scene has no ${key}: it is drawn to scale`, s.ln);
+        }
         if (!isNumberline && (!yV || yV === true || yV.k !== 'list'))
           throw new CompileError('scene needs y: [min, max]', s.ln);
         const live = (e: Expr) => freeIds(e).some((n) => !(n in cScope) && !(n in CONSTS));
@@ -670,6 +782,8 @@ export function emit(
         const yLive = yV && yV !== true && yV.k === 'list' && yV.items.some(live);
         if ((xLive || yLive) && isNumberline)
           throw new CompileError('a numberline cannot zoom; its x: must be constant', s.ln);
+        if ((xLive || yLive) && circuit)
+          throw new CompileError('a circuit cannot zoom; its x: and y: must be constant', s.ln);
         const xD = xLive
           ? ([0, 1] as [number, number])
           : (xV.items.map((e) => cNum(e, cScope, s.ln)) as [number, number]);
@@ -711,6 +825,7 @@ export function emit(
           ...(s.props.has('grid') && { grid: true }),
           ...(s.props.has('axes') && { axes: axesV !== false }),
           ...(aspectV !== undefined && { aspect: 'equal' }),
+          ...(circuit && { axes: false, aspect: 'equal' }),
         };
         const altV = s.props.get('alt');
         if (altV !== undefined) {
@@ -724,7 +839,15 @@ export function emit(
           const view = list.items.map((e) => asIR(lowerR(e, cScope, s.ln))) as [ExprIR, ExprIR];
           const init: Record<string, Value> = {};
           for (const [k, d] of Object.entries(ir.state)) init[k] = (d as { init: Value }).init;
-          const at = view.map((e) => evalExpr(e, init as never)) as [number, number];
+          let at: [number, number];
+          try {
+            at = view.map((e) => evalExpr(e, init as never)) as [number, number];
+          } catch {
+            throw new CompileError(
+              `${axis}: has to work from the starting state alone; zoom with a param, not a circuit reading`,
+              s.ln
+            );
+          }
           if (!(typeof at[0] === 'number' && typeof at[1] === 'number' && at[1] > at[0]))
             throw new CompileError(
               `${axis}: starts out empty; max has to be bigger than min`,
@@ -1181,6 +1304,24 @@ export function emit(
         break;
       }
 
+      case 'part': {
+        if (!circuit) throw new CompileError(`${s.kind} only works inside a scene circuit`, s.ln);
+        if (repeatVars.length)
+          throw new CompileError(
+            `a ${s.kind} can't go inside repeat; use for, which builds the parts once`,
+            s.ln
+          );
+        const label = propStr(s.props, 'label', cScope);
+        const text = label ? liveText(label, cScope, s.ln) : undefined;
+        inPart = true;
+        try {
+          emitPart(s, cScope, text);
+        } finally {
+          inPart = false;
+        }
+        break;
+      }
+
       case 'slider': {
         const ctrl: any = { as: 'slider', bind: bindTo(s.bind, 'slider', s.ln) };
         const label = propStr(s.props, 'label', cScope);
@@ -1292,6 +1433,7 @@ export function emit(
 
   run(stmts, {});
   if (link.stateOnly) return ir;
+  if (circuit) checkCircuit(ir, derivedRefs, partLines);
 
   if (!link.attention) checkAttention(attention, ir.objects);
 
@@ -1302,6 +1444,11 @@ export function emit(
     if (!a) throw new CompileError(`morph: no object "${m.from}"${suggest(m.from, ids)}`, m.ln);
     if (!b) throw new CompileError(`morph: no object "${m.to}"${suggest(m.to, ids)}`, m.ln);
     if (a === b) throw new CompileError('morph needs two different objects', m.ln);
+    if (isPart(a) || isPart(b))
+      throw new CompileError(
+        'morph fades objects; a circuit part is either in or out, use show:',
+        m.ln
+      );
     const out = { k: 'bin', op: '-', l: { k: 'num', v: 1 }, r: m.by } as ExprIR;
     a.alpha = a.alpha == null ? out : { k: 'bin', op: '*', l: asIR(a.alpha), r: out };
     b.alpha = b.alpha == null ? m.by : { k: 'bin', op: '*', l: asIR(b.alpha), r: m.by };
@@ -1342,6 +1489,74 @@ export function emit(
     throw new CompileError(`invalid scene IR: ${first.path.join('.')} - ${first.message}`);
   }
   return result.data;
+}
+
+const CIRCUIT_NAME = /^([IVP]_\w+|Req|short)$/;
+
+function describePart(p: PartIR): string {
+  if (!isAutoId(p.id)) return `${p.kind} ${p.id}`;
+  return `the ${p.kind} from (${p.from.join(', ')}) to (${p.to.join(', ')})`;
+}
+
+function strictlyInside(pt: number[], a: number[], b: number[]): boolean {
+  const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+  const [px, py] = [pt[0] - a[0], pt[1] - a[1]];
+  const len2 = dx * dx + dy * dy;
+  if (Math.abs(dx * py - dy * px) > 1e-9 * Math.sqrt(len2)) return false;
+  const t = (px * dx + py * dy) / len2;
+  return t > 1e-9 && t < 1 - 1e-9;
+}
+
+function checkCircuit(
+  ir: { state: SceneIR['state']; objects: SceneObject[] },
+  refs: { name: string; ln: number }[],
+  lines: Map<object, number>
+) {
+  const parts = ir.objects.filter(isPart);
+  const ln = (p: PartIR) => lines.get(p);
+  if (!parts.some((p) => p.kind === 'battery'))
+    throw new CompileError('a circuit needs a battery', parts.length ? ln(parts[0]) : undefined);
+  const seen = new Set<string>();
+  for (const p of parts) {
+    if (isAutoId(p.id)) continue;
+    if (seen.has(p.id)) throw new CompileError(`two parts are called "${p.id}"`, ln(p));
+    seen.add(p.id);
+  }
+  const names = circuitNames(ir.objects);
+  for (const n of names)
+    if (n in ir.state)
+      throw new CompileError(`"${n}" is worked out from the circuit, so it can't also be state`);
+  for (const r of refs)
+    if (!names.includes(r.name))
+      throw new CompileError(
+        `"${r.name}" is not defined here${suggest(r.name, [...names, ...Object.keys(ir.state)])}`,
+        r.ln
+      );
+
+  const segs = parts.filter((p) => p.kind !== 'node');
+  const ends = new Map<string, number>();
+  for (const p of segs)
+    for (const pt of [p.from, p.to]) ends.set(nodeKey(pt), (ends.get(nodeKey(pt)) ?? 0) + 1);
+  for (const p of parts) {
+    if (p.kind === 'node') {
+      if (!ends.has(nodeKey(p.from)))
+        throw new CompileError(
+          `node ${p.id} at (${p.from.join(', ')}) is not where any parts meet`,
+          ln(p)
+        );
+      continue;
+    }
+    for (const pt of [p.from, p.to]) {
+      const through = segs.find((q) => q !== p && strictlyInside(pt, q.from, q.to));
+      if (through)
+        throw new CompileError(
+          `${describePart(p)} ends at (${pt.join(', ')}), in the middle of ${describePart(through)}; split that at (${pt.join(', ')}) so they join`,
+          ln(p)
+        );
+      if (ends.get(nodeKey(pt)) === 1)
+        throw new CompileError(`${describePart(p)} has a loose end at (${pt.join(', ')})`, ln(p));
+    }
+  }
 }
 
 function checkAttention(attention: Attention[], objects: { id: string }[]) {
@@ -2061,7 +2276,7 @@ function validateGoalIds(expr: Expr, allowed: string[], ln: number): void {
   walk(expr);
 }
 
-function emitGoal(s: Extract<Stmt, { k: 'goal' }>, allowedIds: string[]) {
+function emitGoal(s: Extract<Stmt, { k: 'goal' }>, allowedIds: string[], settable: string[]) {
   const whenExpr = s.props.get('when');
   if (!whenExpr || whenExpr === true) throw new CompileError('goal needs a when: condition', s.ln);
   validateGoalIds(whenExpr, allowedIds, s.ln);
@@ -2074,8 +2289,8 @@ function emitGoal(s: Extract<Stmt, { k: 'goal' }>, allowedIds: string[]) {
   const showme = propDict(s.props, 'showme', s.ln);
   if (showme) {
     for (const k of Object.keys(showme)) {
-      if (!allowedIds.includes(k))
-        throw new CompileError(`showme: "${k}" is not defined here${suggest(k, allowedIds)}`, s.ln);
+      if (!settable.includes(k))
+        throw new CompileError(`showme: "${k}" is not defined here${suggest(k, settable)}`, s.ln);
     }
   }
   const dur = s.props.get('dur');
@@ -2098,12 +2313,20 @@ function emitPanes(
 ): { scene?: SceneIR; pane?: PaneIR } {
   if (items.length < 2) return { scene: items.length ? emit(items, macros, roles) : undefined };
   const [a, b] = items;
+  if (b.spaceType === 'circuit')
+    throw new CompileError(
+      a.spaceType === 'circuit'
+        ? 'a slide can have one circuit'
+        : 'put the circuit first; the scene beside it can read its currents, not the other way round',
+      b.ln
+    );
   const early = (item: Stmt) => emit([item], macros, roles, { stateOnly: true }).state;
   const ownA = early(a);
   const laterB = Object.fromEntries(Object.entries(early(b)).filter(([k]) => !(k in ownA)));
   const attention: Attention[] = [];
   const first = emit([a], macros, roles, { shared: laterB, attention });
-  const second = emit([b], macros, roles, { shared: first.state, attention });
+  const derived = first.space.type === 'circuit' ? circuitNames(first.objects) : undefined;
+  const second = emit([b], macros, roles, { shared: first.state, attention, derived });
   if (first.timeline && second.timeline)
     throw new CompileError(
       'only one of the two scenes can have steps; the slide plays one timeline',
@@ -2211,10 +2434,14 @@ function emitSlide(s: SlideStmt, i: number, lessonMacros?: Macros, roles: Roles 
   }
 
   const { scene, pane } = emitPanes(sceneItems, lessonMacros, roles);
-  const allowedIds = scene ? Object.keys(scene.state ?? {}) : [];
+  const stateIds = scene ? Object.keys(scene.state ?? {}) : [];
+  const allowedIds =
+    scene?.space.type === 'circuit'
+      ? [...stateIds, ...circuitNames([...scene.objects, ...(pane?.objects ?? [])])]
+      : stateIds;
   const tint = (t: string) => applyRoles(t, roles, () => {});
   const goals = goalItems.map((g) => {
-    const goal = emitGoal(g, allowedIds);
+    const goal = emitGoal(g, allowedIds, stateIds);
     return { ...goal, prompt: tint(goal.prompt) };
   });
   if (exercise && Object.keys(roles).length) {
