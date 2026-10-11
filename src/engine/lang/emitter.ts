@@ -770,6 +770,10 @@ export function emit(
           throw new CompileError('scene needs x: [min, max]', s.ln);
         const isNumberline = s.spaceType === 'numberline';
         circuit = s.spaceType === 'circuit';
+        const probeV = s.props.get('probe');
+        if (probeV !== undefined && !circuit)
+          throw new CompileError('probe: only means something in a scene circuit', s.ln);
+        const probe = probeV === true || (probeV !== undefined && cBool(probeV, cScope, s.ln));
         if (circuit) {
           for (const key of ['grid', 'axes', 'aspect'])
             if (s.props.has(key))
@@ -826,6 +830,7 @@ export function emit(
           ...(s.props.has('axes') && { axes: axesV !== false }),
           ...(aspectV !== undefined && { aspect: 'equal' }),
           ...(circuit && { axes: false, aspect: 'equal' }),
+          ...(probe && { probe: true }),
         };
         const altV = s.props.get('alt');
         if (altV !== undefined) {
@@ -1507,6 +1512,30 @@ function strictlyInside(pt: number[], a: number[], b: number[]): boolean {
   return t > 1e-9 && t < 1 - 1e-9;
 }
 
+function irNames(e: ExprIR): string[] {
+  if (e.k === 'id') return [e.name];
+  if (e.k === 'un') return irNames(e.e);
+  if (e.k === 'bin') return [...irNames(e.l), ...irNames(e.r)];
+  if (e.k === 'call') return e.args.flatMap(irNames);
+  return [];
+}
+
+function neverTogether(p: PartIR, q: PartIR, state: SceneIR['state']): boolean {
+  const [a, b] = [p.visibleIf, q.visibleIf];
+  if (!a || !b || typeof a === 'string' || typeof b === 'string') return false;
+  const names = [...new Set([...irNames(a), ...irNames(b)])];
+  if (names.length > 8 || names.some((n) => state[n]?.type !== 'boolean')) return false;
+  for (let mask = 0; mask < 1 << names.length; mask++) {
+    const scope = Object.fromEntries(names.map((n, i) => [n, Boolean(mask & (1 << i))]));
+    try {
+      if (evalExpr(a, scope as never) && evalExpr(b, scope as never)) return false;
+    } catch {
+      return false;
+    }
+  }
+  return true;
+}
+
 function checkCircuit(
   ir: { state: SceneIR['state']; objects: SceneObject[] },
   refs: { name: string; ln: number }[],
@@ -1547,7 +1576,9 @@ function checkCircuit(
       continue;
     }
     for (const pt of [p.from, p.to]) {
-      const through = segs.find((q) => q !== p && strictlyInside(pt, q.from, q.to));
+      const through = segs.find(
+        (q) => q !== p && !neverTogether(p, q, ir.state) && strictlyInside(pt, q.from, q.to)
+      );
       if (through)
         throw new CompileError(
           `${describePart(p)} ends at (${pt.join(', ')}), in the middle of ${describePart(through)}; split that at (${pt.join(', ')}) so they join`,

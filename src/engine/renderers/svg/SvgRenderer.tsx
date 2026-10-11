@@ -24,6 +24,7 @@ import {
 } from '@/engine/runtime/keyboardCursor';
 import InputLayer, { type InputLayerConfig } from './InputLayer';
 import KeyboardCrosshair from './KeyboardCrosshair';
+import { ProbeMarks, ProbeTargets } from './circuit/Probe';
 import type { SceneIR, Scope } from '@/engine/ir/types';
 import type { CoordSystem } from './types';
 import { useSceneText } from '@/engine/artex/context';
@@ -68,6 +69,7 @@ export default function SvgRenderer({
   const [measuredW, setMeasuredW] = useState<number | null>(null);
   const [roomH, setRoomH] = useState<number | null>(null);
   const [keyCursor, setKeyCursor] = useState<Cursor | null>(null);
+  const [probePicks, setProbePicks] = useState<string[]>([]);
   useEffect(() => {
     const el = wrapRef.current;
     if (!el || typeof ResizeObserver === 'undefined') return;
@@ -101,6 +103,7 @@ export default function SvgRenderer({
   const cx: CoordSystem = planeCoords(xDomain, yDomain, W, H, ir.space.aspect);
 
   const objects = expandObjects(ir.objects, scope);
+  const probing = ir.space.type === 'circuit' && ir.space.probe === true;
 
   // grab point positions so a "line through: <id>" can latch onto them
   const points: Record<string, { x: number; y: number }> = {};
@@ -325,6 +328,7 @@ export default function SvgRenderer({
             onKeyDown={handleTapKey}
           />
         )}
+        {probing && <ProbeTargets cx={cx} picks={probePicks} setPicks={setProbePicks} />}
         {Object.entries(traces).map(([id, path]) => {
           const owner = objects.find((o) => o.id === id);
           if (!owner || path.length < 2) return null;
@@ -387,6 +391,7 @@ export default function SvgRenderer({
             </g>
           );
         })}
+        {probing && <ProbeMarks cx={cx} picks={probePicks} />}
         {attention.surround?.map((id) => (
           <Surround key={`surround-${id}`} id={id} svgRef={svgRef} scope={scope} />
         ))}

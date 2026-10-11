@@ -15,14 +15,17 @@ export const circuitSection: DocSection = {
   id: 'circuit',
   title: 'Circuits',
   description:
-    "A `scene circuit` is a circuit diagram that actually conducts. Parts sit between two grid points and join wherever their ends meet, so a closed loop of parts is a working circuit. It is solved again after every change: wire colour shows potential (red high, blue low, grey for anything cut off), lamps fill with the power they take, and meters read live values.\n\nEvery named part gives you its readings to use in labels, goals and the scene beside it: `I_R1` is the current through `R1`, `V_R1` the voltage across it and `P_R1` its power, all positive. A `node a` gives `V_a`, its potential above the battery's - terminal. With one battery you also get `Req`, the resistance the battery sees, and `short` is true while something shorts an ideal battery. Readings are worked out, so they can be read but never set.\n\nThe compiler checks the wiring: every end has to meet another part, a part that ends in the middle of a wire is an error (split the wire there), and the circuit needs a battery.",
+    "A `scene circuit` is a circuit diagram that actually conducts. Parts sit between two grid points and join wherever their ends meet, so a closed loop of parts is a working circuit. It is solved again after every change: wire colour shows potential (red high, blue low, grey for anything cut off), beads move along every part at a speed set by its current (so they slow down in a branch that carries less and stop in one that carries nothing), lamps fill with the power they take, and meters read live values with an arrow for a few seconds when a value just went up or down.\n\nEvery named part gives you its readings to use in labels, goals and the scene beside it: `I_R1` is the current through `R1`, `V_R1` the voltage across it and `P_R1` its power, all positive. A `node a` gives `V_a`, its potential above the battery's - terminal. With one battery you also get `Req`, the resistance the battery sees, and `short` is true while something shorts an ideal battery. Readings are worked out, so they can be read but never set.\n\nThe compiler checks the wiring: every end has to meet another part, a part that ends in the middle of a wire is an error (split the wire there), and the circuit needs a battery.",
   entries: [
     {
       keyword: 'circuit',
       syntax: 'scene circuit { x: [min, max] y: [min, max] ... }',
       description:
-        'The space is drawn to scale with no axes or grid, so `x:` and `y:` just frame the drawing; leave a unit of room around the parts for labels. A `scene plane` beside it on the same slide can read its readings, which is how a circuit drives a live graph. Put the circuit first.',
-      example: loop('resistor R1 = (8, 4) -> (8, 0) { ohm: 4, label: "4 Ω" }'),
+        'The space is drawn to scale with no axes or grid, so `x:` and `y:` just frame the drawing; leave a unit of room around the parts for labels. A `scene plane` beside it on the same slide can read its readings, which is how a circuit drives a live graph. Put the circuit first. Add `probe` and the student can tap any two points to read the voltage between them, signed, red lead first.',
+      props: [
+        { name: 'probe', type: 'flag', description: 'a two-point voltmeter the student taps' },
+      ],
+      example: loop('resistor R1 = (8, 4) -> (8, 0) { ohm: 4, label: "4 Ω" }', '  probe\n'),
     },
     {
       keyword: 'battery',

@@ -5,6 +5,7 @@ import { lessonSchema } from '@/engine/ir/lesson';
 import { circuitReference, solveScene } from '@/engine/circuit/scene';
 import { circuitNames } from '@/engine/circuit/parts';
 import { verifyLesson } from '@/engine/verify';
+import { evenGap } from '@/engine/renderers/svg/circuit/Beads';
 
 const LOOP = `  battery B = (0, 0) -> (0, 4) { emf: 12 }
   wire (0, 4) -> (4, 4)
@@ -123,6 +124,39 @@ describe('a circuit scene', () => {
     expect(circuitReference(ir).vmax).toBe(12);
   });
 
+  it('lines beads up along a series chain so they flow round corners', () => {
+    const ir = circuit(`  battery B = (0, 0) -> (0, 4) { emf: 6 }
+  wire (0, 4) -> (4, 4)
+  resistor R = (4, 0) -> (4, 4) { ohm: 3 }
+  wire (4, 0) -> (0, 0)`);
+    const { chain } = circuitReference(ir);
+    const ids = ir.objects.map((o) => o.id);
+    const at = ids.map((id) => chain[id]);
+    expect(at.map((c) => c.sense)).toEqual([1, 1, -1, 1]);
+    const ends = [0, 4, 8, 12];
+    const froms = at.map((c, i) => (c.sense === 1 ? c.at : c.at - 4) === ends[i]);
+    expect(froms).toEqual([true, true, true, true]);
+  });
+
+  it('scales bead speed to the biggest current at the start', () => {
+    expect(circuitReference(loop()).iref).toBe(2);
+  });
+
+  it('finds a bead speed scale even when the circuit starts with no current', () => {
+    const ir = circuit(`  param u = 0 { range: [0, 12] }
+  battery B = (0, 0) -> (0, 4) { emf: u }
+  resistor R = (0, 4) -> (0, 0) { ohm: 1000 }`);
+    expect(circuitReference(ir).iref).toBeCloseTo(0.012, 12);
+  });
+
+  it('spaces beads evenly round a single loop', () => {
+    const { chain } = circuitReference(loop());
+    expect(Object.values(chain).every((c) => c.loop === 24)).toBe(true);
+    const gap = evenGap(938.67);
+    expect(938.67 / gap).toBeCloseTo(Math.round(938.67 / gap), 9);
+    expect(evenGap(undefined)).toBe(24);
+  });
+
   it('flags a short and leaves every reading unknown', () => {
     const ir = circuit(`  battery B = (0, 0) -> (0, 4) { emf: 6 }
   wire (0, 4) -> (0, 0)`);
@@ -187,6 +221,38 @@ describe('circuit compile errors', () => {
     fails(
       '  battery B = (0, 0) -> (0, 4) { emf: 6 }\n  wire w = (0, 4) -> (4, 4) -> (0, 0)',
       /cannot be named/
+    );
+  });
+
+  it('takes a probe flag, and only on a circuit', () => {
+    expect(loop('  probe').space.probe).toBe(true);
+    expect(loop().space.probe).toBeUndefined();
+    expect(() => compile('scene plane {\n  x: [0, 1]\n  y: [0, 1]\n  probe\n}')).toThrow(
+      /probe: only means something in a scene circuit/
+    );
+  });
+
+  it('lets two show: alternatives meet in the middle of each other', () => {
+    const ir = circuit(`  bool split = false
+  battery B = (0, 0) -> (0, 4) { emf: 6 }
+  wire (0, 4) -> (8, 4) { show: not split }
+  wire (0, 4) -> (4, 4) -> (8, 4) { show: split }
+  resistor R1 = (4, 4) -> (4, 0) { ohm: 2, show: split }
+  resistor R2 = (8, 4) -> (8, 0) { ohm: 3 }
+  wire (8, 0) -> (4, 0) -> (0, 0)`);
+    expect(solveScene(ir.objects, { split: false }).scope.I_R2).toBe(2);
+  });
+
+  it('still catches a mid-wire join when the two show: conditions can both hold', () => {
+    fails(
+      `  bool split = false
+  battery B = (0, 0) -> (0, 4) { emf: 6 }
+  wire (0, 4) -> (8, 4) { show: not split }
+  wire (0, 4) -> (4, 4) -> (8, 4) { show: split }
+  resistor R1 = (4, 4) -> (4, 0) { ohm: 2, show: not split }
+  resistor R2 = (8, 4) -> (8, 0) { ohm: 3 }
+  wire (8, 0) -> (4, 0) -> (0, 0)`,
+      /in the middle of/
     );
   });
 

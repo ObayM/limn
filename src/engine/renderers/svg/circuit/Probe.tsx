@@ -1,0 +1,118 @@
+'use client';
+import type { KeyboardEvent } from 'react';
+import { useScene } from '@/engine/runtime/SceneProvider';
+import { evalBool } from '@/engine/runtime/eval';
+import { isPart, nodeKey } from '@/engine/circuit/parts';
+import { useSceneText } from '@/engine/artex/context';
+import { useT } from '@/components/i18n/LocaleProvider';
+import { LABEL_HALO } from '@/engine/colors';
+import type { CoordSystem } from '@/engine/renderers/svg/types';
+
+const INK = 'var(--color-neutral-700)';
+const READOUT_FONT = 'ui-monospace, SFMono-Regular, Menlo, monospace';
+
+function useProbePoints(cx: CoordSystem) {
+  const { ir, scope } = useScene();
+  const points = new Map<string, [number, number]>();
+  for (const o of ir.objects) {
+    if (!isPart(o) || o.kind === 'node') continue;
+    if (o.visibleIf && !evalBool(o.visibleIf, scope)) continue;
+    for (const pt of [o.from, o.to]) points.set(nodeKey(pt), [cx.toX(pt[0]), cx.toY(pt[1])]);
+  }
+  return points;
+}
+
+type Picks = { picks: string[]; setPicks: (p: string[]) => void };
+
+export function ProbeTargets({ cx, picks, setPicks }: { cx: CoordSystem } & Picks) {
+  const t = useT();
+  const points = useProbePoints(cx);
+  const live = picks.filter((k) => points.has(k));
+  const pick = (key: string) =>
+    setPicks(live.length >= 2 ? [key] : live.includes(key) ? live : [...live, key]);
+  const onKey = (key: string) => (e: KeyboardEvent) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    pick(key);
+  };
+  return (
+    <g data-probe="">
+      {[...points].map(([key, [x, y]], i) => (
+        <g
+          key={key}
+          role="button"
+          tabIndex={0}
+          aria-label={t('scene.probePoint', { n: i + 1 })}
+          aria-pressed={live.includes(key)}
+          className="outline-none focus-visible:outline-2 focus-visible:outline-primary-500"
+          style={{ cursor: 'pointer' }}
+          onClick={() => pick(key)}
+          onKeyDown={onKey(key)}
+        >
+          <circle cx={x} cy={y} r={14} fill="transparent" />
+        </g>
+      ))}
+    </g>
+  );
+}
+
+export function ProbeMarks({ cx, picks }: { cx: CoordSystem; picks: string[] }) {
+  const { circuit } = useScene();
+  const sceneText = useSceneText();
+  const t = useT();
+  const points = useProbePoints(cx);
+  if (!circuit) return null;
+  const live = picks.filter((k) => points.has(k));
+
+  const raw =
+    live.length === 2 && !circuit.short
+      ? (circuit.V[live[0]] ?? NaN) - (circuit.V[live[1]] ?? NaN)
+      : NaN;
+  const drop = Math.abs(raw) < 0.005 ? 0 : raw;
+  const readout =
+    live.length === 0
+      ? t('scene.probeStart')
+      : live.length === 1
+        ? t('scene.probeMore')
+        : t('scene.probeReading', {
+            value: Number.isFinite(drop)
+              ? `${drop < 0 ? '−' : ''}${sceneText(Math.abs(drop).toFixed(2))} V`
+              : '?',
+          });
+
+  return (
+    <g pointerEvents="none">
+      {[...points].map(([key, [x, y]]) => {
+        const at = live.indexOf(key);
+        return (
+          <circle
+            key={key}
+            cx={x}
+            cy={y}
+            r={at >= 0 ? 6 : 3.5}
+            stroke={LABEL_HALO}
+            strokeWidth={at >= 0 ? 2 : 1}
+            style={{
+              fill: at === 0 ? 'var(--scene-danger)' : INK,
+              opacity: at >= 0 ? 1 : 0.4,
+            }}
+          />
+        );
+      })}
+      <text
+        x={10}
+        y={18}
+        fontSize={14}
+        fontWeight={600}
+        fill={INK}
+        stroke={LABEL_HALO}
+        strokeWidth={3}
+        paintOrder="stroke"
+        style={{ fontFamily: READOUT_FONT, fontVariantNumeric: 'tabular-nums' }}
+        aria-live="polite"
+      >
+        {readout}
+      </text>
+    </g>
+  );
+}

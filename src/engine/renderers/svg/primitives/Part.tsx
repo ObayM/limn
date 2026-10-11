@@ -1,4 +1,4 @@
-import type { KeyboardEvent } from 'react';
+import { useEffect, useState, type KeyboardEvent } from 'react';
 import { evalBool, interpolate } from '@/engine/runtime/eval';
 import { useScene, type CircuitView } from '@/engine/runtime/SceneProvider';
 import { useSceneText } from '@/engine/artex/context';
@@ -6,6 +6,8 @@ import { isClosed, partPower } from '@/engine/circuit/scene';
 import { isAutoId, isPart, nodeKey, type PartIR } from '@/engine/circuit/parts';
 import { LABEL_HALO } from '@/engine/colors';
 import type { PrimProps } from '@/engine/renderers/svg/types';
+import Beads, { evenGap } from '@/engine/renderers/svg/circuit/Beads';
+import { useT } from '@/components/i18n/LocaleProvider';
 
 const INK = 'var(--color-neutral-700)';
 const DEAD = 'var(--color-neutral-300)';
@@ -24,10 +26,33 @@ function potentialColor(v: number | undefined, circuit: CircuitView): string {
 
 const reading = (x: number) => (Number.isFinite(x) ? x.toFixed(Math.abs(x) >= 10 ? 1 : 2) : '?');
 
+function meterValue(part: PartIR, circuit: CircuitView | null): number {
+  if (!circuit || circuit.short) return NaN;
+  if (part.kind === 'ammeter') return Math.abs(circuit.I[part.id] ?? 0);
+  if (part.kind !== 'voltmeter') return NaN;
+  const drop = (circuit.V[nodeKey(part.from)] ?? NaN) - (circuit.V[nodeKey(part.to)] ?? NaN);
+  return Number.isFinite(drop) ? Math.abs(drop) : 0;
+}
+
+function useTrend(value: number): number {
+  const [base, setBase] = useState(value);
+  useEffect(() => {
+    const settle = setTimeout(() => setBase(value), 2500);
+    return () => clearTimeout(settle);
+  }, [value]);
+  const diff = value - base;
+  return Number.isFinite(diff) && Math.abs(diff) > Math.max(1e-9, Math.abs(base) * 0.005)
+    ? Math.sign(diff)
+    : 0;
+}
+
 export default function Part({ obj, scope, cx }: PrimProps) {
   const { circuit, set, ir } = useScene();
   const sceneText = useSceneText();
+  const t = useT();
   const part = obj as PartIR;
+  const value = meterValue(part, circuit);
+  const trend = useTrend(value);
   if (!circuit) return null;
 
   const p1: V2 = [cx.toX(part.from[0]), cx.toY(part.from[1])];
@@ -53,7 +78,7 @@ export default function Part({ obj, scope, cx }: PrimProps) {
   if (part.kind === 'node') {
     const text = part.label ? interpolate(part.label, scope) : part.id;
     return (
-      <g>
+      <g pointerEvents="none">
         <circle cx={p1[0]} cy={p1[1]} r={4.5} fill={INK} />
         <text
           x={p1[0] - 8}
@@ -96,6 +121,19 @@ export default function Part({ obj, scope, cx }: PrimProps) {
     lead(p1, add(mid, u, -half), ca, 'la'),
     lead(add(mid, u, half), p2, cb, 'lb'),
   ];
+  const link = circuit.chain[part.id];
+  const scale = Math.abs(cx.toX(1) - cx.toX(0));
+  const beads = (hidden = false) => (
+    <Beads
+      from={p1}
+      to={p2}
+      current={circuit.I[part.id] ?? 0}
+      iref={circuit.iref}
+      offset={(link?.sense ?? 1) * (link?.at ?? 0) * scale}
+      gap={evenGap(link?.loop === undefined ? undefined : link.loop * scale)}
+      hidden={hidden}
+    />
+  );
 
   const others = ir.objects
     .filter((o): o is PartIR => isPart(o) && o !== obj && o.kind !== 'node')
@@ -104,8 +142,8 @@ export default function Part({ obj, scope, cx }: PrimProps) {
       [cx.toX(o.from[0]), cx.toY(o.from[1])],
       [cx.toX(o.to[0]), cx.toY(o.to[1])],
     ]);
-  const side = (gap: number, text: string, mono = false) => {
-    const width = text.length * (mono ? 8.5 : 9);
+  const side = (gap: number, text: string, mono = false, measure = text, suffix = '') => {
+    const width = measure.length * (mono ? 8.5 : 9);
     const box = (d: V2) => {
       const at = add(mid, d, gap);
       const horizontal = Math.abs(d[0]) > 0.5;
@@ -145,6 +183,7 @@ export default function Part({ obj, scope, cx }: PrimProps) {
         style={mono ? { fontFamily: READOUT_FONT, fontVariantNumeric: 'tabular-nums' } : undefined}
       >
         {sceneText(text)}
+        {suffix}
       </text>
     );
   };
@@ -152,8 +191,9 @@ export default function Part({ obj, scope, cx }: PrimProps) {
 
   if (part.kind === 'wire') {
     return (
-      <g>
+      <g pointerEvents="none">
         {lead(p1, p2, ca, 'w')}
+        {beads()}
         {dots}
         {label && side(14, label)}
       </g>
@@ -163,8 +203,9 @@ export default function Part({ obj, scope, cx }: PrimProps) {
   if (part.kind === 'resistor' || part.kind === 'rheostat') {
     const half = Math.max(6, Math.min(22, len / 2 - 6));
     return (
-      <g>
+      <g pointerEvents="none">
         {withLeads(half)}
+        {beads()}
         <rect
           x={mid[0] - half}
           y={mid[1] - 7}
@@ -201,8 +242,9 @@ export default function Part({ obj, scope, cx }: PrimProps) {
     const d3 = add(add(mid, u, -k), n, k);
     const d4 = add(add(mid, u, k), n, -k);
     return (
-      <g>
+      <g pointerEvents="none">
         {withLeads(r)}
+        {beads()}
         <circle
           cx={mid[0]}
           cy={mid[1]}
@@ -228,9 +270,10 @@ export default function Part({ obj, scope, cx }: PrimProps) {
     const plus = add(mid, u, 4);
     const minus = add(mid, u, -4);
     return (
-      <g>
+      <g pointerEvents="none">
         {lead(p1, minus, ca, 'la')}
         {lead(plus, p2, cb, 'lb')}
+        {beads()}
         <line
           x1={add(plus, n, 14)[0]}
           y1={add(plus, n, 14)[1]}
@@ -269,7 +312,9 @@ export default function Part({ obj, scope, cx }: PrimProps) {
       <g
         role={toggle ? 'switch' : undefined}
         aria-checked={toggle ? closed : undefined}
-        aria-label={toggle ? (isAutoId(part.id) ? 'switch' : `switch ${part.id}`) : undefined}
+        aria-label={
+          toggle ? t('scene.switch', { name: isAutoId(part.id) ? '' : part.id }).trim() : undefined
+        }
         tabIndex={toggle ? 0 : undefined}
         className={
           toggle
@@ -283,6 +328,7 @@ export default function Part({ obj, scope, cx }: PrimProps) {
         {toggle && <circle cx={mid[0]} cy={mid[1]} r={Math.max(22, half + 8)} fill="transparent" />}
         {lead(p1, a, ca, 'la')}
         {lead(b, p2, cb, 'lb')}
+        {beads(!closed)}
         <line
           x1={a[0]}
           y1={a[1]}
@@ -302,14 +348,11 @@ export default function Part({ obj, scope, cx }: PrimProps) {
 
   const r = Math.max(8, Math.min(15, len / 2 - 6));
   const ammeter = part.kind === 'ammeter';
-  const value = ammeter
-    ? Math.abs(circuit.I[part.id] ?? 0)
-    : Number.isFinite((va ?? NaN) - (vb ?? NaN))
-      ? Math.abs(va - vb)
-      : 0;
+  const arrow = trend > 0 ? ' ↑' : trend < 0 ? ' ↓' : '';
   return (
-    <g>
+    <g pointerEvents="none">
       {withLeads(r)}
+      {beads()}
       <circle cx={mid[0]} cy={mid[1]} r={r} fill={LABEL_HALO} stroke={INK} strokeWidth={BODY} />
       <text
         x={mid[0]}
@@ -323,7 +366,13 @@ export default function Part({ obj, scope, cx }: PrimProps) {
         {ammeter ? 'A' : 'V'}
       </text>
       {dots}
-      {side(r + 10, `${circuit.short ? '?' : reading(value)} ${ammeter ? 'A' : 'V'}`, true)}
+      {side(
+        r + 10,
+        `${reading(value)} ${ammeter ? 'A' : 'V'}`,
+        true,
+        `${reading(value)} ${ammeter ? 'A' : 'V'} ↑`,
+        arrow
+      )}
       {label && side(r + 30, label)}
     </g>
   );

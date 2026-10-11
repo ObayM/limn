@@ -10,6 +10,7 @@ import React, {
 } from 'react';
 import type { SceneIR, Scope } from '@/engine/ir/types';
 import { evalNumber } from './eval';
+import { prefersReducedMotion } from './frames';
 import {
   circuitReference,
   solveScene,
@@ -54,11 +55,6 @@ type Tween = {
   duration: number;
   ease: (t: number) => number;
 };
-
-function prefersReducedMotion(): boolean {
-  if (typeof window === 'undefined') return false;
-  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-}
 
 function initScope(ir: SceneIR, initial?: Record<string, number>): Scope {
   const scope: Scope = {};

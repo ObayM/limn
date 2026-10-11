@@ -65,6 +65,7 @@ export const KEYWORDS = new Set([
   'ohm',
   'closed',
   'full',
+  'probe',
   'rotate',
   'style',
   'color',

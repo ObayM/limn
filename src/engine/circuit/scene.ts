@@ -99,8 +99,42 @@ export function partPower(solved: CircuitSolution, p: PartIR): number {
 
 export interface CircuitReference {
   vmax: number;
+  iref: number;
   full: Record<string, number>;
   degree: Record<string, number>;
+  chain: Record<string, { at: number; sense: 1 | -1; loop?: number }>;
+}
+
+function chains(parts: PartIR[]): CircuitReference['chain'] {
+  const segs = parts.filter((p) => p.kind !== 'node');
+  const meets = new Map<string, PartIR[]>();
+  for (const p of segs)
+    for (const pt of [p.from, p.to]) meets.set(nodeKey(pt), [...(meets.get(nodeKey(pt)) ?? []), p]);
+  const length = (p: PartIR) => Math.hypot(p.to[0] - p.from[0], p.to[1] - p.from[1]);
+  const out: CircuitReference['chain'] = {};
+  const walk = (first: PartIR, entry: string) => {
+    let part: PartIR | undefined = first;
+    let node = entry;
+    let at = 0;
+    const seen: string[] = [];
+    while (part && !(part.id in out)) {
+      seen.push(part.id);
+      const forward = nodeKey(part.from) === node;
+      out[part.id] = forward ? { at, sense: 1 } : { at: at + length(part), sense: -1 };
+      at += length(part);
+      node = nodeKey(forward ? part.to : part.from);
+      const here: PartIR[] = meets.get(node) ?? [];
+      const prev: PartIR = part;
+      part = here.length === 2 ? here.find((q) => q !== prev) : undefined;
+    }
+    return { seen, at };
+  };
+  for (const [key, here] of meets) if (here.length !== 2) for (const p of here) walk(p, key);
+  for (const p of segs) {
+    const { seen, at } = walk(p, nodeKey(p.from));
+    for (const id of seen) out[id].loop = at;
+  }
+  return out;
 }
 
 export function circuitReference(ir: SceneIR): CircuitReference {
@@ -124,9 +158,19 @@ export function circuitReference(ir: SceneIR): CircuitReference {
       .filter(Number.isFinite);
     return Math.max(0, ...powers);
   };
-  const allClosed = { ...init };
-  for (const p of parts) if (p.kind === 'switch' && p.bind) allClosed[p.bind] = true;
-  const brightest = lampPower(init) || lampPower(allClosed) || 1;
+  const closeAll = (scope: Scope) => {
+    const out = { ...scope };
+    for (const p of parts) if (p.kind === 'switch' && p.bind) out[p.bind] = true;
+    return out;
+  };
+  const tries = [init, closeAll(init), stretched, closeAll(stretched)];
+  const brightest = tries.map(lampPower).find((w) => w > 0) ?? 1;
+  const biggestCurrent = (scope: Scope) =>
+    Math.max(
+      0,
+      ...Object.values(solveScene(ir.objects, scope).I).map(Math.abs).filter(Number.isFinite)
+    );
+  const iref = tries.map(biggestCurrent).find((i) => i > 1e-12) ?? 1;
 
   const full: Record<string, number> = {};
   for (const p of parts) if (p.kind === 'lamp') full[p.id] = p.full ?? brightest;
@@ -135,5 +179,5 @@ export function circuitReference(ir: SceneIR): CircuitReference {
     if (p.kind === 'node') continue;
     for (const pt of [p.from, p.to]) degree[nodeKey(pt)] = (degree[nodeKey(pt)] ?? 0) + 1;
   }
-  return { vmax, full, degree };
+  return { vmax, iref, full, degree, chain: chains(parts) };
 }
