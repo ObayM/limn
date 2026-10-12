@@ -76,11 +76,29 @@ export default function Beads({
     };
     place();
     if (prefersReducedMotion()) return;
-    return onFrame((dt) => {
-      if (!speed.current) return;
-      phase.current = (phase.current + speed.current * dt) % (gap * 1000);
-      place();
-    });
+    let stop: (() => void) | null = null;
+    const run = () => {
+      stop ??= onFrame((dt) => {
+        if (!speed.current) return;
+        phase.current = (phase.current + speed.current * dt) % (gap * 1000);
+        place();
+      });
+    };
+    const halt = () => {
+      stop?.();
+      stop = null;
+    };
+    const svg = el.ownerSVGElement;
+    if (!svg || typeof IntersectionObserver === 'undefined') {
+      run();
+      return halt;
+    }
+    const seen = new IntersectionObserver(([entry]) => (entry.isIntersecting ? run() : halt()));
+    seen.observe(svg);
+    return () => {
+      seen.disconnect();
+      halt();
+    };
   }, [x1, y1, ux, uy, length, offset, gap]);
 
   const xs = slots(0, offset, length, gap);
