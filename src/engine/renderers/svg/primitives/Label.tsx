@@ -64,7 +64,7 @@ export default function Label({ obj, scope, cx }: PrimProps) {
       direction="ltr"
       style={{ unicodeBidi: 'isolate' }}
       textAnchor={anchor}
-      fontSize={obj.fontSize ?? 16}
+      fontSize={obj.fontSize ?? 14}
       fontWeight={600}
       fill={color}
     >

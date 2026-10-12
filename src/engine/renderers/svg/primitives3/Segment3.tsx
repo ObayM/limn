@@ -50,7 +50,7 @@ export default function Segment3({ obj, scope, cx }: Prim3Props) {
           y={(y1 + y2) / 2 - 6}
           direction="ltr"
           style={{ unicodeBidi: 'isolate' }}
-          fontSize={14}
+          fontSize={12}
           fontWeight={600}
           fill={color}
           stroke={LABEL_HALO}

@@ -33,7 +33,7 @@ export default function Point3({ obj, scope, cx }: Prim3Props) {
           y={py - r - 3}
           direction="ltr"
           style={{ unicodeBidi: 'isolate' }}
-          fontSize={14}
+          fontSize={12}
           fontWeight={600}
           fill={color}
           stroke={LABEL_HALO}

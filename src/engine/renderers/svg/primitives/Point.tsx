@@ -62,7 +62,7 @@ export default function Point({ obj, scope, cx, startDrag, keyDrag }: PrimProps)
         onPointerDown={onPointerDown}
       />
       {obj.label && (
-        <text data-label x={px + r + 7} y={py - r - 3} fontSize={15} fontWeight={600} fill={color}>
+        <text data-label x={px + r + 7} y={py - r - 3} fontSize={13} fontWeight={600} fill={color}>
           {sceneText(interpolate(obj.label, scope))}
         </text>
       )}

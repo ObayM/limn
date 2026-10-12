@@ -76,7 +76,7 @@ export default function Plane3({ obj, scope, cx }: Prim3Props) {
           direction="ltr"
           style={{ unicodeBidi: 'isolate' }}
           textAnchor="middle"
-          fontSize={14}
+          fontSize={12}
           fontWeight={600}
           fill={color}
           stroke={LABEL_HALO}

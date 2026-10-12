@@ -19,7 +19,7 @@ export default function Label3({ obj, scope, cx }: Prim3Props) {
       direction="ltr"
       style={{ unicodeBidi: 'isolate' }}
       textAnchor="middle"
-      fontSize={obj.fontSize ?? 15}
+      fontSize={obj.fontSize ?? 13}
       fontWeight={600}
       fill={resolveColor(obj.color)}
       stroke={LABEL_HALO}
