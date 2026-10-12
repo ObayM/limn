@@ -330,7 +330,7 @@ export default function SvgRenderer({
   return (
     <div
       ref={wrapRef}
-      className="w-full bg-card rounded-2xl border border-neutral-100 card-soft overflow-hidden"
+      className="w-full bg-card rounded-2xl border border-neutral-100 overflow-hidden"
     >
       <svg
         ref={svgRef}
