@@ -1,9 +1,9 @@
 import type { Expr, PropMap, Stmt, SlideStmt, Branch } from './ast';
 import type { SceneIR, PaneIR, SceneObject } from '@/engine/ir/types';
-import type { LessonIR } from '@/engine/ir/lesson';
+import type { LessonIR, BlockIR } from '@/engine/ir/lesson';
 import type { ExprIR, NumExpr, UnOp, BinOp, Value } from '@/engine/expr';
 import { sceneSchema, MAX_CURVE_STEPS } from '@/engine/ir/schema';
-import { lessonSchema } from '@/engine/ir/lesson';
+import { lessonSchema, slideProse, LESSON_IR_VERSION } from '@/engine/ir/lesson';
 import { evalExpr, ExprError, BUILTINS, BUILTIN_NAMES, CONSTS } from '@/engine/expr';
 import { lex } from './lexer';
 import { parseExprTokens } from './parser';
@@ -2390,8 +2390,15 @@ function emitSlide(s: SlideStmt, i: number, lessonMacros?: Macros, roles: Roles 
     );
   }
   const id = slideIdFor(s.props, s.title, i);
-  const prose: string[] = [];
+  const body: BlockIR[] = [];
   const sceneItems: Extract<Stmt, { k: 'scene' }>[] = [];
+  const tinted = (text: string, ln: number) =>
+    applyRoles(text, roles, (name) => {
+      throw new CompileError(
+        `[...]{${name}}: "${name}" is not a colour role or a colour${suggest(name, [...Object.keys(roles), ...COLOR_TOKENS])}`,
+        ln
+      );
+    });
   let exercise:
     | ReturnType<typeof emitQuiz>
     | ReturnType<typeof emitNumeric>
@@ -2414,15 +2421,40 @@ function emitSlide(s: SlideStmt, i: number, lessonMacros?: Macros, roles: Roles 
       );
     }
     if (item.k === 'prose') {
-      prose.push(
-        applyRoles(item.text, roles, (name) => {
-          throw new CompileError(
-            `[...]{${name}}: "${name}" is not a colour role or a colour${suggest(name, [...Object.keys(roles), ...COLOR_TOKENS])}`,
-            item.ln
-          );
-        })
-      );
+      const last = body[body.length - 1];
+      const text = tinted(item.text, item.ln);
+      if (text.trim()) {
+        if (last?.kind === 'prose') last.text = `${last.text}\n\n${text}`;
+        else body.push({ kind: 'prose', text });
+      }
+    } else if (item.k === 'callout') {
+      if (!item.text.trim())
+        throw new CompileError(`${item.tone} needs at least one > line inside it`, item.ln);
+      if (item.title !== null && !item.title.trim())
+        throw new CompileError(
+          `${item.tone} has an empty title, leave the title off and the box names itself`,
+          item.ln
+        );
+      const source = pStr(item.props, 'source');
+      if (item.props.has('source') && !source)
+        throw new CompileError(
+          `${item.tone} source: must be a string saying where it comes from, like source: "p. 14"`,
+          item.ln
+        );
+      if (source?.includes('${'))
+        throw new CompileError(
+          `${item.tone} source: is shown as plain text, so the \${...} in it would reach the student as written`,
+          item.ln
+        );
+      body.push({
+        kind: 'callout',
+        tone: item.tone,
+        ...(item.title !== null && { title: tinted(item.title, item.ln) }),
+        ...(source && { source }),
+        text: tinted(item.text, item.ln),
+      });
     } else if (item.k === 'scene') {
+      if (!sceneItems.length) body.push({ kind: 'scene' });
       if (sceneItems.length === 2)
         throw new CompileError(
           'a slide can have at most two scenes, which sit side by side and share one state',
@@ -2530,7 +2562,7 @@ function emitSlide(s: SlideStmt, i: number, lessonMacros?: Macros, roles: Roles 
     ...(category && { category }),
     ...(skill && { skill }),
     ...(hidden && { hidden }),
-    ...(prose.length && { prose: prose.join('\n\n') }),
+    ...(body.length && { body }),
     ...(scene && { scene }),
     ...(pane && { pane }),
     ...(exercise && { exercise: after ? { ...exercise, after: after.on } : exercise }),
@@ -2541,7 +2573,7 @@ function emitSlide(s: SlideStmt, i: number, lessonMacros?: Macros, roles: Roles 
 function validateMemory(slides: ReturnType<typeof emitSlide>[], stmts: SlideStmt[]) {
   slides.forEach((s, i) => {
     const texts = [
-      s.prose ?? '',
+      slideProse(s),
       s.exercise?.prompt ?? '',
       s.exercise?.explanation ?? '',
       ...(s.goals ?? []).map((g) => g.prompt),
@@ -2708,7 +2740,7 @@ export function emitLesson(stmts: Stmt[]): LessonIR {
   validateSlideFlow(slides, root.slides);
   validateMemory(slides, root.slides);
   const ir = {
-    version: 2 as const,
+    version: LESSON_IR_VERSION,
     title: root.title,
     ...(course && { course }),
     ...(skills && { skills }),

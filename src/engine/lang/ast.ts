@@ -1,6 +1,8 @@
 import type { PART_KINDS } from '@/engine/ir/schema';
+import type { CALLOUT_TONES } from '@/engine/ir/lesson';
 
 export type PartKind = (typeof PART_KINDS)[number];
+export type CalloutTone = (typeof CALLOUT_TONES)[number];
 
 export type Expr =
   | { k: 'num'; v: number }
@@ -66,6 +68,14 @@ export type Stmt =
       ln: number;
     }
   | { k: 'prose'; text: string; ln: number }
+  | {
+      k: 'callout';
+      tone: CalloutTone;
+      title: string | null;
+      props: PropMap;
+      text: string;
+      ln: number;
+    }
   | { k: 'goal'; prompt: string; props: PropMap; ln: number }
   | { k: 'quiz'; options: QuizOption[]; common: ExerciseCommon; ln: number }
   | {

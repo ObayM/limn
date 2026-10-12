@@ -1,4 +1,4 @@
-import { slideScenes, type LessonIR, type SlideIR } from '@/engine/ir/lesson';
+import { slideProse, slideScenes, type LessonIR, type SlideIR } from '@/engine/ir/lesson';
 import type { SceneIR } from '@/engine/ir/types';
 import type { ExprIR } from '@/engine/expr';
 import { evalExpr, evalText } from '@/engine/expr';
@@ -64,7 +64,7 @@ function labelTexts(scene: SceneIR | undefined): string[] {
 
 function studentText(slide: SlideIR): string[] {
   const ex = slide.exercise;
-  const out = [slide.title ?? '', slide.prose ?? ''];
+  const out = [slide.title ?? '', slideProse(slide)];
   for (const g of slide.goals ?? []) out.push(g.prompt, g.hint ?? '', ...(g.hints ?? []));
   if (ex) {
     out.push(ex.prompt, ex.explanation ?? '', ...ex.hints);
@@ -199,7 +199,7 @@ function checkAnswerOnScreen(slide: SlideIR, out: Finding[]) {
   }
   const meaningful = answers.filter((a) => Math.abs(a) > 1);
   if (!meaningful.length) return;
-  const inProse = [slide.prose ?? '', ex.prompt].flatMap(standaloneNumbers);
+  const inProse = [slideProse(slide), ex.prompt].flatMap(standaloneNumbers);
   const shown = meaningful.find((a) =>
     inProse.some((n) => Math.abs(a - n) <= Math.max(ex.tolerance, 1e-9))
   );

@@ -2,7 +2,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, it, expect } from 'vitest';
 import { compileLesson } from '@/engine/lang';
-import { lessonSchema } from '@/engine/ir/lesson';
+import { lessonSchema, slideProse } from '@/engine/ir/lesson';
 import RichText from '@/components/lesson/RichText';
 
 const SRC = `lesson "Speed" {
@@ -25,11 +25,12 @@ const SRC = `lesson "Speed" {
 
 const lesson = lessonSchema.parse(compileLesson(SRC));
 const slide = lesson.slides[0];
+const prose = slideProse(slide);
 
 describe('colour roles', () => {
   it("rewrites prose spans and TeX colours to the role's colour", () => {
-    expect(slide.prose).toContain('[distance]{accent:distance}');
-    expect(slide.prose).toContain('\\textcolor{accent}{d}');
+    expect(prose).toContain('[distance]{accent:distance}');
+    expect(prose).toContain('\\textcolor{accent}{d}');
     expect(slide.goals![0].prompt).toBe('Shrink the [gap]{primary:gap}');
   });
 
@@ -40,7 +41,7 @@ describe('colour roles', () => {
   });
 
   it('renders a span in the matching colour, tagged with its role', () => {
-    const html = renderToStaticMarkup(<RichText>{slide.prose}</RichText>);
+    const html = renderToStaticMarkup(<RichText>{prose}</RichText>);
     expect(html).toContain('data-role="distance"');
     expect(html).toContain('var(--color-accent-600)');
     expect(html).toContain('var(--scene-accent)');
@@ -62,6 +63,6 @@ describe('colour roles', () => {
     const l = compileLesson(
       `lesson "L" {\n  slide "s" {\n    > A [warm]{warning} word.\n    quiz {\n      ask "q"\n      * "a"\n      - "b"\n    }\n  }\n}`
     );
-    expect(l.slides[0].prose).toBe('A [warm]{warning} word.');
+    expect(slideProse(l.slides[0])).toBe('A [warm]{warning} word.');
   });
 });

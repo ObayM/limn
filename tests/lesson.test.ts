@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
 import { compileLesson } from '@/engine/lang';
+import { LESSON_IR_VERSION } from '@/engine/ir/lesson';
 
 // the flagship lesson is the proof that the language is expressive enough
 // for real content. this pins its structure.
@@ -14,8 +15,8 @@ const differentiation1 = compileLesson(
 );
 
 describe('differentiation-1.prism (flagship)', () => {
-  it('is a valid v2 lesson with 11 slides', () => {
-    expect(differentiation1.version).toBe(2);
+  it('is a valid lesson with 11 slides', () => {
+    expect(differentiation1.version).toBe(LESSON_IR_VERSION);
     expect(differentiation1.title).toBe('The Derivative & the Power Rule');
     expect(differentiation1.course).toBe('calculus');
     expect(differentiation1.slides).toHaveLength(11);

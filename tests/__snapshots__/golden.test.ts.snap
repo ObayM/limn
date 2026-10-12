@@ -865,6 +865,16 @@ exports[`unified Prism lesson grammar (v2) > compiles lesson.prism to a stable L
   ],
   "slides": [
     {
+      "body": [
+        {
+          "kind": "prose",
+          "text": "A **parabola** is the graph of $y = x^2$ — a U-shaped curve.
+Drag the point and watch it ride the curve.",
+        },
+        {
+          "kind": "scene",
+        },
+      ],
       "category": "Basics",
       "goals": [
         {
@@ -885,8 +895,6 @@ exports[`unified Prism lesson grammar (v2) > compiles lesson.prism to a stable L
         },
       ],
       "id": "what-is-a-parabola",
-      "prose": "A **parabola** is the graph of $y = x^2$ — a U-shaped curve.
-Drag the point and watch it ride the curve.",
       "scene": {
         "controls": [
           {
@@ -1018,6 +1026,12 @@ Drag the point and watch it ride the curve.",
       "title": "Which way does it open?",
     },
     {
+      "body": [
+        {
+          "kind": "prose",
+          "text": "Assemble the vertex form of a parabola.",
+        },
+      ],
       "category": "Forms",
       "exercise": {
         "answers": [
@@ -1087,12 +1101,11 @@ Drag the point and watch it ride the curve.",
         "slots": 9,
       },
       "id": "build-the-vertex-form",
-      "prose": "Assemble the vertex form of a parabola.",
       "title": "Build the vertex form",
     },
   ],
   "title": "Intro to Parabolas",
-  "version": 2,
+  "version": 3,
 }
 `;
 
@@ -1100,6 +1113,15 @@ exports[`unified Prism lesson grammar (v2) > compiles panes.prism, two linked sc
 {
   "slides": [
     {
+      "body": [
+        {
+          "kind": "prose",
+          "text": "Swing $\\vec b$ and watch the panel from both sides.",
+        },
+        {
+          "kind": "scene",
+        },
+      ],
       "goals": [
         {
           "prompt": "Make the panel as big as it gets",
@@ -1238,7 +1260,6 @@ exports[`unified Prism lesson grammar (v2) > compiles panes.prism, two linked sc
           ],
         },
       },
-      "prose": "Swing $\\vec b$ and watch the panel from both sides.",
       "scene": {
         "controls": [
           {
@@ -1496,6 +1517,6 @@ exports[`unified Prism lesson grammar (v2) > compiles panes.prism, two linked sc
     },
   ],
   "title": "Linked views",
-  "version": 2,
+  "version": 3,
 }
 `;

@@ -136,6 +136,12 @@ export const KEYWORDS = new Set([
   'from',
   'alpha',
   'by',
+  'definition',
+  'trap',
+  'tip',
+  'note',
+  'more',
+  'source',
 ]);
 
 export const MATH_FNS = new Set([

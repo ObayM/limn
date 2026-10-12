@@ -11,6 +11,7 @@ import type {
   ExerciseCommon,
   HotspotTarget,
   PartKind,
+  CalloutTone,
 } from './ast';
 import { CompileError } from './errors';
 
@@ -461,6 +462,7 @@ function makeParser(tokens: Token[]) {
   ]);
 
   const SLIDE_PROPS = new Set(['cat', 'id', 'skill', 'hidden', 'beat', 'then']);
+  const CALLOUTS = new Set(['definition', 'trap', 'tip', 'note', 'more']);
 
   function parseSlide(ln: number): SlideStmt {
     eat('IDENT', 'slide');
@@ -477,6 +479,8 @@ function makeParser(tokens: Token[]) {
       } else if (at('scene')) {
         items.push(parseScene(peek().line));
         skipNL();
+      } else if (CALLOUTS.has(peek().raw) && check('IDENT')) {
+        items.push(parseCallout(peek().line));
       } else if (at('goal')) {
         items.push(parseGoal(peek().line));
       } else if (at('quiz')) {
@@ -523,6 +527,38 @@ function makeParser(tokens: Token[]) {
       skipNL();
     }
     return { k: 'prose', text: parts.join('\n'), ln };
+  }
+
+  function parseCallout(ln: number): Stmt {
+    const tone = eatIdent() as CalloutTone;
+    const title = check('STR') || check('FSTR') ? eatStr() : null;
+    eat('LC');
+    skipNL();
+    const props: PropMap = new Map();
+    const parts: string[] = [];
+    while (!check('RC') && !check('EOF')) {
+      if (check('PROSE')) {
+        parts.push(peek().raw);
+        pos++;
+        skipNL();
+      } else if (check('IDENT') && peek().raw === 'source') {
+        eatIdent();
+        eat('COLON');
+        props.set('source', parseExpr());
+        endStmt();
+      } else {
+        const t = peek();
+        const what = t.type === 'IDENT' ? `"${t.raw}"` : t.type;
+        throw new CompileError(
+          `unexpected ${what} in ${tone}; it holds > lines and an optional source:`,
+          t.line,
+          t.col
+        );
+      }
+    }
+    eat('RC');
+    skipNL();
+    return { k: 'callout', tone, title, props, text: parts.join('\n'), ln };
   }
 
   function parseGoal(ln: number): Stmt {

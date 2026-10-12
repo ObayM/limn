@@ -4,6 +4,7 @@ import { Scene } from '@/engine';
 import { exerciseVisible } from '@/engine/runtime/flow';
 import { emptyMemory, keptInitial, withMemory } from '@/engine/runtime/memory';
 import RichText, { proseClass } from './RichText';
+import Callout from './Callout';
 import GoalBanner from './GoalBanner';
 import HintLadder from './HintLadder';
 import QuizExercise from './exercises/QuizExercise';
@@ -89,28 +90,40 @@ export default function SlideView({
       }
     : undefined;
 
+  const blocks = slide.body ?? [];
+  const placed = blocks.some((b) => b.kind === 'scene');
+  const body = slide.scene && !placed ? [...blocks, { kind: 'scene' }] : blocks;
+
   return (
     <div className="flex flex-col gap-8 h-full">
-      {slide.prose && <RichText className={proseClass}>{slide.prose}</RichText>}
-
-      {slide.scene && (
-        // a diagram is left-to-right in every language: x grows rightwards and
-        // the axes are not mirrored, so the scene opts out of the page direction
-        <div dir="ltr">
-          <Scene
-            ir={slide.scene}
-            pane={slide.pane}
-            onScopeChange={onScopeChange}
-            onTap={onTap}
-            marker={marker}
-            revealed={checked && revealAnswer}
-            inputLayer={inputLayer}
-            tapLabel={t('exercise.sceneAria')}
-            command={command?.slideId === slide.id ? command : undefined}
-            onStepChange={handleStep}
-            initial={keptInitial(slide, memory)}
-          />
-        </div>
+      {body.map((block, i) =>
+        block.kind === 'prose' ? (
+          <RichText key={i} className={proseClass}>
+            {block.text}
+          </RichText>
+        ) : block.kind === 'callout' ? (
+          <Callout key={i} block={block} />
+        ) : slide.scene ? (
+          // a diagram is left-to-right in every language: x grows rightwards and
+          // the axes are not mirrored, so the scene opts out of the page direction.
+          // its key is fixed because a variant slide grows text above it once
+          // the numbers land, and an index key would remount the scene
+          <div key="scene" dir="ltr">
+            <Scene
+              ir={slide.scene}
+              pane={slide.pane}
+              onScopeChange={onScopeChange}
+              onTap={onTap}
+              marker={marker}
+              revealed={checked && revealAnswer}
+              inputLayer={inputLayer}
+              tapLabel={t('exercise.sceneAria')}
+              command={command?.slideId === slide.id ? command : undefined}
+              onStepChange={handleStep}
+              initial={keptInitial(slide, memory)}
+            />
+          </div>
+        ) : null
       )}
 
       {slide.goals && (

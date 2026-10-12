@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { compileLesson } from '@/engine/lang';
-import { lessonSchema } from '@/engine/ir/lesson';
+import { lessonSchema, slideProse } from '@/engine/ir/lesson';
 import {
   emptyMemory,
   fillMemory,
@@ -55,13 +55,13 @@ describe('lesson memory', () => {
     let m = remember(emptyMemory(), hook, 1);
     m = remember(m, shrink, ' 2 ');
     m = keepFromScope(m, shrink, { h: 0.004 });
-    expect(withMemory(reveal, m).prose).toBe(
+    expect(slideProse(withMemory(reveal, m))).toBe(
       "You guessed it's rounding. You found 2 with a gap of 0.004."
     );
   });
 
   it('uses the fallback, or ?, for anything not answered yet', () => {
-    expect(fillMemory(reveal.prose!, emptyMemory())).toBe(
+    expect(fillMemory(slideProse(reveal), emptyMemory())).toBe(
       'You guessed ?. You found a number with a gap of ?.'
     );
   });

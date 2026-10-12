@@ -5,7 +5,7 @@ export const lessonSection: DocSection = {
   id: 'lesson',
   title: 'Lessons & Slides',
   description:
-    'A Prism file is either a bare `scene { ... }` (one visualization) or a `lesson { ... }` (a full multi-slide lesson). A slide is a *composition*: any prose, a scene (or two, as linked views), at most one exercise, and any number of goals — in any order. There is no "text slide" vs "quiz slide"; you just include the parts you need.',
+    'A Prism file is either a bare `scene { ... }` (one visualization) or a `lesson { ... }` (a full multi-slide lesson). A slide is a *composition*: any prose, any callouts, a scene (or two, as linked views), at most one exercise, and any number of goals. Prose, callouts and the scene show up in the order you write them, then the goals, then the exercise. There is no "text slide" vs "quiz slide"; you just include the parts you need.',
   entries: [
     {
       keyword: 'lesson',
@@ -46,9 +46,9 @@ export const lessonSection: DocSection = {
     {
       keyword: 'slide',
       syntax:
-        'slide "Title" {\n  [beat: explore]\n  [cat: "..."]\n  [skill: "..."]\n  > prose...\n  scene ... { ... }\n  <exercise>\n  goal "..." { ... }\n}',
+        'slide "Title" {\n  [beat: explore]\n  [cat: "..."]\n  [skill: "..."]\n  > prose...\n  definition|trap|tip|note|more ["..."] { ... }\n  scene ... { ... }\n  <exercise>\n  goal "..." { ... }\n}',
       description:
-        'One screen of a lesson. Compose it from prose, an optional scene, an optional exercise (quiz/build), and optional goals. `cat` groups slides into sections; `skill` tags the specific skill this slide drills. `beat` says which part of the lesson standard the slide is (hook, explore, trap, name, transfer...), so `dsl verify --standard` can warn about a lesson with no trap, no transfer, or symbols named before anything was explored.',
+        'One screen of a lesson. Compose it from prose, callouts, an optional scene, an optional exercise (quiz/build), and optional goals. Prose and callouts written after the scene show below it. `cat` groups slides into sections; `skill` tags the specific skill this slide drills. `beat` says which part of the lesson standard the slide is (hook, explore, trap, name, transfer...), so `dsl verify --standard` can warn about a lesson with no trap, no transfer, or symbols named before anything was explored.',
       props: [
         { name: 'cat', type: 'string', description: 'section/category label' },
         {
@@ -82,6 +82,52 @@ export const lessonSection: DocSection = {
       description:
         'A prose line. Everything after `> ` is raw text — **markdown** (`**bold**`, `*italic*`) and `$inline$` / `$$display$$` LaTeX all work. Consecutive prose lines join into one paragraph. `[words](lesson:key)` links to another lesson, the way to point a student at a missing prerequisite.',
       example: '> The **discriminant** $D = b^2 - 4ac$ tells you how many roots exist.',
+    },
+    {
+      keyword: 'definition',
+      syntax: 'definition ["Title"] {\n  [source: "..."]\n  > text...\n}',
+      description:
+        'A boxed definition, for wording the student should be able to quote back. It is a slide item like prose, so it sits wherever you write it: above the scene, below it, or between two paragraphs. The title is optional (the box says "Definition" without one) and `source:` says where the wording comes from, like a textbook page. Inside go `>` lines, the same as prose: markdown, `$math$`, colour roles and `${answer(...)}` all work. `trap`, `tip`, `note` and `more` are the same shape with a different job.',
+      props: [
+        {
+          name: 'source',
+          type: 'string',
+          description: 'where the wording comes from, shown small under the text',
+        },
+      ],
+      example:
+        'definition "Electric current" {\n  source: "Physics textbook, p. 14"\n  > The charge that passes a point in a wire **each second**: $I = \\frac{Q}{t}$.\n}',
+    },
+    {
+      keyword: 'trap',
+      syntax: 'trap ["Title"] {\n  > text...\n}',
+      description:
+        'A warning box for the mistake most students make at this exact point. Same shape as `definition`. Put it where the wrong idea would form, not in a list at the end of the lesson.',
+      example:
+        'trap "Current is not used up" {\n  > The same current flows into a lamp and out of it. What the lamp takes is **energy**, not charge.\n}',
+    },
+    {
+      keyword: 'tip',
+      syntax: 'tip ["Title"] {\n  > text...\n}',
+      description: 'A shortcut or a way to remember something. Same shape as `definition`.',
+      example:
+        'tip {\n  > On a current-time graph, the charge that passed is the **area** under the line.\n}',
+    },
+    {
+      keyword: 'note',
+      syntax: 'note ["Title"] {\n  > text...\n}',
+      description:
+        'A quiet aside: a convention, a unit, something worth knowing that is not the main point. Same shape as `definition`.',
+      example:
+        'note {\n  > Conventional current points from $+$ to $-$, the opposite way to the electrons.\n}',
+    },
+    {
+      keyword: 'more',
+      syntax: 'more ["Title"] {\n  > text...\n}',
+      description:
+        'A folded box the student opens when the main explanation did not land. It stays closed until tapped, and without a title it asks "Didn\'t get it?". Put a second angle on the idea inside (an analogy, a smaller case), not the same words again. Same shape as `definition`.',
+      example:
+        '> Current is how much charge passes a point each second.\nmore "Picture it as water" {\n  > A wire is a pipe and charge is the water. Current is how many litres pass a point each second, not how fast one drop moves.\n}',
     },
     {
       keyword: 'goal',

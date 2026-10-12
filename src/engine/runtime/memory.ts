@@ -1,4 +1,4 @@
-import type { SlideIR } from '@/engine/ir/lesson';
+import { mapBodyText, slideProse, type SlideIR } from '@/engine/ir/lesson';
 import { parseNumber } from '@/engine/checks/number';
 import { shortNum } from '@/engine/format';
 
@@ -77,7 +77,7 @@ export function memoryFromHistory(
 export function withMemory(slide: SlideIR, memory: LessonMemory): SlideIR {
   const ex = slide.exercise;
   const texts = [
-    slide.prose,
+    slideProse(slide),
     ex?.prompt,
     ex?.explanation,
     ...(slide.goals ?? []).map((g) => g.prompt),
@@ -86,7 +86,7 @@ export function withMemory(slide: SlideIR, memory: LessonMemory): SlideIR {
   const fill = (t: string | undefined) => (t === undefined ? t : fillMemory(t, memory));
   return {
     ...slide,
-    ...(slide.prose !== undefined && { prose: fill(slide.prose) }),
+    ...(slide.body && { body: mapBodyText(slide.body, (t) => fillMemory(t, memory)) }),
     ...(slide.goals && { goals: slide.goals.map((g) => ({ ...g, prompt: fill(g.prompt)! })) }),
     ...(ex && {
       exercise: { ...ex, prompt: fill(ex.prompt)!, explanation: fill(ex.explanation) },

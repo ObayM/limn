@@ -1,4 +1,4 @@
-import type { SlideIR } from '@/engine/ir/lesson';
+import { mapBodyText, type SlideIR } from '@/engine/ir/lesson';
 import type { ExprIR } from '@/engine/expr';
 import { evalExpr } from '@/engine/expr';
 
@@ -35,7 +35,7 @@ export function instantiate(slide: SlideIR, seed: number): SlideIR {
   const { vary: _vary, answerExprs, ...rest } = ex;
   return {
     ...slide,
-    ...(slide.prose !== undefined && { prose: fillText(slide.prose, scope) }),
+    ...(slide.body && { body: mapBodyText(slide.body, (t) => fillText(t, scope)!) }),
     exercise: {
       ...rest,
       prompt: fillText(ex.prompt, scope)!,

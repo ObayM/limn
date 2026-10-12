@@ -7,6 +7,11 @@ import type { LessonIR } from '@/engine/ir/lesson';
 // source, so one compiler entry point (compileLesson) and one renderer
 // (MiniPlayer) cover every doc example.
 const SLIDE_ITEM_KEYWORDS = new Set([
+  'definition',
+  'trap',
+  'tip',
+  'note',
+  'more',
   'goal',
   'quiz',
   'numeric',

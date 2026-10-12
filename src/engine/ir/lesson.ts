@@ -6,7 +6,7 @@ import { LESSON_DIFFICULTIES, LESSON_ICONS, LESSON_KINDS, SLIDE_BEATS } from '@/
 
 // the stored IR is a cache of the compiled source, never the record. anything
 // older than this gets recompiled on read rather than migrated. see issue #7.
-export const LESSON_IR_VERSION = 2;
+export const LESSON_IR_VERSION = 3;
 
 export function irNeedsRecompile(ir: unknown): boolean {
   if (!ir || typeof ir !== 'object') return false;
@@ -173,6 +173,20 @@ export const goal = z.object({
     .optional(),
 });
 
+export const CALLOUT_TONES = ['definition', 'trap', 'tip', 'note', 'more'] as const;
+
+export const block = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('prose'), text: z.string() }),
+  z.object({
+    kind: z.literal('callout'),
+    tone: z.enum(CALLOUT_TONES),
+    title: z.string().optional(),
+    source: z.string().optional(),
+    text: z.string(),
+  }),
+  z.object({ kind: z.literal('scene') }),
+]);
+
 const slide = z.object({
   id: z.string(),
   title: z.string().optional(),
@@ -181,7 +195,7 @@ const slide = z.object({
   skill: z.string().optional(),
   hidden: z.boolean().optional(),
   then: z.string().optional(),
-  prose: z.string().optional(),
+  body: z.array(block).optional(),
   scene: sceneSchema.optional(),
   pane: paneSchema.optional(),
   exercise: exercise.optional(),
@@ -211,4 +225,27 @@ export function slideScenes(slide: Pick<SlideIR, 'scene' | 'pane'> | null | unde
   if (!slide?.scene) return [];
   if (!slide.pane) return [slide.scene];
   return [slide.scene, { ...slide.pane, state: slide.scene.state }];
+}
+
+export type BlockIR = z.infer<typeof block>;
+
+export function slideProse(slide: Pick<SlideIR, 'body'> | null | undefined): string {
+  return (slide?.body ?? [])
+    .flatMap((b) =>
+      b.kind === 'scene' ? [] : b.kind === 'prose' ? [b.text] : [b.title ?? '', b.text]
+    )
+    .filter(Boolean)
+    .join('\n\n');
+}
+
+export function mapBodyText(
+  body: BlockIR[] | undefined,
+  fn: (text: string) => string
+): BlockIR[] | undefined {
+  return body?.map((b) => {
+    if (b.kind === 'prose') return { ...b, text: fn(b.text) };
+    if (b.kind === 'callout')
+      return { ...b, text: fn(b.text), ...(b.title !== undefined && { title: fn(b.title) }) };
+    return b;
+  });
 }
