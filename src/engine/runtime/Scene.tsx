@@ -89,29 +89,31 @@ export function SceneView({
     />
   );
   return (
-    <div className="flex flex-col gap-4">
-      {second ? (
-        <div className="@container">
-          <div className="grid grid-cols-1 items-start gap-4 @xl:grid-cols-2">
-            <div className="min-w-0">{main}</div>
-            <div className="min-w-0">
-              <Diagram ir={second} revealed={revealed} />
+    <figure className="overflow-hidden rounded-xl border border-neutral-200 bg-paper">
+      <div className="[--color-card:var(--color-paper)]">
+        {second ? (
+          <div className="@container">
+            <div className="grid grid-cols-1 items-start gap-4 @xl:grid-cols-2">
+              <div className="min-w-0">{main}</div>
+              <div className="min-w-0">
+                <Diagram ir={second} revealed={revealed} />
+              </div>
             </div>
           </div>
-        </div>
-      ) : (
-        main
-      )}
+        ) : (
+          main
+        )}
+      </div>
       {ir.timeline && ir.timeline.length > 0 && <Timeline ir={ir} onStepChange={onStepChange} />}
       {ir.controls && ir.controls.length > 0 && (
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap gap-2 border-t border-neutral-200 p-2.5">
           {ir.controls.map((control, i) => {
             const Control = controlRegistry[control.as];
             return Control ? <Control key={i} control={control} /> : null;
           })}
         </div>
       )}
-    </div>
+    </figure>
   );
 }
 

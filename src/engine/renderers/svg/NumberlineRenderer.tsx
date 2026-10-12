@@ -115,10 +115,7 @@ export default function NumberlineRenderer({
   const keys = objectKeys(objects);
 
   return (
-    <div
-      ref={wrapRef}
-      className="w-full bg-card rounded-xl border border-neutral-100 overflow-hidden"
-    >
+    <div ref={wrapRef} className="w-full">
       <svg
         ref={svgRef}
         viewBox={`0 0 ${W} ${H}`}

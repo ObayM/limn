@@ -1,6 +1,7 @@
 'use client';
 import { useScene } from '@/engine/runtime/SceneProvider';
 import { useSceneText } from '@/engine/artex/context';
+import { CTL, CTL_FOCUS, CTL_NAME } from './styles';
 
 type PickerControl = { as: 'picker'; bind: string; label?: string; labels?: string[] };
 
@@ -13,9 +14,13 @@ export default function Picker({ control }: { control: PickerControl }) {
   const name = control.label || control.bind;
 
   return (
-    <div className="w-full rounded-xl bg-neutral-100 p-4">
-      <span className="text-xs font-bold tracking-wider text-neutral-500">{sceneText(name)}</span>
-      <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label={name}>
+    <div className={CTL}>
+      <span className={CTL_NAME}>{sceneText(name)}</span>
+      <div
+        className="ms-auto flex flex-wrap gap-0.5 rounded-[10px] bg-neutral-100 p-[3px]"
+        role="radiogroup"
+        aria-label={name}
+      >
         {options.map((opt, i) => (
           <button
             key={opt}
@@ -23,10 +28,10 @@ export default function Picker({ control }: { control: PickerControl }) {
             role="radio"
             aria-checked={opt === current}
             onClick={() => set(control.bind, opt)}
-            className={`tap-target-h px-4 py-2 rounded-xl text-sm font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-300 ${
+            className={`min-h-[34px] rounded-lg px-4 font-serif text-[1.1875rem] transition-colors ${CTL_FOCUS} ${
               opt === current
                 ? 'bg-primary-500 text-white'
-                : 'bg-card text-neutral-600 border border-neutral-200 hover:border-primary-400'
+                : 'text-neutral-500 hover:text-neutral-900'
             }`}
           >
             {sceneText(control.labels?.[i] ?? opt)}

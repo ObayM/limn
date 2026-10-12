@@ -1,6 +1,7 @@
 'use client';
 import { useScene } from '@/engine/runtime/SceneProvider';
 import { useSceneText } from '@/engine/artex/context';
+import { CTL_FOCUS } from './styles';
 
 type ButtonControl = {
   as: 'button';
@@ -34,7 +35,7 @@ export default function Button({ control }: { control: ButtonControl }) {
     <button
       type="button"
       onClick={onClick}
-      className="bg-primary-500 hover:bg-primary-600 text-white font-bold text-sm px-5 py-3 rounded-xl border-b-4 border-primary-700 active:border-b-0 active:translate-y-1 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-300"
+      className={`min-h-[52px] flex-auto rounded-xl bg-primary-50 px-5 font-medium text-primary-600 transition-colors hover:bg-primary-100 ${CTL_FOCUS}`}
     >
       {sceneText(control.label)}
     </button>

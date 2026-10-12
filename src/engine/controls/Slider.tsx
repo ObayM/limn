@@ -3,6 +3,7 @@ import { useScene } from '@/engine/runtime/SceneProvider';
 import { shortNum } from '@/engine/format';
 import { useSceneText } from '@/engine/artex/context';
 import { useT } from '@/components/i18n/LocaleProvider';
+import { CTL, CTL_NAME, READOUT } from './styles';
 
 type SliderControl = {
   as: 'slider';
@@ -12,6 +13,8 @@ type SliderControl = {
   max?: number;
   step?: number;
 };
+
+const TRACK = 'absolute left-0 top-1/2 -mt-[3px] h-1.5 rounded-full';
 
 export default function Slider({ control }: { control: SliderControl }) {
   const { scope, set, ir } = useScene();
@@ -30,14 +33,9 @@ export default function Slider({ control }: { control: SliderControl }) {
   const shown = shortNum(val);
 
   return (
-    <div className="w-full bg-neutral-100 rounded-xl px-4 py-3">
-      <div className="mb-2 flex items-baseline justify-between gap-3">
-        <span className="text-xs font-bold tracking-wider text-neutral-500">{sceneText(name)}</span>
-        <span className="font-mono text-lg font-bold tabular-nums leading-none text-primary-600">
-          {sceneText(shown)}
-        </span>
-      </div>
-      <div className="group relative h-6">
+    <label className={CTL}>
+      <span className={CTL_NAME}>{sceneText(name)}</span>
+      <span className="relative h-8 min-w-20 flex-1">
         <input
           type="range"
           min={min}
@@ -49,20 +47,14 @@ export default function Slider({ control }: { control: SliderControl }) {
           onChange={(e) => set(control.bind, Number(e.target.value))}
           className="peer absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0"
         />
-        <div className="absolute top-1/2 -translate-y-1/2 w-full h-2 bg-neutral-200 rounded-full" />
-        <div
-          className="absolute top-1/2 -translate-y-1/2 h-2 bg-primary-500 rounded-full"
-          style={{ width: `${pct}%` }}
-        />
-        <div
-          className="pointer-events-none absolute top-1/2 -ml-3 h-6 w-6 -translate-y-1/2 rounded-full border-[3px] border-primary-500 bg-white transition-transform group-hover:scale-110 peer-active:scale-125 peer-focus-visible:ring-2 peer-focus-visible:ring-primary-300"
+        <span className={`${TRACK} w-full bg-neutral-200`} />
+        <span className={`${TRACK} bg-primary-500`} style={{ width: `${pct}%` }} />
+        <span
+          className="pointer-events-none absolute top-1/2 -ml-[11px] -mt-[11px] h-[22px] w-[22px] rounded-full border-2 border-primary-500 bg-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary-500"
           style={{ left: `${pct}%` }}
         />
-      </div>
-      <div className="mt-1.5 flex justify-between font-mono text-[11px] tabular-nums text-neutral-400">
-        <span>{sceneText(shortNum(min))}</span>
-        <span>{sceneText(shortNum(max))}</span>
-      </div>
-    </div>
+      </span>
+      <output className={READOUT}>{sceneText(shown)}</output>
+    </label>
   );
 }

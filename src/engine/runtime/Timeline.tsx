@@ -102,20 +102,15 @@ export default function Timeline({
     setAttention({ indicate: at?.indicate, focus: at?.focus, surround: at?.surround });
   };
 
-  const released = Boolean(holding) && !waiting && idx < steps.length - 1;
-
   if (!steps.length) return null;
 
   const atLast = idx >= steps.length - 1;
   const current = steps[idx];
 
   return (
-    <div className="bg-neutral-100 rounded-xl p-4 flex flex-col gap-3">
+    <div className="flex flex-col gap-3 border-t border-neutral-200 p-4">
       {current?.narrate && (
-        <RichText
-          key={idx}
-          className="block animate-fade-in-up text-neutral-600 text-sm font-medium leading-relaxed"
-        >
+        <RichText key={idx} className="read-md block animate-fade-in-up text-neutral-800">
           {current.narrate}
         </RichText>
       )}
@@ -127,7 +122,7 @@ export default function Timeline({
           type="button"
           onClick={() => goto(idx - 1)}
           disabled={idx === 0}
-          className="tap-target p-2 rounded-xl text-neutral-500 hover:bg-neutral-200 disabled:opacity-30 disabled:hover:bg-transparent transition-colors"
+          className="tap-target rounded-xl p-2 text-neutral-500 transition-colors hover:text-neutral-900 disabled:opacity-30 disabled:hover:text-neutral-500"
           title={t('scene.prevStep')}
           aria-label={t('scene.prevStep')}
         >
@@ -138,7 +133,7 @@ export default function Timeline({
           type="button"
           onClick={() => goto(atLast ? 0 : idx + 1)}
           disabled={waiting}
-          className={`flex items-center gap-2 bg-primary-500 hover:bg-primary-600 text-white font-bold text-sm px-5 py-2.5 rounded-xl transition-colors active:scale-95 disabled:opacity-40 disabled:hover:bg-primary-500 disabled:active:scale-100 ${released ? 'animate-pop-in' : ''}`}
+          className="flex min-h-11 items-center gap-2 rounded-xl bg-primary-500 px-5 text-sm font-medium text-white transition-colors hover:bg-primary-600 disabled:bg-neutral-100 disabled:text-neutral-400"
         >
           {atLast ? <RotateCcw className="w-4 h-4" /> : <Play className="w-4 h-4 fill-current" />}
           {atLast ? t('scene.replay') : t('scene.play')}

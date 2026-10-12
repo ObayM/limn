@@ -103,10 +103,7 @@ export default function Space3Renderer({ ir, revealed }: { ir: SceneIR; revealed
     .sort((a, b) => a.d - b.d || a.i - b.i);
 
   return (
-    <div
-      ref={wrapRef}
-      className="w-full bg-card rounded-xl border border-neutral-100 overflow-hidden"
-    >
+    <div ref={wrapRef} className="w-full">
       <svg
         viewBox={`0 0 ${W} ${H}`}
         role="img"
