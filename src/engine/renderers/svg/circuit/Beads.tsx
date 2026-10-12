@@ -29,6 +29,8 @@ export default function Beads({
   offset,
   gap = BEAD_GAP,
   hidden = false,
+  electrons = false,
+  shift = 0,
 }: {
   from: V2;
   to: V2;
@@ -37,21 +39,23 @@ export default function Beads({
   offset: number;
   gap?: number;
   hidden?: boolean;
+  electrons?: boolean;
+  shift?: number;
 }) {
   const group = useRef<SVGGElement>(null);
   const speed = useRef(0);
   const phase = useRef(0);
-  const [x1, y1] = from;
-  const [x2, y2] = to;
-  const length = Math.hypot(x2 - x1, y2 - y1);
-  const ux = (x2 - x1) / length;
-  const uy = (y2 - y1) / length;
+  const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
+  const ux = (to[0] - from[0]) / length;
+  const uy = (to[1] - from[1]) / length;
+  const x1 = from[0] - uy * shift;
+  const y1 = from[1] + ux * shift;
   const count = Math.ceil(length / gap) + 1;
 
   useEffect(() => {
     const v = Number.isFinite(current) ? (TOP_SPEED * current) / iref : 0;
-    speed.current = Math.max(-MAX_SPEED, Math.min(MAX_SPEED, v));
-  }, [current, iref]);
+    speed.current = Math.max(-MAX_SPEED, Math.min(MAX_SPEED, electrons ? -v : v));
+  }, [current, iref, electrons]);
 
   useEffect(() => {
     const el = group.current;
@@ -81,7 +85,12 @@ export default function Beads({
 
   const xs = slots(0, offset, length, gap);
   return (
-    <g ref={group} pointerEvents="none" visibility={hidden ? 'hidden' : undefined} data-beads="">
+    <g
+      ref={group}
+      pointerEvents="none"
+      visibility={hidden ? 'hidden' : undefined}
+      data-beads={electrons ? 'electrons' : ''}
+    >
       {Array.from({ length: count }, (_, i) => {
         const x = xs[i];
         return (
@@ -90,7 +99,7 @@ export default function Beads({
             cx={x === undefined ? x1 : x1 + ux * x}
             cy={x === undefined ? y1 : y1 + uy * x}
             r={x === undefined ? 0 : BEAD_R}
-            fill="var(--color-neutral-800)"
+            fill={electrons ? 'var(--scene-charge)' : 'var(--color-neutral-800)'}
             stroke="var(--color-card)"
             strokeWidth={1}
           />

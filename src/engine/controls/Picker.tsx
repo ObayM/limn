@@ -2,7 +2,7 @@
 import { useScene } from '@/engine/runtime/SceneProvider';
 import { useSceneText } from '@/engine/artex/context';
 
-type PickerControl = { as: 'picker'; bind: string; label?: string };
+type PickerControl = { as: 'picker'; bind: string; label?: string; labels?: string[] };
 
 export default function Picker({ control }: { control: PickerControl }) {
   const sceneText = useSceneText();
@@ -16,7 +16,7 @@ export default function Picker({ control }: { control: PickerControl }) {
     <div className="w-full rounded-2xl bg-neutral-100 p-4">
       <span className="text-xs font-bold tracking-wider text-neutral-500">{sceneText(name)}</span>
       <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label={name}>
-        {options.map((opt) => (
+        {options.map((opt, i) => (
           <button
             key={opt}
             type="button"
@@ -29,7 +29,7 @@ export default function Picker({ control }: { control: PickerControl }) {
                 : 'bg-card text-neutral-600 border border-neutral-200 hover:border-primary-400'
             }`}
           >
-            {sceneText(opt)}
+            {sceneText(control.labels?.[i] ?? opt)}
           </button>
         ))}
       </div>

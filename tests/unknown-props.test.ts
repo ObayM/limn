@@ -37,6 +37,20 @@ describe('a property the statement does not read', () => {
   });
 });
 
+describe('labels on a picker', () => {
+  it.each([
+    ['too few', 'picker mode { labels: ["frequency"] }'],
+    ['too many', 'picker mode { labels: ["a", "b", "c"] }'],
+    ['a blank one', 'picker mode { labels: ["frequency", " "] }'],
+    ['something that is not a string', 'picker mode { labels: [1, 2] }'],
+    ['a single string', 'picker mode { labels: "frequency" }'],
+  ])('refuses %s', (_name, line) => {
+    expect(() => compile(scene(`  ${line}`))).toThrow(
+      /labels: needs one string for each of the 2 options of "mode", in order/
+    );
+  });
+});
+
 describe('every property these statements do read', () => {
   it('still compiles and lands in the ir', () => {
     const ir = compile(
@@ -45,7 +59,7 @@ describe('every property these statements do read', () => {
           '  slider a { label: "speed", min: 0, max: 4, step: 2 }',
           '  toggle on { label: "show" }',
           '  stepper a { label: "count", step: 1 }',
-          '  picker mode { label: "mode" }',
+          '  picker mode { label: "mode", labels: ["frequency", "speed"] }',
           '  button "go" { set: { a: 0 }, animate: { a: 5 }, dur: 400, ease: linear }',
           '  button "flip" { toggle: on }',
           '  button "bump" { step: { a: 1 } }',
@@ -69,6 +83,7 @@ describe('every property these statements do read', () => {
       'button',
     ]);
     expect(controls[0]).toMatchObject({ label: 'speed', min: 0, max: 4, step: 2 });
+    expect(controls[3]).toMatchObject({ labels: ['frequency', 'speed'] });
     expect(controls[4]).toMatchObject({ set: { a: 0 }, animate: { a: 5 }, duration: 400 });
     expect(timeline).toHaveLength(2);
     expect(timeline[0]).toMatchObject({ hint: 'look', indicate: ['p'] });

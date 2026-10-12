@@ -27,6 +27,10 @@ const enumVar = z.object({
 });
 const stateVar = z.discriminatedUnion('type', [numberVar, booleanVar, enumVar]);
 
+// which way the beads in a circuit travel, and so what they stand for
+export const CARRIERS = ['conventional', 'electrons', 'both'] as const;
+export type Carriers = (typeof CARRIERS)[number];
+
 // space = the coord system the scene lives in
 // yDomain is required for everything except numberline (which is 1D)
 const space = z
@@ -43,6 +47,7 @@ const space = z
     axes: z.boolean().optional(),
     aspect: z.literal('equal').optional(),
     probe: z.boolean().optional(),
+    carriers: z.union([z.enum(CARRIERS), z.object({ bind: z.string() })]).optional(),
     alt: z.string().optional(),
   })
   .refine((s) => s.type === 'numberline' || s.yDomain !== undefined, {
@@ -302,6 +307,7 @@ const partObj = z.object({
   closed: expr.optional(),
   bind: z.string().optional(),
   full: z.number().optional(),
+  signs: z.boolean().optional(),
   label: liveText.optional(),
   ...objBase,
 });
@@ -352,6 +358,7 @@ const pickerControl = z.object({
   as: z.literal('picker'),
   bind: z.string(),
   label: z.string().optional(),
+  labels: z.array(z.string()).optional(),
 });
 // a button fires one or more actions on click
 const buttonControl = z.object({

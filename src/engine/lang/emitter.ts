@@ -2,7 +2,7 @@ import type { Expr, PropMap, Stmt, SlideStmt, Branch } from './ast';
 import type { SceneIR, PaneIR, SceneObject } from '@/engine/ir/types';
 import type { LessonIR, BlockIR } from '@/engine/ir/lesson';
 import type { ExprIR, NumExpr, UnOp, BinOp, Value } from '@/engine/expr';
-import { sceneSchema, MAX_CURVE_STEPS } from '@/engine/ir/schema';
+import { sceneSchema, MAX_CURVE_STEPS, CARRIERS } from '@/engine/ir/schema';
 import { lessonSchema, slideProse, LESSON_IR_VERSION } from '@/engine/ir/lesson';
 import { evalExpr, ExprError, BUILTINS, BUILTIN_NAMES, CONSTS } from '@/engine/expr';
 import { lex } from './lexer';
@@ -632,10 +632,14 @@ export function emit(
       return v;
     };
     const extra: any = {};
+    const signs = s.props.get('signs');
+    if (signs !== undefined && s.kind !== 'battery')
+      throw new CompileError('signs: only a battery has + and - terminals to mark', s.ln);
     if (s.kind === 'battery') {
       extra.emf = need('emf');
       const rin = propLowerR(s.props, 'rin', cScope, s.ln);
       if (rin != null) extra.rin = rin;
+      if (signs === true || (signs !== undefined && cBool(signs, cScope, s.ln))) extra.signs = true;
     }
     if (s.kind === 'resistor' || s.kind === 'lamp' || s.kind === 'rheostat')
       extra.ohm = need('ohm');
@@ -791,6 +795,14 @@ export function emit(
         if (probeV !== undefined && !circuit)
           throw new CompileError('probe: only means something in a scene circuit', s.ln);
         const probe = probeV === true || (probeV !== undefined && cBool(probeV, cScope, s.ln));
+        const carriersV = s.props.get('carriers');
+        if (carriersV !== undefined && !circuit)
+          throw new CompileError('carriers: only means something in a scene circuit', s.ln);
+        if (carriersV !== undefined && (carriersV === true || carriersV.k !== 'id'))
+          throw new CompileError(
+            `carriers: is ${CARRIERS.join(', ')}, or the name of a choice between them`,
+            s.ln
+          );
         if (circuit) {
           for (const key of ['grid', 'axes', 'aspect'])
             if (s.props.has(key))
@@ -856,6 +868,26 @@ export function emit(
           ir.space.alt = altV.v;
         }
         run(s.children, cScope);
+        if (carriersV) {
+          const name = carriersV.name;
+          const fixed = CARRIERS.find((c) => c === name);
+          const bound = ir.state[name];
+          if (fixed) ir.space.carriers = fixed;
+          else if (bound?.type !== 'enum')
+            throw new CompileError(
+              `carriers: "${name}" is not ${CARRIERS.join(', ')} or a choice declared here${suggest(name, CARRIERS)}`,
+              s.ln
+            );
+          else {
+            const odd = bound.options.find((o: string) => !CARRIERS.some((c) => c === o));
+            if (odd !== undefined)
+              throw new CompileError(
+                `carriers: choice "${name}" offers "${odd}", but carriers are only ${CARRIERS.join(', ')}`,
+                s.ln
+              );
+            ir.space.carriers = { bind: name };
+          }
+        }
         const viewOf = (list: Extract<Expr, { k: 'list' }>, axis: string) => {
           if (list.items.length !== 2) throw new CompileError(`${axis}: needs [min, max]`, s.ln);
           const view = list.items.map((e) => asIR(lowerR(e, cScope, s.ln))) as [ExprIR, ExprIR];
@@ -1381,14 +1413,28 @@ export function emit(
       }
 
       case 'picker': {
-        onlyProps(s.props, ['label'], 'picker', s.ln);
+        onlyProps(s.props, ['label', 'labels'], 'picker', s.ln);
         const bind = bindTo(s.bind, 'picker', s.ln);
-        if (ir.state[bind].type !== 'enum') {
+        const choice = ir.state[bind];
+        if (choice.type !== 'enum') {
           throw new CompileError(`picker binds "${bind}" but it isn't a choice state`, s.ln);
         }
         const ctrl: any = { as: 'picker', bind };
         const label = propStr(s.props, 'label', cScope);
         if (label) ctrl.label = label;
+        const labels = s.props.get('labels');
+        if (labels !== undefined) {
+          const texts =
+            labels !== true && labels.k === 'list'
+              ? labels.items.map((e) => (e.k === 'str' && e.v.trim() ? e.v : null))
+              : [];
+          if (texts.length !== choice.options.length || texts.includes(null))
+            throw new CompileError(
+              `labels: needs one string for each of the ${choice.options.length} options of "${bind}", in order`,
+              s.ln
+            );
+          ctrl.labels = texts;
+        }
         ir.controls.push(ctrl);
         break;
       }

@@ -6,6 +6,8 @@ import { isClosed, partPower } from '@/engine/circuit/scene';
 import { isAutoId, isPart, nodeKey, type PartIR } from '@/engine/circuit/parts';
 import { LABEL_HALO } from '@/engine/colors';
 import type { PrimProps } from '@/engine/renderers/svg/types';
+import type { SceneIR } from '@/engine/ir/types';
+import { CARRIERS, type Carriers } from '@/engine/ir/schema';
 import Beads, { evenGap } from '@/engine/renderers/svg/circuit/Beads';
 import { useT } from '@/components/i18n/LocaleProvider';
 
@@ -22,6 +24,17 @@ function potentialColor(v: number | undefined, circuit: CircuitView): string {
   if (v === undefined || !Number.isFinite(v) || circuit.short) return DEAD;
   const t = Math.round(Math.max(0, Math.min(1, v / circuit.vmax)) * 100);
   return `color-mix(in oklch, var(--scene-danger) ${t}%, var(--scene-primary))`;
+}
+
+// with both streams on, the conventional beads run along the outside of the
+// loop and the electrons along the inside, so neither row hides the other
+const BOTH_SHIFT = 4;
+
+function carriersOf(carriers: SceneIR['space']['carriers'], scope: PrimProps['scope']): Carriers {
+  if (!carriers) return 'conventional';
+  if (typeof carriers === 'string') return carriers;
+  const picked = scope[carriers.bind];
+  return CARRIERS.find((c) => c === picked) ?? 'conventional';
 }
 
 const reading = (x: number) => (Number.isFinite(x) ? x.toFixed(Math.abs(x) >= 10 ? 1 : 2) : '?');
@@ -123,8 +136,11 @@ export default function Part({ obj, scope, cx }: PrimProps) {
   ];
   const link = circuit.chain[part.id];
   const scale = Math.abs(cx.toX(1) - cx.toX(0));
-  const beads = (hidden = false) => (
+  const carriers = carriersOf(ir.space.carriers, scope);
+  const side0 = -u[1] * n[0] + u[0] * n[1] > 0 ? 1 : -1;
+  const stream = (electrons: boolean, hidden: boolean) => (
     <Beads
+      key={electrons ? 'e' : 'i'}
       from={p1}
       to={p2}
       current={circuit.I[part.id] ?? 0}
@@ -132,8 +148,14 @@ export default function Part({ obj, scope, cx }: PrimProps) {
       offset={(link?.sense ?? 1) * (link?.at ?? 0) * scale}
       gap={evenGap(link?.loop === undefined ? undefined : link.loop * scale)}
       hidden={hidden}
+      electrons={electrons}
+      shift={carriers === 'both' ? side0 * (electrons ? -BOTH_SHIFT : BOTH_SHIFT) : 0}
     />
   );
+  const beads = (hidden = false) => [
+    carriers !== 'electrons' && stream(false, hidden),
+    carriers !== 'conventional' && stream(true, hidden),
+  ];
 
   const others = ir.objects
     .filter((o): o is PartIR => isPart(o) && o !== obj && o.kind !== 'node')
@@ -290,6 +312,29 @@ export default function Part({ obj, scope, cx }: PrimProps) {
           stroke={INK}
           strokeWidth={5}
         />
+        {part.signs &&
+          (
+            [
+              ['+', add(add(plus, u, 11), n, -12)],
+              ['−', add(add(minus, u, -11), n, -12)],
+            ] as [string, V2][]
+          ).map(([sign, at]) => (
+            <text
+              key={sign}
+              x={at[0]}
+              y={at[1]}
+              textAnchor="middle"
+              dominantBaseline="central"
+              fontSize={17}
+              fontWeight={700}
+              fill={INK}
+              stroke={LABEL_HALO}
+              strokeWidth={3}
+              paintOrder="stroke"
+            >
+              {sign}
+            </text>
+          ))}
         {dots}
         {label && side(24, label)}
       </g>

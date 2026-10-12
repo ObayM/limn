@@ -24,17 +24,33 @@ export const circuitSection: DocSection = {
         'The space is drawn to scale with no axes or grid, so `x:` and `y:` just frame the drawing; leave a unit of room around the parts for labels. A `scene plane` beside it on the same slide can read its readings, which is how a circuit drives a live graph. Put the circuit first. Add `probe` and the student can tap any two points to read the voltage between them, signed, red lead first.',
       props: [
         { name: 'probe', type: 'flag', description: 'a two-point voltmeter the student taps' },
+        {
+          name: 'carriers',
+          type: 'conventional | electrons | both, or a choice',
+          description: 'what the beads stand for, see `carriers`',
+        },
       ],
       example: loop('resistor R1 = (8, 4) -> (8, 0) { ohm: 4, label: "4 Ω" }', '  probe\n'),
+    },
+    {
+      keyword: 'carriers',
+      syntax: 'carriers: conventional | electrons | both | <choice>',
+      description:
+        'Beads show the conventional current by default: out of the + terminal, round the circuit, and back through the battery from - to +. `carriers: electrons` draws the electrons instead, in the charge colour, drifting the opposite way everywhere, inside the battery too. `both` draws the two streams side by side so the student sees they are one flow described two ways. Give it the name of a `choice` whose options are those words and a `picker` flips the view live. Readings do not change: `I_R` is the same current either way.',
+      example: loop(
+        'resistor R = (8, 4) -> (8, 0) { ohm: 4 }',
+        '  carriers: view\n  choice view = "conventional" { options: ["conventional", "electrons", "both"] }\n  picker view { label: "show", labels: ["current", "electrons", "both"] }\n'
+      ),
     },
     {
       keyword: 'battery',
       syntax: 'battery <id> = (x1, y1) -> (x2, y2) { emf: <expr>, [rin: <expr>] }',
       description:
-        'The arrow points at the + terminal, the long plate. `rin:` is the internal resistance; without it the battery is ideal, and a wire straight across it is a short.',
+        'The arrow points at the + terminal, the long plate. `rin:` is the internal resistance; without it the battery is ideal, and a wire straight across it is a short. `signs` writes + and - beside the plates, for a student who has not learned which plate is which. A battery cannot be flipped by a negative `emf:`; draw two batteries the two ways round and pick one with `show:`.',
       props: [
         { name: 'emf', type: 'expr', description: 'volts', required: true },
         { name: 'rin', type: 'expr', description: 'internal resistance in ohms' },
+        { name: 'signs', type: 'flag', description: 'mark the terminals + and -' },
         { name: 'label', type: 'string', description: 'text beside it, `${}` interpolates' },
       ],
       example: loop('resistor R = (8, 4) -> (8, 0) { ohm: 4 }'),

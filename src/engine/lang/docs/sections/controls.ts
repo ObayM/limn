@@ -29,8 +29,9 @@ export const controlsSection: DocSection = {
     },
     {
       keyword: 'picker',
-      syntax: 'picker <bind> { [label: "text"] }',
-      description: 'A row of pill buttons bound to a `choice` state variable, one per option.',
+      syntax: 'picker <bind> { [label: "text"], [labels: ["...", "..."]] }',
+      description:
+        'A row of pill buttons bound to a `choice` state variable, one per option. The buttons show the option values; `labels:` gives them other text, one string per option in order, for when the values are keywords the scene reads (like `carriers`) or the lesson is not in English.',
       example:
         'choice shape = "circle" { options: ["circle", "square", "triangle"] }\npicker shape { label: "pick a shape" }',
     },
