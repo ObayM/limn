@@ -137,7 +137,7 @@ export default function MatchExercise({
                 disabled={checked}
                 aria-pressed={armed === i}
                 aria-label={matched ? `paired with ${matches[i]}` : undefined}
-                className={`p-4 rounded-2xl text-start font-bold transition-all flex items-center gap-3 active:scale-95 disabled:cursor-default ${cls}`}
+                className={`p-4 rounded-xl text-start font-bold transition-all flex items-center gap-3 active:scale-95 disabled:cursor-default ${cls}`}
               >
                 <span
                   aria-hidden
@@ -172,7 +172,7 @@ export default function MatchExercise({
                 onClick={() => pickRight(text)}
                 disabled={checked}
                 aria-pressed={used}
-                className={`p-4 rounded-2xl text-start font-bold transition-all flex items-center gap-3 active:scale-95 disabled:cursor-default ${cls}`}
+                className={`p-4 rounded-xl text-start font-bold transition-all flex items-center gap-3 active:scale-95 disabled:cursor-default ${cls}`}
               >
                 <span
                   aria-hidden
@@ -187,7 +187,7 @@ export default function MatchExercise({
 
       {drag && (
         <DragGhost x={drag.x} y={drag.y}>
-          <span className="inline-flex items-center p-4 rounded-2xl border-2 border-neutral-300 bg-card font-bold text-neutral-800">
+          <span className="inline-flex items-center p-4 rounded-xl border-2 border-neutral-300 bg-card font-bold text-neutral-800">
             <RichText>{drag.id}</RichText>
           </span>
         </DragGhost>

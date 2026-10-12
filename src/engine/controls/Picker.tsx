@@ -13,7 +13,7 @@ export default function Picker({ control }: { control: PickerControl }) {
   const name = control.label || control.bind;
 
   return (
-    <div className="w-full rounded-2xl bg-neutral-100 p-4">
+    <div className="w-full rounded-xl bg-neutral-100 p-4">
       <span className="text-xs font-bold tracking-wider text-neutral-500">{sceneText(name)}</span>
       <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label={name}>
         {options.map((opt, i) => (

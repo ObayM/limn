@@ -112,7 +112,7 @@ export default function BuildExercise({
   };
 
   const renderSlotRow = () => (
-    <div className="flex flex-wrap justify-center gap-2 bg-neutral-50 border border-neutral-200 rounded-2xl p-4 min-w-[200px] max-md:min-w-0 max-md:p-3">
+    <div className="flex flex-wrap justify-center gap-2 bg-neutral-50 border border-neutral-200 rounded-xl p-4 min-w-[200px] max-md:min-w-0 max-md:p-3">
       {Array.from({ length: ex.slots }).map((_, i) => {
         const filled = placed[i] != null;
         return (

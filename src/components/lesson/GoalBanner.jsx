@@ -42,7 +42,7 @@ export default function GoalBanner({
         return (
           <div
             key={i}
-            className={`flex items-start gap-3 rounded-2xl border px-5 py-4 transition-colors ${
+            className={`flex items-start gap-3 rounded-xl border px-5 py-4 transition-colors ${
               met ? 'border-success-500 bg-success-50' : 'border-neutral-200 bg-neutral-50'
             }`}
           >

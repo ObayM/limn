@@ -38,7 +38,7 @@ export default function NumericExercise({
             onChange={(e) => onChange(e.target.value)}
             placeholder={t('exercise.yourAnswer')}
             aria-label={t('exercise.yourAnswer')}
-            className={`w-full p-4 rounded-2xl border-2 text-lg font-bold text-neutral-800 outline-none transition-all ${cls}`}
+            className={`w-full p-4 rounded-xl border-2 text-lg font-bold text-neutral-800 outline-none transition-all ${cls}`}
           />
           {ex.unit && (
             <span className="absolute end-4 top-1/2 -translate-y-1/2 text-neutral-400 font-bold pointer-events-none">

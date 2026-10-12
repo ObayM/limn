@@ -117,7 +117,7 @@ export default function NumberlineRenderer({
   return (
     <div
       ref={wrapRef}
-      className="w-full bg-card rounded-2xl border border-neutral-100 overflow-hidden"
+      className="w-full bg-card rounded-xl border border-neutral-100 overflow-hidden"
     >
       <svg
         ref={svgRef}

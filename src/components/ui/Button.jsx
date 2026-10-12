@@ -2,25 +2,25 @@ import { Loader2 } from 'lucide-react';
 import clsx from 'clsx';
 
 const base =
-  'tap-target-h group inline-flex items-center justify-center gap-2 rounded-xl font-bold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed';
+  'tap-target-h group inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 disabled:cursor-not-allowed';
 
 const sizes = {
-  sm: 'px-4 py-2 text-sm',
-  md: 'px-6 py-3 text-base',
-  lg: 'px-8 py-3.5 text-lg',
+  sm: 'min-h-9 px-4 text-sm',
+  md: 'min-h-12 px-6 text-base',
+  lg: 'min-h-13 px-7 text-base',
 };
 
-const press = 'border-b-[3px] active:border-b-0 active:translate-y-[3px]';
+const filled = 'text-white disabled:bg-neutral-100 disabled:text-neutral-400';
+const quiet = 'disabled:opacity-50';
 
 const variants = {
-  primary: `bg-primary-600 hover:bg-primary-500 text-white border-primary-800 ${press}`,
-  success: `bg-success-500 hover:bg-success-600 text-white border-success-600 ${press}`,
-  accent: `bg-accent-600 hover:bg-accent-700 text-white border-accent-800 ${press}`,
-  secondary: `bg-card hover:bg-primary-50 text-primary-700 border-primary-100 ${press}`,
-  neutral: `bg-neutral-200 hover:bg-neutral-300 text-neutral-700 border-neutral-400 ${press}`,
-  outline:
-    'bg-card hover:bg-neutral-50 text-neutral-700 border border-neutral-200 hover:border-neutral-300',
-  ghost: 'text-neutral-500 hover:bg-neutral-100 hover:text-neutral-700',
+  primary: `bg-primary-500 hover:bg-primary-600 ${filled}`,
+  success: `bg-success-500 hover:bg-success-600 ${filled}`,
+  accent: `bg-accent-600 hover:bg-accent-700 ${filled}`,
+  secondary: `bg-primary-50 text-primary-600 hover:bg-primary-100 ${quiet}`,
+  neutral: `bg-neutral-100 text-neutral-800 hover:bg-neutral-200 ${quiet}`,
+  outline: `border border-neutral-300 bg-card text-neutral-800 hover:border-primary-300 ${quiet}`,
+  ghost: `text-neutral-500 hover:text-neutral-900 ${quiet}`,
 };
 
 export default function Button({

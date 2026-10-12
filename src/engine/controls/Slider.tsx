@@ -30,7 +30,7 @@ export default function Slider({ control }: { control: SliderControl }) {
   const shown = shortNum(val);
 
   return (
-    <div className="w-full bg-neutral-100 rounded-2xl px-4 py-3">
+    <div className="w-full bg-neutral-100 rounded-xl px-4 py-3">
       <div className="mb-2 flex items-baseline justify-between gap-3">
         <span className="text-xs font-bold tracking-wider text-neutral-500">{sceneText(name)}</span>
         <span className="font-mono text-lg font-bold tabular-nums leading-none text-primary-600">

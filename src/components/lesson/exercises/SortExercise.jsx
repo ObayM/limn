@@ -105,7 +105,7 @@ export default function SortExercise({ slide, value, checked, onChange, revealAn
               key={b}
               {...targetProps(b)}
               onClick={() => put(b)}
-              className={`rounded-2xl border-2 p-3 flex flex-col gap-2 transition-all ${
+              className={`rounded-xl border-2 p-3 flex flex-col gap-2 transition-all ${
                 open
                   ? 'border-primary-400 border-dashed bg-primary-50/40'
                   : 'border-neutral-200 bg-neutral-50/60'

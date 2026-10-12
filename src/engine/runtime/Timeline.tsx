@@ -110,7 +110,7 @@ export default function Timeline({
   const current = steps[idx];
 
   return (
-    <div className="bg-neutral-100 rounded-2xl p-4 flex flex-col gap-3">
+    <div className="bg-neutral-100 rounded-xl p-4 flex flex-col gap-3">
       {current?.narrate && (
         <RichText
           key={idx}

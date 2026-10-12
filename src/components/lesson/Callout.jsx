@@ -22,7 +22,7 @@ export default function Callout({ block }) {
 
   if (block.tone === 'more') {
     return (
-      <div className={`max-w-[42rem] rounded-2xl border ${box}`}>
+      <div className={`max-w-[42rem] rounded-xl border ${box}`}>
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
@@ -49,7 +49,7 @@ export default function Callout({ block }) {
   }
 
   return (
-    <div className={`flex max-w-[42rem] items-start gap-3 rounded-2xl border px-5 py-4 ${box}`}>
+    <div className={`flex max-w-[42rem] items-start gap-3 rounded-xl border px-5 py-4 ${box}`}>
       <Icon className={`mt-1 h-5 w-5 shrink-0 ${icon}`} />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <RichText className="font-bold text-neutral-800">{title}</RichText>
