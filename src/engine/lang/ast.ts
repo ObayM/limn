@@ -162,6 +162,12 @@ export type Stmt =
       steps: { result: string; options: QuizOption[]; ln: number }[];
       common: ExerciseCommon;
       ln: number;
+    }
+  | {
+      k: 'essay';
+      model: string;
+      common: ExerciseCommon;
+      ln: number;
     };
 
 export type HotspotTarget =

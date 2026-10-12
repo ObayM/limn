@@ -148,7 +148,13 @@ const movesExercise = z.object({
   ...exerciseBase,
 });
 
-export const exercise = z.discriminatedUnion('kind', [
+export const essayExercise = z.object({
+  kind: z.literal('essay'),
+  model: z.string(),
+  ...exerciseBase,
+});
+
+const exercise = z.discriminatedUnion('kind', [
   quizExercise,
   numericExercise,
   buildExercise,
@@ -159,6 +165,7 @@ export const exercise = z.discriminatedUnion('kind', [
   sortExercise,
   tableExercise,
   movesExercise,
+  essayExercise,
 ]);
 
 export const goal = z.object({

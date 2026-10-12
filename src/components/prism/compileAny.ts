@@ -24,6 +24,7 @@ const SLIDE_ITEM_KEYWORDS = new Set([
   'sort',
   'table',
   'moves',
+  'essay',
   'scene',
 ]);
 

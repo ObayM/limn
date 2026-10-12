@@ -80,6 +80,7 @@ export function withMemory(slide: SlideIR, memory: LessonMemory): SlideIR {
     slideProse(slide),
     ex?.prompt,
     ex?.explanation,
+    ex?.kind === 'essay' ? ex.model : undefined,
     ...(slide.goals ?? []).map((g) => g.prompt),
   ];
   if (!texts.some((t) => t?.includes('${'))) return slide;
@@ -89,7 +90,12 @@ export function withMemory(slide: SlideIR, memory: LessonMemory): SlideIR {
     ...(slide.body && { body: mapBodyText(slide.body, (t) => fillMemory(t, memory)) }),
     ...(slide.goals && { goals: slide.goals.map((g) => ({ ...g, prompt: fill(g.prompt)! })) }),
     ...(ex && {
-      exercise: { ...ex, prompt: fill(ex.prompt)!, explanation: fill(ex.explanation) },
+      exercise: {
+        ...ex,
+        prompt: fill(ex.prompt)!,
+        explanation: fill(ex.explanation),
+        ...(ex.kind === 'essay' && { model: fill(ex.model)! }),
+      },
     }),
   };
 }

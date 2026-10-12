@@ -21,6 +21,9 @@ const flatBlanks = (ex) => ex.rows.flat().filter((cell) => cell.blank);
 export const sortItems = (ex) =>
   ex.bins.flatMap((b, bin) => b.items.map((text) => ({ text, bin })));
 
+export const ESSAY_GRADES = ['got', 'partly', 'missed'];
+const ESSAY_RECALL = { got: 'good', partly: 'hard', missed: 'again' };
+
 export const exercises = {
   quiz: {
     initial: () => null,
@@ -131,5 +134,12 @@ export const exercises = {
       slide.exercise.steps.every(
         (st, i) => Array.isArray(v[i]) && v[i].length === 1 && v[i][0] === st.correct
       ),
+  },
+  essay: {
+    self: true,
+    initial: () => null,
+    isComplete: (_slide, v) => ESSAY_GRADES.includes(v),
+    check: (_slide, v) => v === 'got',
+    recall: (_slide, v) => ESSAY_RECALL[v] ?? 'again',
   },
 };

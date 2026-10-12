@@ -170,6 +170,23 @@ export const exercisesSection: DocSection = {
         'moves {\n  ask "Solve for $x$."\n  from "$2x + 3 = 11$"\n  move "$2x = 8$" {\n    * "Subtract 3 from both sides"\n    - "Divide both sides by 2" { why: "You can, but then the 3 has to be halved too. Get rid of the + 3 first." }\n    - "Add 3 to both sides" { why: "That makes it $2x + 6$ on the left. Undo the + 3 instead." }\n  }\n  move "$x = 4$" {\n    * "Divide both sides by 2"\n    - "Subtract 2 from both sides" { why: "$2x$ means 2 times $x$, so undo the times." }\n  }\n}',
     },
     {
+      keyword: 'essay',
+      syntax:
+        'essay {\n  ask "..."\n  > the model answer\n  [> more lines of it ...]\n  [hint "..."]\n  [! "a note shown after the grade"]\n}',
+      description:
+        'An open question the engine cannot check: explain why, derive, state the law. The student answers on their own, taps to see the model answer written in the `>` lines, then grades themselves got it, part of it or missed it. That grade is the check: there is no Check button, only a full "got it" counts as right, and "part of it" brings the question back sooner in review without counting as a lapse. The model answer is rich text like slide prose, so `$$...$$`, `- ` lists and role tints all work in it. Write it the way a marker wants it: the key point first, short enough to compare against at a glance. Reach for it in a bank for the book\'s written questions; in a lesson, a `quiz` or `numeric` that can actually be checked is nearly always the better step.',
+      props: [
+        {
+          name: '>',
+          type: 'prose lines',
+          description: 'the model answer the student compares against (at least one line)',
+          required: true,
+        },
+      ],
+      example:
+        'essay {\n  ask "Why is an ammeter wired in series with the lamp?"\n  > So the whole current through the lamp passes through the meter too.\n  > Its resistance is tiny, so it leaves that current as it was.\n  hint "What does it have to measure, and where does that flow?"\n}',
+    },
+    {
       keyword: 'match',
       syntax:
         'match {\n  ask "..."\n  pair "left" -> "right"\n  [pair "left2" -> "right2" ...]\n  [decoy "extra wrong right"]\n  [miss "left" -> "wrong right" "why"]\n  [hint "..."]\n  [! "explanation"]\n}',

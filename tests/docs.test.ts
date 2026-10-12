@@ -26,6 +26,7 @@ const GRAMMAR_KEYWORDS = [
   'sort',
   'table',
   'moves',
+  'essay',
   // scene + state
   'scene',
   'param',

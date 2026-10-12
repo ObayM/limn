@@ -530,6 +530,8 @@ function makeParser(tokens: Token[]) {
         items.push(parseMoves(peek().line));
       } else if (at('table')) {
         items.push(parseTable(peek().line));
+      } else if (at('essay')) {
+        items.push(parseEssay(peek().line));
       } else if (check('IDENT') && SLIDE_PROPS.has(peek().raw)) {
         const key = eatIdent();
         eat('COLON');
@@ -1160,6 +1162,32 @@ function makeParser(tokens: Token[]) {
     }
     eat('RC');
     return { k: 'order', items: orderItems, decoys, common, ln };
+  }
+
+  function parseEssay(ln: number): Stmt {
+    eat('IDENT', 'essay');
+    eat('LC');
+    skipNL();
+    const parts: string[] = [];
+    const common: ExerciseCommon = { ask: '', hints: [] };
+    while (!check('RC') && !check('EOF')) {
+      if (parseCommonLine(common)) continue;
+      if (check('PROSE')) {
+        parts.push(peek().raw);
+        pos++;
+        skipNL();
+      } else {
+        const t = peek();
+        const what = t.type === 'IDENT' ? `"${t.raw}"` : t.type;
+        throw new CompileError(
+          `unexpected ${what} in essay - use ask, > lines for the model answer, hint and !`,
+          t.line,
+          t.col
+        );
+      }
+    }
+    eat('RC');
+    return { k: 'essay', model: parts.join('\n'), common, ln };
   }
 
   function parseSort(ln: number): Stmt {

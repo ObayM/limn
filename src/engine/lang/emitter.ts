@@ -2367,6 +2367,29 @@ function emitOrder(s: Extract<Stmt, { k: 'order' }>) {
   };
 }
 
+function emitEssay(s: Extract<Stmt, { k: 'essay' }>) {
+  if (!s.common.ask) throw new CompileError('essay needs an ask "..."', s.ln);
+  if (!s.model.trim())
+    throw new CompileError(
+      'essay needs its model answer, written as > lines under the ask; the student compares their own answer with it',
+      s.ln
+    );
+  return {
+    kind: 'essay' as const,
+    prompt: s.common.ask,
+    model: s.model,
+    hints: s.common.hints,
+    ...(s.common.explanation && { explanation: s.common.explanation }),
+    ...(s.common.skill && { skill: s.common.skill }),
+    ...(s.common.onwrong && {
+      onwrong: {
+        slide: s.common.onwrong.slide,
+        ...(s.common.onwrong.retry && { retry: true }),
+      },
+    }),
+  };
+}
+
 function emitSort(s: Extract<Stmt, { k: 'sort' }>) {
   if (!s.common.ask) throw new CompileError('sort needs an ask "..."', s.ln);
   if (s.bins.length < 2) throw new CompileError('sort needs at least 2 bin "..." groups', s.ln);
@@ -2686,6 +2709,7 @@ function emitSlide(
     | ReturnType<typeof emitSort>
     | ReturnType<typeof emitTable>
     | ReturnType<typeof emitMoves>
+    | ReturnType<typeof emitEssay>
     | undefined;
   const goalItems: Extract<Stmt, { k: 'goal' }>[] = [];
 
@@ -2796,6 +2820,10 @@ function emitSlide(
     } else if (item.k === 'moves') {
       if (exercise) throw new CompileError('a slide can have at most one exercise', item.ln);
       exercise = emitMoves(item);
+    } else if (item.k === 'essay') {
+      if (exercise) throw new CompileError('a slide can have at most one exercise', item.ln);
+      const essay = emitEssay(item);
+      exercise = { ...essay, model: tinted(essay.model, item.ln) };
     } else if (item.k === 'goal') {
       goalItems.push(item);
     }
@@ -2891,6 +2919,7 @@ function validateMemory(slides: ReturnType<typeof emitSlide>[], stmts: SlideStmt
       slideProse(s),
       s.exercise?.prompt ?? '',
       s.exercise?.explanation ?? '',
+      s.exercise?.kind === 'essay' ? s.exercise.model : '',
       ...(s.goals ?? []).map((g) => g.prompt),
     ];
     for (const ref of texts.flatMap(memoryRefs)) {

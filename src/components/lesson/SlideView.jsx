@@ -19,6 +19,7 @@ import OrderExercise from './exercises/OrderExercise';
 import SortExercise from './exercises/SortExercise';
 import TableExercise from './exercises/TableExercise';
 import MovesExercise from './exercises/MovesExercise';
+import EssayExercise from './exercises/EssayExercise';
 import { useT } from '@/components/i18n/LocaleProvider';
 
 const exerciseRegistry = {
@@ -32,6 +33,7 @@ const exerciseRegistry = {
   sort: SortExercise,
   table: TableExercise,
   moves: MovesExercise,
+  essay: EssayExercise,
 };
 
 const NO_MEMORY = emptyMemory();

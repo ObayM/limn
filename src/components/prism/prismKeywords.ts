@@ -92,6 +92,7 @@ export const KEYWORDS = new Set([
   'match',
   'order',
   'table',
+  'essay',
   'ask',
   'hint',
   'answer',

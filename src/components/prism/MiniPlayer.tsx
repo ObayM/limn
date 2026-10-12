@@ -16,6 +16,7 @@ export default function MiniPlayer({ lesson }: { lesson: LessonIR }) {
   const [seed, setSeed] = useState(randomSeed);
   const slide = instantiate(lesson.slides[Math.min(idx, lesson.slides.length - 1)], seed);
   const checker = slide.exercise ? exercises[slide.exercise.kind] : null;
+  const self = checker !== null && 'self' in checker;
 
   const [value, setValue] = useState<unknown>(() => (checker ? checker.initial(slide) : null));
   const [checked, setChecked] = useState(false);
@@ -69,7 +70,7 @@ export default function MiniPlayer({ lesson }: { lesson: LessonIR }) {
           correct={correct}
           onChange={(v: unknown) => {
             setValue(v);
-            setChecked(false);
+            setChecked(Boolean(self && checker?.isComplete(slide, v)));
           }}
           goalsMet={goalsMet}
           onScopeChange={handleScopeChange}
@@ -79,13 +80,15 @@ export default function MiniPlayer({ lesson }: { lesson: LessonIR }) {
       {checker && (
         <div className="mini-player-actions">
           {!checked ? (
-            <button
-              className="mini-player-check"
-              disabled={!checker.isComplete(slide, value)}
-              onClick={() => setChecked(true)}
-            >
-              Check
-            </button>
+            !self && (
+              <button
+                className="mini-player-check"
+                disabled={!checker.isComplete(slide, value)}
+                onClick={() => setChecked(true)}
+              >
+                Check
+              </button>
+            )
           ) : (
             <button
               className="mini-player-check"
