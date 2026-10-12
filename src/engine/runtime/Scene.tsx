@@ -39,36 +39,45 @@ function Diagram(props: React.ComponentProps<typeof SvgRenderer>) {
   return <SvgRenderer {...props} />;
 }
 
-export function Scene({
-  ir,
-  pane,
-  onScopeChange,
-  onTap,
-  marker,
-  revealed,
-  inputLayer,
-  tapLabel,
-  command,
-  onStepChange,
-  initial,
-}: {
+type ViewProps = {
   ir: SceneIR;
   pane?: PaneIR;
-  onScopeChange?: (scope: Scope) => void;
   onTap?: (x: number, y: number) => void;
   marker?: { x: number; y: number; correct?: boolean };
   revealed?: boolean;
   inputLayer?: InputLayerConfig;
   tapLabel?: string;
-  command?: SceneCommand;
   onStepChange?: (idx: number) => void;
+};
+
+type RootProps = {
+  ir: SceneIR;
+  onScopeChange?: (scope: Scope) => void;
+  command?: SceneCommand;
   initial?: Record<string, number>;
-}) {
-  const second = useMemo(() => (pane ? { ...pane, state: ir.state } : null), [pane, ir.state]);
-  const whole = useMemo(
-    () => (pane ? { ...ir, objects: [...ir.objects, ...pane.objects] } : ir),
-    [ir, pane]
+  children: React.ReactNode;
+};
+
+export function SceneRoot({ ir, onScopeChange, command, initial, children }: RootProps) {
+  return (
+    <SceneProvider ir={ir} onScopeChange={onScopeChange} initial={initial}>
+      <RunCommand command={command} />
+      {children}
+    </SceneProvider>
   );
+}
+
+export function SceneView({
+  ir,
+  pane,
+  onTap,
+  marker,
+  revealed,
+  inputLayer,
+  tapLabel,
+  onStepChange,
+}: ViewProps) {
+  const second = useMemo(() => (pane ? { ...pane, state: ir.state } : null), [pane, ir.state]);
   const main = (
     <Diagram
       ir={ir}
@@ -80,31 +89,46 @@ export function Scene({
     />
   );
   return (
-    <SceneProvider ir={whole} onScopeChange={onScopeChange} initial={initial}>
-      <RunCommand command={command} />
-      <div className="flex flex-col gap-4">
-        {second ? (
-          <div className="@container">
-            <div className="grid grid-cols-1 items-start gap-4 @xl:grid-cols-2">
-              <div className="min-w-0">{main}</div>
-              <div className="min-w-0">
-                <Diagram ir={second} revealed={revealed} />
-              </div>
+    <div className="flex flex-col gap-4">
+      {second ? (
+        <div className="@container">
+          <div className="grid grid-cols-1 items-start gap-4 @xl:grid-cols-2">
+            <div className="min-w-0">{main}</div>
+            <div className="min-w-0">
+              <Diagram ir={second} revealed={revealed} />
             </div>
           </div>
-        ) : (
-          main
-        )}
-        {ir.timeline && ir.timeline.length > 0 && <Timeline ir={ir} onStepChange={onStepChange} />}
-        {ir.controls && ir.controls.length > 0 && (
-          <div className="flex flex-wrap items-center gap-3">
-            {ir.controls.map((control, i) => {
-              const Control = controlRegistry[control.as];
-              return Control ? <Control key={i} control={control} /> : null;
-            })}
-          </div>
-        )}
-      </div>
-    </SceneProvider>
+        </div>
+      ) : (
+        main
+      )}
+      {ir.timeline && ir.timeline.length > 0 && <Timeline ir={ir} onStepChange={onStepChange} />}
+      {ir.controls && ir.controls.length > 0 && (
+        <div className="flex flex-wrap items-center gap-3">
+          {ir.controls.map((control, i) => {
+            const Control = controlRegistry[control.as];
+            return Control ? <Control key={i} control={control} /> : null;
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function Scene({
+  onScopeChange,
+  command,
+  initial,
+  ...view
+}: ViewProps & Omit<RootProps, 'ir' | 'children'>) {
+  const { ir, pane } = view;
+  const whole = useMemo(
+    () => (pane ? { ...ir, objects: [...ir.objects, ...pane.objects] } : ir),
+    [ir, pane]
+  );
+  return (
+    <SceneRoot ir={whole} onScopeChange={onScopeChange} command={command} initial={initial}>
+      <SceneView {...view} />
+    </SceneRoot>
   );
 }

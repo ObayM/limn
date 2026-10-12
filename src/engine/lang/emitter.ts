@@ -1,9 +1,9 @@
 import type { Expr, PropMap, Stmt, SlideStmt, Branch } from './ast';
 import type { SceneIR, PaneIR, SceneObject } from '@/engine/ir/types';
-import type { LessonIR, BlockIR } from '@/engine/ir/lesson';
+import type { LessonIR, BlockIR, SceneBlockIR } from '@/engine/ir/lesson';
 import type { ExprIR, NumExpr, UnOp, BinOp, Value } from '@/engine/expr';
 import { sceneSchema, MAX_CURVE_STEPS, CARRIERS } from '@/engine/ir/schema';
-import { lessonSchema, slideProse, LESSON_IR_VERSION } from '@/engine/ir/lesson';
+import { lessonSchema, slideProse, slideScenes, LESSON_IR_VERSION } from '@/engine/ir/lesson';
 import { evalExpr, ExprError, BUILTINS, BUILTIN_NAMES, CONSTS } from '@/engine/expr';
 import { lex } from './lexer';
 import { parseExprTokens } from './parser';
@@ -586,7 +586,7 @@ export function emit(
       );
     if (shared.includes(name))
       throw new CompileError(
-        `"${name}" is already declared in the other scene; the two scenes share one state, so declare it once`,
+        `"${name}" is already declared in another scene on this slide; the scenes share one state, so declare it once`,
         ln
       );
     ir.state[name] = def;
@@ -2434,45 +2434,91 @@ function emitGoal(s: Extract<Stmt, { k: 'goal' }>, allowedIds: string[], settabl
   };
 }
 
-function emitPanes(
-  items: Extract<Stmt, { k: 'scene' }>[],
+function emitScenes(
+  groups: Extract<Stmt, { k: 'scene' }>[][],
   macros: Macros | undefined,
   roles: Roles
-): { scene?: SceneIR; pane?: PaneIR } {
-  if (items.length < 2) return { scene: items.length ? emit(items, macros, roles) : undefined };
-  const [a, b] = items;
-  if (b.spaceType === 'circuit')
+): { scene?: SceneIR; pane?: PaneIR; scenes?: SceneBlockIR[] } {
+  const flat = groups.flat();
+  if (!flat.length) return {};
+  if (flat.length === 1) return { scene: emit(flat, macros, roles) };
+  const late = flat.slice(1).find((item) => item.spaceType === 'circuit');
+  if (late)
     throw new CompileError(
-      a.spaceType === 'circuit'
+      flat[0].spaceType === 'circuit'
         ? 'a slide can have one circuit'
-        : 'put the circuit first; the scene beside it can read its currents, not the other way round',
-      b.ln
+        : 'put the circuit first; the scenes after it can read its currents, not the other way round',
+      late.ln
     );
-  const early = (item: Stmt) => emit([item], macros, roles, { stateOnly: true }).state;
-  const ownA = early(a);
-  const laterB = Object.fromEntries(Object.entries(early(b)).filter(([k]) => !(k in ownA)));
+  const own = flat.map((item) => emit([item], macros, roles, { stateOnly: true }).state);
   const attention: Attention[] = [];
-  const first = emit([a], macros, roles, { shared: laterB, attention });
-  const derived = first.space.type === 'circuit' ? circuitNames(first.objects) : undefined;
-  const second = emit([b], macros, roles, { shared: first.state, attention, derived });
-  if (first.timeline && second.timeline)
-    throw new CompileError(
-      'only one of the two scenes can have steps; the slide plays one timeline',
-      b.ln
+  const emitted: SceneIR[] = [];
+  let before: SceneIR['state'] = {};
+  let derived: string[] | undefined;
+  flat.forEach((item, i) => {
+    const later = Object.fromEntries(
+      own
+        .slice(i + 1)
+        .flatMap((st) => Object.entries(st))
+        .filter(([k]) => !(k in own[i]) && !(k in before))
     );
-  checkAttention(attention, [...first.objects, ...second.objects]);
-  const controls = [...(first.controls ?? []), ...(second.controls ?? [])];
-  const timeline = first.timeline ?? second.timeline;
+    const sc = emit([item], macros, roles, {
+      shared: { ...later, ...before },
+      attention,
+      derived,
+    });
+    if (i === 0 && sc.space.type === 'circuit') derived = circuitNames(sc.objects);
+    before = { ...before, ...sc.state };
+    emitted.push(sc);
+  });
+  checkAttention(
+    attention,
+    emitted.flatMap((sc) => sc.objects)
+  );
+
+  let at = 0;
+  const views = groups.map((g) => {
+    const pair = emitted.slice(at, at + g.length);
+    at += g.length;
+    return pair;
+  });
+  const timed = emitted.filter((sc) => sc.timeline);
+  if (timed.length > 1)
+    throw new CompileError(
+      'only one scene on a slide can have steps; the slide plays one timeline',
+      flat[emitted.indexOf(timed[1])].ln
+    );
+  if (timed.length && !views[0].includes(timed[0]))
+    throw new CompileError(
+      'steps belong on the first scene of the slide, where the timeline is shown',
+      flat[emitted.indexOf(timed[0])].ln
+    );
+  const controlsOf = (pair: SceneIR[]) => pair.flatMap((sc) => sc.controls ?? []);
+  const paneOf = (sc?: SceneIR): PaneIR | undefined =>
+    sc && { space: sc.space, objects: sc.objects };
+
+  const [first, second] = views[0];
+  const controls = controlsOf(views[0]);
+  const scenes = views.slice(1).map(([main, beside]): SceneBlockIR => {
+    const own = controlsOf([main, ...(beside ? [beside] : [])]);
+    return {
+      space: main.space,
+      objects: main.objects,
+      ...(own.length && { controls: own }),
+      ...(beside && { pane: paneOf(beside) }),
+    };
+  });
   return {
     scene: {
       version: first.version,
-      state: { ...first.state, ...second.state },
+      state: before,
       space: first.space,
       objects: first.objects,
       ...(controls.length && { controls }),
-      ...(timeline && { timeline }),
+      ...(timed.length && { timeline: timed[0].timeline }),
     },
-    pane: { space: second.space, objects: second.objects },
+    ...(second && { pane: paneOf(second) }),
+    ...(scenes.length && { scenes }),
   };
 }
 
@@ -2488,7 +2534,7 @@ function emitSlide(s: SlideStmt, i: number, lessonMacros?: Macros, roles: Roles 
   }
   const id = slideIdFor(s.props, s.title, i);
   const body: BlockIR[] = [];
-  const sceneItems: Extract<Stmt, { k: 'scene' }>[] = [];
+  const sceneGroups: Extract<Stmt, { k: 'scene' }>[][] = [];
   const tinted = (text: string, ln: number) =>
     applyRoles(text, roles, (name) => {
       throw new CompileError(
@@ -2551,13 +2597,18 @@ function emitSlide(s: SlideStmt, i: number, lessonMacros?: Macros, roles: Roles 
         text: tinted(item.text, item.ln),
       });
     } else if (item.k === 'scene') {
-      if (!sceneItems.length) body.push({ kind: 'scene' });
-      if (sceneItems.length === 2)
+      const group =
+        body[body.length - 1]?.kind === 'scene' ? sceneGroups[sceneGroups.length - 1] : undefined;
+      if (group?.length === 2)
         throw new CompileError(
-          'a slide can have at most two scenes, which sit side by side and share one state',
+          'two scenes in a row sit side by side, and a pair is the most that fits; put text between this one and the pair to stack it below',
           item.ln
         );
-      sceneItems.push(item);
+      if (group) group.push(item);
+      else {
+        body.push({ kind: 'scene', ...(sceneGroups.length && { index: sceneGroups.length - 1 }) });
+        sceneGroups.push([item]);
+      }
     } else if (item.k === 'quiz') {
       if (exercise) throw new CompileError('a slide can have at most one exercise', item.ln);
       exercise = emitQuiz(item);
@@ -2593,11 +2644,14 @@ function emitSlide(s: SlideStmt, i: number, lessonMacros?: Macros, roles: Roles 
     }
   }
 
-  const { scene, pane } = emitPanes(sceneItems, lessonMacros, roles);
+  const { scene, pane, scenes } = emitScenes(sceneGroups, lessonMacros, roles);
   const stateIds = scene ? Object.keys(scene.state ?? {}) : [];
   const allowedIds =
     scene?.space.type === 'circuit'
-      ? [...stateIds, ...circuitNames([...scene.objects, ...(pane?.objects ?? [])])]
+      ? [
+          ...stateIds,
+          ...circuitNames(slideScenes({ scene, pane, scenes }).flatMap((sc) => sc.objects)),
+        ]
       : stateIds;
   const tint = (t: string) => applyRoles(t, roles, () => {});
   const goals = goalItems.map((g) => {
@@ -2662,6 +2716,7 @@ function emitSlide(s: SlideStmt, i: number, lessonMacros?: Macros, roles: Roles 
     ...(body.length && { body }),
     ...(scene && { scene }),
     ...(pane && { pane }),
+    ...(scenes && { scenes }),
     ...(exercise && { exercise: after ? { ...exercise, after: after.on } : exercise }),
     ...(goals.length && { goals }),
   };

@@ -43,11 +43,12 @@ export const sceneSection: DocSection = {
     },
     {
       keyword: 'linked views',
-      syntax: 'slide "..." {\n  scene <type> { ... }\n  scene <type> { ... }\n}',
+      syntax:
+        'slide "..." {\n  scene <type> { ... }\n  scene <type> { ... }\n  > text\n  scene <type> { ... }\n}',
       description:
-        'A slide can hold two scenes. They sit side by side (stacked on a phone) and share one state: a param, bool or choice declared in either scene can be read, dragged, bound and animated from both, and goals, `showme:` and `after:` see all of it. Declare each name once; declaring it in both scenes is an error. The controls of both scenes render as one strip under the pair, and only one of the two may have steps. Use it to show one idea two ways: a 3D view next to its top-down plan, or distance-time next to velocity-time. Each scene needs its own `alt:`.',
+        'A slide can hold any number of scenes, and they all share one state: a param, bool or choice declared in any of them can be read, dragged, bound and animated from all of them, and goals, `showme:` and `after:` see all of it. Declare each name once. Two scenes written back to back sit side by side (stacked on a phone) with their controls as one strip under the pair; a scene after some text is its own block, shown where it is written, with its own controls. A circuit must be the first scene, since the others read its currents, and only the first scene or the one beside it may have steps. Use it to show one idea two ways, or to come back to the same numbers after the text explains them. Each scene needs its own `alt:`.',
       example:
-        'slide "Two views" {\n  scene plane {\n    x: [0, 4]\n    y: [0, 16]\n    alt: "distance against time"\n    param t = 1 { range: [0, 4] }\n    curve s = x^2 { color: primary }\n    point p = (t, t^2) { drag: x -> t, color: accent }\n  }\n  scene plane {\n    x: [0, 4]\n    y: [0, 8]\n    alt: "speed against time"\n    curve v = 2*x { color: primary }\n    point q = (t, 2*t) { color: accent }\n    slider t { label: "time" }\n  }\n  goal "Find when the speed hits 6" { when: t > 2.9 and t < 3.1 }\n}',
+        'slide "Two views" {\n  scene plane {\n    x: [0, 4]\n    y: [0, 16]\n    alt: "distance against time"\n    param t = 1 { range: [0, 4] }\n    curve s = x^2 { color: primary }\n    point p = (t, t^2) { drag: x -> t, color: accent }\n  }\n  scene plane {\n    x: [0, 4]\n    y: [0, 8]\n    alt: "speed against time"\n    curve v = 2*x { color: primary }\n    point q = (t, 2*t) { color: accent }\n    slider t { label: "time" }\n  }\n  > The distance so far is the area under the speed graph. Drag the time here and both graphs above follow.\n  scene plane {\n    x: [0, 4]\n    y: [0, 8]\n    alt: "the area under the speed graph up to the time"\n    area d = 2*x { from: 0, to: t, color: accent, opacity: 0.2 }\n    curve w = 2*x { color: primary }\n    point r = (t, 2*t) { drag: x -> t, color: accent }\n  }\n  goal "Find when the speed hits 6" { when: t > 2.9 and t < 3.1 }\n}',
     },
     {
       keyword: 'param',

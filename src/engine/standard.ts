@@ -34,7 +34,7 @@ function initialScope(scene: SceneIR | undefined): Scope {
 
 function withReadings(slide: SlideIR, scope: Scope): Scope {
   if (slide.scene?.space.type !== 'circuit') return scope;
-  const objects = [...slide.scene.objects, ...(slide.pane?.objects ?? [])];
+  const objects = slideScenes(slide).flatMap((sc) => sc.objects);
   return { ...scope, ...solveScene(objects, scope).scope };
 }
 
@@ -294,6 +294,8 @@ function checkRequires(lesson: LessonIR, out: Finding[]) {
   }
 }
 
+const ORDINALS = ['first', 'second', 'third', 'fourth', 'fifth'];
+
 function checkAlt(slide: SlideIR, out: Finding[]) {
   if (slide.hidden) return;
   slideScenes(slide).forEach((scene, i) => {
@@ -302,7 +304,7 @@ function checkAlt(slide: SlideIR, out: Finding[]) {
       warn(
         slide.id,
         'V_SCENE_NO_ALT',
-        `the ${i ? 'second ' : ''}scene has no alt: description, so a screen reader gets nothing. Say what the picture shows and what the student can change`
+        `the ${i ? `${ORDINALS[i] ?? `${i + 1}th`} ` : ''}scene has no alt: description, so a screen reader gets nothing. Say what the picture shows and what the student can change`
       )
     );
   });

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { compileLesson, CompileError } from '@/engine/lang';
-import { lessonSchema, slideScenes } from '@/engine/ir/lesson';
+import { lessonSchema, slideScenes, wholeScene } from '@/engine/ir/lesson';
 import { evalGoals } from '@/engine/runtime/goals';
 import { exerciseVisible } from '@/engine/runtime/flow';
 import { emptyMemory, keepFromScope, keptInitial } from '@/engine/runtime/memory';
@@ -94,7 +94,7 @@ describe('linked views: compile', () => {
       param t = 1
     }`;
     const e = compileError(src);
-    expect(e.message).toMatch(/"t" is already declared in the other scene/);
+    expect(e.message).toMatch(/"t" is already declared in another scene on this slide/);
     expect(e.line).toBe(11);
   });
 
@@ -110,15 +110,15 @@ describe('linked views: compile', () => {
     expect(e.message).toMatch(/did you mean "th"/);
   });
 
-  it('allows at most two scenes', () => {
+  it('allows at most two scenes side by side', () => {
     const one = '    scene plane {\n      x: [0, 1]\n      y: [0, 1]\n    }\n';
-    expect(compileError(one + one + one).message).toMatch(/at most two scenes/);
+    expect(compileError(one + one + one).message).toMatch(/a pair is the most that fits/);
   });
 
   it('allows steps in only one of the two scenes', () => {
     const withStep =
       '    scene plane {\n      x: [0, 1]\n      y: [0, 1]\n      step "hi"\n    }\n';
-    expect(compileError(withStep + withStep).message).toMatch(/only one of the two scenes/);
+    expect(compileError(withStep + withStep).message).toMatch(/only one scene on a slide/);
   });
 
   it('lets a step in one scene point attention at an object in the other', () => {
@@ -154,6 +154,92 @@ describe('linked views: compile', () => {
     );
     expect(error).toBeNull();
     expect(l!.slides[0].pane).toBeDefined();
+  });
+});
+
+const block = (name: string, extra = '') =>
+  `    scene plane {\n      x: [0, 4]\n      y: [0, 4]\n      alt: "${name}"\n${extra}    }\n`;
+
+const STACKED =
+  block('top', '      param t = 1 { range: [0, 4] }\n      point p = (t, 1)\n      slider t\n') +
+  block('beside', '      point q = (u, t)\n') +
+  '    > now look again\n' +
+  block('below', '      param u = 2 { range: [0, 4] }\n      point r = (t, u)\n      slider u\n');
+
+describe('linked views: scenes between the text', () => {
+  it('places a scene written after text as its own block, after the pair', () => {
+    const s = slide(STACKED);
+    expect(
+      s.body!.map((b) => (b.kind === 'scene' ? `scene${'index' in b ? b.index : ''}` : b.kind))
+    ).toEqual(['scene', 'prose', 'scene0']);
+    expect(s.scene!.space.alt).toBe('top');
+    expect(s.pane!.space.alt).toBe('beside');
+    expect(s.scenes!.map((b) => b.space.alt)).toEqual(['below']);
+  });
+
+  it("shares one state, and keeps each block's controls with it", () => {
+    const s = slide(STACKED);
+    expect(Object.keys(s.scene!.state).sort()).toEqual(['t', 'u']);
+    expect(s.scene!.controls!.map((c) => ('bind' in c ? c.bind : c.as))).toEqual(['t']);
+    expect(s.scenes![0].controls!.map((c) => ('bind' in c ? c.bind : c.as))).toEqual(['u']);
+    expect(s.scenes![0].pane).toBeUndefined();
+  });
+
+  it('reads every scene through slideScenes and wholeScene', () => {
+    const s = slide(STACKED);
+    const all = slideScenes(s);
+    expect(all.map((sc) => sc.space.alt)).toEqual(['top', 'beside', 'below']);
+    expect(all.every((sc) => sc.state === s.scene!.state)).toBe(true);
+    expect(wholeScene(s)!.objects.map((o) => o.id)).toEqual(['p', 'q', 'r']);
+  });
+
+  it('leaves a slide without text between its scenes as it was', () => {
+    const s = slide(FACE);
+    expect(s.scenes).toBeUndefined();
+    expect(s.body).toEqual([{ kind: 'scene' }]);
+    expect(wholeScene({ scene: s.scene })).toBe(s.scene);
+  });
+
+  it('refuses a name declared twice across blocks', () => {
+    const src =
+      block('a', '      param t = 0\n') + '    > text\n' + block('b', '      param t = 1\n');
+    expect(compileError(src).message).toMatch(/"t" is already declared in another scene/);
+  });
+
+  it('keeps steps on the first block', () => {
+    const src = block('a') + '    > text\n' + block('b', '      step "hi"\n');
+    expect(compileError(src).message).toMatch(/steps belong on the first scene/);
+  });
+
+  it('keeps the circuit first', () => {
+    const circuit =
+      '    scene circuit {\n      x: [-1, 9]\n      y: [-1, 5]\n      alt: "c"\n      battery B = (0, 0) -> (0, 4) { emf: 6 }\n      resistor R = (0, 4) -> (0, 0) { ohm: 3 }\n    }\n';
+    expect(compileError(block('a') + '    > text\n' + circuit).message).toMatch(
+      /put the circuit first/
+    );
+    const reads = slide(circuit + '    > text\n' + block('b', '      point p = (1, I_R)\n'));
+    expect(reads.scenes![0].objects.map((o) => o.id)).toEqual(['p']);
+  });
+
+  it('tells the tutor how many linked diagrams there are', () => {
+    const l = lesson(`  slide "S" {\n    id: "s"\n${STACKED}\n  }`);
+    const ctx = buildTutorContext(l, 's', { scope: { t: 1, u: 2 } })!;
+    expect(ctx.scene).toEqual({
+      space: 'plane',
+      pane: 'plane',
+      more: ['plane'],
+      values: { t: 1, u: 2 },
+    });
+    expect(renderContext(ctx)).toMatch(/3 linked interactive diagrams/);
+  });
+
+  it('asks for alt: on every block', () => {
+    const found = checkStandard(
+      lesson(`  slide "S" {\n${STACKED.replace('      alt: "below"\n', '')}\n  }`)
+    );
+    const alt = found.filter((f) => f.code === 'V_SCENE_NO_ALT');
+    expect(alt).toHaveLength(1);
+    expect(alt[0].message).toMatch(/third scene/);
   });
 });
 

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { sceneSchema, paneSchema } from './schema';
-import type { SceneIR } from './types';
+import type { PaneIR, SceneIR } from './types';
 import { exprIRSchema } from '@/engine/expr';
 import { LESSON_DIFFICULTIES, LESSON_ICONS, LESSON_KINDS, SLIDE_BEATS } from '@/engine/lang/icons';
 
@@ -185,8 +185,12 @@ export const block = z.discriminatedUnion('kind', [
     source: z.string().optional(),
     text: z.string(),
   }),
-  z.object({ kind: z.literal('scene') }),
+  z.object({ kind: z.literal('scene'), index: z.number().int().nonnegative().optional() }),
 ]);
+
+export const sceneBlockSchema = sceneSchema
+  .pick({ space: true, objects: true, controls: true })
+  .extend({ pane: paneSchema.optional() });
 
 const slide = z.object({
   id: z.string(),
@@ -199,6 +203,7 @@ const slide = z.object({
   body: z.array(block).optional(),
   scene: sceneSchema.optional(),
   pane: paneSchema.optional(),
+  scenes: z.array(sceneBlockSchema).optional(),
   exercise: exercise.optional(),
   goals: z.array(goal).optional(),
 });
@@ -222,10 +227,42 @@ export type SlideIR = z.infer<typeof slide>;
 export type ExerciseIR = z.infer<typeof exercise>;
 export type GoalIR = z.infer<typeof goal>;
 
-export function slideScenes(slide: Pick<SlideIR, 'scene' | 'pane'> | null | undefined): SceneIR[] {
+export type SceneBlockIR = z.infer<typeof sceneBlockSchema>;
+
+type SlideScenes = Pick<SlideIR, 'scene' | 'pane' | 'scenes'> | null | undefined;
+
+export function sceneViews(slide: SlideScenes): { ir: SceneIR; pane?: PaneIR }[] {
   if (!slide?.scene) return [];
-  if (!slide.pane) return [slide.scene];
-  return [slide.scene, { ...slide.pane, state: slide.scene.state }];
+  const { version, state } = slide.scene;
+  return [
+    { ir: slide.scene, ...(slide.pane && { pane: slide.pane }) },
+    ...(slide.scenes ?? []).map((b) => ({
+      ir: {
+        version,
+        state,
+        space: b.space,
+        objects: b.objects,
+        ...(b.controls && { controls: b.controls }),
+      },
+      ...(b.pane && { pane: b.pane }),
+    })),
+  ];
+}
+
+export function slideScenes(slide: SlideScenes): SceneIR[] {
+  return sceneViews(slide).flatMap(({ ir, pane }) => [
+    ir,
+    ...(pane
+      ? [{ version: ir.version, state: ir.state, space: pane.space, objects: pane.objects }]
+      : []),
+  ]);
+}
+
+export function wholeScene(slide: Pick<SlideIR, 'scene' | 'pane' | 'scenes'>): SceneIR | undefined {
+  if (!slide.scene) return undefined;
+  const all = slideScenes(slide);
+  if (all.length === 1) return slide.scene;
+  return { ...slide.scene, objects: all.flatMap((sc) => sc.objects) };
 }
 
 export type BlockIR = z.infer<typeof block>;

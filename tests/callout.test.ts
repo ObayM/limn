@@ -143,7 +143,7 @@ ${SCENE}
     expect(slide.body).toEqual([{ kind: 'prose', text: 'One.\n\nTwo.\n\nThree.' }]);
   });
 
-  it('gives two linked scenes one slot, where the first one was written', () => {
+  it('gives a scene written after text its own slot, where it was written', () => {
     const slide = slideOf(`    > Lead in.
 ${SCENE}
     > Between.
@@ -152,8 +152,9 @@ ${SCENE}
       y: [0, 1]
     }
     > Out.`);
-    expect(slide.body!.map((b) => b.kind)).toEqual(['prose', 'scene', 'prose']);
-    expect(slide.pane).toBeTruthy();
+    expect(slide.body!.map((b) => b.kind)).toEqual(['prose', 'scene', 'prose', 'scene', 'prose']);
+    expect(slide.pane).toBeUndefined();
+    expect(slide.scenes).toHaveLength(1);
   });
 
   it('makes no block out of a bare > line', () => {

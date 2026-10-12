@@ -1,6 +1,7 @@
 'use client';
-import { useState } from 'react';
-import { Scene } from '@/engine';
+import { useMemo, useState } from 'react';
+import { SceneRoot, SceneView } from '@/engine/runtime/Scene';
+import { sceneViews, wholeScene } from '@/engine/ir/lesson';
 import { exerciseVisible } from '@/engine/runtime/flow';
 import { emptyMemory, keptInitial, withMemory } from '@/engine/runtime/memory';
 import RichText, { proseClass } from './RichText';
@@ -93,8 +94,12 @@ export default function SlideView({
   const blocks = slide.body ?? [];
   const placed = blocks.some((b) => b.kind === 'scene');
   const body = slide.scene && !placed ? [...blocks, { kind: 'scene' }] : blocks;
+  const revealed = checked && revealAnswer;
+  const { scene, pane, scenes } = source;
+  const whole = useMemo(() => wholeScene({ scene, pane, scenes }), [scene, pane, scenes]);
+  const views = useMemo(() => sceneViews({ scene, pane, scenes }), [scene, pane, scenes]);
 
-  return (
+  const content = (
     <div className="flex flex-col gap-8 h-full">
       {body.map((block, i) =>
         block.kind === 'prose' ? (
@@ -103,21 +108,22 @@ export default function SlideView({
           </RichText>
         ) : block.kind === 'callout' ? (
           <Callout key={i} block={block} />
-        ) : slide.scene ? (
+        ) : !scene ? null : block.index === undefined ? (
           <div key="scene" dir="ltr">
-            <Scene
-              ir={slide.scene}
-              pane={slide.pane}
-              onScopeChange={onScopeChange}
+            <SceneView
+              ir={scene}
+              pane={pane}
               onTap={onTap}
               marker={marker}
-              revealed={checked && revealAnswer}
+              revealed={revealed}
               inputLayer={inputLayer}
               tapLabel={t('exercise.sceneAria')}
-              command={command?.slideId === slide.id ? command : undefined}
               onStepChange={handleStep}
-              initial={keptInitial(slide, memory)}
             />
+          </div>
+        ) : views[block.index + 1] ? (
+          <div key={`scene-${block.index}`} dir="ltr">
+            <SceneView {...views[block.index + 1]} revealed={revealed} />
           </div>
         ) : null
       )}
@@ -150,5 +156,17 @@ export default function SlideView({
         </div>
       )}
     </div>
+  );
+
+  if (!whole) return content;
+  return (
+    <SceneRoot
+      ir={whole}
+      onScopeChange={onScopeChange}
+      command={command?.slideId === slide.id ? command : undefined}
+      initial={keptInitial(slide, memory)}
+    >
+      {content}
+    </SceneRoot>
   );
 }
