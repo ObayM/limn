@@ -148,6 +148,14 @@ export const lessonSection: DocSection = {
         'law "Electric current" {\n  tex: "I = \\dfrac{Q}{t}"\n  units: "$I$ in A, $Q$ in C, $t$ in s"\n  > The charge that passes a point each second.\n}',
     },
     {
+      keyword: 'term',
+      syntax: 'term key "Word" {\n  > what it means...\n}\n\n> ... [the word]{term:key} ...',
+      description:
+        "A glossary entry, declared at lesson level beside `role`. It shows nowhere by itself: mark the word in a slide's text as `[word]{term:key}` and the student can tap it to read the meaning, and every term of a course is listed on its glossary page. The key is lowercase latin (`a-z`, digits, `_`) even in an Arabic lesson; the word and its meaning are in the lesson's language. Keep a meaning to a sentence or two in plain words, it cannot point at another term. Mark the word the first time it matters on a slide, not every time. A term can be tapped in prose, callouts and laws, never inside an exercise or a goal.",
+      example:
+        'lesson "Current" {\n  term drift "Drift velocity" {\n    > The slow average speed at which the free electrons creep along a wire.\n  }\n\n  slide "Slow electrons" {\n    > The lamp lights at once, yet the [drift velocity]{term:drift} of the electrons is under a millimetre a second.\n  }\n}',
+    },
+    {
       keyword: 'goal',
       syntax:
         'goal "Instruction" { when: <condition>, [hints: ["...", "..."]], [showme: {k: v}], [dur: <ms>] }',

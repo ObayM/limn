@@ -1,4 +1,6 @@
 'use client';
+import { useEffect, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import katex from 'katex';
 import { texColors, themeTex } from '@/engine/colors';
 import { ROLE_EVENT } from '@/engine/runtime/roleEvent';
@@ -6,6 +8,7 @@ import { arabicMath } from '@/engine/artex';
 import { useMathNotation } from '@/engine/artex/context';
 import { displayMath, proseBlocks } from '@/engine/prose';
 import { COLOR_TOKENS } from '@/engine/roles';
+import { useTerm } from './Terms';
 
 export const proseClass = 'read block text-neutral-800';
 
@@ -29,7 +32,88 @@ const WORDY_CELL = 28;
 const announceRole = (el, role) =>
   el.dispatchEvent(new CustomEvent(ROLE_EVENT, { detail: role, bubbles: true }));
 
-const INLINE = String.raw`\$\$([^$]+)\$\$|\$([^$]+)\$|\*\*([^*]+)\*\*|\*([^*]+)\*|\[([^\]\n]+)\]\{(${COLOR_TOKENS.join('|')})(?::([\w-]+))?\}|\[([^\]\n]+)\]\(lesson:([a-z0-9-]+)\)`;
+const INLINE = String.raw`\$\$([^$]+)\$\$|\$([^$]+)\$|\*\*([^*]+)\*\*|\*([^*]+)\*|\[([^\]\n]+)\]\{(${COLOR_TOKENS.join('|')})(?::([\w-]+))?\}|\[([^\]\n]+)\]\(lesson:([a-z0-9-]+)\)|\[([^\]\n]+)\]\{term:([a-z][a-z0-9_]*)\}`;
+
+const POPOVER_WIDTH = 320;
+const EDGE = 8;
+
+function Term({ id, children }) {
+  const term = useTerm(id);
+  const [at, setAt] = useState(null);
+  const trigger = useRef(null);
+  const panelId = useId();
+
+  useEffect(() => {
+    if (!at) return;
+    const close = () => setAt(null);
+    const onKey = (e) => e.key === 'Escape' && close();
+    const onDown = (e) => {
+      const inside =
+        trigger.current?.contains(e.target) || document.getElementById(panelId)?.contains(e.target);
+      if (!inside) close();
+    };
+    window.addEventListener('scroll', close, true);
+    window.addEventListener('resize', close);
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onDown);
+    return () => {
+      window.removeEventListener('scroll', close, true);
+      window.removeEventListener('resize', close);
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onDown);
+    };
+  }, [at, panelId]);
+
+  if (!term) return children;
+
+  const toggle = () => {
+    if (at) return setAt(null);
+    const el = trigger.current;
+    const box = el.getBoundingClientRect();
+    const vw = document.documentElement.clientWidth;
+    const vh = window.innerHeight;
+    const width = Math.min(POPOVER_WIDTH, vw - 2 * EDGE);
+    const left = Math.max(EDGE, Math.min(box.left + box.width / 2 - width / 2, vw - width - EDGE));
+    const below = box.bottom < vh * 0.6;
+    setAt({
+      dir: getComputedStyle(el).direction,
+      style: below
+        ? { left, width, top: box.bottom + 6 }
+        : { left, width, bottom: vh - box.top + 6 },
+    });
+  };
+
+  return (
+    <>
+      <button
+        ref={trigger}
+        type="button"
+        onClick={toggle}
+        aria-expanded={Boolean(at)}
+        aria-controls={at ? panelId : undefined}
+        className="cursor-help underline decoration-neutral-400 decoration-dotted decoration-2 underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+      >
+        {children}
+      </button>
+      {at &&
+        createPortal(
+          <span
+            id={panelId}
+            role="note"
+            dir={at.dir}
+            style={at.style}
+            className="fixed z-50 block rounded-xl border border-neutral-300 bg-card px-4 py-3 text-start"
+          >
+            <strong className="block text-[0.9375rem] font-semibold leading-7 text-neutral-900">
+              {term.label}
+            </strong>
+            <RichText className="read-sm block text-neutral-800">{term.text}</RichText>
+          </span>,
+          document.body
+        )}
+    </>
+  );
+}
 
 function renderInline(text, math) {
   const re = new RegExp(INLINE, 'g');
@@ -92,6 +176,12 @@ function renderInline(text, math) {
         >
           {renderInline(m[8], math)}
         </a>
+      );
+    } else if (m[10] != null) {
+      parts.push(
+        <Term key={key++} id={m[11]}>
+          {renderInline(m[10], math)}
+        </Term>
       );
     }
     last = re.lastIndex;

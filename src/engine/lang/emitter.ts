@@ -2636,7 +2636,17 @@ function emitScenes(
   };
 }
 
-function emitSlide(s: SlideStmt, i: number, lessonMacros?: Macros, roles: Roles = STANDARD_ROLES) {
+const TERM_REF = /\[[^\]\n]+\]\{term:([^}\s]*)\}/g;
+const TERM_KEY = /^[a-z][a-z0-9_]*$/;
+const NO_TERMS: ReadonlySet<string> = new Set();
+
+function emitSlide(
+  s: SlideStmt,
+  i: number,
+  lessonMacros?: Macros,
+  roles: Roles = STANDARD_ROLES,
+  terms: ReadonlySet<string> = NO_TERMS
+) {
   // slug() keeps [a-z0-9] only, so a non-latin title either collapses to
   // nothing (leaving a positional id that moves when slides are reordered) or
   // survives as its latin scraps, which collide. slide ids are a database key.
@@ -2649,13 +2659,22 @@ function emitSlide(s: SlideStmt, i: number, lessonMacros?: Macros, roles: Roles 
   const id = slideIdFor(s.props, s.title, i);
   const body: BlockIR[] = [];
   const sceneGroups: Extract<Stmt, { k: 'scene' }>[][] = [];
-  const tinted = (text: string, ln: number) =>
-    applyRoles(text, roles, (name) => {
+  const tinted = (text: string, ln: number) => {
+    const marks = new RegExp(TERM_REF.source, 'g');
+    for (let ref = marks.exec(text); ref; ref = marks.exec(text)) {
+      if (!terms.has(ref[1]))
+        throw new CompileError(
+          `[...]{term:${ref[1]}}: this lesson declares no term "${ref[1]}"${suggest(ref[1], [...terms])}`,
+          ln
+        );
+    }
+    return applyRoles(text, roles, (name) => {
       throw new CompileError(
         `[...]{${name}}: "${name}" is not a colour role or a colour${suggest(name, [...Object.keys(roles), ...COLOR_TOKENS])}`,
         ln
       );
     });
+  };
   let exercise:
     | ReturnType<typeof emitQuiz>
     | ReturnType<typeof emitNumeric>
@@ -2837,6 +2856,12 @@ function emitSlide(s: SlideStmt, i: number, lessonMacros?: Macros, roles: Roles 
     );
   }
 
+  if (JSON.stringify([exercise, goals]).includes(']{term:'))
+    throw new CompileError(
+      'a glossary word only opens from the text of a slide, so take [...]{term:...} out of the exercise or goal',
+      s.ln
+    );
+
   const category = pStr(s.props, 'cat');
   const skill = pStr(s.props, 'skill');
   const hidden = pBool(s.props, 'hidden');
@@ -3010,6 +3035,38 @@ function validateBank(slides: ReturnType<typeof emitSlide>[], stmts: SlideStmt[]
   });
 }
 
+function emitTerms(stmts: Extract<Stmt, { k: 'lesson' }>['terms'], roles: Roles) {
+  const seen = new Set<string>();
+  return stmts.map((t) => {
+    if (!TERM_KEY.test(t.key))
+      throw new CompileError(
+        `term ${t.key}: the key is lowercase latin letters, digits and _, like term drift_velocity "..."`,
+        t.ln
+      );
+    if (seen.has(t.key)) throw new CompileError(`term ${t.key} is declared twice`, t.ln);
+    seen.add(t.key);
+    if (!t.label.trim())
+      throw new CompileError(
+        `term ${t.key} needs the word it explains, like term ${t.key} "Drift velocity" { ... }`,
+        t.ln
+      );
+    if (!t.text.trim())
+      throw new CompileError(`term ${t.key} needs at least one > line saying what it means`, t.ln);
+    if (t.text.includes('{term:'))
+      throw new CompileError(
+        `term ${t.key}: a meaning can't lean on another term, say it in plain words`,
+        t.ln
+      );
+    const text = applyRoles(t.text, roles, (name) => {
+      throw new CompileError(
+        `[...]{${name}}: "${name}" is not a colour role or a colour${suggest(name, [...Object.keys(roles), ...COLOR_TOKENS])}`,
+        t.ln
+      );
+    });
+    return { key: t.key, label: t.label, text };
+  });
+}
+
 export function emitLesson(stmts: Stmt[]): LessonIR {
   const root = stmts[0];
   if (!root || root.k !== 'lesson') throw new CompileError('expected a lesson block');
@@ -3037,7 +3094,9 @@ export function emitLesson(stmts: Stmt[]): LessonIR {
     if (roles[r.name]) throw new CompileError(`role ${r.name} is declared twice`, r.ln);
     roles[r.name] = r.color as ColorToken;
   }
-  const slides = root.slides.map((s, i) => emitSlide(s, i, lessonMacros, roles));
+  const terms = emitTerms(root.terms, roles);
+  const termKeys = new Set(terms.map((t) => t.key));
+  const slides = root.slides.map((s, i) => emitSlide(s, i, lessonMacros, roles, termKeys));
   if (kind === 'bank') validateBank(slides, root.slides);
   validateSlideFlow(slides, root.slides);
   validateMemory(slides, root.slides);
@@ -3053,6 +3112,7 @@ export function emitLesson(stmts: Stmt[]): LessonIR {
     ...(icon && { icon }),
     ...(summary && { summary }),
     ...(kind && { kind }),
+    ...(terms.length && { terms }),
     slides,
   };
 

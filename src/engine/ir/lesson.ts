@@ -215,6 +215,8 @@ const slide = z.object({
   goals: z.array(goal).optional(),
 });
 
+const term = z.object({ key: z.string(), label: z.string(), text: z.string() });
+
 export const lessonSchema = z.object({
   version: z.literal(LESSON_IR_VERSION),
   title: z.string(),
@@ -226,10 +228,12 @@ export const lessonSchema = z.object({
   icon: z.enum(LESSON_ICONS).optional(),
   summary: z.string().optional(),
   kind: z.enum(LESSON_KINDS).optional(),
+  terms: z.array(term).optional(),
   slides: z.array(slide).min(1),
 });
 
 export type LessonIR = z.infer<typeof lessonSchema>;
+export type TermIR = z.infer<typeof term>;
 export type SlideIR = z.infer<typeof slide>;
 export type ExerciseIR = z.infer<typeof exercise>;
 export type GoalIR = z.infer<typeof goal>;

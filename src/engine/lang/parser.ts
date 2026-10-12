@@ -437,6 +437,7 @@ function makeParser(tokens: Token[]) {
     const slides: SlideStmt[] = [];
     const defs: Extract<Stmt, { k: 'def' }>[] = [];
     const roles: { name: string; color: string; ln: number }[] = [];
+    const terms: { key: string; label: string; text: string; ln: number }[] = [];
     while (!check('RC') && !check('EOF')) {
       skipNL();
       if (check('RC') || check('EOF')) break;
@@ -448,6 +449,8 @@ function makeParser(tokens: Token[]) {
         const color = eatIdent();
         roles.push({ name, color, ln: rln });
         endStmt();
+      } else if (at('term')) {
+        terms.push(parseTerm(peek().line));
       } else if (at('slide')) {
         slides.push(parseSlide(peek().line));
         skipNL();
@@ -469,7 +472,7 @@ function makeParser(tokens: Token[]) {
       }
     }
     eat('RC');
-    return { k: 'lesson', title, props, slides, defs, roles, ln };
+    return { k: 'lesson', title, props, slides, defs, roles, terms, ln };
   }
 
   const LESSON_PROPS = new Set([
@@ -583,6 +586,32 @@ function makeParser(tokens: Token[]) {
     eat('RC');
     skipNL();
     return { k: 'callout', tone, title, props, text: parts.join('\n'), ln };
+  }
+
+  function parseTerm(ln: number) {
+    pos++;
+    const key = eatIdent();
+    const label = eatStr();
+    eat('LC');
+    skipNL();
+    const parts: string[] = [];
+    while (!check('RC') && !check('EOF')) {
+      if (!check('PROSE')) {
+        const t = peek();
+        const what = t.type === 'IDENT' ? `"${t.raw}"` : t.type;
+        throw new CompileError(
+          `unexpected ${what} in term; it holds > lines saying what the word means`,
+          t.line,
+          t.col
+        );
+      }
+      parts.push(peek().raw);
+      pos++;
+      skipNL();
+    }
+    eat('RC');
+    skipNL();
+    return { key, label, text: parts.join('\n'), ln };
   }
 
   function parseLaw(ln: number): Stmt {

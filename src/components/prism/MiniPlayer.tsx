@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import SlideView from '@/components/lesson/SlideView';
+import { TermsProvider } from '@/components/lesson/Terms';
 import { exercises } from '@/components/lesson/exercises';
 import { instantiate, randomSeed } from '@/engine/runtime/variant';
 import { evalGoals } from '@/engine/runtime/goals';
@@ -60,18 +61,20 @@ export default function MiniPlayer({ lesson }: { lesson: LessonIR }) {
         </div>
       )}
 
-      <SlideView
-        slide={slide}
-        value={value}
-        checked={checked}
-        correct={correct}
-        onChange={(v: unknown) => {
-          setValue(v);
-          setChecked(false);
-        }}
-        goalsMet={goalsMet}
-        onScopeChange={handleScopeChange}
-      />
+      <TermsProvider terms={lesson.terms}>
+        <SlideView
+          slide={slide}
+          value={value}
+          checked={checked}
+          correct={correct}
+          onChange={(v: unknown) => {
+            setValue(v);
+            setChecked(false);
+          }}
+          goalsMet={goalsMet}
+          onScopeChange={handleScopeChange}
+        />
+      </TermsProvider>
 
       {checker && (
         <div className="mini-player-actions">
