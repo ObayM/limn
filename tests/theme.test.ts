@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { createElement } from 'react';
 import { parseTheme, resolveTheme, themeCookie, THEME_COOKIE } from '@/lib/theme';
 import { resolveColor, themeTex, texColors } from '@/engine/colors';
+import { COLOR_TOKENS } from '@/engine/roles';
 import { compile } from '@/engine/lang';
 import { Scene } from '@/engine';
 
@@ -49,16 +50,21 @@ const SAME_IN_BOTH =
 
 describe('dark palette', () => {
   const theme = block('@theme');
+  const root = block(':root');
   const dark = block(":root[data-theme='dark']");
+  const light = [
+    ...names(theme, '--color-'),
+    ...names(theme, '--text-color-'),
+    ...names(root, '--text-color-'),
+  ];
 
   it('decides every colour token, so a new one cannot skip dark by accident', () => {
-    const tokens = [...names(theme, '--color-'), ...names(theme, '--text-color-')];
-    const undecided = tokens.filter((t) => !SAME_IN_BOTH.test(t) && !dark.includes(`${t}:`));
+    const undecided = light.filter((t) => !SAME_IN_BOTH.test(t) && !dark.includes(`${t}:`));
     expect(undecided).toEqual([]);
   });
 
   it('only overrides tokens that exist in light', () => {
-    const tokens = new Set([...names(theme, '--color-'), ...names(theme, '--text-color-')]);
+    const tokens = new Set(light);
     const strays = [...names(dark, '--color-'), ...names(dark, '--text-color-')].filter(
       (t) => !tokens.has(t)
     );
@@ -66,9 +72,29 @@ describe('dark palette', () => {
   });
 
   it('gives every scene colour a dark value', () => {
-    const light = names(block(':root'), '--scene-');
-    expect([...light].sort()).toEqual([...names(dark, '--scene-')].sort());
-    expect(light.size).toBe(6);
+    const scene = names(root, '--scene-');
+    expect([...scene].sort()).toEqual([...names(dark, '--scene-')].sort());
+    expect([...scene].sort()).toEqual(COLOR_TOKENS.map((t) => `--scene-${t}`).sort());
+  });
+
+  it('gives every colour a text shade, since prose words are painted with it', () => {
+    const defined = new Set(light);
+    const missing = COLOR_TOKENS.filter(
+      (t) => !defined.has(`--text-color-${t}-600`) && !defined.has(`--color-${t}-600`)
+    );
+    expect(missing).toEqual([]);
+  });
+
+  it('keeps that shade in the stylesheet: tailwind drops a theme variable no class uses', () => {
+    const always = names(root, '--text-color-');
+    const source = walk('src')
+      .filter((f) => /\.(jsx?|tsx?)$/.test(f))
+      .map((f) => readFileSync(f, 'utf8'))
+      .join('\n');
+    const dropped = COLOR_TOKENS.filter(
+      (t) => !always.has(`--text-color-${t}-600`) && !new RegExp(`-${t}-600\\b`).test(source)
+    );
+    expect(dropped).toEqual([]);
   });
 });
 
@@ -86,6 +112,19 @@ describe('scene colours follow the theme', () => {
     );
     expect(themeTex('<span style="color:#123456;">x</span>')).toBe(
       '<span style="color:#123456;">x</span>'
+    );
+  });
+
+  it('gives every colour its own hex, or katex could not be mapped back to the variable', () => {
+    const hexes = COLOR_TOKENS.map(
+      (t) => texColors(`\\textcolor{${t}}{x}`).match(/#[0-9a-f]{6}/)?.[0]
+    );
+    expect(hexes.every(Boolean)).toBe(true);
+    expect(new Set(hexes).size).toBe(COLOR_TOKENS.length);
+    COLOR_TOKENS.forEach((t, i) =>
+      expect(themeTex(`<span style="color:${hexes[i]};">x</span>`)).toBe(
+        `<span style="color:var(--scene-${t});">x</span>`
+      )
     );
   });
 

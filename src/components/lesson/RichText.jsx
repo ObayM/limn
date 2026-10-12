@@ -5,6 +5,7 @@ import { ROLE_EVENT } from '@/engine/runtime/roleEvent';
 import { arabicMath } from '@/engine/artex';
 import { useMathNotation } from '@/engine/artex/context';
 import { displayMath, proseBlocks } from '@/engine/prose';
+import { COLOR_TOKENS } from '@/engine/roles';
 
 export const proseClass = 'block max-w-[42rem] text-xl leading-[1.75] font-normal text-neutral-700';
 
@@ -28,9 +29,10 @@ const WORDY_CELL = 28;
 const announceRole = (role) =>
   document.dispatchEvent(new CustomEvent(ROLE_EVENT, { detail: role }));
 
+const INLINE = String.raw`\$\$([^$]+)\$\$|\$([^$]+)\$|\*\*([^*]+)\*\*|\*([^*]+)\*|\[([^\]\n]+)\]\{(${COLOR_TOKENS.join('|')})(?::([\w-]+))?\}|\[([^\]\n]+)\]\(lesson:([a-z0-9-]+)\)`;
+
 function renderInline(text, math) {
-  const re =
-    /\$\$([^$]+)\$\$|\$([^$]+)\$|\*\*([^*]+)\*\*|\*([^*]+)\*|\[([^\]\n]+)\]\{(primary|accent|success|danger|warning|neutral)(?::([\w-]+))?\}|\[([^\]\n]+)\]\(lesson:([a-z0-9-]+)\)/g;
+  const re = new RegExp(INLINE, 'g');
   const parts = [];
   let last = 0;
   let key = 0;

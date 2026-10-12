@@ -16,6 +16,7 @@ import {
   roleColor,
   isColorToken,
   COLOR_TOKENS,
+  STANDARD_ROLES,
   type Roles,
   type ColorToken,
 } from '@/engine/roles';
@@ -369,7 +370,7 @@ const DECLARING = new Set([
 export function emit(
   stmts: Stmt[],
   seedMacros?: Macros,
-  roles: Roles = {},
+  roles: Roles = STANDARD_ROLES,
   link: PaneLink = {}
 ): SceneIR {
   const ir: any = {
@@ -2379,7 +2380,7 @@ function emitPanes(
   };
 }
 
-function emitSlide(s: SlideStmt, i: number, lessonMacros?: Macros, roles: Roles = {}) {
+function emitSlide(s: SlideStmt, i: number, lessonMacros?: Macros, roles: Roles = STANDARD_ROLES) {
   // slug() keeps [a-z0-9] only, so a non-latin title either collapses to
   // nothing (leaving a positional id that moves when slides are reordered) or
   // survives as its latin scraps, which collide. slide ids are a database key.
@@ -2723,7 +2724,7 @@ export function emitLesson(stmts: Stmt[]): LessonIR {
   const difficulty = pEnum(root.props, 'difficulty', LESSON_DIFFICULTIES, root.ln);
   const icon = pEnum(root.props, 'icon', LESSON_ICONS, root.ln);
   const kind = pEnum(root.props, 'kind', LESSON_KINDS, root.ln);
-  const roles: Roles = {};
+  const roles: Roles = { ...STANDARD_ROLES };
   for (const r of root.roles) {
     if (!isColorToken(r.color))
       throw new CompileError(

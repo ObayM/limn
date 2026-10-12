@@ -5,6 +5,10 @@ const TEX_HEX: Record<string, string> = {
   danger: '#ef4444',
   warning: '#f59e0b',
   neutral: '#94a3b8',
+  current: '#06b6d4',
+  voltage: '#f97316',
+  resistance: '#10b981',
+  charge: '#d946ef',
 };
 
 const TOKENS: Record<string, string> = Object.fromEntries(

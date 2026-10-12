@@ -5,11 +5,22 @@ export const COLOR_TOKENS = [
   'danger',
   'warning',
   'neutral',
+  'current',
+  'voltage',
+  'resistance',
+  'charge',
 ] as const;
 
 export type ColorToken = (typeof COLOR_TOKENS)[number];
 
 export type Roles = Record<string, ColorToken>;
+
+export const STANDARD_ROLES: Roles = {
+  current: 'current',
+  voltage: 'voltage',
+  resistance: 'resistance',
+  charge: 'charge',
+};
 
 const isToken = (c: string): c is ColorToken => (COLOR_TOKENS as readonly string[]).includes(c);
 
