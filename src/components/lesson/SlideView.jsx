@@ -98,16 +98,12 @@ export default function SlideView({
     <div className="flex flex-col gap-8 h-full">
       {body.map((block, i) =>
         block.kind === 'prose' ? (
-          <RichText key={i} className={proseClass}>
+          <RichText key={i} blocks className={proseClass}>
             {block.text}
           </RichText>
         ) : block.kind === 'callout' ? (
           <Callout key={i} block={block} />
         ) : slide.scene ? (
-          // a diagram is left-to-right in every language: x grows rightwards and
-          // the axes are not mirrored, so the scene opts out of the page direction.
-          // its key is fixed because a variant slide grows text above it once
-          // the numbers land, and an index key would remount the scene
           <div key="scene" dir="ltr">
             <Scene
               ir={slide.scene}

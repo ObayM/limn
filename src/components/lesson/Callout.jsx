@@ -38,7 +38,7 @@ export default function Callout({ block }) {
         </button>
         {open && (
           <div id={panelId} className="animate-fade-in-up flex flex-col gap-1 px-5 pb-4">
-            <RichText className="block text-lg leading-[1.7] text-neutral-700">
+            <RichText blocks className="block text-lg leading-[1.7] text-neutral-700">
               {block.text}
             </RichText>
             {source}
@@ -53,7 +53,9 @@ export default function Callout({ block }) {
       <Icon className={`mt-1 h-5 w-5 shrink-0 ${icon}`} />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <RichText className="font-bold text-neutral-800">{title}</RichText>
-        <RichText className="block text-lg leading-[1.7] text-neutral-700">{block.text}</RichText>
+        <RichText blocks className="block text-lg leading-[1.7] text-neutral-700">
+          {block.text}
+        </RichText>
         {source}
       </div>
     </div>

@@ -80,14 +80,15 @@ export const lessonSection: DocSection = {
       keyword: '>',
       syntax: '> markdown text with $latex$',
       description:
-        'A prose line. Everything after `> ` is raw text — **markdown** (`**bold**`, `*italic*`) and `$inline$` / `$$display$$` LaTeX all work. Consecutive prose lines join into one paragraph. `[words](lesson:key)` links to another lesson, the way to point a student at a missing prerequisite.',
-      example: '> The **discriminant** $D = b^2 - 4ac$ tells you how many roots exist.',
+        'A prose line. Everything after `> ` is raw text — **markdown** (`**bold**`, `*italic*`) and `$inline$` / `$$display$$` LaTeX all work. Consecutive prose lines join into one paragraph, and a bare `>` line starts the next. Lines starting `- ` make a bullet list and `1. ` a numbered list (no nesting; indent a line two spaces to continue the item above it). Lines that start and end with `|` make a table: a delimiter line like `|---|--:|` as the second line makes the first a header and sets alignment (`:--` start, `:-:` centre, `--:` end), and a literal pipe in a cell is `\\|` (pipes inside `$...$` are safe). Lists and tables work in prose and callouts, not in quiz options or questions. `[words](lesson:key)` links to another lesson, the way to point a student at a missing prerequisite.',
+      example:
+        '> The **discriminant** $D = b^2 - 4ac$ tells you how many roots exist:\n> - $D > 0$: two roots\n> - $D = 0$: one root\n>\n> | $D$ | roots |\n> |:-:|--:|\n> | $4$ | $2$ |',
     },
     {
       keyword: 'definition',
       syntax: 'definition ["Title"] {\n  [source: "..."]\n  > text...\n}',
       description:
-        'A boxed definition, for wording the student should be able to quote back. It is a slide item like prose, so it sits wherever you write it: above the scene, below it, or between two paragraphs. The title is optional (the box says "Definition" without one) and `source:` says where the wording comes from, like a textbook page. Inside go `>` lines, the same as prose: markdown, `$math$`, colour roles and `${answer(...)}` all work. `trap`, `tip`, `note` and `more` are the same shape with a different job.',
+        'A boxed definition, for wording the student should be able to quote back. It is a slide item like prose, so it sits wherever you write it: above the scene, below it, or between two paragraphs. The title is optional (the box says "Definition" without one) and `source:` says where the wording comes from, like a textbook page. Inside go `>` lines, the same as prose: markdown, `$math$`, lists, tables, colour roles and `${answer(...)}` all work. `trap`, `tip`, `note` and `more` are the same shape with a different job.',
       props: [
         {
           name: 'source',

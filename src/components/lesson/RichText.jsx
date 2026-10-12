@@ -4,21 +4,29 @@ import { texColors, themeTex } from '@/engine/colors';
 import { ROLE_EVENT } from '@/engine/runtime/roleEvent';
 import { arabicMath } from '@/engine/artex';
 import { useMathNotation } from '@/engine/artex/context';
+import { displayMath, proseBlocks } from '@/engine/prose';
 
 export const proseClass = 'block max-w-[42rem] text-xl leading-[1.75] font-normal text-neutral-700';
 
 const LATIN = {
   dir: 'ltr',
+  numerals: 'decimal',
   html: (src, displayMode) =>
     themeTex(katex.renderToString(texColors(src), { throwOnError: false, displayMode })),
 };
 
-const ARABIC = { dir: undefined, html: (src, displayMode) => arabicMath(src, displayMode).html };
+const ARABIC = {
+  dir: undefined,
+  numerals: 'arabic-indic',
+  html: (src, displayMode) => arabicMath(src, displayMode).html,
+};
+
+const CELL_ALIGN = { start: 'text-start', center: 'text-center', end: 'text-end' };
+const MATH_SPAN = /\$[^$]*\$/g;
+const WORDY_CELL = 28;
 
 const announceRole = (role) =>
   document.dispatchEvent(new CustomEvent(ROLE_EVENT, { detail: role }));
-
-const DISPLAY_ONLY = /^\$\$([^$]+)\$\$$/;
 
 function renderInline(text, math) {
   const re =
@@ -89,36 +97,110 @@ function renderInline(text, math) {
   return parts;
 }
 
-export default function RichText({ children, className = '' }) {
-  const math = useMathNotation() === 'ar' ? ARABIC : LATIN;
-  const text = typeof children === 'string' ? children : '';
-  const cls = className ? `rich-text ${className}` : 'rich-text';
-  const paragraphs = text.split(/\n\n+/);
+function renderBlock(block, i, math) {
+  const gap = i === 0 ? '' : block.tight ? 'mt-2' : 'mt-4';
 
-  if (paragraphs.length <= 1) {
-    return <span className={cls}>{renderInline(text, math)}</span>;
+  if (block.kind === 'math') {
+    return (
+      <div
+        key={i}
+        dir={math.dir}
+        className={i > 0 ? 'mt-5 text-center' : 'text-center'}
+        dangerouslySetInnerHTML={{ __html: math.html(block.tex, true) }}
+      />
+    );
+  }
+
+  if (block.kind === 'list') {
+    const Tag = block.ordered ? 'ol' : 'ul';
+    return (
+      <Tag
+        key={i}
+        start={block.ordered && block.start !== 1 ? block.start : undefined}
+        style={block.ordered ? { listStyleType: math.numerals } : undefined}
+        className={`${gap} ${block.ordered ? 'ps-7' : 'list-disc ps-6'} marker:text-neutral-500`}
+      >
+        {block.items.map((item, k) => (
+          <li key={k} className={k > 0 ? 'mt-1' : ''}>
+            {renderInline(item, math)}
+          </li>
+        ))}
+      </Tag>
+    );
+  }
+
+  if (block.kind === 'table') {
+    const wordy = block.align.map((_, c) =>
+      [block.head?.[c], ...block.rows.map((row) => row[c])].some(
+        (text) => text && text.replace(MATH_SPAN, 'x').length > WORDY_CELL
+      )
+    );
+    const cell = (c, r) =>
+      `border-neutral-200 px-3 py-2 sm:px-4 ${c > 0 ? 'border-s' : ''} ${r > 0 ? 'border-t' : ''} ${CELL_ALIGN[block.align[c]] ?? 'text-start'} ${wordy[c] ? 'min-w-[11rem]' : ''}`;
+    return (
+      <div
+        key={i}
+        className={`${gap} w-fit max-w-full overflow-x-auto rounded-xl border border-neutral-200 bg-card`}
+      >
+        <table className="border-collapse leading-snug">
+          {block.head && (
+            <thead>
+              <tr>
+                {block.head.map((h, c) => (
+                  <th
+                    key={c}
+                    scope="col"
+                    className={`bg-neutral-50 font-bold text-neutral-700 ${cell(c, 0)}`}
+                  >
+                    {renderInline(h, math)}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+          )}
+          <tbody>
+            {block.rows.map((row, r) => (
+              <tr key={r}>
+                {row.map((text, c) => (
+                  <td key={c} className={cell(c, block.head ? r + 1 : r)}>
+                    {renderInline(text, math)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    );
   }
 
   return (
-    <div className={cls}>
-      {paragraphs.map((para, i) => {
-        const dm = para.trim().match(DISPLAY_ONLY);
-        if (dm) {
-          return (
-            <div
-              key={i}
-              dir={math.dir}
-              className={i > 0 ? 'mt-5 text-center' : 'text-center'}
-              dangerouslySetInnerHTML={{ __html: math.html(dm[1], true) }}
-            />
-          );
-        }
-        return (
-          <p key={i} className={i > 0 ? 'mt-4' : ''}>
-            {renderInline(para, math)}
-          </p>
-        );
-      })}
-    </div>
+    <p key={i} className={gap}>
+      {renderInline(block.text, math)}
+    </p>
   );
+}
+
+export default function RichText({ children, className = '', blocks = false }) {
+  const math = useMathNotation() === 'ar' ? ARABIC : LATIN;
+  const text = typeof children === 'string' ? children : '';
+  const cls = className ? `rich-text ${className}` : 'rich-text';
+
+  let parsed;
+  if (blocks) {
+    parsed = proseBlocks(text);
+    const plain =
+      parsed.length === 0 ||
+      (parsed.length === 1 && (parsed[0].kind === 'p' || parsed[0].kind === 'math'));
+    if (plain) return <span className={cls}>{renderInline(text, math)}</span>;
+  } else {
+    const paragraphs = text.split(/\n\n+/);
+    if (paragraphs.length <= 1) return <span className={cls}>{renderInline(text, math)}</span>;
+    parsed = paragraphs.map((para) => {
+      const tex = displayMath(para);
+      return tex === null ? { kind: 'p', text: para } : { kind: 'math', tex };
+    });
+  }
+
+  return <div className={cls}>{parsed.map((block, i) => renderBlock(block, i, math))}</div>;
 }
