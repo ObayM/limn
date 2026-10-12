@@ -523,7 +523,7 @@ function Surround({
       strokeWidth={2.5}
       strokeDasharray="6 5"
       pointerEvents="none"
-      className="animate-pop-in"
+      className="animate-fade-in"
     />
   );
 }
