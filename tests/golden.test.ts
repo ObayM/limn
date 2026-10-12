@@ -16,6 +16,7 @@ describe('scene compiler goldens', () => {
     'logic.prism',
     'timeline.prism',
     'circuit.prism',
+    'annotations.prism',
   ]) {
     it(`compiles ${name} to stable IR`, () => {
       expect(compile(fixture(name))).toMatchSnapshot();

@@ -41,6 +41,13 @@ const GRAMMAR_KEYWORDS = [
   'vector',
   'arc',
   'image',
+  // annotations
+  'brace',
+  'dimension',
+  'slope',
+  'callout',
+  'angle',
+  'highlight',
   // three dimensions
   'space3',
   'point3',

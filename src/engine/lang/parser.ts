@@ -12,6 +12,7 @@ import type {
   HotspotTarget,
   PartKind,
   CalloutTone,
+  SpanKind,
 } from './ast';
 import { CompileError } from './errors';
 
@@ -347,6 +348,15 @@ function makeParser(tokens: Token[]) {
         return parseVector(ln);
       case 'arc':
         return parseArc(ln);
+      case 'brace':
+      case 'dimension':
+      case 'slope':
+      case 'highlight':
+        return parseSpan(ln);
+      case 'callout':
+        return parsePointer(ln);
+      case 'angle':
+        return parseAngle(ln);
       case 'image':
         return parseImage(ln);
       case 'point3':
@@ -1478,6 +1488,42 @@ function makeParser(tokens: Token[]) {
     const props = parsePropsBlock();
     endStmt();
     return { k: 'arc', id, center, props, ln };
+  }
+
+  function parseSpan(ln: number): Stmt {
+    const kind = eatIdent() as SpanKind;
+    const id = parseId();
+    eat('ASSIGN');
+    const e = parseExpr();
+    if (e.k !== 'arrow') throw new CompileError(`${kind} must be (x1,y1) -> (x2,y2)`, ln);
+    const props = parsePropsBlock();
+    endStmt();
+    return { k: 'span', kind, id, from: e.from, to: e.to, props, ln };
+  }
+
+  function parsePointer(ln: number): Stmt {
+    eat('IDENT', 'callout');
+    let id: Expr | null = null;
+    if ((check('IDENT') && tokens[pos].raw !== 'at') || check('FSTR') || check('STR')) {
+      id = parseId();
+    }
+    eat('IDENT', 'at');
+    const at = parseExpr();
+    eat('ASSIGN');
+    const text = parseExpr();
+    const props = parsePropsBlock();
+    endStmt();
+    return { k: 'pointer', id, at, text, props, ln };
+  }
+
+  function parseAngle(ln: number): Stmt {
+    eat('IDENT', 'angle');
+    const id = parseId();
+    eat('ASSIGN');
+    const list = parseExpr();
+    const props = parsePropsBlock();
+    endStmt();
+    return { k: 'angle', id, pts: list.k === 'list' ? list.items : [], props, ln };
   }
 
   function parseImage(ln: number): Stmt {

@@ -204,6 +204,66 @@ const arcObj = z.object({
   ...objBase,
 });
 
+const span = { x1: expr, y1: expr, x2: expr, y2: expr };
+
+const braceObj = z.object({
+  type: z.literal('brace'),
+  ...span,
+  label: liveText.optional(),
+  flip: z.boolean().optional(),
+  ...objBase,
+});
+
+const dimensionObj = z.object({
+  type: z.literal('dimension'),
+  ...span,
+  label: liveText.optional(),
+  offset: z.number().optional(),
+  ...objBase,
+});
+
+const slopeObj = z.object({
+  type: z.literal('slope'),
+  ...span,
+  run: liveText.optional(),
+  rise: liveText.optional(),
+  over: z.boolean().optional(),
+  ...objBase,
+});
+
+const highlightObj = z.object({
+  type: z.literal('highlight'),
+  ...span,
+  pad: z.number().optional(),
+  opacity: z.number().optional(),
+  ...objBase,
+});
+
+const calloutObj = z.object({
+  type: z.literal('callout'),
+  x: expr,
+  y: expr,
+  tx: expr,
+  ty: expr,
+  text: liveText,
+  fontSize: z.number().optional(),
+  ...objBase,
+});
+
+const angleObj = z.object({
+  type: z.literal('angle'),
+  x: expr,
+  y: expr,
+  ax: expr,
+  ay: expr,
+  bx: expr,
+  by: expr,
+  r: z.number().optional(),
+  label: liveText.optional(),
+  right: z.boolean().optional(),
+  ...objBase,
+});
+
 // (x, y) is the bottom-left corner in scene coords; w/h in scene units.
 // src is a URL, data:image/ URI, or root-relative path (checked at compile time);
 // alt is required — it's the scene's accessibility description for this image.
@@ -332,6 +392,12 @@ const sceneObject = z.discriminatedUnion('type', [
   polygonObj,
   vectorObj,
   arcObj,
+  braceObj,
+  dimensionObj,
+  slopeObj,
+  highlightObj,
+  calloutObj,
+  angleObj,
   imageObj,
   point3Obj,
   segment3Obj,

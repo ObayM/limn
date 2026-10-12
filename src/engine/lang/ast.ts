@@ -3,6 +3,7 @@ import type { CALLOUT_TONES } from '@/engine/ir/lesson';
 
 export type PartKind = (typeof PART_KINDS)[number];
 export type CalloutTone = (typeof CALLOUT_TONES)[number];
+export type SpanKind = 'brace' | 'dimension' | 'slope' | 'highlight';
 
 export type Expr =
   | { k: 'num'; v: number }
@@ -43,6 +44,9 @@ export type Stmt =
   | { k: 'polygon'; id: Expr; pts: Expr[]; props: PropMap; ln: number }
   | { k: 'vector'; id: Expr; from: Expr; to: Expr; props: PropMap; ln: number }
   | { k: 'arc'; id: Expr; center: Expr; props: PropMap; ln: number }
+  | { k: 'span'; kind: SpanKind; id: Expr; from: Expr; to: Expr; props: PropMap; ln: number }
+  | { k: 'pointer'; id: Expr | null; at: Expr; text: Expr; props: PropMap; ln: number }
+  | { k: 'angle'; id: Expr; pts: Expr[]; props: PropMap; ln: number }
   | { k: 'image'; id: Expr; pos: Expr; props: PropMap; ln: number }
   | { k: 'point3'; id: Expr; pos: Expr; props: PropMap; ln: number }
   | { k: 'segment3'; id: Expr; from: Expr; to: Expr; props: PropMap; ln: number }

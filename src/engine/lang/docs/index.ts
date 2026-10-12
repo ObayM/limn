@@ -2,6 +2,7 @@ import { lessonSection } from './sections/lesson';
 import { exercisesSection } from './sections/exercises';
 import { sceneSection } from './sections/scene';
 import { objectsSection } from './sections/objects';
+import { annotationsSection } from './sections/annotations';
 import { space3Section } from './sections/space3';
 import { circuitSection } from './sections/circuit';
 import { controlsSection } from './sections/controls';
@@ -30,6 +31,7 @@ Block structure is brace-delimited. Object/control properties go in a trailing
     exercisesSection,
     sceneSection,
     objectsSection,
+    annotationsSection,
     space3Section,
     circuitSection,
     controlsSection,
@@ -87,6 +89,7 @@ export function toAIContext(): string {
   ];
 
   for (const section of PRISM_DOCS.sections) {
+    if (section.ai === false) continue;
     lines.push(`## ${section.title}`);
     lines.push(section.description);
     lines.push('');

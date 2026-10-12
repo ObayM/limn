@@ -1,5 +1,267 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`scene compiler goldens > compiles annotations.prism to stable IR 1`] = `
+{
+  "controls": [
+    {
+      "as": "slider",
+      "bind": "w",
+    },
+  ],
+  "objects": [
+    {
+      "color": "warning",
+      "id": "zone",
+      "opacity": 0.2,
+      "pad": 4,
+      "type": "highlight",
+      "x1": 1,
+      "x2": {
+        "k": "id",
+        "name": "w",
+      },
+      "y1": 1,
+      "y2": 6,
+    },
+    {
+      "color": "charge",
+      "expr": {
+        "k": "bin",
+        "l": {
+          "k": "num",
+          "v": 2,
+        },
+        "op": "*",
+        "r": {
+          "k": "id",
+          "name": "x",
+        },
+      },
+      "id": "q",
+      "role": "charge",
+      "type": "curve",
+    },
+    {
+      "id": "base",
+      "type": "line",
+      "x1": 1,
+      "x2": {
+        "k": "id",
+        "name": "w",
+      },
+      "y1": 1,
+      "y2": 1,
+    },
+    {
+      "flip": true,
+      "id": "span",
+      "label": {
+        "parts": [
+          {
+            "k": "bin",
+            "l": {
+              "k": "id",
+              "name": "w",
+            },
+            "op": "-",
+            "r": {
+              "k": "num",
+              "v": 1,
+            },
+          },
+          " s",
+        ],
+      },
+      "type": "brace",
+      "x1": 1,
+      "x2": {
+        "k": "id",
+        "name": "w",
+      },
+      "y1": 1,
+      "y2": 1,
+    },
+    {
+      "color": "charge",
+      "id": "tall",
+      "label": {
+        "parts": [
+          {
+            "k": "bin",
+            "l": {
+              "k": "bin",
+              "l": {
+                "k": "num",
+                "v": 2,
+              },
+              "op": "*",
+              "r": {
+                "k": "id",
+                "name": "w",
+              },
+            },
+            "op": "-",
+            "r": {
+              "k": "num",
+              "v": 1,
+            },
+          },
+          " C",
+        ],
+      },
+      "offset": -18,
+      "role": "charge",
+      "type": "dimension",
+      "x1": {
+        "k": "id",
+        "name": "w",
+      },
+      "x2": {
+        "k": "id",
+        "name": "w",
+      },
+      "y1": 1,
+      "y2": {
+        "k": "bin",
+        "l": {
+          "k": "num",
+          "v": 2,
+        },
+        "op": "*",
+        "r": {
+          "k": "id",
+          "name": "w",
+        },
+      },
+    },
+    {
+      "id": "tri",
+      "over": true,
+      "rise": "4 C",
+      "run": "2 s",
+      "style": "solid",
+      "type": "slope",
+      "x1": 1,
+      "x2": 3,
+      "y1": 2,
+      "y2": 6,
+    },
+    {
+      "fontSize": 15,
+      "id": "tip",
+      "text": "current is the slope",
+      "tx": 3,
+      "ty": 6,
+      "type": "callout",
+      "x": 7,
+      "y": 4,
+    },
+    {
+      "id": "__note_0",
+      "text": {
+        "parts": [
+          {
+            "k": "id",
+            "name": "w",
+          },
+        ],
+      },
+      "tx": {
+        "k": "id",
+        "name": "w",
+      },
+      "ty": {
+        "k": "bin",
+        "l": {
+          "k": "num",
+          "v": 2,
+        },
+        "op": "*",
+        "r": {
+          "k": "id",
+          "name": "w",
+        },
+      },
+      "type": "callout",
+      "x": 2,
+      "y": 9,
+    },
+    {
+      "ax": 5,
+      "ay": 1,
+      "bx": 3,
+      "by": 5,
+      "id": "tilt",
+      "label": "θ",
+      "r": 30,
+      "type": "angle",
+      "x": 1,
+      "y": 1,
+    },
+    {
+      "ax": {
+        "k": "id",
+        "name": "w",
+      },
+      "ay": 2,
+      "bx": {
+        "k": "bin",
+        "l": {
+          "k": "id",
+          "name": "w",
+        },
+        "op": "-",
+        "r": {
+          "k": "num",
+          "v": 1,
+        },
+      },
+      "by": 1,
+      "id": "corner",
+      "right": true,
+      "type": "angle",
+      "visibleIf": {
+        "k": "bin",
+        "l": {
+          "k": "id",
+          "name": "w",
+        },
+        "op": ">",
+        "r": {
+          "k": "num",
+          "v": 2,
+        },
+      },
+      "x": {
+        "k": "id",
+        "name": "w",
+      },
+      "y": 1,
+    },
+  ],
+  "space": {
+    "type": "plane",
+    "xDomain": [
+      0,
+      10,
+    ],
+    "yDomain": [
+      0,
+      10,
+    ],
+  },
+  "state": {
+    "w": {
+      "init": 4,
+      "max": 8,
+      "min": 1,
+      "type": "number",
+    },
+  },
+  "version": 2,
+}
+`;
+
 exports[`scene compiler goldens > compiles basics.prism to stable IR 1`] = `
 {
   "controls": [

@@ -32,6 +32,10 @@ const SCENES = {
   arc a = (0, 0) { r: 1.3, from: 17, to: 133 }
   polygon tri = [(cos(1), sin(1)), (cos(2), sin(2)), (cos(3), sin(3))]
   curve f = sin(x)
+  angle g = [(cos(0.3), sin(0.3)), (0, 0), (cos(1.9), sin(1.9))] { label: "θ" }
+  brace b = (cos(1), sin(1)) -> (cos(2), sin(2)) { label: "w" }
+  dimension d = (cos(2), sin(2)) -> (cos(3), sin(3)) { label: "d" }
+  callout at (cos(4), sin(4)) = "c" { to: (cos(5), sin(5)) }
 }`,
   circuit: `scene circuit {
   x: [-1, 9]
