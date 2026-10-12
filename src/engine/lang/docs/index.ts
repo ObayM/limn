@@ -89,7 +89,6 @@ export function toAIContext(): string {
   ];
 
   for (const section of PRISM_DOCS.sections) {
-    if (section.ai === false) continue;
     lines.push(`## ${section.title}`);
     lines.push(section.description);
     lines.push('');

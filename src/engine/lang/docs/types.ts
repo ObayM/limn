@@ -17,6 +17,5 @@ export interface DocSection {
   id: string;
   title: string;
   description: string;
-  ai?: false;
   entries: DocEntry[];
 }

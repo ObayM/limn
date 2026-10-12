@@ -119,6 +119,6 @@ describe('toAIContext', () => {
 
   it('is a reasonable size (not empty, not runaway)', () => {
     expect(ctx.length).toBeGreaterThan(1000);
-    expect(ctx.length).toBeLessThan(80000);
+    expect(ctx.length).toBeLessThan(100000);
   });
 });

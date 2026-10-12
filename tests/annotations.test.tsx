@@ -229,7 +229,8 @@ describe('annotation docs', () => {
     ]);
   });
 
-  it('stay out of the ai prompt until its size cap is settled', () => {
-    expect(toAIContext()).not.toContain('### brace');
+  it('reach the ai prompt, so the generators can use them', () => {
+    const ctx = toAIContext();
+    for (const entry of section.entries) expect(ctx).toContain(`### ${entry.keyword}`);
   });
 });
