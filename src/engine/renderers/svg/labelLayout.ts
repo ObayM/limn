@@ -2,15 +2,15 @@ import { px } from './coords';
 
 export type Box = { x: number; y: number; w: number; h: number };
 
-const GAP = 3;
-const TOUCH = 1;
+const LEADING = 0.4;
+const SIDE = 4;
 
 const inside = (at: number, size: number, max: number) =>
   size >= max ? -at : Math.max(0, -at) + Math.min(0, max - at - size);
 
 const overlap = (a: Box, b: Box) =>
-  Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > TOUCH &&
-  Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > TOUCH;
+  Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > SIDE &&
+  Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > LEADING * Math.min(a.h, b.h);
 
 export function placeLabels(boxes: Box[], W: number, H: number): [number, number][] {
   const placed: Box[] = [];
@@ -22,7 +22,7 @@ export function placeLabels(boxes: Box[], W: number, H: number): [number, number
       for (let n = 0; n <= placed.length; n++) {
         const hit = placed.find((other) => overlap({ ...box, x, y: at }, other));
         if (!hit) break;
-        at = dir > 0 ? hit.y + hit.h + GAP : hit.y - GAP - box.h;
+        at = dir > 0 ? hit.y + hit.h : hit.y - box.h;
       }
       return at;
     };

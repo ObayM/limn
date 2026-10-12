@@ -30,15 +30,15 @@ describe('label placement', () => {
   it('moves the later of two overlapping labels, by the shorter way', () => {
     const [first, second] = placeLabels([box(10, 100), box(30, 110)], 400, 300);
     expect(first).toEqual([0, 0]);
-    expect(second).toEqual([0, 13]);
+    expect(second).toEqual([0, 10]);
     const [, above] = placeLabels([box(10, 100), box(30, 92)], 400, 300);
-    expect(above).toEqual([0, -15]);
+    expect(above).toEqual([0, -12]);
   });
 
   it('goes the other way when the shorter one leaves the frame', () => {
     const [, second] = placeLabels([box(10, 275), box(30, 280)], 400, 300);
     expect(second[1]).toBeLessThan(0);
-    expect(280 + second[1] + 20).toBeLessThanOrEqual(275 - 3);
+    expect(280 + second[1] + 20).toBeLessThanOrEqual(275);
   });
 
   it('keeps going until a third label is clear of the first two', () => {
@@ -51,6 +51,19 @@ describe('label placement', () => {
 
   it('lets labels that only touch stay', () => {
     expect(placeLabels([box(10, 100), box(10, 120)], 400, 300)[1]).toEqual([0, 0]);
+  });
+
+  it('leaves lines the author stacked with normal leading alone', () => {
+    const lines = [box(10, 20, 180, 19), box(10, 36, 200, 19), box(10, 52, 160, 19)];
+    expect(placeLabels(lines, 400, 300)).toEqual([
+      [0, 0],
+      [0, 0],
+      [0, 0],
+    ]);
+  });
+
+  it('ignores two labels that only brush sideways', () => {
+    expect(placeLabels([box(10, 100), box(67, 100)], 400, 300)[1]).toEqual([0, 0]);
   });
 });
 
