@@ -6,6 +6,7 @@ import { expandObjects } from '@/engine/runtime/expand';
 import { space3Primitives } from './registry3';
 import { AXIS_LINE, AXIS_LABEL, LABEL_HALO, AXIS_LABEL_SIZE } from '@/engine/colors';
 import { spaceCoords3 } from './coords3';
+import { objectKeys } from './keys';
 import type { SceneIR } from '@/engine/ir/types';
 import type { Coord3 } from './types';
 import { useMathNotation } from '@/engine/artex/context';
@@ -96,6 +97,7 @@ export default function Space3Renderer({ ir, revealed }: { ir: SceneIR; revealed
     (o: Record<string, any>) =>
       (o.phase !== 'reveal' || revealed) && (!o.visibleIf || evalBool(o.visibleIf, scope))
   );
+  const keys = objectKeys(visible);
   const painted = visible
     .map((o: Record<string, any>, i: number) => ({ o, i, d: depthOf(o, scope, cx) }))
     .sort((a, b) => a.d - b.d || a.i - b.i);
@@ -118,11 +120,11 @@ export default function Space3Renderer({ ir, revealed }: { ir: SceneIR; revealed
           if (!Prim) return null;
           const alpha = alphaOf(o, scope);
           if (alpha !== null && alpha < 0.01) return null;
-          const el = <Prim key={o.id ?? i} obj={o} scope={scope} cx={cx} />;
+          const el = <Prim key={keys[i]} obj={o} scope={scope} cx={cx} />;
           return alpha === null || alpha > 0.99 ? (
             el
           ) : (
-            <g key={o.id ?? i} opacity={alpha}>
+            <g key={keys[i]} opacity={alpha}>
               {el}
             </g>
           );

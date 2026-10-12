@@ -6,6 +6,7 @@ import { expandObjects } from '@/engine/runtime/expand';
 import { resolveColor, AXIS_LINE, AXIS_LABEL, LABEL_HALO } from '@/engine/colors';
 import type { SceneIR } from '@/engine/ir/types';
 import type { CoordSystem } from './types';
+import { objectKeys } from './keys';
 import type { InputLayerConfig } from './InputLayer';
 import { useSceneText } from '@/engine/artex/context';
 
@@ -107,6 +108,9 @@ export default function NumberlineRenderer({
     window.addEventListener('pointercancel', up);
   };
 
+  const objects = expandObjects(ir.objects, scope);
+  const keys = objectKeys(objects);
+
   return (
     <div
       ref={wrapRef}
@@ -123,7 +127,7 @@ export default function NumberlineRenderer({
         <line x1={0} y1={Y_MID} x2={W} y2={Y_MID} stroke={AXIS_LINE} strokeWidth={2} />
         {ticks}
 
-        {expandObjects(ir.objects, scope).map((obj, i) => {
+        {objects.map((obj, i) => {
           if (obj.phase === 'reveal' && !revealed) return null;
           if (obj.visibleIf && !evalBool(obj.visibleIf, scope)) return null;
           const alpha = alphaOf(obj, scope);
@@ -139,7 +143,7 @@ export default function NumberlineRenderer({
 
             return (
               <g
-                key={obj.id || i}
+                key={keys[i]}
                 className={draggable ? 'cursor-grab active:cursor-grabbing' : undefined}
               >
                 {draggable && obj.draggable && (
@@ -187,7 +191,7 @@ export default function NumberlineRenderer({
             const X = cx.toX(x);
             return (
               <text
-                key={obj.id || i}
+                key={keys[i]}
                 x={X}
                 y={Y_MID - 28}
                 textAnchor="middle"

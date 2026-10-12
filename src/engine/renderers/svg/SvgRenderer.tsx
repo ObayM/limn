@@ -6,6 +6,7 @@ import { applyDrag, type Draggable } from '@/engine/runtime/drag';
 import { expandObjects } from '@/engine/runtime/expand';
 import { ROLE_EVENT } from '@/engine/runtime/roleEvent';
 import { svgPrimitives } from './registry';
+import { objectKeys } from './keys';
 import {
   resolveColor,
   GRID_LINE,
@@ -103,6 +104,7 @@ export default function SvgRenderer({
   const cx: CoordSystem = planeCoords(xDomain, yDomain, W, H, ir.space.aspect);
 
   const objects = expandObjects(ir.objects, scope);
+  const keys = objectKeys(objects);
   const probing = ir.space.type === 'circuit' && ir.space.probe === true;
 
   // grab point positions so a "line through: <id>" can latch onto them
@@ -346,14 +348,14 @@ export default function SvgRenderer({
             />
           );
         })}
-        {objects.flatMap((obj) => {
+        {objects.flatMap((obj, i) => {
           const ghost = obj.ghost;
           if (!ghost || (obj.phase === 'reveal' && !revealed)) return [];
           const Prim = svgPrimitives[obj.type];
           if (!Prim) return [];
           const { draggable: _drag, ...still } = obj as typeof obj & { draggable?: unknown };
           return ghost.values.map((v: number) => (
-            <g key={`ghost-${obj.id}-${v}`} opacity={0.28} pointerEvents="none">
+            <g key={`ghost-${keys[i]}-${v}`} opacity={0.28} pointerEvents="none">
               <Prim
                 obj={still}
                 scope={{ ...scope, [ghost.param]: v }}
@@ -374,7 +376,7 @@ export default function SvgRenderer({
           if (obj.draw !== undefined && drawOf(obj, scope) <= 0) return null;
           return (
             <g
-              key={obj.id || i}
+              key={keys[i]}
               className="scene-obj"
               data-obj={obj.id}
               data-attention={attentionOf(obj, attention, hoveredRole)}
