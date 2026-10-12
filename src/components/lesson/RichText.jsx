@@ -26,8 +26,8 @@ const CELL_ALIGN = { start: 'text-start', center: 'text-center', end: 'text-end'
 const MATH_SPAN = /\$[^$]*\$/g;
 const WORDY_CELL = 28;
 
-const announceRole = (role) =>
-  document.dispatchEvent(new CustomEvent(ROLE_EVENT, { detail: role }));
+const announceRole = (el, role) =>
+  el.dispatchEvent(new CustomEvent(ROLE_EVENT, { detail: role, bubbles: true }));
 
 const INLINE = String.raw`\$\$([^$]+)\$\$|\$([^$]+)\$|\*\*([^*]+)\*\*|\*([^*]+)\*|\[([^\]\n]+)\]\{(${COLOR_TOKENS.join('|')})(?::([\w-]+))?\}|\[([^\]\n]+)\]\(lesson:([a-z0-9-]+)\)`;
 
@@ -77,8 +77,8 @@ function renderInline(text, math) {
           data-role={role}
           className="font-semibold"
           style={{ color: `var(--text-color-${m[6]}-600, var(--color-${m[6]}-600))` }}
-          onPointerEnter={role ? () => announceRole(role) : undefined}
-          onPointerLeave={role ? () => announceRole(null) : undefined}
+          onPointerEnter={role ? (e) => announceRole(e.currentTarget, role) : undefined}
+          onPointerLeave={role ? (e) => announceRole(e.currentTarget, null) : undefined}
         >
           {renderInline(m[5], math)}
         </span>

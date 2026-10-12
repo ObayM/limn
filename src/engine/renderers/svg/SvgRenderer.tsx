@@ -62,12 +62,13 @@ export default function SvgRenderer({
   const { scope, set, attention, traces } = useScene();
   const sceneText = useSceneText();
   const [hoveredRole, setHoveredRole] = useState<string | null>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
   useEffect(() => {
     const onRole = (e: Event) => setHoveredRole((e as CustomEvent<string | null>).detail);
-    document.addEventListener(ROLE_EVENT, onRole);
-    return () => document.removeEventListener(ROLE_EVENT, onRole);
+    const within = svgRef.current?.closest('[data-role-scope]') ?? document;
+    within.addEventListener(ROLE_EVENT, onRole);
+    return () => within.removeEventListener(ROLE_EVENT, onRole);
   }, []);
-  const svgRef = useRef<SVGSVGElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
 
   const [measuredW, setMeasuredW] = useState<number | null>(null);

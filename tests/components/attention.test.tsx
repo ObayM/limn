@@ -93,4 +93,28 @@ describe('hovering a coloured word', () => {
     fireEvent.pointerLeave(word);
     expect(attn(container, 'run')).toBeNull();
   });
+
+  it('leaves another slide on the page alone', () => {
+    const view = () => (
+      <SlideView
+        slide={slide}
+        value={null}
+        checked={false}
+        correct={null}
+        onChange={() => {}}
+        goalsMet={[]}
+        onScopeChange={() => {}}
+      />
+    );
+    const { container } = render(
+      <>
+        <section>{view()}</section>
+        <section>{view()}</section>
+      </>
+    );
+    const [first, second] = Array.from(container.querySelectorAll('section'));
+    fireEvent.pointerEnter(first.querySelector('[data-role="gap"]')!);
+    expect(attn(first, 'run')).toBe('indicate');
+    expect(attn(second, 'run')).toBeNull();
+  });
 });

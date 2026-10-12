@@ -100,7 +100,7 @@ export default function SlideView({
   const views = useMemo(() => sceneViews({ scene, pane, scenes }), [scene, pane, scenes]);
 
   const content = (
-    <div className="flex flex-col gap-[26px]">
+    <div className="flex flex-col gap-[26px]" data-role-scope>
       {body.map((block, i) =>
         block.kind === 'prose' ? (
           <RichText key={i} blocks className={proseClass}>
