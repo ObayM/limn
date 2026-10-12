@@ -1,6 +1,6 @@
 'use client';
 import { createContext, useContext, type ReactNode } from 'react';
-import { arabicSceneText } from './sceneText';
+import { arabicSceneText, latinSceneText } from './sceneText';
 
 export type MathNotation = 'latin' | 'ar';
 
@@ -20,8 +20,6 @@ export function useMathNotation(): MathNotation {
   return useContext(NotationContext);
 }
 
-const same = (s: string) => s;
-
 export function useSceneText(): (s: string) => string {
-  return useContext(NotationContext) === 'ar' ? arabicSceneText : same;
+  return useContext(NotationContext) === 'ar' ? arabicSceneText : latinSceneText;
 }

@@ -1,6 +1,7 @@
 import { LETTERS, indicDigits } from './notation';
 
 const RLI = '\u2067';
+const LRI = '\u2066';
 const PDI = '\u2069';
 
 const MATHISH = /^[A-Za-z0-9\s().,+\-=′'/[\]|°×·\u0370-\u03ff]+$/;
@@ -28,6 +29,48 @@ export function arabicSceneText(s: string): string {
     .replace(/[A-Za-z]/g, (l) => LETTERS[l] ?? l)
     .replace(/,/g, '،')
     .replace(NUMBER, number);
+  return RLI + out + PDI;
+}
+
+const LETTER = '\\p{Script=Latin}\\p{Script=Greek}µ';
+const SCI = '(?:\\s?[×·]\\s?10(?:\\^?[+\\-−]?\\d+|[⁰¹²³⁴-⁹⁺⁻]+))?';
+const LTR_RUN = new RegExp(
+  `(?:[${LETTER}]|[+\\-−]?\\d[\\d.,]*${SCI}\\s?(?=[${LETTER}%°]))` +
+    `[${LETTER}\\d\\p{No}\\s.,:=+\\-−×·÷*/^()\\[\\]%°′'<>≤≥≈≠±√∞_|]*`,
+  'gu'
+);
+
+function unmatchedClosers(run: string): number {
+  let open = 0;
+  let extra = 0;
+  for (const c of run) {
+    if (c === '(' || c === '[') open++;
+    else if (c !== ')' && c !== ']') continue;
+    else if (open > 0) open--;
+    else extra++;
+  }
+  return extra;
+}
+
+// the run ends before sentence punctuation and before a bracket opened outside
+// it, or the bracket pair would be split across two directions
+function trimRun(run: string): string {
+  let body = run.replace(/[\s.,:]+$/u, '');
+  while (/[)\]]$/.test(body) && unmatchedClosers(body) > 0) {
+    body = body.slice(0, -1).replace(/[\s.,:]+$/u, '');
+  }
+  return body;
+}
+
+// under latin notation an arabic label still reads right to left, but a formula
+// or a number with its unit inside it has to stay one left-to-right run:
+// "الميل 1 = 3 A" would otherwise come out with the unit ahead of its number
+export function latinSceneText(s: string): string {
+  if (!ARABIC.test(s) || s.includes(RLI) || s.includes(LRI)) return s;
+  const out = s.replace(LTR_RUN, (run) => {
+    const body = trimRun(run);
+    return LRI + body + PDI + run.slice(body.length);
+  });
   return RLI + out + PDI;
 }
 
