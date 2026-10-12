@@ -45,6 +45,7 @@ function renderInline(text, math) {
         <span
           key={key++}
           dir={math.dir}
+          className="math-display"
           dangerouslySetInnerHTML={{ __html: math.html(m[1], true) }}
         />
       );
@@ -107,7 +108,7 @@ function renderBlock(block, i, math) {
       <div
         key={i}
         dir={math.dir}
-        className={i > 0 ? 'mt-5 text-center' : 'text-center'}
+        className={i > 0 ? 'math-display mt-5 text-center' : 'math-display text-center'}
         dangerouslySetInnerHTML={{ __html: math.html(block.tex, true) }}
       />
     );

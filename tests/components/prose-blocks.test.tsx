@@ -157,7 +157,17 @@ describe('the blocks opt-in', () => {
     expect(out.tagName).toBe('DIV');
     expect(out.children[0].outerHTML).toBe('<p class="">one</p>');
     expect(out.children[1].outerHTML).toBe('<p class="mt-4">two</p>');
-    expect(out.children[2].className).toBe('mt-5 text-center');
+    expect(out.children[2].className).toBe('math-display mt-5 text-center');
+  });
+
+  it('puts every display formula in its own scroller, so a wide one cannot widen the page', () => {
+    const lone = render(<RichText>{'so $$a = b$$ holds'}</RichText>).container;
+    expect(lone.querySelector('.katex-display')!.parentElement!.className).toBe('math-display');
+
+    const block = blocks('first\n\n$$a = b$$\n\nlast');
+    expect(block.querySelector('.katex-display')!.parentElement!.className).toContain(
+      'math-display'
+    );
   });
 
   it('returns the same single span for one plain paragraph with it on', () => {
