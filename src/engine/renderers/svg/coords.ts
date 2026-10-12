@@ -2,6 +2,10 @@ import type { CoordSystem } from './types';
 
 export const PLOT_PAD = 16;
 
+// trig differs in the last digit between node and a browser, and a pixel that
+// differs breaks hydration, so every pixel a renderer writes goes through this
+export const px = (v: number) => Math.round(v * 1000) / 1000;
+
 export function planeCoords(
   xDomain: [number, number],
   yDomain: [number, number],
@@ -22,8 +26,8 @@ export function planeCoords(
   const padY = PLOT_PAD + (innerH - sy * (yMax - yMin)) / 2;
 
   return {
-    toX: (x) => padX + (x - xMin) * sx,
-    toY: (y) => H - padY - (y - yMin) * sy,
+    toX: (x) => px(padX + (x - xMin) * sx),
+    toY: (y) => px(H - padY - (y - yMin) * sy),
     fromX: (px) => xMin + (px - padX) / sx,
     fromY: (py) => yMin + (H - padY - py) / sy,
     W,

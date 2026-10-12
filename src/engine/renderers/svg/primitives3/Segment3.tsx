@@ -1,6 +1,7 @@
 import { evalNumber, interpolate } from '@/engine/runtime/eval';
 import { resolveColor, dash, LABEL_HALO, STROKE } from '@/engine/colors';
 import type { Prim3Props } from '@/engine/renderers/svg/types';
+import { px } from '@/engine/renderers/svg/coords';
 import { useSceneText } from '@/engine/artex/context';
 
 export default function Segment3({ obj, scope, cx }: Prim3Props) {
@@ -17,8 +18,8 @@ export default function Segment3({ obj, scope, cx }: Prim3Props) {
   const sw = obj.strokeWidth ?? STROKE.data;
   const angle = Math.atan2(y2 - y1, x2 - x1);
   const head = obj.arrow ? Math.max(10, sw * 3.6) : 0;
-  const nx = x2 - 0.72 * head * Math.cos(angle);
-  const ny = y2 - 0.72 * head * Math.sin(angle);
+  const nx = px(x2 - 0.72 * head * Math.cos(angle));
+  const ny = px(y2 - 0.72 * head * Math.sin(angle));
 
   return (
     <g stroke={color} fill={color}>
@@ -35,9 +36,9 @@ export default function Segment3({ obj, scope, cx }: Prim3Props) {
         <polygon
           points={[
             `${x2},${y2}`,
-            `${x2 - head * Math.cos(angle - Math.PI / 8)},${y2 - head * Math.sin(angle - Math.PI / 8)}`,
+            `${px(x2 - head * Math.cos(angle - Math.PI / 8))},${px(y2 - head * Math.sin(angle - Math.PI / 8))}`,
             `${nx},${ny}`,
-            `${x2 - head * Math.cos(angle + Math.PI / 8)},${y2 - head * Math.sin(angle + Math.PI / 8)}`,
+            `${px(x2 - head * Math.cos(angle + Math.PI / 8))},${px(y2 - head * Math.sin(angle + Math.PI / 8))}`,
           ].join(' ')}
           stroke="none"
           strokeLinejoin="round"

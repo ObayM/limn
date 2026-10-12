@@ -7,6 +7,7 @@ import { isAutoId, isPart, nodeKey, type PartIR } from '@/engine/circuit/parts';
 import { LABEL_HALO } from '@/engine/colors';
 import { meterReading } from '@/engine/format';
 import type { PrimProps } from '@/engine/renderers/svg/types';
+import { px } from '@/engine/renderers/svg/coords';
 import type { SceneIR } from '@/engine/ir/types';
 import { CARRIERS, type Carriers } from '@/engine/ir/schema';
 import Beads, { evenGap } from '@/engine/renderers/svg/circuit/Beads';
@@ -115,7 +116,7 @@ export default function Part({ obj, scope, cx }: PrimProps) {
   const centre: V2 = [cx.W / 2, cx.H / 2];
   const flip = (mid[0] - centre[0]) * -u[1] + (mid[1] - centre[1]) * u[0] < 0 ? -1 : 1;
   const n: V2 = [-u[1] * flip, u[0] * flip];
-  const angle = (Math.atan2(u[1], u[0]) * 180) / Math.PI;
+  const angle = px((Math.atan2(u[1], u[0]) * 180) / Math.PI);
 
   const lead = (from: V2, to: V2, color: string, key: string) => (
     <line
@@ -345,7 +346,8 @@ export default function Part({ obj, scope, cx }: PrimProps) {
     const half = Math.max(6, Math.min(14, len / 2 - 6));
     const a = add(mid, u, -half);
     const b = add(mid, u, half);
-    const tip = closed ? b : add(add(a, u, half * 2 * Math.cos(0.5)), n, half * 2 * Math.sin(0.5));
+    const open = add(add(a, u, half * 2 * Math.cos(0.5)), n, half * 2 * Math.sin(0.5));
+    const tip: V2 = closed ? b : [px(open[0]), px(open[1])];
     const toggle = part.bind ? () => set(part.bind!, !closed) : undefined;
     const onKey = (e: KeyboardEvent) => {
       if (!toggle || (e.key !== 'Enter' && e.key !== ' ')) return;

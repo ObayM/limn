@@ -1,6 +1,7 @@
 import { evalNumber, drawOf } from '@/engine/runtime/eval';
 import { resolveColor, dash, STROKE } from '@/engine/colors';
 import type { PrimProps } from '@/engine/renderers/svg/types';
+import { px } from '@/engine/renderers/svg/coords';
 
 export default function Vector({ obj, scope, cx }: PrimProps) {
   const k = drawOf(obj, scope);
@@ -17,12 +18,12 @@ export default function Vector({ obj, scope, cx }: PrimProps) {
   const angle = Math.atan2(y2 - y1, x2 - x1);
   const head = Math.max(10, sw * 3.6);
   const spread = Math.PI / 8;
-  const a1x = x2 - head * Math.cos(angle - spread);
-  const a1y = y2 - head * Math.sin(angle - spread);
-  const a2x = x2 - head * Math.cos(angle + spread);
-  const a2y = y2 - head * Math.sin(angle + spread);
-  const nx = x2 - 0.72 * head * Math.cos(angle);
-  const ny = y2 - 0.72 * head * Math.sin(angle);
+  const a1x = px(x2 - head * Math.cos(angle - spread));
+  const a1y = px(y2 - head * Math.sin(angle - spread));
+  const a2x = px(x2 - head * Math.cos(angle + spread));
+  const a2y = px(y2 - head * Math.sin(angle + spread));
+  const nx = px(x2 - 0.72 * head * Math.cos(angle));
+  const ny = px(y2 - 0.72 * head * Math.sin(angle));
 
   return (
     <g stroke={color} fill={color}>
