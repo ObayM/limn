@@ -1,0 +1,27 @@
+'use client';
+import { Sigma } from 'lucide-react';
+import RichText from './RichText';
+
+export default function Law({ law }) {
+  return (
+    <figure className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 rounded-xl bg-neutral-50 px-5 py-[18px]">
+      <Sigma className="mt-1 h-5 w-5 text-primary-500" aria-hidden="true" />
+      <figcaption>
+        <RichText className="font-semibold leading-7 text-neutral-900">{law.name}</RichText>
+      </figcaption>
+      <RichText blocks className="read col-span-full block text-neutral-900">
+        {`$$${law.tex}$$`}
+      </RichText>
+      {law.units && (
+        <RichText className="read-sm col-span-full block text-center text-neutral-500">
+          {law.units}
+        </RichText>
+      )}
+      {law.text && (
+        <RichText blocks className="read col-span-full block text-neutral-900 md:col-start-2">
+          {law.text}
+        </RichText>
+      )}
+    </figure>
+  );
+}

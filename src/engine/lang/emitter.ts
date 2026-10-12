@@ -2710,6 +2710,30 @@ function emitSlide(s: SlideStmt, i: number, lessonMacros?: Macros, roles: Roles 
         ...(source && { source }),
         text: tinted(item.text, item.ln),
       });
+    } else if (item.k === 'law') {
+      if (!item.name.trim())
+        throw new CompileError('law needs a name, like law "Ohm\'s law" { ... }', item.ln);
+      const tex = pStr(item.props, 'tex');
+      if (!tex?.trim())
+        throw new CompileError(`law "${item.name}" needs tex: "..." holding the formula`, item.ln);
+      if (tex.includes('$'))
+        throw new CompileError(
+          `law "${item.name}": tex: is the formula itself, so leave out the $ around it`,
+          item.ln
+        );
+      const units = pStr(item.props, 'units');
+      if (item.props.has('units') && !units?.trim())
+        throw new CompileError(
+          `law "${item.name}": units: must be a string, like units: "$I$ in A, $t$ in s"`,
+          item.ln
+        );
+      body.push({
+        kind: 'law',
+        name: item.name,
+        tex,
+        ...(units && { units: tinted(units, item.ln) }),
+        ...(item.text.trim() && { text: tinted(item.text, item.ln) }),
+      });
     } else if (item.k === 'scene') {
       const group =
         body[body.length - 1]?.kind === 'scene' ? sceneGroups[sceneGroups.length - 1] : undefined;

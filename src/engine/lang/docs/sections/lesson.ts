@@ -132,6 +132,22 @@ export const lessonSection: DocSection = {
         '> Current is how much charge passes a point each second.\nmore "Picture it as water" {\n  > A wire is a pipe and charge is the water. Current is how many litres pass a point each second, not how fast one drop moves.\n}',
     },
     {
+      keyword: 'law',
+      syntax: 'law "Name" {\n  tex: "..."\n  [units: "..."]\n  [> text...]\n}',
+      description:
+        'A named formula, set on its own line where you write it and collected into the formula sheet of the lesson and of its course. `tex:` is the formula itself with no `$` around it; colour the quantities with `\\textcolor{current}{I}` so they match the prose and the scene. `units:` is one short line under it saying what each symbol is measured in, and `>` lines add a sentence when the formula needs one. Use it once per formula, on the slide where the student has just worked it out, never as an opener.',
+      props: [
+        { name: 'tex', type: 'string', description: 'the formula, in TeX, without $ signs' },
+        {
+          name: 'units',
+          type: 'string',
+          description: 'the units of each symbol, as text with $math$',
+        },
+      ],
+      example:
+        'law "Electric current" {\n  tex: "I = \\dfrac{Q}{t}"\n  units: "$I$ in A, $Q$ in C, $t$ in s"\n  > The charge that passes a point each second.\n}',
+    },
+    {
       keyword: 'goal',
       syntax:
         'goal "Instruction" { when: <condition>, [hints: ["...", "..."]], [showme: {k: v}], [dur: <ms>] }',

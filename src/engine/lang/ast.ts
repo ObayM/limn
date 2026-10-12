@@ -80,6 +80,7 @@ export type Stmt =
       text: string;
       ln: number;
     }
+  | { k: 'law'; name: string; props: PropMap; text: string; ln: number }
   | { k: 'goal'; prompt: string; props: PropMap; ln: number }
   | { k: 'quiz'; options: QuizOption[]; common: ExerciseCommon; ln: number }
   | {

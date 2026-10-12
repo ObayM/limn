@@ -185,6 +185,13 @@ export const block = z.discriminatedUnion('kind', [
     source: z.string().optional(),
     text: z.string(),
   }),
+  z.object({
+    kind: z.literal('law'),
+    name: z.string(),
+    tex: z.string(),
+    units: z.string().optional(),
+    text: z.string().optional(),
+  }),
   z.object({ kind: z.literal('scene'), index: z.number().int().nonnegative().optional() }),
 ]);
 
@@ -270,10 +277,34 @@ export type BlockIR = z.infer<typeof block>;
 export function slideProse(slide: Pick<SlideIR, 'body'> | null | undefined): string {
   return (slide?.body ?? [])
     .flatMap((b) =>
-      b.kind === 'scene' ? [] : b.kind === 'prose' ? [b.text] : [b.title ?? '', b.text]
+      b.kind === 'scene'
+        ? []
+        : b.kind === 'prose'
+          ? [b.text]
+          : b.kind === 'law'
+            ? [b.name, `$$${b.tex}$$`, b.units ?? '', b.text ?? '']
+            : [b.title ?? '', b.text]
     )
     .filter(Boolean)
     .join('\n\n');
+}
+
+export type LawIR = Extract<BlockIR, { kind: 'law' }>;
+
+export function lawsOf(slides: Pick<SlideIR, 'hidden' | 'body'>[]): LawIR[] {
+  const seen = new Set<string>();
+  const laws: LawIR[] = [];
+  for (const slide of slides) {
+    if (slide.hidden) continue;
+    for (const b of slide.body ?? []) {
+      if (b.kind !== 'law') continue;
+      const key = `${b.name}\n${b.tex}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      laws.push(b);
+    }
+  }
+  return laws;
 }
 
 export function mapBodyText(
@@ -284,6 +315,12 @@ export function mapBodyText(
     if (b.kind === 'prose') return { ...b, text: fn(b.text) };
     if (b.kind === 'callout')
       return { ...b, text: fn(b.text), ...(b.title !== undefined && { title: fn(b.title) }) };
+    if (b.kind === 'law')
+      return {
+        ...b,
+        ...(b.units !== undefined && { units: fn(b.units) }),
+        ...(b.text !== undefined && { text: fn(b.text) }),
+      };
     return b;
   });
 }

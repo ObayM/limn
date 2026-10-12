@@ -12,6 +12,7 @@ const SLIDE_ITEM_KEYWORDS = new Set([
   'tip',
   'note',
   'more',
+  'law',
   'goal',
   'quiz',
   'numeric',

@@ -11,6 +11,7 @@ const GRAMMAR_KEYWORDS = [
   'tip',
   'note',
   'more',
+  'law',
   'goal',
   'onwrong',
   'expect',

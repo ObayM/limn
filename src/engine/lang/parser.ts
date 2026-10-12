@@ -503,6 +503,8 @@ function makeParser(tokens: Token[]) {
         skipNL();
       } else if (CALLOUTS.has(peek().raw) && check('IDENT')) {
         items.push(parseCallout(peek().line));
+      } else if (at('law')) {
+        items.push(parseLaw(peek().line));
       } else if (at('goal')) {
         items.push(parseGoal(peek().line));
       } else if (at('quiz')) {
@@ -581,6 +583,38 @@ function makeParser(tokens: Token[]) {
     eat('RC');
     skipNL();
     return { k: 'callout', tone, title, props, text: parts.join('\n'), ln };
+  }
+
+  function parseLaw(ln: number): Stmt {
+    eat('IDENT', 'law');
+    const name = eatStr();
+    eat('LC');
+    skipNL();
+    const props: PropMap = new Map();
+    const parts: string[] = [];
+    while (!check('RC') && !check('EOF')) {
+      if (check('PROSE')) {
+        parts.push(peek().raw);
+        pos++;
+        skipNL();
+      } else if (check('IDENT') && (peek().raw === 'tex' || peek().raw === 'units')) {
+        const key = eatIdent();
+        eat('COLON');
+        props.set(key, parseExpr());
+        endStmt();
+      } else {
+        const t = peek();
+        const what = t.type === 'IDENT' ? `"${t.raw}"` : t.type;
+        throw new CompileError(
+          `unexpected ${what} in law; it holds tex:, an optional units: and > lines`,
+          t.line,
+          t.col
+        );
+      }
+    }
+    eat('RC');
+    skipNL();
+    return { k: 'law', name, props, text: parts.join('\n'), ln };
   }
 
   function parseGoal(ln: number): Stmt {

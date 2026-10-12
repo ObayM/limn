@@ -6,6 +6,7 @@ import { exerciseVisible } from '@/engine/runtime/flow';
 import { emptyMemory, keptInitial, withMemory } from '@/engine/runtime/memory';
 import RichText, { proseClass } from './RichText';
 import Callout from './Callout';
+import Law from './Law';
 import GoalBanner from './GoalBanner';
 import HintLadder from './HintLadder';
 import QuizExercise from './exercises/QuizExercise';
@@ -108,6 +109,8 @@ export default function SlideView({
           </RichText>
         ) : block.kind === 'callout' ? (
           <Callout key={i} block={block} />
+        ) : block.kind === 'law' ? (
+          <Law key={i} law={block} />
         ) : !scene ? null : block.index === undefined ? (
           <div key="scene" dir="ltr">
             <SceneView
