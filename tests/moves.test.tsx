@@ -8,6 +8,7 @@ import MovesExercise from '@/components/lesson/exercises/MovesExercise';
 
 const SRC = (moves: string) => `lesson "L" {
   slide "s" {
+    id: "s"
     moves {
       ask "Solve for $x$."
       from "$2x + 3 = 11$"

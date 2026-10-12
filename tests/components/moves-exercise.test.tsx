@@ -8,6 +8,7 @@ import MovesExercise from '@/components/lesson/exercises/MovesExercise';
 const slide = lessonSchema.parse(
   compileLesson(`lesson "L" {
   slide "s" {
+    id: "s"
     moves {
       ask "Solve"
       from "2x + 3 = 11"

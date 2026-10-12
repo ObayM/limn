@@ -18,7 +18,7 @@ ${extra}
   }`;
 
 describe('goals', () => {
-  const goalSlide = (init: number, step = ', step: 0.1') => `  slide "g" {
+  const goalSlide = (init: number, step = ', step: 0.1') => `  slide "g" { id: "g"
     scene plane {
       x: [0, 1]
       y: [0, 1]
@@ -40,7 +40,7 @@ describe('goals', () => {
   });
 
   it('warns on == against a param with no step', () => {
-    const body = `  slide "g" {
+    const body = `  slide "g" { id: "g"
     scene plane {
       x: [0, 1]
       y: [0, 1]
@@ -59,7 +59,7 @@ describe('goals', () => {
 describe('something to do', () => {
   it('flags an interactive scene with no goal or exercise', () => {
     expect(
-      codes(`  slide "s" {
+      codes(`  slide "s" { id: "s"
     scene plane {
       x: [0, 1]
       y: [0, 1]
@@ -71,7 +71,7 @@ describe('something to do', () => {
   });
 
   it('flags a reading-only slide on the main path', () => {
-    expect(codes(`  slide "s" {\n    > Just words.\n  }`)).toContain('V_SLIDE_NO_ACTION');
+    expect(codes(`  slide "s" { id: "s"\n    > Just words.\n  }`)).toContain('V_SLIDE_NO_ACTION');
   });
 
   it('is happy with a slide that asks something', () => {
@@ -82,7 +82,7 @@ describe('something to do', () => {
 describe('answer on screen', () => {
   it('flags a numeric answer already written in the prose', () => {
     expect(
-      codes(`  slide "s" {
+      codes(`  slide "s" { id: "s"
     > The answer is 12, obviously enough.
     numeric {
       ask "What is 3 times 4?"
@@ -94,7 +94,7 @@ describe('answer on screen', () => {
 
   it('flags a readout that shows the answer at load', () => {
     expect(
-      codes(`  slide "s" {
+      codes(`  slide "s" { id: "s"
     scene plane {
       x: [0, 1]
       y: [0, 1]
@@ -111,7 +111,7 @@ describe('answer on screen', () => {
 
   it('ignores exponents that happen to match', () => {
     expect(
-      codes(`  slide "s" {
+      codes(`  slide "s" { id: "s"
     > Differentiate $x^2$ at a point.
     numeric {
       ask "What is the derivative of x squared at 1?"
@@ -173,13 +173,13 @@ describe('banks', () => {
 
 describe('verifyLesson', () => {
   it('keeps the standard as warnings, which never block a publish', () => {
-    const found = verifyLesson(lesson(`  slide "s" {\n    > Just words.\n  }`));
+    const found = verifyLesson(lesson(`  slide "s" { id: "s"\n    > Just words.\n  }`));
     expect(found.every((f) => !isBlocking(f))).toBe(true);
   });
 });
 
 describe('show me', () => {
-  const body = (to: number) => `  slide "g" {
+  const body = (to: number) => `  slide "g" { id: "g"
     scene plane {
       x: [0, 1]
       y: [0, 1]
@@ -208,7 +208,7 @@ describe('show me', () => {
 });
 
 describe('scene alt', () => {
-  const body = (alt: string) => `  slide "s" {
+  const body = (alt: string) => `  slide "s" { id: "s"
     scene plane {
       x: [0, 1]
       y: [0, 1]

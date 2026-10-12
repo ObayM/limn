@@ -8,6 +8,7 @@ import { exercises } from '@/components/lesson/exercises';
 
 const LESSON = `lesson "L" {
   slide "s" {
+    id: "s"
     sort {
       ask "Which rule?"
       bin "Product": ["x sin x", "e ln x"]

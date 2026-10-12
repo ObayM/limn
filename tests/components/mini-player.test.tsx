@@ -8,6 +8,7 @@ import MiniPlayer from '@/components/prism/MiniPlayer';
 const lesson = lessonSchema.parse(
   compileLesson(`lesson "L" {
   slide "pair" {
+    id: "pair"
     match {
       ask "pair them"
       pair "$1$" -> "one"
@@ -15,6 +16,7 @@ const lesson = lessonSchema.parse(
     }
   }
   slide "solve" {
+    id: "solve"
     moves {
       ask "Solve"
       from "2x + 3 = 11"

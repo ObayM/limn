@@ -139,3 +139,48 @@ describe('non-ascii slide titles', () => {
     expect(compileLesson(src).slides[0].id).toBe('limits-and-continuity');
   });
 });
+
+describe('exercise slides need an explicit id', () => {
+  const lesson = (slides: string) => `lesson "L" {\n${slides}\n}`;
+  const quiz = '    quiz {\n      ask "q"\n      * "a"\n      - "b"\n    }';
+
+  it('refuses an exercise slide with no id, naming the slide and its line', () => {
+    const src = lesson(`  slide "Intro" {\n    > hi\n  }\n  slide "Pick one" {\n${quiz}\n  }`);
+    let err!: CompileError;
+    try {
+      compileLesson(src);
+    } catch (e) {
+      err = e as CompileError;
+    }
+    expect(err).toBeInstanceOf(CompileError);
+    expect(err.raw).toMatch(/^slide "Pick one" needs an explicit id: because it has an exercise/);
+    expect(err.line).toBe(5);
+  });
+
+  it('accepts it once the id is written, and keeps that id', () => {
+    const src = lesson(`  slide "Pick one" {\n    id: "pick"\n${quiz}\n  }`);
+    expect(compileLesson(src).slides[0].id).toBe('pick');
+  });
+
+  it('still derives the id of a slide with no exercise', () => {
+    const src = lesson('  slide "Just words" {\n    > hi\n  }');
+    expect(compileLesson(src).slides[0].id).toBe('just-words');
+  });
+
+  it('asks a detour for one too', () => {
+    const src = lesson(
+      `  slide "Ask" {\n    id: "ask"\n    quiz {\n      ask "q"\n      * "a"\n      - "b" { onwrong: "help" }\n    }\n  }\n  slide "Help" {\n    hidden: true\n${quiz}\n  }`
+    );
+    expect(() => compileLesson(src)).toThrow(/slide "Help" needs an explicit id/);
+    const fixed = src.replace('    hidden: true', '    id: "help"\n    hidden: true');
+    expect(compileLesson(fixed).slides.map((s) => s.id)).toEqual(['ask', 'help']);
+  });
+
+  it('reports a real mistake in the lesson before it asks for the id', () => {
+    const src = lesson(
+      '  slide "Pick one" {\n    quiz {\n      ask "q"\n      - "a"\n      - "b"\n    }\n  }'
+    );
+    expect(() => compileLesson(src)).toThrow(CompileError);
+    expect(() => compileLesson(src)).not.toThrow(/needs an explicit id/);
+  });
+});

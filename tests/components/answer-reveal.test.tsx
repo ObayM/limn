@@ -7,7 +7,8 @@ import NumericExercise from '@/components/lesson/exercises/NumericExercise';
 import QuizExercise from '@/components/lesson/exercises/QuizExercise';
 
 const slideOf = (body: string) =>
-  lessonSchema.parse(compileLesson(`lesson "L" {\n  slide "s" {\n${body}\n  }\n}`)).slides[0];
+  lessonSchema.parse(compileLesson(`lesson "L" {\n  slide "s" { id: "s"\n${body}\n  }\n}`))
+    .slides[0];
 
 const numeric = slideOf(`    numeric {
       ask "What is 6 times 7?"

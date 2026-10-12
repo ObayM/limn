@@ -58,6 +58,7 @@ describe('hovering a coloured word', () => {
     compileLesson(`lesson "L" {
   role gap = primary
   slide "s" {
+    id: "s"
     > Watch the [gap]{gap}.
     scene plane {
       x: [0, 2]

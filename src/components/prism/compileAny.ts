@@ -31,17 +31,20 @@ function firstWord(src: string): string {
   return m ? m[0] : '';
 }
 
+// the id sits on the opening line so a wrapped snippet keeps its line numbers
+const PREVIEW_SLIDE = 'slide "Preview" { id: "preview"';
+
 function wrap(src: string): string {
   const trimmed = src.trimStart();
   if (trimmed.startsWith('lesson')) return src;
-  if (trimmed.startsWith('>')) return `lesson "Preview" {\n  slide "Preview" {\n${src}\n  }\n}`;
+  if (trimmed.startsWith('>')) return `lesson "Preview" {\n  ${PREVIEW_SLIDE}\n${src}\n  }\n}`;
   if (trimmed.startsWith('slide')) return `lesson "Preview" {\n${src}\n}`;
   if (SLIDE_ITEM_KEYWORDS.has(firstWord(trimmed))) {
-    return `lesson "Preview" {\n  slide "Preview" {\n${src}\n  }\n}`;
+    return `lesson "Preview" {\n  ${PREVIEW_SLIDE}\n${src}\n  }\n}`;
   }
   // a bare scene-level fragment (param/curve/point/for/...) — give it a
   // generic bounding scene to live in
-  return `lesson "Preview" {\n  slide "Preview" {\n    scene plane {\n      x: [-6, 6]\n      y: [-6, 6]\n      grid\n      axes\n${src}\n    }\n  }\n}`;
+  return `lesson "Preview" {\n  ${PREVIEW_SLIDE}\n    scene plane {\n      x: [-6, 6]\n      y: [-6, 6]\n      grid\n      axes\n${src}\n    }\n  }\n}`;
 }
 
 export type CompileAnyResult = { lesson: LessonIR; error: null } | { lesson: null; error: string };

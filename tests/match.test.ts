@@ -11,7 +11,7 @@ function firstExercise(src: string) {
 describe('match exercise compile', () => {
   it('collects pairs and decoys', () => {
     const ex = firstExercise(
-      'lesson "L" {\n  slide "s" {\n    match {\n      ask "match them"\n      pair "a" -> "1"\n      pair "b" -> "2"\n      decoy "3"\n    }\n  }\n}'
+      'lesson "L" {\n  slide "s" { id: "s"\n    match {\n      ask "match them"\n      pair "a" -> "1"\n      pair "b" -> "2"\n      decoy "3"\n    }\n  }\n}'
     );
     expect(ex.kind).toBe('match');
     if (ex.kind === 'match') {
@@ -25,7 +25,7 @@ describe('match exercise compile', () => {
 
   it('omits decoys when none are given', () => {
     const ex = firstExercise(
-      'lesson "L" {\n  slide "s" {\n    match {\n      ask "match them"\n      pair "a" -> "1"\n      pair "b" -> "2"\n    }\n  }\n}'
+      'lesson "L" {\n  slide "s" { id: "s"\n    match {\n      ask "match them"\n      pair "a" -> "1"\n      pair "b" -> "2"\n    }\n  }\n}'
     );
     if (ex.kind === 'match') expect(ex.decoys).toBeUndefined();
   });
@@ -33,7 +33,7 @@ describe('match exercise compile', () => {
   it('rejects a match with fewer than 2 pairs', () => {
     expect(() =>
       compileLesson(
-        'lesson "L" {\n  slide "s" {\n    match {\n      ask "match them"\n      pair "a" -> "1"\n    }\n  }\n}'
+        'lesson "L" {\n  slide "s" { id: "s"\n    match {\n      ask "match them"\n      pair "a" -> "1"\n    }\n  }\n}'
       )
     ).toThrow(/at least 2 pair/);
   });
@@ -41,7 +41,7 @@ describe('match exercise compile', () => {
   it('rejects a match with no ask', () => {
     expect(() =>
       compileLesson(
-        'lesson "L" {\n  slide "s" {\n    match {\n      pair "a" -> "1"\n      pair "b" -> "2"\n    }\n  }\n}'
+        'lesson "L" {\n  slide "s" { id: "s"\n    match {\n      pair "a" -> "1"\n      pair "b" -> "2"\n    }\n  }\n}'
       )
     ).toThrow(CompileError);
   });
@@ -49,7 +49,7 @@ describe('match exercise compile', () => {
   it('rejects a pair that is not "left" -> "right"', () => {
     expect(() =>
       compileLesson(
-        'lesson "L" {\n  slide "s" {\n    match {\n      ask "match them"\n      pair "a"\n      pair "b" -> "2"\n    }\n  }\n}'
+        'lesson "L" {\n  slide "s" { id: "s"\n    match {\n      ask "match them"\n      pair "a"\n      pair "b" -> "2"\n    }\n  }\n}'
       )
     ).toThrow(/pair must be/);
   });

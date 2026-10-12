@@ -10,7 +10,8 @@ import { exercises } from '@/components/lesson/exercises';
 import { shuffledOrder } from '@/components/lesson/exercises/shuffle';
 
 const slideOf = (body: string) =>
-  lessonSchema.parse(compileLesson(`lesson "L" {\n  slide "s" {\n${body}\n  }\n}`)).slides[0];
+  lessonSchema.parse(compileLesson(`lesson "L" {\n  slide "s" { id: "s"\n${body}\n  }\n}`))
+    .slides[0];
 
 describe('shuffledOrder', () => {
   it('is a permutation that never leaves the declared order in place', () => {

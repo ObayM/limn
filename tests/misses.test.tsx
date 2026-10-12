@@ -7,7 +7,8 @@ import BuildExercise from '@/components/lesson/exercises/BuildExercise';
 import MatchExercise from '@/components/lesson/exercises/MatchExercise';
 
 const slideOf = (body: string) =>
-  lessonSchema.parse(compileLesson(`lesson "L" {\n  slide "s" {\n${body}\n  }\n}`)).slides[0];
+  lessonSchema.parse(compileLesson(`lesson "L" {\n  slide "s" { id: "s"\n${body}\n  }\n}`))
+    .slides[0];
 
 const build = (extra: string) => `    build {
       ask "Area of the panel?"

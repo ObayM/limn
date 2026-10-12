@@ -7,7 +7,8 @@ import SlideView from '@/components/lesson/SlideView';
 import { exerciseVisible } from '@/engine/runtime/flow';
 
 const slideOf = (body: string) =>
-  lessonSchema.parse(compileLesson(`lesson "L" {\n  slide "s" {\n${body}\n  }\n}`)).slides[0];
+  lessonSchema.parse(compileLesson(`lesson "L" {\n  slide "s" { id: "s"\n${body}\n  }\n}`))
+    .slides[0];
 
 const goalFirst = slideOf(`    scene plane {
       x: [0, 1]

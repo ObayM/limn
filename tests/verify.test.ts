@@ -303,6 +303,7 @@ describe('detour reachability', () => {
   it('accepts a hidden slide that is a real detour target', () => {
     const src = `lesson "L" {
   slide "main" {
+    id: "main"
     numeric {
       ask "2+2?"
       answer: 4

@@ -2889,6 +2889,18 @@ export function exerciseBranches(
   return out;
 }
 
+// the last check on purpose, so a lesson with a real mistake hears about that first
+function validateExerciseIds(slides: ReturnType<typeof emitSlide>[], stmts: SlideStmt[]) {
+  slides.forEach((s, i) => {
+    if (s.exercise && !pStr(stmts[i].props, 'id')) {
+      throw new CompileError(
+        `slide "${stmts[i].title}" needs an explicit id: because it has an exercise, and the answer, the attempts and the review card are all stored under that id`,
+        stmts[i].ln
+      );
+    }
+  });
+}
+
 function validateSlideFlow(slides: ReturnType<typeof emitSlide>[], stmts: SlideStmt[]) {
   const byId = new Map<string, ReturnType<typeof emitSlide>>();
   slides.forEach((s, i) => {
@@ -3005,6 +3017,7 @@ export function emitLesson(stmts: Stmt[]): LessonIR {
   if (kind === 'bank') validateBank(slides, root.slides);
   validateSlideFlow(slides, root.slides);
   validateMemory(slides, root.slides);
+  validateExerciseIds(slides, root.slides);
   const ir = {
     version: LESSON_IR_VERSION,
     title: root.title,

@@ -9,7 +9,7 @@ const SRC = `lesson "Speed" {
   role distance = accent
   role gap = primary
 
-  slide "s" {
+  slide "s" { id: "s"
     > The [distance]{distance} covered over the [gap]{gap} is $\\textcolor{distance}{d}$ over $\\textcolor{gap}{h}$.
     scene plane {
       x: [0, 2]
@@ -61,7 +61,7 @@ describe('colour roles', () => {
 
   it('lets a plain colour token through without a role', () => {
     const l = compileLesson(
-      `lesson "L" {\n  slide "s" {\n    > A [warm]{warning} word.\n    quiz {\n      ask "q"\n      * "a"\n      - "b"\n    }\n  }\n}`
+      `lesson "L" {\n  slide "s" { id: "s"\n    > A [warm]{warning} word.\n    quiz {\n      ask "q"\n      * "a"\n      - "b"\n    }\n  }\n}`
     );
     expect(slideProse(l.slides[0])).toBe('A [warm]{warning} word.');
   });
@@ -71,6 +71,7 @@ const PHYSICS = `lesson "Current" {
   role drift = current
 
   slide "s" {
+    id: "s"
     > The [current]{current} $\\textcolor{current}{I}$ is [charge]{charge} per second, the [drift]{drift} is slow, and this is still [warm]{warning}.
     scene plane {
       x: [0, 2]

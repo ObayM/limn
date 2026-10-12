@@ -11,7 +11,7 @@ function firstExercise(src: string) {
   return lessonSchema.parse(compileLesson(src)).slides[0].exercise!;
 }
 
-const wrap = (body: string) => `lesson "L" {\n  slide "s" {\n${body}\n  }\n}`;
+const wrap = (body: string) => `lesson "L" {\n  slide "s" { id: "s"\n${body}\n  }\n}`;
 
 describe('splitTemplate', () => {
   it('splits prose around a blank', () => {

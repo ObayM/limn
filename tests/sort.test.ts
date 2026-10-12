@@ -4,7 +4,7 @@ import { lessonSchema } from '@/engine/ir/lesson';
 import { verifyLesson } from '@/engine/verify';
 import { exercises } from '../src/components/lesson/exercises';
 
-const wrap = (body: string) => `lesson "L" {\n  slide "s" {\n${body}\n  }\n}`;
+const wrap = (body: string) => `lesson "L" {\n  slide "s" { id: "s"\n${body}\n  }\n}`;
 
 const THREE_BINS = wrap(
   '    sort {\n' +

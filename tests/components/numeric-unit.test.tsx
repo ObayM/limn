@@ -8,6 +8,7 @@ import NumericExercise from '@/components/lesson/exercises/NumericExercise';
 const slide = lessonSchema.parse(
   compileLesson(`lesson "L" {
   slide "s" {
+    id: "s"
     numeric {
       ask "How fast?"
       unit: "m/s"

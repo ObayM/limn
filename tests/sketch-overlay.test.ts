@@ -4,7 +4,7 @@ import { lessonSchema } from '@/engine/ir/lesson';
 import { sketchGap, type Pt } from '@/engine/checks/geometry';
 
 const lesson = (body: string) =>
-  `lesson "L" {\n  slide "s" {\n    scene plane {\n      x: [-4, 4]\n      y: [-4, 4]\n    }\n    ${body}\n  }\n}`;
+  `lesson "L" {\n  slide "s" { id: "s"\n    scene plane {\n      x: [-4, 4]\n      y: [-4, 4]\n    }\n    ${body}\n  }\n}`;
 
 const exerciseOf = (body: string) =>
   lessonSchema.parse(compileLesson(lesson(body))).slides[0].exercise!;

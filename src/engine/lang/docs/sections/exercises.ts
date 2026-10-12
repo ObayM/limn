@@ -20,7 +20,7 @@ export const exercisesSection: DocSection = {
         },
       ],
       example:
-        'lesson "Chain rule" {\n  slide "Under a root" {\n    numeric {\n      ask "For $h(x) = \\sqrt{x^2+9}$, find $h\'(4)$."\n      answer: 0.8\n      tolerance: 0.001\n      expect: 4/sqrt(4^2+9)\n      ! "$h\'(x) = x/\\sqrt{x^2+9}$, so $h\'(4) = 4/5$."\n    }\n  }\n}',
+        'lesson "Chain rule" {\n  slide "Under a root" {\n    id: "under-a-root"\n    numeric {\n      ask "For $h(x) = \\sqrt{x^2+9}$, find $h\'(4)$."\n      answer: 0.8\n      tolerance: 0.001\n      expect: 4/sqrt(4^2+9)\n      ! "$h\'(x) = x/\\sqrt{x^2+9}$, so $h\'(4) = 4/5$."\n    }\n  }\n}',
     },
     {
       keyword: 'quiz',

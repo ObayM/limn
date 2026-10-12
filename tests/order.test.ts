@@ -11,7 +11,7 @@ function firstExercise(src: string) {
 describe('order exercise compile', () => {
   it('collects items in declared order, plus decoys', () => {
     const ex = firstExercise(
-      'lesson "L" {\n  slide "s" {\n    order {\n      ask "order them"\n      item "first"\n      item "second"\n      item "third"\n      decoy "extra"\n    }\n  }\n}'
+      'lesson "L" {\n  slide "s" { id: "s"\n    order {\n      ask "order them"\n      item "first"\n      item "second"\n      item "third"\n      decoy "extra"\n    }\n  }\n}'
     );
     expect(ex.kind).toBe('order');
     if (ex.kind === 'order') {
@@ -22,7 +22,7 @@ describe('order exercise compile', () => {
 
   it('omits decoys when none are given', () => {
     const ex = firstExercise(
-      'lesson "L" {\n  slide "s" {\n    order {\n      ask "order them"\n      item "a"\n      item "b"\n    }\n  }\n}'
+      'lesson "L" {\n  slide "s" { id: "s"\n    order {\n      ask "order them"\n      item "a"\n      item "b"\n    }\n  }\n}'
     );
     if (ex.kind === 'order') expect(ex.decoys).toBeUndefined();
   });
@@ -30,7 +30,7 @@ describe('order exercise compile', () => {
   it('rejects an order with fewer than 2 items', () => {
     expect(() =>
       compileLesson(
-        'lesson "L" {\n  slide "s" {\n    order {\n      ask "order them"\n      item "a"\n    }\n  }\n}'
+        'lesson "L" {\n  slide "s" { id: "s"\n    order {\n      ask "order them"\n      item "a"\n    }\n  }\n}'
       )
     ).toThrow(/at least 2 item/);
   });
@@ -38,7 +38,7 @@ describe('order exercise compile', () => {
   it('rejects an order with no ask', () => {
     expect(() =>
       compileLesson(
-        'lesson "L" {\n  slide "s" {\n    order {\n      item "a"\n      item "b"\n    }\n  }\n}'
+        'lesson "L" {\n  slide "s" { id: "s"\n    order {\n      item "a"\n      item "b"\n    }\n  }\n}'
       )
     ).toThrow(CompileError);
   });

@@ -22,6 +22,7 @@ lesson "Intro to Parabolas" {
   }
 
   slide "Which way does it open?" {
+    id: "which-way-does-it-open"
     cat: "Basics"
     quiz {
       ask "If $a < 0$ in $y = ax^2$, the parabola..."
@@ -35,6 +36,7 @@ lesson "Intro to Parabolas" {
   }
 
   slide "Build the vertex form" {
+    id: "build-the-vertex-form"
     cat: "Forms"
     > Assemble the vertex form of a parabola.
     build {

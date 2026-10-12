@@ -6,7 +6,7 @@ import { lessonSchema } from '@/engine/ir/lesson';
 
 const slide = lessonSchema.parse(
   compileLesson(
-    'lesson "L" {\n  slide "s" {\n    numeric {\n      ask "q"\n      answer: 2.5\n    }\n  }\n}'
+    'lesson "L" {\n  slide "s" { id: "s"\n    numeric {\n      ask "q"\n      answer: 2.5\n    }\n  }\n}'
   )
 ).slides[0];
 

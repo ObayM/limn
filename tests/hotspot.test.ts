@@ -11,7 +11,7 @@ function firstExercise(src: string) {
 describe('hotspot exercise compile', () => {
   it('folds a circle target to plain numbers', () => {
     const ex = firstExercise(
-      'lesson "L" {\n  slide "s" {\n    hotspot {\n      ask "tap it"\n      target circle (2, 4) { r: 0.6 }\n    }\n  }\n}'
+      'lesson "L" {\n  slide "s" { id: "s"\n    hotspot {\n      ask "tap it"\n      target circle (2, 4) { r: 0.6 }\n    }\n  }\n}'
     );
     expect(ex.kind).toBe('hotspot');
     if (ex.kind === 'hotspot') {
@@ -21,7 +21,7 @@ describe('hotspot exercise compile', () => {
 
   it('folds a rect target and expressions in its position/size', () => {
     const ex = firstExercise(
-      'lesson "L" {\n  slide "s" {\n    hotspot {\n      ask "tap it"\n      target rect (1+1, 0) { w: 4/2, h: 1 }\n    }\n  }\n}'
+      'lesson "L" {\n  slide "s" { id: "s"\n    hotspot {\n      ask "tap it"\n      target rect (1+1, 0) { w: 4/2, h: 1 }\n    }\n  }\n}'
     );
     if (ex.kind === 'hotspot') {
       expect(ex.target).toEqual({ kind: 'rect', x: 2, y: 0, w: 2, h: 1 });
@@ -30,7 +30,7 @@ describe('hotspot exercise compile', () => {
 
   it('carries miss feedback alongside the usual hint/explanation', () => {
     const ex = firstExercise(
-      'lesson "L" {\n  slide "s" {\n    hotspot {\n      ask "tap it"\n      target rect (0, 0) { w: 1, h: 1 }\n      miss "nope"\n      hint "a hint"\n      ! "because reasons"\n    }\n  }\n}'
+      'lesson "L" {\n  slide "s" { id: "s"\n    hotspot {\n      ask "tap it"\n      target rect (0, 0) { w: 1, h: 1 }\n      miss "nope"\n      hint "a hint"\n      ! "because reasons"\n    }\n  }\n}'
     );
     if (ex.kind === 'hotspot') {
       expect(ex.miss).toBe('nope');
@@ -41,14 +41,16 @@ describe('hotspot exercise compile', () => {
 
   it('rejects a hotspot with no target', () => {
     expect(() =>
-      compileLesson('lesson "L" {\n  slide "s" {\n    hotspot {\n      ask "tap it"\n    }\n  }\n}')
+      compileLesson(
+        'lesson "L" {\n  slide "s" { id: "s"\n    hotspot {\n      ask "tap it"\n    }\n  }\n}'
+      )
     ).toThrow(CompileError);
   });
 
   it('rejects a rect target missing w/h', () => {
     expect(() =>
       compileLesson(
-        'lesson "L" {\n  slide "s" {\n    hotspot {\n      ask "tap it"\n      target rect (0, 0) { w: 1 }\n    }\n  }\n}'
+        'lesson "L" {\n  slide "s" { id: "s"\n    hotspot {\n      ask "tap it"\n      target rect (0, 0) { w: 1 }\n    }\n  }\n}'
       )
     ).toThrow(/w: and h:/);
   });

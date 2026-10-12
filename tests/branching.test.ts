@@ -45,6 +45,7 @@ describe('onwrong detours', () => {
   it('works on every exercise kind, not just quiz', () => {
     const l = lesson(`lesson "L" {
   slide "main" {
+    id: "main"
     numeric {
       ask "2 + 2?"
       answer: 4
@@ -78,6 +79,7 @@ describe('onwrong detours', () => {
     expect(() =>
       compileLesson(`lesson "L" {
   slide "main" {
+    id: "main"
     quiz {
       ask "pick"
       * "right"
@@ -106,7 +108,9 @@ describe('onwrong detours', () => {
 
   it('rejects a lesson where every slide is hidden', () => {
     expect(() =>
-      compileLesson('lesson "L" {\n  slide "only" {\n    hidden: true\n    > nothing\n  }\n}')
+      compileLesson(
+        'lesson "L" {\n  slide "only" { id: "only"\n    hidden: true\n    > nothing\n  }\n}'
+      )
     ).toThrow(/at least one slide that is not hidden/);
   });
 
@@ -131,7 +135,7 @@ describe('onwrong detours', () => {
 
 describe('expect: as a compile-time answer check', () => {
   const numeric = (body: string) =>
-    `lesson "L" {\n  slide "s" {\n    numeric {\n      ask "q"\n${body}\n    }\n  }\n}`;
+    `lesson "L" {\n  slide "s" { id: "s"\n    numeric {\n      ask "q"\n${body}\n    }\n  }\n}`;
 
   it('compiles when the derivation agrees with the answer', () => {
     const l = lesson(
@@ -177,7 +181,7 @@ describe('expect: as a compile-time answer check', () => {
   it('rejects expect: on exercise kinds with no single answer to check', () => {
     expect(() =>
       compileLesson(
-        'lesson "L" {\n  slide "s" {\n    quiz {\n      ask "q"\n      * "a"\n      - "b"\n      expect: 2\n    }\n  }\n}'
+        'lesson "L" {\n  slide "s" { id: "s"\n    quiz {\n      ask "q"\n      * "a"\n      - "b"\n      expect: 2\n    }\n  }\n}'
       )
     ).toThrow(/only works on a numeric exercise, not quiz/);
   });

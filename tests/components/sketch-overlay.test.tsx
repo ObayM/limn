@@ -10,6 +10,7 @@ const slideOf = (flag: string) =>
   lessonSchema.parse(
     compileLesson(`lesson "L" {
   slide "s" {
+    id: "s"
     scene plane {
       x: [-3, 3]
       y: [-2, 6]

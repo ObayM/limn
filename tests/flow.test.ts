@@ -212,6 +212,7 @@ describe('bank rounds', () => {
     compileLesson(`lesson "B" {
   kind: "bank"
   slide "a" {
+    id: "a"
     cat: "one"
     numeric {
       ask "a?"
@@ -220,6 +221,7 @@ describe('bank rounds', () => {
     }
   }
   slide "b" {
+    id: "b"
     cat: "one"
     numeric {
       ask "b?"
@@ -228,6 +230,7 @@ describe('bank rounds', () => {
     }
   }
   slide "c" {
+    id: "c"
     cat: "two"
     numeric {
       ask "c?"
@@ -236,6 +239,7 @@ describe('bank rounds', () => {
     }
   }
   slide "d" {
+    id: "d"
     numeric {
       ask "d?"
       skill: "s"

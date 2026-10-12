@@ -11,7 +11,7 @@ function firstExercise(src: string) {
 describe('sketch curve/points compile', () => {
   it('folds `near` targets and defaults tolerance for curve mode', () => {
     const ex = firstExercise(
-      'lesson "L" {\n  slide "s" {\n    sketch curve {\n      ask "draw it"\n      near (1, -3)\n      near (1-sqrt(3), 0)\n    }\n  }\n}'
+      'lesson "L" {\n  slide "s" { id: "s"\n    sketch curve {\n      ask "draw it"\n      near (1, -3)\n      near (1-sqrt(3), 0)\n    }\n  }\n}'
     );
     expect(ex.kind).toBe('sketch');
     if (ex.kind === 'sketch') {
@@ -24,7 +24,7 @@ describe('sketch curve/points compile', () => {
 
   it('defaults tolerance tighter for points mode and carries an explicit tol', () => {
     const ex = firstExercise(
-      'lesson "L" {\n  slide "s" {\n    sketch points {\n      ask "tap them"\n      near (1, 0)\n      near (-1, 0)\n      tol: 0.3\n    }\n  }\n}'
+      'lesson "L" {\n  slide "s" { id: "s"\n    sketch points {\n      ask "tap them"\n      near (1, 0)\n      near (-1, 0)\n      tol: 0.3\n    }\n  }\n}'
     );
     if (ex.kind === 'sketch') {
       expect(ex.mode).toBe('points');
@@ -36,14 +36,14 @@ describe('sketch curve/points compile', () => {
   it('rejects sketch curve/points with no near targets', () => {
     expect(() =>
       compileLesson(
-        'lesson "L" {\n  slide "s" {\n    sketch curve {\n      ask "draw it"\n    }\n  }\n}'
+        'lesson "L" {\n  slide "s" { id: "s"\n    sketch curve {\n      ask "draw it"\n    }\n  }\n}'
       )
     ).toThrow(/at least one near/);
   });
 
   it('carries hint/explanation like every other exercise', () => {
     const ex = firstExercise(
-      'lesson "L" {\n  slide "s" {\n    sketch curve {\n      ask "q"\n      near (0, 0)\n      hint "a hint"\n      ! "because reasons"\n    }\n  }\n}'
+      'lesson "L" {\n  slide "s" { id: "s"\n    sketch curve {\n      ask "q"\n      near (0, 0)\n      hint "a hint"\n      ! "because reasons"\n    }\n  }\n}'
     );
     expect(ex.hints).toEqual(['a hint']);
     expect(ex.explanation).toBe('because reasons');
@@ -53,7 +53,7 @@ describe('sketch curve/points compile', () => {
 describe('sketch line compile', () => {
   it('folds through/slope and defaults both tolerances', () => {
     const ex = firstExercise(
-      'lesson "L" {\n  slide "s" {\n    sketch line {\n      ask "draw the tangent"\n      through (2, 4)\n      slope: 4\n    }\n  }\n}'
+      'lesson "L" {\n  slide "s" { id: "s"\n    sketch line {\n      ask "draw the tangent"\n      through (2, 4)\n      slope: 4\n    }\n  }\n}'
     );
     if (ex.kind === 'sketch') {
       expect(ex.mode).toBe('line');
@@ -67,7 +67,7 @@ describe('sketch line compile', () => {
   it('rejects sketch line missing through', () => {
     expect(() =>
       compileLesson(
-        'lesson "L" {\n  slide "s" {\n    sketch line {\n      ask "q"\n      slope: 1\n    }\n  }\n}'
+        'lesson "L" {\n  slide "s" { id: "s"\n    sketch line {\n      ask "q"\n      slope: 1\n    }\n  }\n}'
       )
     ).toThrow(/through \(x, y\)/);
   });
@@ -75,14 +75,16 @@ describe('sketch line compile', () => {
   it('rejects sketch line missing slope', () => {
     expect(() =>
       compileLesson(
-        'lesson "L" {\n  slide "s" {\n    sketch line {\n      ask "q"\n      through (0, 0)\n    }\n  }\n}'
+        'lesson "L" {\n  slide "s" { id: "s"\n    sketch line {\n      ask "q"\n      through (0, 0)\n    }\n  }\n}'
       )
     ).toThrow(/slope:/);
   });
 
   it('rejects an unknown sketch mode', () => {
     expect(() =>
-      compileLesson('lesson "L" {\n  slide "s" {\n    sketch blob {\n      ask "q"\n    }\n  }\n}')
+      compileLesson(
+        'lesson "L" {\n  slide "s" { id: "s"\n    sketch blob {\n      ask "q"\n    }\n  }\n}'
+      )
     ).toThrow(CompileError);
   });
 });
@@ -193,7 +195,7 @@ describe('exercises.sketch', () => {
 describe('sketch curve checks the shape, not just a few points', () => {
   const nearOnly = lessonSchema.parse(
     compileLesson(
-      'lesson "L" {\n  slide "s" {\n    sketch curve {\n      ask "draw sin"\n      near (0, 0)\n      near (1.57, 1)\n      near (3.14, 0)\n      tol: 0.3\n    }\n  }\n}'
+      'lesson "L" {\n  slide "s" { id: "s"\n    sketch curve {\n      ask "draw sin"\n      near (0, 0)\n      near (1.57, 1)\n      near (3.14, 0)\n      tol: 0.3\n    }\n  }\n}'
     )
   ).slides[0];
 
@@ -213,7 +215,7 @@ describe('sketch curve checks the shape, not just a few points', () => {
 
   const follows = lessonSchema.parse(
     compileLesson(
-      'lesson "L" {\n  slide "s" {\n    sketch curve {\n      ask "draw sin"\n      follows: sin(x)\n      over: [0, 3.1]\n      tol: 0.3\n    }\n  }\n}'
+      'lesson "L" {\n  slide "s" { id: "s"\n    sketch curve {\n      ask "draw sin"\n      follows: sin(x)\n      over: [0, 3.1]\n      tol: 0.3\n    }\n  }\n}'
     )
   ).slides[0];
 
@@ -231,7 +233,7 @@ describe('sketch curve checks the shape, not just a few points', () => {
 
   it('takes the range from the near points when over: is left out', () => {
     const ex = firstExercise(
-      'lesson "L" {\n  slide "s" {\n    sketch curve {\n      ask "q"\n      near (0, 0)\n      near (2, 4)\n      follows: x^2\n    }\n  }\n}'
+      'lesson "L" {\n  slide "s" { id: "s"\n    sketch curve {\n      ask "q"\n      near (0, 0)\n      near (2, 4)\n      follows: x^2\n    }\n  }\n}'
     );
     expect(ex.kind === 'sketch' && ex.over).toEqual([0, 2]);
   });
@@ -244,7 +246,7 @@ describe('sketch curve checks the shape, not just a few points', () => {
   ])('refuses %j', (body, msg) => {
     expect(() =>
       compileLesson(
-        `lesson "L" {\n  slide "s" {\n    sketch curve {\n      ask "q"\n      ${body}\n    }\n  }\n}`
+        `lesson "L" {\n  slide "s" { id: "s"\n    sketch curve {\n      ask "q"\n      ${body}\n    }\n  }\n}`
       )
     ).toThrow(msg);
   });

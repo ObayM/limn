@@ -11,7 +11,7 @@ function firstExercise(src: string) {
 describe('table exercise compile', () => {
   it('folds plain cells and blank(...) cells, keeps header', () => {
     const ex = firstExercise(
-      'lesson "L" {\n  slide "s" {\n    table {\n      ask "fill it"\n      header: ["x", "f(x)"]\n      row: -1, blank(0)\n      row: 0, blank(-1)\n      row: 1, blank(0)\n    }\n  }\n}'
+      'lesson "L" {\n  slide "s" { id: "s"\n    table {\n      ask "fill it"\n      header: ["x", "f(x)"]\n      row: -1, blank(0)\n      row: 0, blank(-1)\n      row: 1, blank(0)\n    }\n  }\n}'
     );
     expect(ex.kind).toBe('table');
     if (ex.kind === 'table') {
@@ -27,7 +27,7 @@ describe('table exercise compile', () => {
 
   it('folds expressions inside blank(...)', () => {
     const ex = firstExercise(
-      'lesson "L" {\n  slide "s" {\n    table {\n      ask "fill it"\n      row: 1, blank(1/3)\n    }\n  }\n}'
+      'lesson "L" {\n  slide "s" { id: "s"\n    table {\n      ask "fill it"\n      row: 1, blank(1/3)\n    }\n  }\n}'
     );
     if (ex.kind === 'table') {
       expect(ex.rows[0][1]).toEqual({ blank: true, answer: 1 / 3 });
@@ -36,7 +36,7 @@ describe('table exercise compile', () => {
 
   it('accepts an explicit tolerance', () => {
     const ex = firstExercise(
-      'lesson "L" {\n  slide "s" {\n    table {\n      ask "fill it"\n      row: 1, blank(1)\n      tolerance: 0.1\n    }\n  }\n}'
+      'lesson "L" {\n  slide "s" { id: "s"\n    table {\n      ask "fill it"\n      row: 1, blank(1)\n      tolerance: 0.1\n    }\n  }\n}'
     );
     if (ex.kind === 'table') expect(ex.tolerance).toBe(0.1);
   });
@@ -44,7 +44,7 @@ describe('table exercise compile', () => {
   it('rejects a table with no blank cell', () => {
     expect(() =>
       compileLesson(
-        'lesson "L" {\n  slide "s" {\n    table {\n      ask "fill it"\n      row: 1, 2\n    }\n  }\n}'
+        'lesson "L" {\n  slide "s" { id: "s"\n    table {\n      ask "fill it"\n      row: 1, 2\n    }\n  }\n}'
       )
     ).toThrow(/at least one blank/);
   });
@@ -52,7 +52,7 @@ describe('table exercise compile', () => {
   it('rejects a header whose length does not match the rows', () => {
     expect(() =>
       compileLesson(
-        'lesson "L" {\n  slide "s" {\n    table {\n      ask "fill it"\n      header: ["x"]\n      row: 1, blank(1)\n    }\n  }\n}'
+        'lesson "L" {\n  slide "s" { id: "s"\n    table {\n      ask "fill it"\n      header: ["x"]\n      row: 1, blank(1)\n    }\n  }\n}'
       )
     ).toThrow(/header length/);
   });
@@ -60,14 +60,16 @@ describe('table exercise compile', () => {
   it('rejects rows of mismatched width', () => {
     expect(() =>
       compileLesson(
-        'lesson "L" {\n  slide "s" {\n    table {\n      ask "fill it"\n      row: 1, blank(1)\n      row: 2\n    }\n  }\n}'
+        'lesson "L" {\n  slide "s" { id: "s"\n    table {\n      ask "fill it"\n      row: 1, blank(1)\n      row: 2\n    }\n  }\n}'
       )
     ).toThrow(/same number of cells/);
   });
 
   it('rejects a table with no rows', () => {
     expect(() =>
-      compileLesson('lesson "L" {\n  slide "s" {\n    table {\n      ask "fill it"\n    }\n  }\n}')
+      compileLesson(
+        'lesson "L" {\n  slide "s" { id: "s"\n    table {\n      ask "fill it"\n    }\n  }\n}'
+      )
     ).toThrow(CompileError);
   });
 });

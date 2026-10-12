@@ -10,9 +10,9 @@ import { buildTutorContext, renderContext } from '@/lib/tutor';
 import { compileAny } from '@/components/prism/compileAny';
 
 const lesson = (body: string) => lessonSchema.parse(compileLesson(`lesson "L" {\n${body}\n}`));
-const slide = (body: string) => lesson(`  slide "S" {\n${body}\n  }`).slides[0];
+const slide = (body: string) => lesson(`  slide "S" { id: "s"\n${body}\n  }`).slides[0];
 const codes = (body: string) =>
-  verifyLesson(lesson(`  slide "S" {\n${body}\n  }`)).map((f) => f.code);
+  verifyLesson(lesson(`  slide "S" { id: "s"\n${body}\n  }`)).map((f) => f.code);
 
 function compileError(body: string): CompileError {
   try {
@@ -65,7 +65,7 @@ describe('linked views: compile', () => {
   });
 
   it('still parses stored IR written before panes existed', () => {
-    const old = { ...lesson(`  slide "S" {\n${FACE}\n  }`) };
+    const old = { ...lesson(`  slide "S" { id: "s"\n${FACE}\n  }`) };
     old.slides = old.slides.map(({ pane: _pane, ...rest }) => rest);
     expect(lessonSchema.safeParse(old).success).toBe(true);
   });
@@ -235,7 +235,7 @@ describe('linked views: scenes between the text', () => {
 
   it('asks for alt: on every block', () => {
     const found = checkStandard(
-      lesson(`  slide "S" {\n${STACKED.replace('      alt: "below"\n', '')}\n  }`)
+      lesson(`  slide "S" { id: "s"\n${STACKED.replace('      alt: "below"\n', '')}\n  }`)
     );
     const alt = found.filter((f) => f.code === 'V_SCENE_NO_ALT');
     expect(alt).toHaveLength(1);
@@ -276,7 +276,9 @@ describe('linked views: verify and the standard', () => {
 
   it('asks for alt: on the second scene too', () => {
     const found = checkStandard(
-      lesson(`  slide "S" {\n${FACE.replace('    alt: "the same floor from above"\n', '')}\n  }`)
+      lesson(
+        `  slide "S" { id: "s"\n${FACE.replace('    alt: "the same floor from above"\n', '')}\n  }`
+      )
     );
     const alt = found.filter((f) => f.code === 'V_SCENE_NO_ALT');
     expect(alt).toHaveLength(1);

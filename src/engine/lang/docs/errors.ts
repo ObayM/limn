@@ -57,8 +57,8 @@ export const PRISM_ERRORS: DocError[] = [
     title: 'A slide can have at most one exercise',
     explanation:
       'A slide is prose? + scene? + exercise? + goal* — exactly zero or one exercise. Two answerable things on one slide is ambiguous for the Check button. Split into two slides instead.',
-    bad: 'lesson "L" {\n  slide "s" {\n    quiz {\n      ask "pick one"\n      * "a"\n      - "b"\n    }\n    numeric {\n      ask "and a number?"\n      answer: 1\n    }\n  }\n}',
-    good: 'lesson "L" {\n  slide "s1" {\n    quiz {\n      ask "pick one"\n      * "a"\n      - "b"\n    }\n  }\n  slide "s2" {\n    numeric {\n      ask "and a number?"\n      answer: 1\n    }\n  }\n}',
+    bad: 'lesson "L" {\n  slide "s" {\n    id: "s"\n    quiz {\n      ask "pick one"\n      * "a"\n      - "b"\n    }\n    numeric {\n      ask "and a number?"\n      answer: 1\n    }\n  }\n}',
+    good: 'lesson "L" {\n  slide "s1" {\n    id: "s1"\n    quiz {\n      ask "pick one"\n      * "a"\n      - "b"\n    }\n  }\n  slide "s2" {\n    id: "s2"\n    numeric {\n      ask "and a number?"\n      answer: 1\n    }\n  }\n}',
   },
   {
     code: 'E_QUIZ_CORRECT',
@@ -104,8 +104,8 @@ export const PRISM_ERRORS: DocError[] = [
     title: 'Detour target must be a hidden slide',
     explanation:
       'An `onwrong:` target has to name a slide in the same lesson that is marked `hidden: true`. Without `hidden`, the scaffold would also appear on the main path, so every learner would see the remediation whether they needed it or not. Unknown ids get a "did you mean" suggestion.',
-    bad: 'lesson "L" {\n  slide "Question" {\n    numeric {\n      ask "2 + 2?"\n      answer: 4\n      onwrong: "help"\n    }\n  }\n  slide "Help" {\n    id: "help"\n    > count on your fingers\n  }\n}',
-    good: 'lesson "L" {\n  slide "Question" {\n    numeric {\n      ask "2 + 2?"\n      answer: 4\n      onwrong: "help" retry\n    }\n  }\n  slide "Help" {\n    id: "help"\n    hidden: true\n    > count on your fingers\n  }\n}',
+    bad: 'lesson "L" {\n  slide "Question" {\n    id: "question"\n    numeric {\n      ask "2 + 2?"\n      answer: 4\n      onwrong: "help"\n    }\n  }\n  slide "Help" {\n    id: "help"\n    > count on your fingers\n  }\n}',
+    good: 'lesson "L" {\n  slide "Question" {\n    id: "question"\n    numeric {\n      ask "2 + 2?"\n      answer: 4\n      onwrong: "help" retry\n    }\n  }\n  slide "Help" {\n    id: "help"\n    hidden: true\n    > count on your fingers\n  }\n}',
   },
   {
     code: 'E_EXPECT_MISMATCH',
@@ -124,11 +124,19 @@ export const PRISM_ERRORS: DocError[] = [
     good: 'lesson "\u0627\u0644\u0646\u0647\u0627\u064a\u0627\u062a" {\n  slide "\u0627\u0644\u0645\u0634\u062a\u0642\u0629 \u062a\u0642\u064a\u0633 \u0645\u0639\u062f\u0644 \u0627\u0644\u062a\u063a\u064a\u0631" {\n    id: "derivative-intro"\n    > \u0646\u0635\n  }\n}',
   },
   {
+    code: 'E_EXERCISE_ID_REQUIRED',
+    title: 'A slide with an exercise needs an explicit id',
+    explanation:
+      'A slide id is a database key. The answer a student gave, every recorded attempt and the spaced review card for that question are all stored under it. An id derived from the title changes the moment someone rewords the title, and the student silently loses their history with that question. So any slide that carries an exercise has to name its id. Slides with no exercise can still leave it out.',
+    bad: 'lesson "Adding" {\n  slide "Two and two" {\n    numeric {\n      ask "2 + 2?"\n      answer: 4\n    }\n  }\n}',
+    good: 'lesson "Adding" {\n  slide "Two and two" {\n    id: "add-2-2"\n    numeric {\n      ask "2 + 2?"\n      answer: 4\n    }\n  }\n}',
+  },
+  {
     code: 'E_BANK_DETOUR',
     title: 'A bank has no detours',
     explanation:
       'A `kind: "bank"` lesson lets the student jump between questions from a grid, so there is no single path for a detour to leave and rejoin. A wrong answer in a bank shows the worked solution instead. Put the fix in the `!` and end it with a link to the lesson that teaches the idea.',
-    bad: 'lesson "Practice" {\n  kind: "bank"\n  slide "Q1" {\n    cat: "Round 1"\n    numeric {\n      ask "2 + 2?"\n      skill: "add"\n      answer: 4\n      onwrong: "help"\n    }\n  }\n  slide "Help" {\n    id: "help"\n    hidden: true\n    > count on your fingers\n  }\n}',
-    good: 'lesson "Practice" {\n  kind: "bank"\n  slide "Q1" {\n    cat: "Round 1"\n    numeric {\n      ask "2 + 2?"\n      skill: "add"\n      answer: 4\n      ! "Two and two make four. [Adding, from the start](lesson:add-1)"\n    }\n  }\n}',
+    bad: 'lesson "Practice" {\n  kind: "bank"\n  slide "Q1" {\n    id: "q1"\n    cat: "Round 1"\n    numeric {\n      ask "2 + 2?"\n      skill: "add"\n      answer: 4\n      onwrong: "help"\n    }\n  }\n  slide "Help" {\n    id: "help"\n    hidden: true\n    > count on your fingers\n  }\n}',
+    good: 'lesson "Practice" {\n  kind: "bank"\n  slide "Q1" {\n    id: "q1"\n    cat: "Round 1"\n    numeric {\n      ask "2 + 2?"\n      skill: "add"\n      answer: 4\n      ! "Two and two make four. [Adding, from the start](lesson:add-1)"\n    }\n  }\n}',
   },
 ];

@@ -6,7 +6,7 @@ import { lessonSchema } from '@/engine/ir/lesson';
 // of math content. only \\ \" \' are escapes; \frac / \tan / \right stay literal.
 describe('LaTeX backslashes survive string lexing', () => {
   const src =
-    'lesson "L" {\n  slide "s" {\n' +
+    'lesson "L" {\n  slide "s" { id: "s"\n' +
     '    quiz {\n      ask "What is $\\frac{d}{dx}\\left[x^{4}\\right]$?"\n' +
     '      * "$\\tan x$"\n      - "$\\sec^2 x$"\n    }\n  }\n}';
   const ex = lessonSchema.parse(compileLesson(src)).slides[0].exercise!;
@@ -27,7 +27,7 @@ describe('LaTeX backslashes survive string lexing', () => {
   });
 
   it('still unescapes real escapes: \\" and \\\\', () => {
-    const s = compileLesson('lesson "L" {\n  slide "s" {\n    > x\n  }\n}');
+    const s = compileLesson('lesson "L" {\n  slide "s" { id: "s"\n    > x\n  }\n}');
     expect(s.title).toBe('L');
   });
 });
