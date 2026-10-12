@@ -14,9 +14,7 @@ export default function Picker({ control }: { control: PickerControl }) {
 
   return (
     <div className="w-full rounded-2xl bg-neutral-100 p-4">
-      <span className="text-xs font-bold uppercase tracking-wider text-neutral-500">
-        {sceneText(name)}
-      </span>
+      <span className="text-xs font-bold tracking-wider text-neutral-500">{sceneText(name)}</span>
       <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label={name}>
         {options.map((opt) => (
           <button
