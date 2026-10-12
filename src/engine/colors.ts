@@ -47,7 +47,8 @@ export const AXIS_LINE = 'var(--color-neutral-400)';
 export const AXIS_LABEL = 'var(--color-neutral-600)';
 export const AXIS_LABEL_SIZE = 13.5;
 export const AXIS_LABEL_WEIGHT = 600;
-export const LABEL_HALO = 'var(--color-card)';
+export const GROUND = 'var(--color-card)';
+export const LABEL_HALO = GROUND;
 export const SCENE_FONT = 'var(--font-scene)';
 export const READOUT_FONT = 'var(--font-readout)';
 

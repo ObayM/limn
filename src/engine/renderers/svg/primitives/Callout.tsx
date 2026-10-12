@@ -36,6 +36,7 @@ export default function Callout({ obj, scope, cx }: PrimProps) {
       )}
       <circle cx={t[0]} cy={t[1]} r={3} fill={color} />
       <text
+        data-label
         x={p[0]}
         y={p[1]}
         direction="ltr"

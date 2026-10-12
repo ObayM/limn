@@ -1,5 +1,5 @@
 import { evalNumber, interpolate } from '@/engine/runtime/eval';
-import { resolveColor, LABEL_HALO } from '@/engine/colors';
+import { resolveColor, GROUND } from '@/engine/colors';
 import { shortNum } from '@/engine/format';
 import type { PrimProps } from '@/engine/renderers/svg/types';
 import { useSceneText } from '@/engine/artex/context';
@@ -56,22 +56,13 @@ export default function Point({ obj, scope, cx, startDrag, keyDrag }: PrimProps)
         cx={px}
         cy={py}
         r={r}
-        fill={obj.open ? LABEL_HALO : color}
-        stroke={obj.open ? color : LABEL_HALO}
-        strokeWidth={2.5}
+        fill={obj.open ? GROUND : color}
+        stroke={obj.open ? color : undefined}
+        strokeWidth={obj.open ? 2.5 : undefined}
         onPointerDown={onPointerDown}
       />
       {obj.label && (
-        <text
-          x={px + r + 7}
-          y={py - r - 3}
-          fontSize={15}
-          fontWeight={600}
-          fill={color}
-          stroke={LABEL_HALO}
-          strokeWidth={3}
-          paintOrder="stroke"
-        >
+        <text data-label x={px + r + 7} y={py - r - 3} fontSize={15} fontWeight={600} fill={color}>
           {sceneText(interpolate(obj.label, scope))}
         </text>
       )}

@@ -54,6 +54,7 @@ export function NoteText({
   const [x, y] = along(p, away, gap + Math.abs(away[1]) * size * 0.5);
   return (
     <text
+      data-label
       x={x}
       y={y}
       direction="ltr"

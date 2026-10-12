@@ -1,9 +1,11 @@
 import katex from 'katex';
 import { evalNumber, interpolate } from '@/engine/runtime/eval';
-import { resolveColor, LABEL_HALO, texColors, themeTex } from '@/engine/colors';
+import { resolveColor, texColors, themeTex } from '@/engine/colors';
 import type { PrimProps } from '@/engine/renderers/svg/types';
 import { arabicMath } from '@/engine/artex';
 import { useMathNotation, useSceneText } from '@/engine/artex/context';
+
+const ALIGN = { start: 'left', middle: 'center', end: 'right' } as const;
 
 export default function Label({ obj, scope, cx }: PrimProps) {
   const arabic = useMathNotation() === 'ar';
@@ -11,6 +13,8 @@ export default function Label({ obj, scope, cx }: PrimProps) {
   const px = cx.toX(evalNumber(obj.x, scope));
   const py = cx.toY(evalNumber(obj.y, scope));
   if (!Number.isFinite(px) || !Number.isFinite(py)) return null;
+  const anchor: keyof typeof ALIGN = obj.anchor ?? 'start';
+  const color = resolveColor(obj.color ?? 'neutral');
 
   if (obj.tex) {
     const fontSize = obj.fontSize ?? 18;
@@ -19,35 +23,33 @@ export default function Label({ obj, scope, cx }: PrimProps) {
       ? arabicMath(raw, false).html
       : themeTex(katex.renderToString(texColors(raw), { throwOnError: false }));
 
-    const narrow = cx.W < 420;
-    const estW = raw.replace(/\\[a-zA-Z]+|[{}\s]/g, '').length * fontSize * 0.62 + 12;
-    const boxW = narrow ? Math.max(60, Math.min(360, cx.W)) : 360;
-    const shift = obj.anchor === 'middle' ? estW / 2 : obj.anchor === 'end' ? estW : 0;
-    const anchored = px - shift;
-    const boxX = narrow ? Math.max(0, Math.min(anchored, cx.W - Math.min(estW, cx.W))) : anchored;
+    const span = 2 * cx.W;
     return (
       <foreignObject
-        x={boxX}
+        data-label
+        x={anchor === 'middle' ? px - span / 2 : anchor === 'end' ? px - span : px}
         y={py - fontSize}
-        width={boxW}
+        width={span}
         height={fontSize * 3}
         overflow="visible"
+        pointerEvents="none"
       >
         <div
           dir={arabic ? 'rtl' : 'ltr'}
           style={{
             fontSize,
-            color: resolveColor(obj.color ?? 'neutral'),
+            color,
+            textAlign: ALIGN[anchor],
             whiteSpace: 'nowrap',
-            unicodeBidi: 'isolate',
             lineHeight: 1.35,
-            display: 'inline-block',
-            background: 'color-mix(in srgb, var(--color-card) 82%, transparent)',
-            padding: '1px 5px',
-            borderRadius: 4,
           }}
-          dangerouslySetInnerHTML={{ __html: html }}
-        />
+        >
+          <span
+            data-label-box
+            style={{ display: 'inline-block', unicodeBidi: 'isolate' }}
+            dangerouslySetInnerHTML={{ __html: html }}
+          />
+        </div>
       </foreignObject>
     );
   }
@@ -56,17 +58,15 @@ export default function Label({ obj, scope, cx }: PrimProps) {
     // the scene is an ltr island whatever the page direction, so `start` keeps
     // meaning the left edge and a label never reflows into its own diagram
     <text
+      data-label
       x={px}
       y={py}
       direction="ltr"
       style={{ unicodeBidi: 'isolate' }}
-      textAnchor={obj.anchor ?? 'start'}
+      textAnchor={anchor}
       fontSize={obj.fontSize ?? 16}
       fontWeight={600}
-      fill={resolveColor(obj.color ?? 'neutral')}
-      stroke={LABEL_HALO}
-      strokeWidth={3}
-      paintOrder="stroke"
+      fill={color}
     >
       {sceneText(interpolate(obj.text, scope))}
     </text>

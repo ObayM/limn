@@ -7,6 +7,7 @@ import { expandObjects } from '@/engine/runtime/expand';
 import { ROLE_EVENT } from '@/engine/runtime/roleEvent';
 import { svgPrimitives } from './registry';
 import { objectKeys } from './keys';
+import { layoutLabels } from './labelLayout';
 import AxisTitle from './AxisTitle';
 import {
   resolveColor,
@@ -96,6 +97,10 @@ export default function SvgRenderer({
     ABS_MIN_H,
     Math.min(Math.max(MIN_H, Math.min(Math.round(W * ASPECT), MAX_H)), roomH ?? MAX_H)
   );
+
+  useLayoutEffect(() => {
+    if (svgRef.current) layoutLabels(svgRef.current, W, H);
+  });
 
   if (!ir.space.yDomain) return null; // plane scenes must have yDomain
   const xDomain = liveDomain(ir.space.xView, ir.space.xDomain, scope);
@@ -392,7 +397,7 @@ export default function SvgRenderer({
           if (!Prim) return [];
           const { draggable: _drag, ...still } = obj as typeof obj & { draggable?: unknown };
           return ghost.values.map((v: number) => (
-            <g key={`ghost-${keys[i]}-${v}`} opacity={0.28} pointerEvents="none">
+            <g key={`ghost-${keys[i]}-${v}`} data-ghost opacity={0.28} pointerEvents="none">
               <Prim
                 obj={still}
                 scope={{ ...scope, [ghost.param]: v }}

@@ -10,7 +10,7 @@ import {
 } from '@/engine/runtime/keyboardCursor';
 import KeyboardCrosshair from './KeyboardCrosshair';
 import SketchOverlay, { type SketchOverlayConfig } from './SketchOverlay';
-import { resolveColor, LABEL_HALO } from '@/engine/colors';
+import { resolveColor } from '@/engine/colors';
 import type { Pt } from '@/engine/checks/geometry';
 import type { CoordSystem } from './types';
 
@@ -135,16 +135,7 @@ export default function InputLayer({
   const stroke =
     mode === 'points'
       ? shown.map(([x, y], i) => (
-          <circle
-            key={i}
-            cx={cx.toX(x)}
-            cy={cx.toY(y)}
-            r={7}
-            fill={color}
-            stroke={LABEL_HALO}
-            strokeWidth={2.5}
-            pointerEvents="none"
-          />
+          <circle key={i} cx={cx.toX(x)} cy={cx.toY(y)} r={7} fill={color} pointerEvents="none" />
         ))
       : shown.length > 1 && (
           <polyline
