@@ -13,6 +13,7 @@ import { useSceneText } from '@/engine/artex/context';
 
 const DEFAULT_W = 640;
 const H = 120;
+const PAD = 24;
 const Y_MID = H / 2;
 
 export default function NumberlineRenderer({
@@ -47,10 +48,11 @@ export default function NumberlineRenderer({
   if (!ir.space.xDomain) return null;
   const [xMin, xMax] = ir.space.xDomain;
 
+  const inner = W - 2 * PAD;
   const cx: CoordSystem = {
-    toX: (x) => ((x - xMin) / (xMax - xMin)) * W,
+    toX: (x) => PAD + ((x - xMin) / (xMax - xMin)) * inner,
     toY: () => Y_MID,
-    fromX: (px) => xMin + (px / W) * (xMax - xMin),
+    fromX: (px) => xMin + ((px - PAD) / inner) * (xMax - xMin),
     fromY: () => 0,
     W,
     H,
@@ -96,8 +98,8 @@ export default function NumberlineRenderer({
       const svg = svgRef.current;
       if (!svg) return;
       const rect = svg.getBoundingClientRect();
-      const dataX = xMin + ((ev.clientX - rect.left) / rect.width) * (xMax - xMin);
-      set(bind, dataX);
+      const dataX = cx.fromX(((ev.clientX - rect.left) / rect.width) * W);
+      set(bind, Math.min(xMax, Math.max(xMin, dataX)));
     };
     const up = () => {
       window.removeEventListener('pointermove', move);
