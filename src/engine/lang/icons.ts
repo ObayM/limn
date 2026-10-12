@@ -18,6 +18,7 @@ export const LESSON_ICONS = [
   'Undo2',
   'Waves',
   'X',
+  'Zap',
 ] as const;
 
 export type LessonIcon = (typeof LESSON_ICONS)[number];
