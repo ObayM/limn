@@ -10,6 +10,7 @@ import { parseExprTokens } from './parser';
 import { CompileError } from './errors';
 import { splitTemplate, countSlots, type TemplateSeg } from './template';
 import { memoryRefs } from '@/engine/runtime/memory';
+import { withinTolerance } from '@/engine/checks/number';
 import { variantScope } from '@/engine/runtime/variant';
 import {
   applyRoles,
@@ -224,6 +225,14 @@ function foldIR(e: ExprIR): NumExpr {
 
 function lower(expr: Expr, cScope: CompileScope): NumExpr {
   return foldIR(lowerTree(expr, cScope));
+}
+
+// sci() and sig() say how a value is written, so inside text the call has to
+// survive folding even when its arguments are constants
+function lowerShown(expr: Expr, cScope: CompileScope): ExprIR {
+  if (expr.k !== 'call' || (expr.fn !== 'sci' && expr.fn !== 'sig'))
+    return asIR(lower(expr, cScope));
+  return { k: 'call', fn: expr.fn, args: expr.args.map((a) => asIR(lower(a, cScope))) };
 }
 
 function cBool(expr: Expr, scope: CompileScope, ln: number): boolean {
@@ -516,7 +525,7 @@ export function emit(
         throw new CompileError(`bad expression in \${${m[1]}}`, ln);
       }
       checkRuntime(frag, cScope, ln);
-      parts.push(asIR(lower(frag, cScope)));
+      parts.push(lowerShown(frag, cScope));
       last = m.index + m[0].length;
     }
     if (last < text.length) parts.push(text.slice(last));
@@ -1145,7 +1154,8 @@ export function emit(
           text = liveText(folded, cScope, s.ln);
         } else {
           // a bare expression as text renders as its live value
-          text = { parts: [asIR(lowerR(s.text, cScope, s.ln))] };
+          checkRuntime(s.text, cScope, s.ln);
+          text = { parts: [lowerShown(s.text, cScope)] };
         }
         onlyProps(s.props, ['size', 'anchor', 'tex', ...COMMON_PROPS], 'label', s.ln);
         const obj: any = { id, type: 'label', x, y, text };
@@ -1806,6 +1816,20 @@ function varyValues(v: { name: string; values: Expr; ln: number }): number[] {
   throw new CompileError(`vary ${v.name} in range(start, end) or in [a, b, c]`, v.ln);
 }
 
+// `tolerance: 0.05` is a distance, `tolerance: 2%` a share of the answer, which
+// is the only kind that fits an answer like 2.5e20 or one that varies in size.
+// the percent form carries no distance at all
+function numericTolerance(s: Extract<Stmt, { k: 'numeric' }>) {
+  if (s.relTolerance !== null) {
+    if (!(s.relTolerance > 0 && s.relTolerance < 1))
+      throw new CompileError('a tolerance in percent is above 0% and under 100%', s.ln);
+    return { tolerance: 0, relTolerance: s.relTolerance };
+  }
+  const tolerance = s.tolerance ? cNum(s.tolerance, {}, s.ln) : 1e-6;
+  if (tolerance < 0) throw new CompileError('tolerance must not be negative', s.ln);
+  return { tolerance };
+}
+
 function emitVaryingNumeric(s: Extract<Stmt, { k: 'numeric' }>) {
   const names = new Set<string>();
   const vary = s.vary.map((v) => {
@@ -1824,9 +1848,8 @@ function emitVaryingNumeric(s: Extract<Stmt, { k: 'numeric' }>) {
       s.ln
     );
 
-  const tolerance = s.tolerance ? cNum(s.tolerance, {}, s.ln) : 1e-6;
-  if (tolerance < 0) throw new CompileError('tolerance must not be negative', s.ln);
-  const near = (a: number, b: number) => Math.abs(a - b) <= Math.max(tolerance, 1e-9);
+  const tol = numericTolerance(s);
+  const near = (a: number, b: number) => withinTolerance(a, b, tol);
   const answerExprs = s.answers.map((a) => asIR(foldIR(lowerTree(a, {}))));
   const wrongExprs = s.wrong.map((w) => asIR(foldIR(lowerTree(w.value, {}))));
   const expectExpr = s.common.expect && asIR(foldIR(lowerTree(s.common.expect.expr, {})));
@@ -1881,7 +1904,7 @@ function emitVaryingNumeric(s: Extract<Stmt, { k: 'numeric' }>) {
     answers: first,
     answerExprs,
     vary,
-    tolerance,
+    ...tol,
     ...(s.wrong.length && {
       wrong: s.wrong.map((w, j) => ({
         value: at(wrongExprs[j], variantScope(vary, 0), w.ln, 'wrong'),
@@ -1904,8 +1927,7 @@ function emitNumeric(s: Extract<Stmt, { k: 'numeric' }>) {
   if (s.vary.length) return emitVaryingNumeric(s);
   // answers/tolerance fold to constants at compile time (e.g. 64/3, sqrt(2))
   const answers = s.answers.map((a) => cNum(a, {}, s.ln));
-  const tolerance = s.tolerance ? cNum(s.tolerance, {}, s.ln) : 1e-6;
-  if (tolerance < 0) throw new CompileError('tolerance must not be negative', s.ln);
+  const tol = numericTolerance(s);
 
   if (s.common.expect) {
     const { expr, ln } = s.common.expect;
@@ -1913,7 +1935,7 @@ function emitNumeric(s: Extract<Stmt, { k: 'numeric' }>) {
     if (!Number.isFinite(expected)) {
       throw new CompileError(`expect: worked out to ${expected}, which can't be an answer`, ln);
     }
-    if (!answers.some((a) => Math.abs(a - expected) <= Math.max(tolerance, 1e-9))) {
+    if (!answers.some((a) => withinTolerance(expected, a, tol))) {
       throw new CompileError(
         `expect: works out to ${expected}, but the answer is ${answers.join(' or ')}, so one of them is wrong`,
         ln
@@ -1922,7 +1944,7 @@ function emitNumeric(s: Extract<Stmt, { k: 'numeric' }>) {
   }
   const wrong = s.wrong.map((w) => {
     const value = cNum(w.value, {}, w.ln);
-    if (answers.some((a) => Math.abs(a - value) <= Math.max(tolerance, 1e-9)))
+    if (answers.some((a) => withinTolerance(value, a, tol)))
       throw new CompileError(`wrong ${value} is also a right answer`, w.ln);
     return {
       value,
@@ -1934,7 +1956,7 @@ function emitNumeric(s: Extract<Stmt, { k: 'numeric' }>) {
     kind: 'numeric' as const,
     prompt: s.common.ask,
     answers,
-    tolerance,
+    ...tol,
     ...(wrong.length && { wrong }),
     ...(s.unit && { unit: s.unit }),
     hints: s.common.hints,

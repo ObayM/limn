@@ -5,6 +5,7 @@ import { useSceneText } from '@/engine/artex/context';
 import { isClosed, partPower } from '@/engine/circuit/scene';
 import { isAutoId, isPart, nodeKey, type PartIR } from '@/engine/circuit/parts';
 import { LABEL_HALO } from '@/engine/colors';
+import { meterReading } from '@/engine/format';
 import type { PrimProps } from '@/engine/renderers/svg/types';
 import type { SceneIR } from '@/engine/ir/types';
 import { CARRIERS, type Carriers } from '@/engine/ir/schema';
@@ -36,8 +37,6 @@ function carriersOf(carriers: SceneIR['space']['carriers'], scope: PrimProps['sc
   const picked = scope[carriers.bind];
   return CARRIERS.find((c) => c === picked) ?? 'conventional';
 }
-
-const reading = (x: number) => (Number.isFinite(x) ? x.toFixed(Math.abs(x) >= 10 ? 1 : 2) : '?');
 
 function meterValue(part: PartIR, circuit: CircuitView | null): number {
   if (!circuit || circuit.short) return NaN;
@@ -413,9 +412,9 @@ export default function Part({ obj, scope, cx }: PrimProps) {
       {dots}
       {side(
         r + 10,
-        `${reading(value)} ${ammeter ? 'A' : 'V'}`,
+        meterReading(value, ammeter ? 'A' : 'V'),
         true,
-        `${reading(value)} ${ammeter ? 'A' : 'V'} ↑`,
+        `${meterReading(value, ammeter ? 'A' : 'V')} ↑`,
         arrow
       )}
       {label && side(r + 30, label)}

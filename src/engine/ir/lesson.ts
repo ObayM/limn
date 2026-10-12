@@ -37,6 +37,7 @@ const numericExercise = z.object({
   kind: z.literal('numeric'),
   answers: z.array(z.number()).min(1), // any listed value within tolerance is correct
   tolerance: z.number().nonnegative(),
+  relTolerance: z.number().positive().optional(), // a fraction of the answer, 0.01 for 1%
   unit: z.string().optional(),
   wrong: z
     .array(

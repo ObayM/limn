@@ -1,6 +1,6 @@
 import type { ExprIR, Scope, Value } from './types';
 import { BUILTINS, CONSTS } from './builtins';
-import { shortNum } from '@/engine/format';
+import { shortNum, sciText, sigText } from '@/engine/format';
 
 export class ExprError extends Error {
   constructor(msg: string) {
@@ -107,6 +107,10 @@ export function evalText(t: { parts: (string | ExprIR)[] }, scope: Scope): strin
       if (!isFinite(v)) return '?';
       if (p.k === 'call' && p.fn === 'fixed' && p.args[1]?.k === 'num')
         return v.toFixed(Math.max(0, Math.min(6, Math.round(p.args[1].v))));
+      if (p.k === 'call' && (p.fn === 'sci' || p.fn === 'sig')) {
+        const digits = p.args[1] ? num(evalExpr(p.args[1], scope), p.fn) : undefined;
+        return p.fn === 'sci' ? sciText(v, digits) : sigText(v, digits);
+      }
       return shortNum(v);
     })
     .join('');

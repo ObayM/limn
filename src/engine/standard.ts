@@ -4,6 +4,7 @@ import type { ExprIR } from '@/engine/expr';
 import { evalExpr, evalText } from '@/engine/expr';
 import type { Finding } from './verify';
 import { solveScene } from '@/engine/circuit/scene';
+import { withinTolerance } from '@/engine/checks/number';
 
 export const BANNED_PHRASES = [
   'note that',
@@ -183,7 +184,7 @@ function checkAnswerOnScreen(slide: SlideIR, out: Finding[]) {
   const ex = slide.exercise;
   if (ex?.kind !== 'numeric') return;
   const answers = ex.answers;
-  const hit = (n: number) => answers.some((a) => Math.abs(a - n) <= Math.max(ex.tolerance, 1e-9));
+  const hit = (n: number) => answers.some((a) => withinTolerance(n, a, ex));
 
   for (const text of slideScenes(slide).flatMap(labelTexts)) {
     if (standaloneNumbers(text).some(hit)) {
@@ -200,9 +201,7 @@ function checkAnswerOnScreen(slide: SlideIR, out: Finding[]) {
   const meaningful = answers.filter((a) => Math.abs(a) > 1);
   if (!meaningful.length) return;
   const inProse = [slideProse(slide), ex.prompt].flatMap(standaloneNumbers);
-  const shown = meaningful.find((a) =>
-    inProse.some((n) => Math.abs(a - n) <= Math.max(ex.tolerance, 1e-9))
-  );
+  const shown = meaningful.find((a) => inProse.some((n) => withinTolerance(n, a, ex)));
   if (shown !== undefined) {
     out.push(
       warn(

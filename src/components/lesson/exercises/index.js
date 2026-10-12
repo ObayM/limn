@@ -11,7 +11,7 @@ import {
   distToPolyline,
   slope as slopeOf,
 } from '@/engine/checks/geometry';
-import { sameAnswer, parseNumber, isNumberAnswer } from './answers';
+import { sameAnswer, parseNumber, isNumberAnswer, withinTolerance } from './answers';
 
 const sameSequence = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
 
@@ -33,7 +33,7 @@ export const exercises = {
     check: (slide, v) => {
       const n = parseNumber(v);
       if (Number.isNaN(n)) return false;
-      return slide.exercise.answers.some((a) => Math.abs(n - a) <= slide.exercise.tolerance);
+      return slide.exercise.answers.some((a) => withinTolerance(n, a, slide.exercise));
     },
   },
   build: {

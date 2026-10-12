@@ -768,6 +768,7 @@ function makeParser(tokens: Token[]) {
     skipNL();
     const answers: Expr[] = [];
     let tolerance: Expr | null = null;
+    let relTolerance: number | null = null;
     let unit: string | null = null;
     const wrong: WrongAnswer[] = [];
     const vary: { name: string; values: Expr; ln: number }[] = [];
@@ -809,7 +810,11 @@ function makeParser(tokens: Token[]) {
       } else if (at('tolerance')) {
         pos++;
         eat('COLON');
-        tolerance = parseExpr();
+        const after = tokens[pos + 2]?.type;
+        if (check('NUM') && tokens[pos + 1].type === 'PCT' && (after === 'NL' || after === 'RC')) {
+          relTolerance = Number(eat('NUM').raw) / 100;
+          pos++;
+        } else tolerance = parseExpr();
         endStmt();
       } else if (at('unit')) {
         pos++;
@@ -827,7 +832,7 @@ function makeParser(tokens: Token[]) {
       }
     }
     eat('RC');
-    return { k: 'numeric', answers, tolerance, unit, wrong, vary, common, ln };
+    return { k: 'numeric', answers, tolerance, relTolerance, unit, wrong, vary, common, ln };
   }
 
   function parseBuild(ln: number): Stmt {

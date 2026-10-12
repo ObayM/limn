@@ -2,7 +2,7 @@
 import { CheckCircle2, XCircle } from 'lucide-react';
 import RichText from '../RichText';
 import { useT } from '@/components/i18n/LocaleProvider';
-import { parseNumber, formatAnswer } from './answers';
+import { parseNumber, formatAnswer, withinTolerance } from './answers';
 
 export default function NumericExercise({
   slide,
@@ -16,9 +16,7 @@ export default function NumericExercise({
   const ex = slide.exercise;
   const text = typeof value === 'string' ? value : '';
   const n = parseNumber(text);
-  const why = ex.wrong?.find(
-    (w) => w.why && Math.abs(w.value - n) <= Math.max(ex.tolerance, 1e-9)
-  )?.why;
+  const why = ex.wrong?.find((w) => w.why && withinTolerance(n, w.value, ex))?.why;
 
   let cls = 'border-neutral-200 focus:border-primary-400';
   if (checked)
@@ -62,7 +60,7 @@ export default function NumericExercise({
             <>
               {t('exercise.answerIs')}{' '}
               <span dir="ltr">
-                {formatAnswer(ex.answers[0], ex.tolerance)}
+                {formatAnswer(ex.answers[0], ex.tolerance, ex.relTolerance)}
                 {ex.unit ? ` ${ex.unit}` : ''}
               </span>
               .

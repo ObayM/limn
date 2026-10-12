@@ -82,6 +82,7 @@ export type Stmt =
       k: 'numeric';
       answers: Expr[];
       tolerance: Expr | null;
+      relTolerance: number | null;
       unit: string | null;
       wrong: WrongAnswer[];
       vary: { name: string; values: Expr; ln: number }[];

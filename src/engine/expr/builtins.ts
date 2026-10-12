@@ -1,3 +1,5 @@
+import { roundSig } from '@/engine/format';
+
 const FACT_MAX = 170;
 
 function factorial(n: number): number {
@@ -63,6 +65,8 @@ export const BUILTINS: Record<string, (...args: number[]) => number> = {
     const p = 10 ** Math.max(0, Math.min(6, Math.round(d)));
     return Math.round(x * p) / p;
   },
+  sig: roundSig,
+  sci: roundSig,
 };
 
 export const BUILTIN_NAMES = Object.keys(BUILTINS) as [string, ...string[]];
