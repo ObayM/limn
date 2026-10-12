@@ -375,7 +375,7 @@ function checkArabicLatin(slideId: string, v: unknown, out: Finding[]) {
   out.push({
     slideId,
     code: 'V_AR_LATIN',
-    message: `${[...found].join(', ')} sits in arabic text outside $...$, so it stays latin while the math around it is in book notation. wrap it in $...$, write the arabic letter in a title, or use $\\text{...}$ to keep it latin on purpose`,
+    message: `${[...found].join(', ')} sits in arabic text outside $...$, so it shows as a plain latin letter and not as math. wrap it in $...$, or use $\\text{...}$ to keep it latin on purpose. a title cannot hold math, so write the arabic letter there or spell the quantity out`,
   });
 }
 
