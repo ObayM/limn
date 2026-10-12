@@ -21,6 +21,14 @@ export const PRISM_ERRORS: DocError[] = [
     good: 'param t = 0\ncurve f = t { color: primary }',
   },
   {
+    code: 'E_UNKNOWN_PROP',
+    title: 'A property the statement does not have',
+    explanation:
+      'Controls (`slider`, `toggle`, `stepper`, `picker`, `button`), timeline `step`s and `label`s refuse a property they do not read, with a "did you mean" for typos. These used to be dropped silently, so a misspelt `label:` or a feature that does not exist (`show:` on a slider) compiled and simply did nothing.',
+    bad: 'param a = 1 { range: [0, 5] }\nslider a { lable: "speed" }',
+    good: 'param a = 1 { range: [0, 5] }\nslider a { label: "speed" }',
+  },
+  {
     code: 'E_NONE',
     title: '"None" is not a value',
     explanation:

@@ -300,6 +300,17 @@ function parseSnap(expr: Expr, ln: number): number | [number, number] | 'grid' {
   throw new CompileError('snap must be a number, (number, number), or grid', ln);
 }
 
+// a prop nobody reads used to vanish from the IR without a word, so a typo or
+// a feature that doesn't exist looked like it compiled
+function onlyProps(props: PropMap, known: readonly string[], what: string, ln: number): void {
+  for (const key of props.keys()) {
+    if (!known.includes(key))
+      throw new CompileError(`${what} has no "${key}" property${suggest(key, known)}`, ln);
+  }
+}
+
+const COMMON_PROPS = ['color', 'style', 'show', 'width', 'alpha', 'draw', 'ghost'];
+
 function propNum(
   props: PropMap,
   key: string,
@@ -1104,6 +1115,7 @@ export function emit(
           // a bare expression as text renders as its live value
           text = { parts: [asIR(lowerR(s.text, cScope, s.ln))] };
         }
+        onlyProps(s.props, ['size', 'anchor', 'tex', ...COMMON_PROPS], 'label', s.ln);
         const obj: any = { id, type: 'label', x, y, text };
         const size = propNum(s.props, 'size', s.ln, cScope);
         if (size != null) obj.fontSize = size;
@@ -1334,6 +1346,7 @@ export function emit(
       }
 
       case 'slider': {
+        onlyProps(s.props, ['label', 'min', 'max', 'step'], 'slider', s.ln);
         const ctrl: any = { as: 'slider', bind: bindTo(s.bind, 'slider', s.ln) };
         const label = propStr(s.props, 'label', cScope);
         if (label) ctrl.label = label;
@@ -1348,6 +1361,7 @@ export function emit(
       }
 
       case 'toggle': {
+        onlyProps(s.props, ['label'], 'toggle', s.ln);
         const ctrl: any = { as: 'toggle', bind: bindTo(s.bind, 'toggle', s.ln) };
         const label = propStr(s.props, 'label', cScope);
         if (label) ctrl.label = label;
@@ -1356,6 +1370,7 @@ export function emit(
       }
 
       case 'stepper': {
+        onlyProps(s.props, ['label', 'step'], 'stepper', s.ln);
         const ctrl: any = { as: 'stepper', bind: bindTo(s.bind, 'stepper', s.ln) };
         const label = propStr(s.props, 'label', cScope);
         const step = propNum(s.props, 'step', s.ln, cScope);
@@ -1366,6 +1381,7 @@ export function emit(
       }
 
       case 'picker': {
+        onlyProps(s.props, ['label'], 'picker', s.ln);
         const bind = bindTo(s.bind, 'picker', s.ln);
         if (ir.state[bind].type !== 'enum') {
           throw new CompileError(`picker binds "${bind}" but it isn't a choice state`, s.ln);
@@ -1378,6 +1394,7 @@ export function emit(
       }
 
       case 'button': {
+        onlyProps(s.props, ['set', 'step', 'animate', 'toggle', 'dur', 'ease'], 'button', s.ln);
         const ctrl: any = { as: 'button', label: s.label };
         const set = propDict(s.props, 'set', s.ln);
         const step = propDict(s.props, 'step', s.ln);
@@ -1406,6 +1423,12 @@ export function emit(
       }
 
       case 'step': {
+        onlyProps(
+          s.props,
+          ['set', 'animate', 'dur', 'ease', 'hint', 'wait', 'indicate', 'focus', 'surround'],
+          'step',
+          s.ln
+        );
         const obj: any = {};
         if (s.narrate) obj.narrate = s.narrate;
         const set = propDict(s.props, 'set', s.ln);
