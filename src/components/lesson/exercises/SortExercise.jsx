@@ -57,16 +57,16 @@ export default function SortExercise({ slide, value, checked, onChange, revealAn
     if (checked && inBin) {
       return placed[i] === items[i].bin
         ? 'border-success-500 bg-success-50 text-success-700'
-        : 'border-danger-500 bg-danger-50 text-danger-700';
+        : 'border-danger-600 bg-danger-50 text-danger-700';
     }
     if (armed === i) return 'border-primary-500 bg-primary-50';
-    return 'border-neutral-300 bg-card hover:border-primary-400';
+    return 'border-neutral-300 bg-card hover:border-primary-300';
   };
 
   return (
     <div className="flex flex-col gap-6">
       {ex.prompt && (
-        <RichText className="text-xl text-neutral-700 leading-[1.75] font-normal max-w-[42rem] mx-auto text-center block">
+        <RichText className="read block text-center font-semibold leading-[calc(1.75*var(--lead))] text-neutral-900">
           {ex.prompt}
         </RichText>
       )}
@@ -84,15 +84,13 @@ export default function SortExercise({ slide, value, checked, onChange, revealAn
             onClick={() => setArmed(armed === i ? null : i)}
             disabled={checked}
             aria-pressed={armed === i}
-            className={`min-h-12 px-4 rounded-xl border-2 font-bold text-neutral-800 transition-all active:scale-95 disabled:cursor-default ${chipClass(i, false)}`}
+            className={`read-md min-h-12 rounded-xl border-[1.5px] px-4 leading-normal text-neutral-900 transition-colors disabled:cursor-default ${chipClass(i, false)}`}
           >
             <RichText>{items[i].text}</RichText>
           </button>
         ))}
         {tray.length === 0 && !checked && (
-          <p className="text-sm font-medium text-neutral-400 self-center">
-            Everything is sorted. Hit Check.
-          </p>
+          <p className="read-sm self-center text-neutral-500">Everything is sorted. Hit Check.</p>
         )}
       </div>
 
@@ -105,9 +103,9 @@ export default function SortExercise({ slide, value, checked, onChange, revealAn
               key={b}
               {...targetProps(b)}
               onClick={() => put(b)}
-              className={`rounded-xl border-2 p-3 flex flex-col gap-2 transition-all ${
+              className={`rounded-xl border-[1.5px] p-3 flex flex-col gap-2 transition-colors ${
                 open
-                  ? 'border-primary-400 border-dashed bg-primary-50/40'
+                  ? 'border-primary-500 border-dashed bg-primary-50/40'
                   : 'border-neutral-200 bg-neutral-50/60'
               }`}
             >
@@ -118,7 +116,7 @@ export default function SortExercise({ slide, value, checked, onChange, revealAn
                 }}
                 disabled={checked}
                 aria-label={t('exercise.binAria', { bin: bin.label, n: mine.length })}
-                className="text-start text-sm font-bold text-neutral-500 uppercase tracking-wide disabled:cursor-default"
+                className="text-start text-sm font-medium text-neutral-500 disabled:cursor-default"
               >
                 {bin.label}
               </button>
@@ -133,7 +131,7 @@ export default function SortExercise({ slide, value, checked, onChange, revealAn
                     }}
                     disabled={checked}
                     aria-label={t('exercise.inBin', { item: items[i].text, bin: bin.label })}
-                    className={`min-h-10 px-3 rounded-xl border-2 font-bold text-neutral-800 transition-all active:scale-95 disabled:cursor-default flex items-center gap-2 ${chipClass(i, true)}`}
+                    className={`read-md flex min-h-10 items-center gap-2 rounded-xl border-[1.5px] px-3 leading-normal text-neutral-900 transition-colors disabled:cursor-default ${chipClass(i, true)}`}
                   >
                     <RichText>{items[i].text}</RichText>
                     {checked &&
@@ -153,21 +151,21 @@ export default function SortExercise({ slide, value, checked, onChange, revealAn
       <button
         onClick={() => onChange(new Array(items.length).fill(null))}
         disabled={checked || tray.length === items.length}
-        className="tap-target-h flex items-center gap-2 mx-auto text-sm font-bold text-neutral-500 hover:text-neutral-700 transition-colors disabled:opacity-40"
+        className="tap-target-h flex items-center gap-2 mx-auto text-[0.9375rem] font-medium text-neutral-500 hover:text-neutral-900 transition-colors disabled:opacity-40"
       >
         <RotateCcw className="w-4 h-4" /> {t('exercise.startOver')}
       </button>
 
       {drag && (
         <DragGhost x={drag.x} y={drag.y}>
-          <span className="inline-flex items-center min-h-12 px-4 rounded-xl border-2 border-primary-400 bg-card font-bold text-neutral-800">
+          <span className="read-md inline-flex min-h-12 items-center rounded-xl border-[1.5px] border-primary-500 bg-card px-4 leading-normal text-neutral-900">
             <RichText>{items[Number(drag.id)].text}</RichText>
           </span>
         </DragGhost>
       )}
 
       {checked && revealAnswer && ex.explanation && (
-        <RichText className="block text-sm text-neutral-500 bg-neutral-50 rounded-xl p-4 leading-relaxed max-w-md mx-auto text-center">
+        <RichText className="read-md block rounded-xl bg-neutral-50 px-5 py-4 text-center text-neutral-800">
           {ex.explanation}
         </RichText>
       )}

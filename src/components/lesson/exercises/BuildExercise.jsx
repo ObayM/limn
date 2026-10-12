@@ -70,7 +70,7 @@ export default function BuildExercise({
   const slotClass = (i) => {
     const filled = placed[i] != null;
     if (checked && filled)
-      return correct ? 'border-success-500 bg-success-50' : 'border-danger-500 bg-danger-50';
+      return correct ? 'border-success-500 bg-success-50' : 'border-danger-600 bg-danger-50';
     if (filled) return 'border-primary-300 bg-card';
     return 'border-dashed border-neutral-300';
   };
@@ -81,7 +81,7 @@ export default function BuildExercise({
   const renderTemplate = () => {
     let slotIndex = -1;
     return (
-      <div className="flex flex-wrap items-baseline gap-y-3 w-fit mx-auto max-w-[42rem] text-xl leading-[2] text-neutral-800 max-md:text-lg max-md:w-full max-md:justify-center">
+      <div className="read mx-auto flex w-fit flex-wrap items-baseline gap-y-3 leading-[2] text-neutral-900 max-md:w-full max-md:justify-center">
         {ex.template.map((seg, i) => {
           if (!('slot' in seg)) {
             return (
@@ -101,7 +101,7 @@ export default function BuildExercise({
               onClick={() => filled && removeAt(at)}
               disabled={checked || !filled}
               aria-label={slotLabel(at)}
-              className={`inline-flex items-center justify-center align-baseline min-w-16 h-11 px-3 mx-1 rounded-xl border-2 font-bold text-neutral-800 transition-all disabled:cursor-default max-md:min-w-12 max-md:px-2 max-md:mx-0.5 ${slotClass(at)}`}
+              className={`mx-1 inline-flex h-11 min-w-16 items-center justify-center rounded-xl border-[1.5px] px-3 align-baseline text-neutral-900 transition-colors disabled:cursor-default max-md:min-w-12 max-md:px-2 max-md:mx-0.5 ${slotClass(at)}`}
             >
               {filled && <RichText>{labelOf(placed[at])}</RichText>}
             </button>
@@ -123,7 +123,7 @@ export default function BuildExercise({
             onClick={() => filled && removeAt(i)}
             disabled={checked || !filled}
             aria-label={slotLabel(i)}
-            className={`min-w-12 h-12 px-2 rounded-xl border-2 flex items-center justify-center text-lg font-bold text-neutral-700 transition-all disabled:cursor-default ${slotClass(i)}`}
+            className={`read-md flex h-12 min-w-12 items-center justify-center rounded-xl border-[1.5px] px-2 leading-normal text-neutral-900 transition-colors disabled:cursor-default ${slotClass(i)}`}
           >
             {filled && <RichText>{labelOf(placed[i])}</RichText>}
           </button>
@@ -135,7 +135,7 @@ export default function BuildExercise({
   return (
     <div className="flex flex-col items-center gap-6">
       {ex.prompt && (
-        <RichText className="text-xl text-neutral-700 leading-[1.75] font-normal max-w-[42rem] mx-auto text-center block">
+        <RichText className="read block text-center font-semibold leading-[calc(1.75*var(--lead))] text-neutral-900">
           {ex.prompt}
         </RichText>
       )}
@@ -159,10 +159,10 @@ export default function BuildExercise({
               {...(disabled ? {} : sourceProps(`bank:${tok.id}`))}
               onClick={() => place(tok.id)}
               disabled={disabled}
-              className={`flex items-center justify-center text-lg font-bold transition-all active:scale-90 disabled:opacity-30 ${
+              className={`read-md flex items-center justify-center leading-normal transition-colors disabled:opacity-30 ${
                 isOp
-                  ? 'min-w-12 h-12 px-2 rounded-full border-2 border-neutral-300 text-neutral-600 hover:border-primary-400'
-                  : 'min-w-12 h-12 px-3 rounded-xl border-2 border-neutral-300 bg-card text-neutral-800 hover:border-primary-400'
+                  ? 'h-12 min-w-12 rounded-full border-[1.5px] border-neutral-300 px-2 text-neutral-800 hover:border-primary-300'
+                  : 'h-12 min-w-12 rounded-xl border-[1.5px] border-neutral-300 bg-card px-3 text-neutral-900 hover:border-primary-300'
               }`}
             >
               <RichText>{tok.label}</RichText>
@@ -174,14 +174,14 @@ export default function BuildExercise({
       <button
         onClick={() => onChange([])}
         disabled={checked || placed.length === 0}
-        className="tap-target-h flex items-center gap-2 text-sm font-bold text-neutral-500 hover:text-neutral-700 transition-colors disabled:opacity-40"
+        className="tap-target-h flex items-center gap-2 text-[0.9375rem] font-medium text-neutral-500 hover:text-neutral-900 transition-colors disabled:opacity-40"
       >
         <RotateCcw className="w-4 h-4" /> {t('exercise.startOver')}
       </button>
 
       {drag && (
         <DragGhost x={drag.x} y={drag.y}>
-          <span className="inline-flex items-center justify-center min-w-12 h-12 px-3 rounded-xl border-2 border-primary-400 bg-card text-lg font-bold text-neutral-800">
+          <span className="read-md inline-flex h-12 min-w-12 items-center justify-center rounded-xl border-[1.5px] border-primary-500 bg-card px-3 leading-normal text-neutral-900">
             <RichText>{dragLabel}</RichText>
           </span>
         </DragGhost>
@@ -190,7 +190,7 @@ export default function BuildExercise({
       {checked && !correct && misses.length > 0 && (
         <div className="flex max-w-md flex-col gap-1 text-center">
           {misses.map((m) => (
-            <RichText key={m.token} className="block text-sm text-danger-600">
+            <RichText key={m.token} className="read-md block text-danger-600">
               {m.why}
             </RichText>
           ))}
@@ -198,7 +198,7 @@ export default function BuildExercise({
       )}
 
       {checked && revealAnswer && ex.explanation && (
-        <RichText className="block text-sm text-neutral-500 bg-neutral-50 rounded-xl p-4 leading-relaxed max-w-md text-center">
+        <RichText className="read-md block rounded-xl bg-neutral-50 px-5 py-4 text-center text-neutral-800">
           {ex.explanation}
         </RichText>
       )}

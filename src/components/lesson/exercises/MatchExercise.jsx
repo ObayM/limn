@@ -105,12 +105,12 @@ export default function MatchExercise({
 
   return (
     <div className="flex flex-col">
-      <RichText className="text-xl text-neutral-700 leading-[1.75] font-normal max-w-[42rem] mb-2">
+      <RichText className="read mb-2 block font-semibold leading-[calc(1.75*var(--lead))] text-neutral-900">
         {ex.prompt}
       </RichText>
 
       {!checked && (
-        <p className="text-sm text-neutral-400 mb-6">
+        <p className="read-sm mb-4 text-neutral-500">
           Tap one on the left, then its partner on the right. They turn the same color. Tap either
           one again to undo.
         </p>
@@ -123,11 +123,11 @@ export default function MatchExercise({
             const matched = matches[i] != null;
             const isCorrect = checked && sameAnswer(matches[i], p.right);
             const isWrong = checked && matched && !isCorrect;
-            let cls = 'border-2 border-neutral-200 bg-card hover:border-neutral-300';
-            if (matched) cls = `border-2 ${hue.box}`;
-            if (armed === i) cls = `border-2 ${hue.armed}`;
-            if (isCorrect) cls = 'border-2 border-success-500 bg-success-50';
-            if (isWrong) cls = 'border-2 border-danger-500 bg-danger-50';
+            let cls = 'border-[1.5px] border-neutral-200 bg-card hover:border-neutral-300';
+            if (matched) cls = `border-[1.5px] ${hue.box}`;
+            if (armed === i) cls = `border-[1.5px] ${hue.armed}`;
+            if (isCorrect) cls = 'border-[1.5px] border-success-500 bg-success-50';
+            if (isWrong) cls = 'border-[1.5px] border-danger-600 bg-danger-50';
             const lit = matched || armed === i;
             return (
               <button
@@ -137,7 +137,7 @@ export default function MatchExercise({
                 disabled={checked}
                 aria-pressed={armed === i}
                 aria-label={matched ? `paired with ${matches[i]}` : undefined}
-                className={`p-4 rounded-xl text-start font-bold transition-all flex items-center gap-3 active:scale-95 disabled:cursor-default ${cls}`}
+                className={`read-md flex items-center gap-3 rounded-xl p-4 text-start leading-normal transition-colors disabled:cursor-default ${cls}`}
               >
                 <span
                   aria-hidden
@@ -152,19 +152,17 @@ export default function MatchExercise({
         </div>
 
         <div className="flex flex-col gap-2">
-          <p className="text-xs font-bold uppercase tracking-wider text-neutral-400 sm:hidden">
-            Match with
-          </p>
+          <p className="text-sm font-medium text-neutral-500 sm:hidden">Match with</p>
           {rightItems.map((text) => {
             const owner = matches.findIndex((m) => m === text);
             const used = owner !== -1;
             const hue = used ? hueOf(owner) : null;
             const isCorrect = checked && used && sameAnswer(text, ex.pairs[owner].right);
             const isWrong = checked && used && !isCorrect;
-            let cls = 'border-2 border-neutral-200 bg-card hover:border-neutral-300';
-            if (used) cls = `border-2 ${hue.box}`;
-            if (isCorrect) cls = 'border-2 border-success-500 bg-success-50';
-            if (isWrong) cls = 'border-2 border-danger-500 bg-danger-50';
+            let cls = 'border-[1.5px] border-neutral-200 bg-card hover:border-neutral-300';
+            if (used) cls = `border-[1.5px] ${hue.box}`;
+            if (isCorrect) cls = 'border-[1.5px] border-success-500 bg-success-50';
+            if (isWrong) cls = 'border-[1.5px] border-danger-600 bg-danger-50';
             return (
               <button
                 key={text}
@@ -172,7 +170,7 @@ export default function MatchExercise({
                 onClick={() => pickRight(text)}
                 disabled={checked}
                 aria-pressed={used}
-                className={`p-4 rounded-xl text-start font-bold transition-all flex items-center gap-3 active:scale-95 disabled:cursor-default ${cls}`}
+                className={`read-md flex items-center gap-3 rounded-xl p-4 text-start leading-normal transition-colors disabled:cursor-default ${cls}`}
               >
                 <span
                   aria-hidden
@@ -187,7 +185,7 @@ export default function MatchExercise({
 
       {drag && (
         <DragGhost x={drag.x} y={drag.y}>
-          <span className="inline-flex items-center p-4 rounded-xl border-2 border-neutral-300 bg-card font-bold text-neutral-800">
+          <span className="read-md inline-flex items-center rounded-xl border-[1.5px] border-primary-500 bg-card p-4 leading-normal text-neutral-900">
             <RichText>{drag.id}</RichText>
           </span>
         </DragGhost>
@@ -196,7 +194,7 @@ export default function MatchExercise({
       {checked && !correct && misses.length > 0 && (
         <div className="mt-6 flex flex-col gap-1">
           {misses.map((m) => (
-            <RichText key={`${m.left}>${m.right}`} className="block text-sm text-danger-600">
+            <RichText key={`${m.left}>${m.right}`} className="read-md block text-danger-600">
               {m.why}
             </RichText>
           ))}
@@ -204,7 +202,7 @@ export default function MatchExercise({
       )}
 
       {checked && revealAnswer && ex.explanation && (
-        <RichText className="mt-6 text-sm text-neutral-500 bg-neutral-50 rounded-xl p-4 leading-relaxed block">
+        <RichText className="read-md mt-6 block rounded-xl bg-neutral-50 px-5 py-4 text-neutral-800">
           {ex.explanation}
         </RichText>
       )}

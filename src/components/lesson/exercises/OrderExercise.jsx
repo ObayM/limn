@@ -61,7 +61,7 @@ export default function OrderExercise({
   return (
     <div className="flex flex-col items-center gap-6">
       {ex.prompt && (
-        <RichText className="text-xl text-neutral-700 leading-[1.75] font-normal max-w-[42rem] mx-auto text-center block">
+        <RichText className="read block text-center font-semibold leading-[calc(1.75*var(--lead))] text-neutral-900">
           {ex.prompt}
         </RichText>
       )}
@@ -74,7 +74,7 @@ export default function OrderExercise({
           let cls = 'border-dashed border-neutral-300';
           if (filled) cls = 'border-primary-300 bg-card';
           if (checked && filled) {
-            cls = isCorrect ? 'border-success-500 bg-success-50' : 'border-danger-500 bg-danger-50';
+            cls = isCorrect ? 'border-success-500 bg-success-50' : 'border-danger-600 bg-danger-50';
           }
           return (
             <button
@@ -86,9 +86,9 @@ export default function OrderExercise({
               aria-label={t(filled ? 'exercise.positionFilled' : 'exercise.positionEmpty', {
                 n: i + 1,
               })}
-              className={`w-full min-h-12 px-4 py-2 rounded-xl border-2 flex items-center gap-3 text-start font-bold text-neutral-700 transition-all disabled:cursor-default ${cls}`}
+              className={`read-md flex min-h-12 w-full items-center gap-3 rounded-xl border-[1.5px] px-4 py-2 text-start leading-normal text-neutral-900 transition-colors disabled:cursor-default ${cls}`}
             >
-              <span className="text-neutral-400 text-sm shrink-0">{i + 1}.</span>
+              <span className="shrink-0 font-mono text-sm text-neutral-500">{i + 1}.</span>
               {filled && <RichText>{bank[idx]}</RichText>}
             </button>
           );
@@ -109,7 +109,7 @@ export default function OrderExercise({
               {...(disabled ? {} : sourceProps(`bank:${idx}`))}
               onClick={() => place(idx)}
               disabled={disabled}
-              className="px-4 h-12 rounded-xl border-2 border-neutral-300 bg-card text-neutral-800 font-bold transition-all active:scale-90 hover:border-primary-400 disabled:opacity-30"
+              className="read-md h-12 rounded-xl border-[1.5px] border-neutral-300 bg-card px-4 leading-normal text-neutral-900 transition-colors hover:border-primary-300 disabled:opacity-30"
             >
               <RichText>{label}</RichText>
             </button>
@@ -120,21 +120,21 @@ export default function OrderExercise({
       <button
         onClick={() => onChange([])}
         disabled={checked || placed.length === 0}
-        className="tap-target-h flex items-center gap-2 text-sm font-bold text-neutral-500 hover:text-neutral-700 transition-colors disabled:opacity-40"
+        className="tap-target-h flex items-center gap-2 text-[0.9375rem] font-medium text-neutral-500 hover:text-neutral-900 transition-colors disabled:opacity-40"
       >
         <RotateCcw className="w-4 h-4" /> {t('exercise.startOver')}
       </button>
 
       {drag && (
         <DragGhost x={drag.x} y={drag.y}>
-          <span className="inline-flex items-center min-h-12 px-4 rounded-xl border-2 border-primary-400 bg-card font-bold text-neutral-800">
+          <span className="read-md inline-flex min-h-12 items-center rounded-xl border-[1.5px] border-primary-500 bg-card px-4 leading-normal text-neutral-900">
             <RichText>{dragLabel}</RichText>
           </span>
         </DragGhost>
       )}
 
       {checked && revealAnswer && ex.explanation && (
-        <RichText className="block text-sm text-neutral-500 bg-neutral-50 rounded-xl p-4 leading-relaxed max-w-md text-center">
+        <RichText className="read-md block rounded-xl bg-neutral-50 px-5 py-4 text-center text-neutral-800">
           {ex.explanation}
         </RichText>
       )}
