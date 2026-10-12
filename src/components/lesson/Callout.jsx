@@ -5,11 +5,11 @@ import RichText from './RichText';
 import { useT } from '@/components/i18n/LocaleProvider';
 
 const TONES = {
-  definition: { Icon: BookOpen, box: 'border-primary-100 bg-primary-50', icon: 'text-primary-500' },
-  trap: { Icon: TriangleAlert, box: 'border-danger-100 bg-danger-50', icon: 'text-danger-500' },
-  tip: { Icon: Lightbulb, box: 'border-warning-100 bg-warning-50', icon: 'text-warning-500' },
-  note: { Icon: Info, box: 'border-neutral-200 bg-neutral-50', icon: 'text-neutral-500' },
-  more: { Icon: CircleHelp, box: 'border-neutral-200 bg-card', icon: 'text-primary-500' },
+  definition: { Icon: BookOpen, box: 'bg-primary-50', icon: 'text-primary-500' },
+  trap: { Icon: TriangleAlert, box: 'bg-danger-50', icon: 'text-danger-600' },
+  tip: { Icon: Lightbulb, box: 'bg-warning-50', icon: 'text-warning-700' },
+  note: { Icon: Info, box: 'bg-neutral-50', icon: 'text-neutral-500' },
+  more: { Icon: CircleHelp, box: 'bg-neutral-50', icon: 'text-primary-500' },
 };
 
 export default function Callout({ block }) {
@@ -18,29 +18,35 @@ export default function Callout({ block }) {
   const panelId = useId();
   const { Icon, box, icon } = TONES[block.tone] ?? TONES.note;
   const title = block.title ?? t(`callout.${block.tone}`);
-  const source = block.source && <span className="text-sm text-neutral-500">{block.source}</span>;
+  const text = (
+    <RichText blocks className="read col-span-full block text-neutral-900 md:col-start-2">
+      {block.text}
+    </RichText>
+  );
+  const source = block.source && (
+    <span className="read-sm col-span-full text-neutral-500 md:col-start-2">{block.source}</span>
+  );
 
   if (block.tone === 'more') {
     return (
-      <div className={`max-w-[42rem] rounded-xl border ${box}`}>
+      <div className={`rounded-xl ${box}`}>
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
           aria-controls={panelId}
-          className="tap-target-h flex w-full items-center gap-3 px-5 py-3 text-start font-semibold text-neutral-700"
+          className="flex min-h-14 w-full items-center gap-3 rounded-xl px-5 text-start font-medium text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
         >
-          <Icon className={`h-5 w-5 shrink-0 ${icon}`} />
+          <Icon className={`h-5 w-5 shrink-0 ${icon}`} aria-hidden="true" />
           <RichText className="flex-1">{title}</RichText>
           <ChevronDown
-            className={`h-5 w-5 shrink-0 text-neutral-400 transition-transform ${open ? 'rotate-180' : ''}`}
+            className={`h-5 w-5 shrink-0 text-neutral-500 transition-transform ${open ? 'rotate-180' : ''}`}
+            aria-hidden="true"
           />
         </button>
         {open && (
-          <div id={panelId} className="animate-fade-in-up flex flex-col gap-1 px-5 pb-4">
-            <RichText blocks className="block text-lg leading-[1.7] text-neutral-700">
-              {block.text}
-            </RichText>
+          <div id={panelId} className="flex flex-col gap-1.5 px-5 pb-[18px]">
+            {text}
             {source}
           </div>
         )}
@@ -49,15 +55,13 @@ export default function Callout({ block }) {
   }
 
   return (
-    <div className={`flex max-w-[42rem] items-start gap-3 rounded-xl border px-5 py-4 ${box}`}>
-      <Icon className={`mt-1 h-5 w-5 shrink-0 ${icon}`} />
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <RichText className="font-bold text-neutral-800">{title}</RichText>
-        <RichText blocks className="block text-lg leading-[1.7] text-neutral-700">
-          {block.text}
-        </RichText>
-        {source}
-      </div>
-    </div>
+    <aside
+      className={`grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 rounded-xl px-5 py-[18px] ${box}`}
+    >
+      <Icon className={`mt-1 h-5 w-5 ${icon}`} aria-hidden="true" />
+      <RichText className="font-semibold leading-7 text-neutral-900">{title}</RichText>
+      {text}
+      {source}
+    </aside>
   );
 }

@@ -7,7 +7,7 @@ import { useMathNotation } from '@/engine/artex/context';
 import { displayMath, proseBlocks } from '@/engine/prose';
 import { COLOR_TOKENS } from '@/engine/roles';
 
-export const proseClass = 'block max-w-[42rem] text-xl leading-[1.75] font-normal text-neutral-700';
+export const proseClass = 'read block text-neutral-800';
 
 const LATIN = {
   dir: 'ltr',
@@ -152,7 +152,7 @@ function renderBlock(block, i, math) {
                   <th
                     key={c}
                     scope="col"
-                    className={`bg-neutral-50 font-bold text-neutral-700 ${cell(c, 0)}`}
+                    className={`bg-neutral-50 font-bold text-neutral-900 ${cell(c, 0)}`}
                   >
                     {renderInline(h, math)}
                   </th>

@@ -1,9 +1,25 @@
 'use client';
 import { useMemo } from 'react';
-import { CheckCircle2, XCircle } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import RichText from '../RichText';
 import { useT } from '@/components/i18n/LocaleProvider';
 import { hashStr, shuffledOrder } from './shuffle';
+
+const BOX = {
+  idle: 'border-neutral-200 bg-card text-neutral-800 hover:border-primary-300',
+  picked: 'border-primary-500 bg-primary-50 text-neutral-900',
+  right: 'border-success-500 bg-success-50 text-success-700',
+  wrong: 'border-danger-600 bg-danger-50 text-danger-600',
+  dim: 'border-neutral-200 bg-card text-neutral-800 opacity-50',
+};
+
+const DOT = {
+  idle: 'border-[1.5px] border-neutral-300',
+  picked: 'border-[6.5px] border-primary-500',
+  right: 'border-[6.5px] border-success-500',
+  wrong: 'border-[6.5px] border-danger-600',
+  dim: 'border-[1.5px] border-neutral-300',
+};
 
 export default function QuizExercise({ slide, value, checked, onChange, revealAnswer = true }) {
   const t = useT();
@@ -20,24 +36,24 @@ export default function QuizExercise({ slide, value, checked, onChange, revealAn
 
   return (
     <div className="flex flex-col">
-      <RichText className="text-xl text-neutral-700 leading-[1.75] font-normal max-w-[42rem] mb-6">
+      <RichText className="read mb-4 block font-semibold leading-[calc(1.75*var(--lead))] text-neutral-900">
         {ex.prompt}
       </RichText>
 
-      <div className="grid gap-3" role="radiogroup" aria-label={t('exercise.answerChoices')}>
+      <div className="grid gap-2.5" role="radiogroup" aria-label={t('exercise.answerChoices')}>
         {order.map((idx) => {
           const option = ex.options[idx];
           const isSelected = selected === idx;
           const isCorrect = revealAnswer && idx === ex.correct;
-
-          let cls =
-            'border-2 border-neutral-200 bg-card hover:border-primary-300 hover:bg-primary-50';
-          if (isSelected && !checked) cls = 'border-primary-500 bg-primary-50';
-          if (checked) {
-            if (isCorrect) cls = 'border-success-500 bg-success-50';
-            else if (isSelected) cls = 'border-danger-500 bg-danger-50';
-            else cls = 'border-neutral-100 bg-neutral-50 opacity-50';
-          }
+          const state = !checked
+            ? isSelected
+              ? 'picked'
+              : 'idle'
+            : isCorrect
+              ? 'right'
+              : isSelected
+                ? 'wrong'
+                : 'dim';
 
           return (
             <div key={idx}>
@@ -46,29 +62,23 @@ export default function QuizExercise({ slide, value, checked, onChange, revealAn
                 aria-checked={isSelected}
                 disabled={checked}
                 onClick={() => !checked && onChange(idx)}
-                className={`w-full p-5 rounded-xl text-start text-lg font-bold transition-all flex items-center justify-between active:scale-95 disabled:cursor-default ${cls}`}
+                className={`flex min-h-[60px] w-full items-center gap-3.5 rounded-xl border-[1.5px] px-[18px] py-3 text-start transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 disabled:cursor-default ${BOX[state]}`}
               >
                 <span
-                  className={
-                    checked && isCorrect
-                      ? 'text-success-600'
-                      : checked && isSelected
-                        ? 'text-danger-600'
-                        : 'text-neutral-700'
-                  }
+                  aria-hidden="true"
+                  className={`h-[22px] w-[22px] shrink-0 rounded-full bg-card ${DOT[state]}`}
+                />
+                <RichText className="read min-w-0 flex-1 leading-normal">{option.text}</RichText>
+                <span
+                  className="grid h-[22px] w-[22px] shrink-0 place-items-center"
+                  aria-hidden="true"
                 >
-                  <RichText>{option.text}</RichText>
+                  {state === 'right' && <Check className="h-5 w-5" strokeWidth={3} />}
+                  {state === 'wrong' && <X className="h-5 w-5" strokeWidth={3} />}
                 </span>
-                {checked && isCorrect && (
-                  <CheckCircle2 className="text-success-500 w-6 h-6 shrink-0" />
-                )}
-                {checked && isSelected && !isCorrect && (
-                  <XCircle className="text-danger-500 w-6 h-6 shrink-0" />
-                )}
               </button>
-              {/* per-option feedback: show the picked wrong option's `why` */}
-              {checked && isSelected && !isCorrect && option.why && (
-                <RichText className="mt-2 text-sm text-danger-600 px-2 block">
+              {state === 'wrong' && option.why && (
+                <RichText className="read-md block px-1.5 pt-2 text-danger-600">
                   {option.why}
                 </RichText>
               )}
@@ -78,7 +88,7 @@ export default function QuizExercise({ slide, value, checked, onChange, revealAn
       </div>
 
       {checked && revealAnswer && ex.explanation && (
-        <RichText className="mt-4 text-sm text-neutral-500 bg-neutral-50 rounded-xl p-4 leading-relaxed block">
+        <RichText className="read-md mt-3.5 block rounded-xl bg-neutral-50 px-5 py-4 text-neutral-800">
           {ex.explanation}
         </RichText>
       )}

@@ -234,7 +234,7 @@ describe('in a slide', () => {
       > | amp | A |
     }`);
     const { container } = render(view(slide));
-    const text = container.querySelector('.rich-text.text-lg')!;
+    const text = container.querySelector('aside .rich-text.read')!;
     expect(text.querySelectorAll('ul > li')).toHaveLength(2);
     expect(text.querySelectorAll('table th')).toHaveLength(2);
   });

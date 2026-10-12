@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { CheckCircle2, Circle, Lightbulb, Play } from 'lucide-react';
+import { Check } from 'lucide-react';
 import RichText from './RichText';
 import { useT } from '@/components/i18n/LocaleProvider';
 
@@ -32,6 +32,9 @@ export default function GoalBanner({
     onShowMe(i);
   };
 
+  const link =
+    'tap-target-h text-[0.9375rem] font-medium text-primary-500 underline-offset-4 hover:text-primary-600 hover:underline';
+
   return (
     <div className="flex flex-col gap-3">
       {goals.map((goal, i) => {
@@ -42,47 +45,42 @@ export default function GoalBanner({
         return (
           <div
             key={i}
-            className={`flex items-start gap-3 rounded-xl border px-5 py-4 transition-colors ${
-              met ? 'border-success-500 bg-success-50' : 'border-neutral-200 bg-neutral-50'
+            className={`flex items-start gap-3 rounded-xl px-5 py-4 transition-colors ${
+              met ? 'bg-success-50' : 'bg-neutral-50'
             }`}
           >
-            {met ? (
-              <CheckCircle2 className="animate-pop-in w-5 h-5 text-success-500 shrink-0 mt-0.5" />
-            ) : (
-              <Circle className="w-5 h-5 text-neutral-300 shrink-0 mt-0.5" />
-            )}
-            <div className="flex-1">
+            <span
+              aria-hidden="true"
+              className={`mt-[3px] grid h-[22px] w-[22px] shrink-0 place-items-center rounded-full border-[1.5px] text-white ${
+                met ? 'border-success-500 bg-success-500' : 'border-neutral-300 bg-card'
+              }`}
+            >
+              {met && <Check className="h-[13px] w-[13px]" strokeWidth={3} />}
+            </span>
+            <div className="flex min-w-0 flex-1 flex-col gap-1.5">
               <RichText
-                className={`font-semibold text-base ${met ? 'text-success-700' : 'text-neutral-800'}`}
+                className={`font-medium leading-7 ${met ? 'text-success-700' : 'text-neutral-900'}`}
               >
                 {goal.prompt}
               </RichText>
               {met && helped[i] && (
-                <p className="mt-1 text-xs font-bold text-success-600">{t('goal.helped')}</p>
+                <p className="text-sm font-medium text-success-700">{t('goal.helped')}</p>
               )}
               {!met && stuck && (
-                <div className="animate-fade-in-up mt-1.5 flex flex-col items-start gap-1.5">
+                <div className="animate-fade-in-up flex flex-col items-start gap-1.5">
                   {visible.map((hint, h) => (
-                    <RichText key={h} className="block text-sm text-neutral-500">
+                    <RichText key={h} className="read-md block text-neutral-800">
                       {hint}
                     </RichText>
                   ))}
-                  <div className="flex flex-wrap gap-4">
+                  <div className="flex flex-wrap gap-x-[18px]">
                     {shown[i] < hints.length && (
-                      <button
-                        onClick={() => more(i)}
-                        className="tap-target-h flex items-center gap-1.5 text-sm font-bold text-neutral-500 hover:text-primary-600"
-                      >
-                        <Lightbulb className="h-4 w-4" />
+                      <button onClick={() => more(i)} className={link}>
                         {t('exercise.anotherHint')}
                       </button>
                     )}
                     {canShowMe && (
-                      <button
-                        onClick={() => showMe(i)}
-                        className="tap-target-h flex items-center gap-1.5 text-sm font-bold text-primary-600 hover:text-primary-700"
-                      >
-                        <Play className="h-4 w-4" />
+                      <button onClick={() => showMe(i)} className={link}>
                         {t('goal.showMe')}
                       </button>
                     )}
