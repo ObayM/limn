@@ -16,6 +16,7 @@ import {
   LABEL_HALO,
   AXIS_LABEL_SIZE,
   AXIS_LABEL_WEIGHT,
+  SCENE_FONT,
 } from '@/engine/colors';
 import { toDataCoords, planeCoords, PLOT_PAD } from './coords';
 import {
@@ -235,7 +236,7 @@ export default function SvgRenderer({
             stroke={LABEL_HALO}
             strokeWidth={3}
             paintOrder="stroke"
-            style={{ fontVariantNumeric: 'tabular-nums', fontFamily: 'var(--font-nunito)' }}
+            style={{ fontVariantNumeric: 'tabular-nums', fontFamily: SCENE_FONT }}
           >
             {sceneText(fmt(t, sx))}
           </text>
@@ -260,7 +261,7 @@ export default function SvgRenderer({
             stroke={LABEL_HALO}
             strokeWidth={3}
             paintOrder="stroke"
-            style={{ fontVariantNumeric: 'tabular-nums', fontFamily: 'var(--font-nunito)' }}
+            style={{ fontVariantNumeric: 'tabular-nums', fontFamily: SCENE_FONT }}
           >
             {sceneText(fmt(t, sy))}
           </text>

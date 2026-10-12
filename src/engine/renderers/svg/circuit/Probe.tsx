@@ -5,11 +5,10 @@ import { evalBool } from '@/engine/runtime/eval';
 import { isPart, nodeKey } from '@/engine/circuit/parts';
 import { useSceneText } from '@/engine/artex/context';
 import { useT } from '@/components/i18n/LocaleProvider';
-import { LABEL_HALO } from '@/engine/colors';
+import { LABEL_HALO, READOUT_FONT } from '@/engine/colors';
 import type { CoordSystem } from '@/engine/renderers/svg/types';
 
 const INK = 'var(--color-neutral-700)';
-const READOUT_FONT = 'ui-monospace, SFMono-Regular, Menlo, monospace';
 
 function useProbePoints(cx: CoordSystem) {
   const { ir, scope } = useScene();

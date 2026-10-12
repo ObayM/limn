@@ -48,6 +48,8 @@ export const AXIS_LABEL = 'var(--color-neutral-600)';
 export const AXIS_LABEL_SIZE = 13.5;
 export const AXIS_LABEL_WEIGHT = 600;
 export const LABEL_HALO = 'var(--color-card)';
+export const SCENE_FONT = 'var(--font-scene)';
+export const READOUT_FONT = 'var(--font-readout)';
 
 export const STROKE = { hero: 3.5, data: 3, aux: 2.5, hairline: 1.5 };
 export const SHAPE_FILL_OPACITY = 0.15;

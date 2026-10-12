@@ -1,5 +1,11 @@
 'use client';
-import { resolveColor, AXIS_LABEL, AXIS_LABEL_WEIGHT, LABEL_HALO } from '@/engine/colors';
+import {
+  resolveColor,
+  AXIS_LABEL,
+  AXIS_LABEL_WEIGHT,
+  LABEL_HALO,
+  SCENE_FONT,
+} from '@/engine/colors';
 import { useSceneText } from '@/engine/artex/context';
 import type { SceneIR } from '@/engine/ir/types';
 
@@ -32,7 +38,7 @@ export default function AxisTitle({
       stroke={LABEL_HALO}
       strokeWidth={3}
       paintOrder="stroke"
-      style={{ fontFamily: 'var(--font-nunito)' }}
+      style={{ fontFamily: SCENE_FONT }}
     >
       {name && (
         <tspan

@@ -4,7 +4,7 @@ import { useScene, type CircuitView } from '@/engine/runtime/SceneProvider';
 import { useSceneText } from '@/engine/artex/context';
 import { isClosed, partPower } from '@/engine/circuit/scene';
 import { isAutoId, isPart, nodeKey, type PartIR } from '@/engine/circuit/parts';
-import { LABEL_HALO } from '@/engine/colors';
+import { LABEL_HALO, READOUT_FONT } from '@/engine/colors';
 import { meterReading } from '@/engine/format';
 import type { PrimProps } from '@/engine/renderers/svg/types';
 import { px } from '@/engine/renderers/svg/coords';
@@ -17,7 +17,6 @@ const INK = 'var(--color-neutral-700)';
 const DEAD = 'var(--color-neutral-300)';
 const WIRE = 3.5;
 const BODY = 2;
-const READOUT_FONT = 'ui-monospace, SFMono-Regular, Menlo, monospace';
 
 type V2 = [number, number];
 const add = (a: V2, b: V2, k = 1): V2 => [a[0] + b[0] * k, a[1] + b[1] * k];
