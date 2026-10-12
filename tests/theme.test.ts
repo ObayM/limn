@@ -3,38 +3,10 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createElement } from 'react';
-import { parseTheme, resolveTheme, themeCookie, THEME_COOKIE } from '@/lib/theme';
 import { resolveColor, themeTex, texColors } from '@/engine/colors';
 import { COLOR_TOKENS } from '@/engine/roles';
 import { compile } from '@/engine/lang';
 import { Scene } from '@/engine';
-
-describe('theme preference', () => {
-  it('falls back to system for anything it does not know', () => {
-    expect(parseTheme('dark')).toBe('dark');
-    expect(parseTheme('light')).toBe('light');
-    expect(parseTheme('system')).toBe('system');
-    expect(parseTheme('Dark')).toBe('system');
-    expect(parseTheme('')).toBe('system');
-    expect(parseTheme(undefined)).toBe('system');
-  });
-
-  it('only asks the device when told to follow it', () => {
-    expect(resolveTheme('system', true)).toBe('dark');
-    expect(resolveTheme('system', false)).toBe('light');
-    expect(resolveTheme('light', true)).toBe('light');
-    expect(resolveTheme('dark', false)).toBe('dark');
-  });
-
-  it('writes a cookie the sibling subdomain can read', () => {
-    expect(themeCookie('dark')).toBe(
-      `${THEME_COOKIE}=dark; Path=/; Max-Age=31536000; SameSite=Lax`
-    );
-    expect(themeCookie('light', { domain: '.mathly.com', secure: true })).toBe(
-      `${THEME_COOKIE}=light; Path=/; Max-Age=31536000; SameSite=Lax; Domain=.mathly.com; Secure`
-    );
-  });
-});
 
 const css = readFileSync('src/app/globals.css', 'utf8');
 const block = (selector: string) => {
@@ -44,41 +16,23 @@ const block = (selector: string) => {
 const names = (src: string, prefix: string) =>
   new Set([...src.matchAll(new RegExp(`(${prefix}[a-z0-9-]+):`, 'g'))].map((m) => m[1]));
 
-// solid fills stay put in dark so a pressed button keeps its darker edge
-const SAME_IN_BOTH =
-  /^--color-(primary-[4-8]00|success-[4-8]00|danger-[56]00|warning-[56]00|accent-[5-8]00|pair-[1-6])$|^--text-color-success-500$/;
-
-describe('dark palette', () => {
+describe('colour tokens', () => {
   const theme = block('@theme');
   const root = block(':root');
-  const dark = block(":root[data-theme='dark']");
-  const light = [
+  const tokens = [
     ...names(theme, '--color-'),
     ...names(theme, '--text-color-'),
     ...names(root, '--text-color-'),
   ];
 
-  it('decides every colour token, so a new one cannot skip dark by accident', () => {
-    const undecided = light.filter((t) => !SAME_IN_BOTH.test(t) && !dark.includes(`${t}:`));
-    expect(undecided).toEqual([]);
-  });
-
-  it('only overrides tokens that exist in light', () => {
-    const tokens = new Set(light);
-    const strays = [...names(dark, '--color-'), ...names(dark, '--text-color-')].filter(
-      (t) => !tokens.has(t)
+  it('gives every colour a scene variable', () => {
+    expect([...names(root, '--scene-')].sort()).toEqual(
+      COLOR_TOKENS.map((t) => `--scene-${t}`).sort()
     );
-    expect(strays).toEqual([]);
-  });
-
-  it('gives every scene colour a dark value', () => {
-    const scene = names(root, '--scene-');
-    expect([...scene].sort()).toEqual([...names(dark, '--scene-')].sort());
-    expect([...scene].sort()).toEqual(COLOR_TOKENS.map((t) => `--scene-${t}`).sort());
   });
 
   it('gives every colour a text shade, since prose words are painted with it', () => {
-    const defined = new Set(light);
+    const defined = new Set(tokens);
     const missing = COLOR_TOKENS.filter(
       (t) => !defined.has(`--text-color-${t}-600`) && !defined.has(`--color-${t}-600`)
     );
@@ -98,7 +52,7 @@ describe('dark palette', () => {
   });
 });
 
-describe('scene colours follow the theme', () => {
+describe('scene colours come from variables', () => {
   it('resolves tokens to variables and leaves raw css alone', () => {
     expect(resolveColor('accent')).toBe('var(--scene-accent)');
     expect(resolveColor()).toBe('var(--scene-primary)');
@@ -152,7 +106,7 @@ function walk(dir: string): string[] {
   });
 }
 
-describe('light-only colours stay out of the app', () => {
+describe('hardcoded white stays out of the app', () => {
   const files = walk('src').filter((f) => /\.(jsx?|tsx?)$/.test(f));
 
   it('uses bg-card for surfaces, keeping white only for knobs', () => {
