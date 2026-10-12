@@ -7,6 +7,7 @@ import { expandObjects } from '@/engine/runtime/expand';
 import { ROLE_EVENT } from '@/engine/runtime/roleEvent';
 import { svgPrimitives } from './registry';
 import { objectKeys } from './keys';
+import AxisTitle from './AxisTitle';
 import {
   resolveColor,
   GRID_LINE,
@@ -193,16 +194,27 @@ export default function SvgRenderer({
   const fmt = (v: number, step: number) =>
     String(Number(v.toFixed(Math.min(12, Math.max(0, -Math.floor(Math.log10(step)) + 1)))));
 
+  const { xAxis, yAxis } = ir.space;
+  const axisXpx = cx.toX(clamp(0, xMin, xMax));
+  const axisYpx = cx.toY(clamp(0, yMin, yMax));
+  const xTitleAbove = axisYpx - PLOT_PAD >= 24;
+  const yTitleRight = axisXpx < W - PLOT_PAD - 80;
+  const titleWidth = (t: { name?: string; unit?: string }) =>
+    ((t.name?.length ?? 0) + (t.unit ? t.unit.length + 3 : 0)) * 8.6 + 8;
+
   const grid: React.ReactNode[] = [];
   const ticks: React.ReactNode[] = [];
   if (ir.space.grid) {
     // fewer ticks on narrow screens so labels never crowd
     const sx = niceStep(xMax - xMin, clamp(Math.floor(W / 120), 3, 8));
     const sy = niceStep(yMax - yMin, clamp(Math.floor(H / 90), 2, 6));
-    const axisXpx = cx.toX(clamp(0, xMin, xMax));
-    const axisYpx = cx.toY(clamp(0, yMin, yMax));
     const xLabelY = axisYpx <= H - PLOT_PAD - 22 ? axisYpx + 17 : axisYpx - 10;
     const yLabelRight = axisXpx <= PLOT_PAD + 22;
+    const xClear =
+      xAxis && xLabelY < axisYpx === xTitleAbove
+        ? W - PLOT_PAD - 4 - titleWidth(xAxis) - 12
+        : Infinity;
+    const yClear = yAxis && yLabelRight === yTitleRight ? PLOT_PAD + 28 : -Infinity;
     const yLabelX = yLabelRight ? axisXpx + 9 : axisXpx - 9;
     const yLabelAnchor = yLabelRight ? 'start' : 'end';
     for (let t = Math.ceil(xMin / sx) * sx, k = 0; t <= xMax + 1e-9; t += sx, k++) {
@@ -210,7 +222,7 @@ export default function SvgRenderer({
       grid.push(
         <line key={`gx${k}`} x1={X} y1={PLOT_PAD} x2={X} y2={H - PLOT_PAD} stroke={GRID_LINE} />
       );
-      if (Math.abs(t) > sx * 1e-6)
+      if (Math.abs(t) > sx * 1e-6 && X <= xClear)
         ticks.push(
           <text
             key={`tx${k}`}
@@ -234,7 +246,7 @@ export default function SvgRenderer({
       grid.push(
         <line key={`gy${k}`} x1={PLOT_PAD} y1={Y} x2={W - PLOT_PAD} y2={Y} stroke={GRID_LINE} />
       );
-      if (Math.abs(t) > sy * 1e-6)
+      if (Math.abs(t) > sy * 1e-6 && Y >= yClear)
         ticks.push(
           <text
             key={`ty${k}`}
@@ -255,6 +267,29 @@ export default function SvgRenderer({
         );
     }
   }
+
+  const titles: React.ReactNode[] = [];
+  if (xAxis)
+    titles.push(
+      <AxisTitle
+        key="xt"
+        title={xAxis}
+        x={W - PLOT_PAD - 4}
+        y={xTitleAbove ? axisYpx - 10 : axisYpx + 24}
+        anchor="end"
+      />
+    );
+  if (yAxis)
+    titles.push(
+      <AxisTitle
+        key="yt"
+        title={yAxis}
+        x={yTitleRight ? axisXpx + 12 : axisXpx - 12}
+        y={PLOT_PAD - 2}
+        anchor={yTitleRight ? 'start' : 'end'}
+        baseline="hanging"
+      />
+    );
 
   const axes: React.ReactNode[] = [];
   if (ir.space.axes !== false) {
@@ -315,6 +350,7 @@ export default function SvgRenderer({
         {grid}
         {axes}
         {ticks}
+        {titles}
         {onTap && (
           <rect
             x={0}

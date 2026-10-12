@@ -7,6 +7,7 @@ import { resolveColor, AXIS_LINE, AXIS_LABEL, LABEL_HALO } from '@/engine/colors
 import type { SceneIR } from '@/engine/ir/types';
 import type { CoordSystem } from './types';
 import { objectKeys } from './keys';
+import AxisTitle from './AxisTitle';
 import type { InputLayerConfig } from './InputLayer';
 import { useSceneText } from '@/engine/artex/context';
 
@@ -125,6 +126,9 @@ export default function NumberlineRenderer({
         style={{ touchAction: 'none' }}
       >
         <line x1={0} y1={Y_MID} x2={W} y2={Y_MID} stroke={AXIS_LINE} strokeWidth={2} />
+        {ir.space.xAxis && (
+          <AxisTitle title={ir.space.xAxis} x={W - 8} y={Y_MID - 14} anchor="end" />
+        )}
         {ticks}
 
         {objects.map((obj, i) => {

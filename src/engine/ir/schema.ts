@@ -31,6 +31,13 @@ const stateVar = z.discriminatedUnion('type', [numberVar, booleanVar, enumVar]);
 export const CARRIERS = ['conventional', 'electrons', 'both'] as const;
 export type Carriers = (typeof CARRIERS)[number];
 
+// what an axis measures, shown at its arrow as "I (A)"
+const axisTitle = z.object({
+  name: z.string().optional(),
+  unit: z.string().optional(),
+  color: z.string().optional(),
+});
+
 // space = the coord system the scene lives in
 // yDomain is required for everything except numberline (which is 1D)
 const space = z
@@ -43,6 +50,8 @@ const space = z
     camera: z.tuple([expr, expr]).optional(),
     xView: z.tuple([expr, expr]).optional(),
     yView: z.tuple([expr, expr]).optional(),
+    xAxis: axisTitle.optional(),
+    yAxis: axisTitle.optional(),
     grid: z.boolean().optional(),
     axes: z.boolean().optional(),
     aspect: z.literal('equal').optional(),

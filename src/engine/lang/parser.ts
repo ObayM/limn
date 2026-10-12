@@ -401,6 +401,7 @@ function makeParser(tokens: Token[]) {
         if (check('COLON')) {
           pos++;
           props.set(key, parseExpr());
+          if ((key === 'x' || key === 'y') && check('LC')) props.set(`${key}.axis`, parseExpr());
         } else {
           props.set(key, true);
         }

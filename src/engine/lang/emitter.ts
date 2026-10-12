@@ -876,6 +876,49 @@ export function emit(
             throw new CompileError('alt: needs a string describing the scene', s.ln);
           ir.space.alt = altV.v;
         }
+        const AXIS_PROPS = ['name', 'unit', 'quantity'];
+        for (const axis of ['x', 'y'] as const) {
+          const raw = s.props.get(`${axis}.axis`);
+          if (raw === undefined) continue;
+          if (raw === true || raw.k !== 'dict')
+            throw new CompileError(
+              `${axis}: [min, max] { ... } takes name, unit and quantity`,
+              s.ln
+            );
+          if (s.spaceType !== 'plane' && s.spaceType !== 'numberline')
+            throw new CompileError(
+              `${axis}: { ... } names the axis of a plane or a numberline, not a ${s.spaceType}`,
+              s.ln
+            );
+          if (axis === 'y' && isNumberline)
+            throw new CompileError('a numberline has one axis, so only x: takes a name', s.ln);
+          const title: { name?: string; unit?: string; color?: string } = {};
+          for (const [k, v] of raw.entries) {
+            if (k === 'name' || k === 'unit') {
+              if (v.k !== 'str' || !v.v.trim())
+                throw new CompileError(
+                  `${axis}: ${k}: needs a string, like ${k === 'name' ? 'name: "I"' : 'unit: "A"'}`,
+                  s.ln
+                );
+              title[k] = v.v;
+            } else if (k === 'quantity') {
+              const c = v.k === 'id' ? roleColor(v.name, roles) : undefined;
+              if (!c || !isColorToken(c))
+                throw new CompileError(
+                  `${axis}: quantity: takes a colour role or a colour, like quantity: current${v.k === 'id' ? suggest(v.name, [...Object.keys(roles), ...COLOR_TOKENS]) : ''}`,
+                  s.ln
+                );
+              title.color = c;
+            } else
+              throw new CompileError(
+                `${axis}: { ${k} } is not an axis prop; an axis takes name, unit and quantity${suggest(k, AXIS_PROPS)}`,
+                s.ln
+              );
+          }
+          if (!title.name && !title.unit)
+            throw new CompileError(`${axis}: { ... } needs a name: or a unit: to show`, s.ln);
+          ir.space[`${axis}Axis`] = title;
+        }
         run(s.children, cScope);
         if (carriersV) {
           const name = carriersV.name;
