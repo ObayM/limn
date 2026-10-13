@@ -352,6 +352,7 @@ const NOT_TEXT = new Set([
   'color',
   'icon',
   'type',
+  'tex',
 ]);
 
 function latinInArabic(v: unknown, found: Set<string>) {

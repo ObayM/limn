@@ -416,4 +416,15 @@ describe('latin letters in arabic text', () => {
     ).not.toContain('V_AR_LATIN');
     expect(codes(wrap('    > the shadow falls behind B.'))).not.toContain('V_AR_LATIN');
   });
+
+  it('reads a law formula as math, arabic subscripts and all', () => {
+    const law =
+      '    law "فرق الجهد" {\n      tex: "V = V_{\\text{(أعلى)}} - V_{\\text{(أقل)}}"\n    }';
+    expect(codes(ar(law))).not.toContain('V_AR_LATIN');
+    expect(
+      codes(
+        ar('    law "فرق الجهد" {\n      tex: "V = \\dfrac{W}{Q}"\n      > الجهد V هنا.\n    }')
+      )
+    ).toContain('V_AR_LATIN');
+  });
 });
