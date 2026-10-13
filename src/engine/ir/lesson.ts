@@ -303,6 +303,21 @@ export function slideProse(slide: Pick<SlideIR, 'body'> | null | undefined): str
 
 export type LawIR = Extract<BlockIR, { kind: 'law' }>;
 
+const TERM_MARK = /\]\{term:([a-z][a-z0-9_]*)\}/g;
+
+export function withTerms<S extends Pick<SlideIR, 'body'>>(
+  slide: S,
+  terms: TermIR[] | undefined
+): S & { terms?: TermIR[] } {
+  if (!terms?.length) return slide;
+  const text = slideProse(slide);
+  const marked = new Set<string>();
+  const re = new RegExp(TERM_MARK.source, 'g');
+  for (let m = re.exec(text); m; m = re.exec(text)) marked.add(m[1]);
+  const used = terms.filter((t) => marked.has(t.key));
+  return used.length ? { ...slide, terms: used } : slide;
+}
+
 export function lawsOf(slides: Pick<SlideIR, 'hidden' | 'body'>[]): LawIR[] {
   const seen = new Set<string>();
   const laws: LawIR[] = [];

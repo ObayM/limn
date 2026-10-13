@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { compileLesson } from '@/engine/lang';
-import { lessonSchema } from '@/engine/ir/lesson';
+import { lessonSchema, withTerms } from '@/engine/ir/lesson';
 import { verifyLesson } from '@/engine/verify';
 
 const DRIFT = `  term drift "Drift velocity" {
@@ -119,5 +119,25 @@ describe('term', () => {
     expect(codes(DRIFT, '    > The [drift velocity]{term:drift} is tiny.')).toEqual(
       codes('', '    > The drift velocity is tiny.')
     );
+  });
+});
+
+describe('a slide served away from its lesson', () => {
+  const VOLT = `  term volt "Voltage" {\n    > The push.\n  }`;
+  const lesson = lessonOf(
+    `${DRIFT}\n${VOLT}`,
+    `    > The [drift velocity]{term:drift} is tiny.\n    tip {\n      > And [drift]{term:drift} again.\n    }`
+  );
+
+  it('takes along the entries its own text marks, once each', () => {
+    const slide = withTerms(lesson.slides[0], lesson.terms);
+    expect(slide.terms!.map((t) => t.key)).toEqual(['drift']);
+    expect(slide.terms![0]).toBe(lesson.terms![0]);
+  });
+
+  it('is left as it is when it marks nothing or the lesson has no glossary', () => {
+    const plain = lessonOf(DRIFT, '    > Text.').slides[0];
+    expect(withTerms(plain, lessonOf(DRIFT, '    > Text.').terms)).toBe(plain);
+    expect(withTerms(lesson.slides[0], undefined)).toBe(lesson.slides[0]);
   });
 });

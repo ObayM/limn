@@ -3,6 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import RichText from '@/components/lesson/RichText';
 import { TermsProvider } from '@/components/lesson/Terms';
+import SlideView from '@/components/lesson/SlideView';
 
 const TERMS = [
   { key: 'drift', label: 'Drift velocity', text: 'The slow **average** speed, $v_d$.' },
@@ -77,5 +78,32 @@ describe('a glossary word in the text', () => {
     );
     expect(screen.queryByRole('button')).toBeNull();
     expect(document.body.textContent).toContain('An ampere here.');
+  });
+});
+
+describe('a slide that carries its own glossary', () => {
+  const slide = { id: 's', body: [{ kind: 'prose' as const, text: TEXT }], terms: TERMS };
+  const show = (s: object) =>
+    render(
+      <SlideView
+        slide={s}
+        value={null}
+        checked={false}
+        correct={undefined}
+        onChange={() => {}}
+        goalsMet={[]}
+        onScopeChange={undefined}
+      />
+    );
+
+  it('opens the word with no lesson around it', () => {
+    show(slide);
+    fireEvent.click(screen.getByRole('button', { name: 'drift velocity' }));
+    expect(screen.getByRole('note').textContent).toContain('Drift velocity');
+  });
+
+  it('leaves the word plain without it', () => {
+    show({ ...slide, terms: undefined });
+    expect(screen.queryByRole('button', { name: 'drift velocity' })).toBeNull();
   });
 });

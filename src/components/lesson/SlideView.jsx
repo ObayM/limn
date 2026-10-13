@@ -6,6 +6,7 @@ import { sceneViews, wholeScene } from '@/engine/ir/lesson';
 import { exerciseVisible } from '@/engine/runtime/flow';
 import { emptyMemory, keptInitial, withMemory } from '@/engine/runtime/memory';
 import RichText, { proseClass } from './RichText';
+import { TermsProvider } from './Terms';
 import Callout from './Callout';
 import Law from './Law';
 import GoalBanner from './GoalBanner';
@@ -103,7 +104,7 @@ export default function SlideView({
   const whole = useMemo(() => wholeScene({ scene, pane, scenes }), [scene, pane, scenes]);
   const views = useMemo(() => sceneViews({ scene, pane, scenes }), [scene, pane, scenes]);
 
-  const content = (
+  const text = (
     <div className="flex flex-col gap-[26px]" data-role-scope>
       {body.map((block, i) =>
         block.kind === 'prose' ? (
@@ -163,6 +164,8 @@ export default function SlideView({
       )}
     </div>
   );
+
+  const content = source.terms ? <TermsProvider terms={source.terms}>{text}</TermsProvider> : text;
 
   if (!whole) return content;
   return (
