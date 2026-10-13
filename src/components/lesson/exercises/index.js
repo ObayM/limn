@@ -11,6 +11,7 @@ import {
   distToPolyline,
   slope as slopeOf,
 } from '@/engine/checks/geometry';
+import { evalNum } from '@/engine/expr';
 import { sameAnswer, parseNumber, isNumberAnswer, withinTolerance } from './answers';
 
 const sameSequence = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
@@ -21,6 +22,44 @@ const flatBlanks = (ex) => ex.rows.flat().filter((cell) => cell.blank);
 export const sortItems = (ex) =>
   ex.bins.flatMap((b, bin) => b.items.map((text) => ({ text, bin })));
 
+const SOLUTION_SAMPLES = 60;
+
+function regionCentre(region) {
+  if (region.kind === 'rect') return [region.x + region.w / 2, region.y + region.h / 2];
+  if (region.kind === 'circle') return [region.x, region.y];
+  const n = region.points.length;
+  const mean = [0, 1].map((k) => region.points.reduce((sum, p) => sum + p[k], 0) / n);
+  if (pointInRegion(mean, region)) return mean;
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 2; j < n; j++) {
+      const mid = [0, 1].map((k) => (region.points[i][k] + region.points[j][k]) / 2);
+      if (pointInRegion(mid, region)) return mid;
+    }
+  }
+  return mean;
+}
+
+function sketchSolution(ex) {
+  if (ex.mode === 'points') return ex.targets;
+  if (ex.mode === 'line') {
+    return [
+      [ex.through[0] - 1, ex.through[1] - ex.slope],
+      [ex.through[0] + 1, ex.through[1] + ex.slope],
+    ];
+  }
+  if (ex.follows !== undefined && ex.over) {
+    const [a, b] = ex.over;
+    const line = [];
+    for (let i = 0; i <= SOLUTION_SAMPLES; i++) {
+      const x = a + ((b - a) * i) / SOLUTION_SAMPLES;
+      const y = evalNum(ex.follows, { x });
+      if (Number.isFinite(y)) line.push([x, y]);
+    }
+    return line;
+  }
+  return [...(ex.targets ?? [])].sort((p, q) => p[0] - q[0]);
+}
+
 export const ESSAY_GRADES = ['got', 'partly', 'missed'];
 const ESSAY_RECALL = { got: 'good', partly: 'hard', missed: 'again' };
 
@@ -29,6 +68,7 @@ export const exercises = {
     initial: () => null,
     isComplete: (_slide, v) => v !== null,
     check: (slide, v) => v === slide.exercise.correct,
+    solution: (slide) => slide.exercise.correct,
   },
   numeric: {
     initial: () => '',
@@ -38,16 +78,19 @@ export const exercises = {
       if (Number.isNaN(n)) return false;
       return slide.exercise.answers.some((a) => withinTolerance(n, a, slide.exercise));
     },
+    solution: (slide) => String(slide.exercise.answers[0]),
   },
   build: {
     initial: () => [],
     isComplete: (slide, v) => v && v.length === slide.exercise.slots,
     check: (slide, v) => v && slide.exercise.answers.some((ans) => sameSequence(ans, v)),
+    solution: (slide) => slide.exercise.answers[0],
   },
   hotspot: {
     initial: () => null,
     isComplete: (_slide, v) => Array.isArray(v),
     check: (slide, v) => Array.isArray(v) && pointInRegion(v, slide.exercise.target),
+    solution: (slide) => regionCentre(slide.exercise.target),
   },
   sketch: {
     initial: () => null,
@@ -72,6 +115,7 @@ export const exercises = {
       if (ex.follows && !curveMatchesExpr(v, ex.follows, ex.over, ex.tol)) return false;
       return curveNearPoints(v, ex.targets ?? [], ex.tol);
     },
+    solution: (slide) => sketchSolution(slide.exercise),
   },
   match: {
     initial: (slide) => new Array(slide.exercise.pairs.length).fill(null),
@@ -79,6 +123,7 @@ export const exercises = {
       Array.isArray(v) && v.length === slide.exercise.pairs.length && v.every((x) => x != null),
     check: (slide, v) =>
       Array.isArray(v) && slide.exercise.pairs.every((p, i) => sameAnswer(v[i], p.right)),
+    solution: (slide) => slide.exercise.pairs.map((p) => p.right),
   },
   order: {
     initial: () => [],
@@ -92,6 +137,7 @@ export const exercises = {
         slide.exercise.items
       );
     },
+    solution: (slide) => slide.exercise.items.map((_, i) => i),
   },
   sort: {
     initial: (slide) => new Array(sortItems(slide.exercise).length).fill(null),
@@ -104,6 +150,7 @@ export const exercises = {
       if (!Array.isArray(v) || v.length !== items.length) return false;
       return items.every((it, i) => v[i] === it.bin);
     },
+    solution: (slide) => sortItems(slide.exercise).map((it) => it.bin),
   },
   table: {
     initial: (slide) => new Array(flatBlanks(slide.exercise).length).fill(''),
@@ -121,6 +168,7 @@ export const exercises = {
         (b, i) => Math.abs(parseNumber(v[i]) - b.answer) <= slide.exercise.tolerance
       );
     },
+    solution: (slide) => flatBlanks(slide.exercise).map((b) => String(b.answer)),
   },
   moves: {
     initial: (slide) => slide.exercise.steps.map(() => []),
@@ -134,6 +182,7 @@ export const exercises = {
       slide.exercise.steps.every(
         (st, i) => Array.isArray(v[i]) && v[i].length === 1 && v[i][0] === st.correct
       ),
+    solution: (slide) => slide.exercise.steps.map((st) => [st.correct]),
   },
   essay: {
     self: true,
