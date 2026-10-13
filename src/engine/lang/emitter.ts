@@ -3,13 +3,20 @@ import type { SceneIR, PaneIR, SceneObject } from '@/engine/ir/types';
 import type { LessonIR, BlockIR, SceneBlockIR } from '@/engine/ir/lesson';
 import type { ExprIR, NumExpr, UnOp, BinOp, Value } from '@/engine/expr';
 import { sceneSchema, MAX_CURVE_STEPS, CARRIERS } from '@/engine/ir/schema';
-import { lessonSchema, slideProse, slideScenes, LESSON_IR_VERSION } from '@/engine/ir/lesson';
+import {
+  lessonSchema,
+  mapBodyText,
+  slideProse,
+  slideScenes,
+  LESSON_IR_VERSION,
+} from '@/engine/ir/lesson';
 import { evalExpr, ExprError, BUILTINS, BUILTIN_NAMES, CONSTS } from '@/engine/expr';
 import { lex } from './lexer';
 import { parseExprTokens } from './parser';
 import { CompileError } from './errors';
 import { splitTemplate, countSlots, type TemplateSeg } from './template';
-import { memoryRefs } from '@/engine/runtime/memory';
+import { memoryRefs, MEMORY_REF } from '@/engine/runtime/memory';
+import { DRAG_MARK, LIVE_SPAN } from '@/engine/live';
 import { withinTolerance } from '@/engine/checks/number';
 import { variantScope } from '@/engine/runtime/variant';
 import {
@@ -2659,6 +2666,56 @@ function emitScenes(
   };
 }
 
+function emitLive(
+  body: BlockIR[],
+  scene: SceneIR | undefined,
+  allowedIds: string[],
+  vary: string[],
+  ln: number
+): Record<string, ExprIR> | undefined {
+  const live: Record<string, ExprIR> = {};
+  const params = Object.entries(scene?.state ?? {})
+    .filter(([, def]) => def.type === 'number')
+    .map(([name]) => name);
+  mapBodyText(body, (text) => {
+    const marks = new RegExp(DRAG_MARK.source, 'g');
+    for (let m = marks.exec(text); m; m = marks.exec(text)) {
+      const def = scene?.state[m[1]];
+      if (def?.type !== 'number')
+        throw new CompileError(
+          `[...]{drag:${m[1]}}: this slide has no param "${m[1]}" to drag${suggest(m[1], params)}`,
+          ln
+        );
+      if (def.min == null || def.max == null)
+        throw new CompileError(
+          `[...]{drag:${m[1]}}: param "${m[1]}" needs a range: [min, max] to be dragged across`,
+          ln
+        );
+    }
+    const bare = text.replace(new RegExp(MEMORY_REF.source, 'g'), '');
+    const spans = new RegExp(LIVE_SPAN.source, 'g');
+    for (let m = spans.exec(bare); m; m = spans.exec(bare)) {
+      const inner = m[1].trim();
+      if (vary.includes(inner) || inner in live) continue;
+      if (!scene)
+        throw new CompileError(
+          `\${${inner}} in the text reads the slide's scene as it changes, and this slide has no scene`,
+          ln
+        );
+      let frag: Expr;
+      try {
+        frag = parseExprTokens(lex(inner));
+      } catch {
+        throw new CompileError(`bad expression in \${${inner}}`, ln);
+      }
+      validateGoalIds(frag, allowedIds, ln);
+      live[inner] = lowerShown(frag, {});
+    }
+    return text;
+  });
+  return Object.keys(live).length ? live : undefined;
+}
+
 const TERM_REF = /\[[^\]\n]+\]\{term:([^}\s]*)\}/g;
 const TERM_KEY = /^[a-z][a-z0-9_]*$/;
 const NO_TERMS: ReadonlySet<string> = new Set();
@@ -2884,6 +2941,16 @@ function emitSlide(
     );
   }
 
+  const vary =
+    exercise?.kind === 'numeric' && 'vary' in exercise ? exercise.vary.map((v) => v.name) : [];
+  const live = emitLive(body, scene, allowedIds, vary, s.ln);
+
+  if (JSON.stringify([exercise, goals]).includes(']{drag:'))
+    throw new CompileError(
+      'a number in the text is dragged from the text of a slide, so take [...]{drag:...} out of the exercise or goal',
+      s.ln
+    );
+
   if (JSON.stringify([exercise, goals]).includes(']{term:'))
     throw new CompileError(
       'a glossary word only opens from the text of a slide, so take [...]{term:...} out of the exercise or goal',
@@ -2910,6 +2977,7 @@ function emitSlide(
     ...(scenes && { scenes }),
     ...(exercise && { exercise: after ? { ...exercise, after: after.on } : exercise }),
     ...(goals.length && { goals }),
+    ...(live && { live }),
   };
 }
 

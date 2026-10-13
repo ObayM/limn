@@ -1,6 +1,7 @@
 'use client';
 import { useMemo, useState } from 'react';
 import { SceneRoot, SceneView } from '@/engine/runtime/Scene';
+import { LiveText } from '@/engine/runtime/LiveText';
 import { sceneViews, wholeScene } from '@/engine/ir/lesson';
 import { exerciseVisible } from '@/engine/runtime/flow';
 import { emptyMemory, keptInitial, withMemory } from '@/engine/runtime/memory';
@@ -171,7 +172,7 @@ export default function SlideView({
       command={command?.slideId === slide.id ? command : undefined}
       initial={keptInitial(slide, memory)}
     >
-      {content}
+      <LiveText exprs={source.live}>{content}</LiveText>
     </SceneRoot>
   );
 }

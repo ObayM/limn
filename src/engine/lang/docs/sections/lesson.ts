@@ -209,6 +209,14 @@ export const lessonSection: DocSection = {
         'lesson "Speed" {\n  slide "Bet" {\n    id: "bet"\n    quiz {\n      ask "What does a speedometer show at one instant?"\n      * "something real, we need a new idea for it"\n      - "nothing real, it is rounding"\n    }\n  }\n\n  slide "Shrink the gap" {\n    id: "shrink"\n    scene plane {\n      x: [0, 2]\n      y: [0, 4]\n      param h = 1 { range: [0.001, 1], step: 0.001, keep }\n      curve f = x^2\n      slider h { label: "gap" }\n    }\n    goal "Get the gap below 0.01" { when: h < 0.01 }\n  }\n\n  slide "What you found" {\n    id: "what-you-found"\n    > You bet on ${answer("bet", "a guess")}, and you shrank the gap to ${recall("h")}.\n    quiz {\n      ask "Was the bet right?"\n      * "it shows something real"\n      - "it shows nothing"\n    }\n  }\n}',
     },
     {
+      keyword: 'live',
+      syntax: '> ... ${expression} ...\n> ... [${R} Ω]{drag:R} ...',
+      description:
+        "Explorable text. In prose, a callout or a law, `${expression}` shows a value read off the slide's scene and follows it as the student moves things: any state (`param`, `bool`, `choice`) and, beside a circuit, its readings (`I_X`, `V_X`, `P_X`, `Req`). It is rounded like a label, so reach for `fixed(x, 2)`, `sig(x, 3)` or `sci(x, 2)` to say how it is written, and it works inside `$...$` and `**bold**`. `[text]{drag:name}` turns the text into a number the student drags sideways (or moves with the arrow keys) to change the param `name`, which needs a `range:`; put `${name}` in the text so it shows what it sets. Use them for the one sentence that states the relation, so the sentence itself stays true while the diagram moves. The slide needs a scene, and neither works inside an exercise or a goal.",
+      example:
+        'lesson "Ohm" {\n  slide "Twice the resistance" {\n    > A 12 V battery across [${R} Ω]{drag:R} drives $I = ${fixed(I_Rx, 2)}$ A.\n    scene circuit {\n      x: [-1, 9]\n      y: [-1, 5]\n      alt: "a battery across one resistor"\n      param R = 6 { range: [1, 12], step: 1 }\n      battery B = (0, 0) -> (0, 4) { emf: 12 }\n      wire top = (0, 4) -> (8, 4)\n      resistor Rx = (8, 4) -> (8, 0) { ohm: R }\n      wire back = (8, 0) -> (0, 0)\n    }\n  }\n}',
+    },
+    {
       keyword: 'onwrong',
       syntax:
         'onwrong: "slide-id" [retry]\n- "wrong option" { why: "...", onwrong: "slide-id", retry }\nwrong <value> ["why"] [-> "slide-id" [retry]]',

@@ -8,6 +8,7 @@ import { arabicMath } from '@/engine/artex';
 import { useMathNotation } from '@/engine/artex/context';
 import { displayMath, proseBlocks } from '@/engine/prose';
 import { COLOR_TOKENS } from '@/engine/roles';
+import { useLive } from '@/engine/runtime/LiveText';
 import { useTerm } from './Terms';
 
 export const proseClass = 'read block text-neutral-800';
@@ -32,7 +33,7 @@ const WORDY_CELL = 28;
 const announceRole = (el, role) =>
   el.dispatchEvent(new CustomEvent(ROLE_EVENT, { detail: role, bubbles: true }));
 
-const INLINE = String.raw`\$\$([^$]+)\$\$|\$([^$]+)\$|\*\*([^*]+)\*\*|\*([^*]+)\*|\[([^\]\n]+)\]\{(${COLOR_TOKENS.join('|')})(?::([\w-]+))?\}|\[([^\]\n]+)\]\(lesson:([a-z0-9-]+)\)|\[([^\]\n]+)\]\{term:([a-z][a-z0-9_]*)\}`;
+const INLINE = String.raw`\$\$([^$]+)\$\$|\$([^$]+)\$|\*\*([^*]+)\*\*|\*([^*]+)\*|\[([^\]\n]+)\]\{(${COLOR_TOKENS.join('|')})(?::([\w-]+))?\}|\[([^\]\n]+)\]\(lesson:([a-z0-9-]+)\)|\[([^\]\n]+)\]\{term:([a-z][a-z0-9_]*)\}|\[([^\]\n]+)\]\{drag:([A-Za-z_]\w*)\}`;
 
 const POPOVER_WIDTH = 320;
 const EDGE = 8;
@@ -115,6 +116,55 @@ function Term({ id, children }) {
   );
 }
 
+const DRAG_SPAN = 240;
+
+function Drag({ param, name, children }) {
+  const from = useRef(null);
+  if (!param) return children;
+
+  const { value, min, max, step, set } = param;
+  const px = Math.max(3, Math.min(16, DRAG_SPAN / ((max - min) / step)));
+  const to = (v) => set(Math.max(min, Math.min(max, min + Math.round((v - min) / step) * step)));
+  const KEYS = {
+    ArrowRight: value + step,
+    ArrowUp: value + step,
+    ArrowLeft: value - step,
+    ArrowDown: value - step,
+    Home: min,
+    End: max,
+  };
+
+  return (
+    <span
+      role="slider"
+      dir="auto"
+      tabIndex={0}
+      aria-label={name}
+      aria-valuemin={min}
+      aria-valuemax={max}
+      aria-valuenow={value}
+      onPointerDown={(e) => {
+        e.currentTarget.setPointerCapture?.(e.pointerId);
+        from.current = { x: e.clientX, value };
+      }}
+      onPointerMove={(e) => {
+        if (from.current)
+          to(from.current.value + Math.round((e.clientX - from.current.x) / px) * step);
+      }}
+      onPointerUp={() => (from.current = null)}
+      onPointerCancel={() => (from.current = null)}
+      onKeyDown={(e) => {
+        if (!(e.key in KEYS)) return;
+        e.preventDefault();
+        to(KEYS[e.key]);
+      }}
+      className="cursor-ew-resize touch-pan-y select-none rounded-sm border-b-2 border-dotted border-primary-500 font-semibold text-primary-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+    >
+      {children}
+    </span>
+  );
+}
+
 function renderInline(text, math) {
   const re = new RegExp(INLINE, 'g');
   const parts = [];
@@ -182,6 +232,12 @@ function renderInline(text, math) {
         <Term key={key++} id={m[11]}>
           {renderInline(m[10], math)}
         </Term>
+      );
+    } else if (m[12] != null) {
+      parts.push(
+        <Drag key={key++} name={m[13]} param={math.live?.param(m[13]) ?? null}>
+          {renderInline(m[12], math)}
+        </Drag>
       );
     }
     last = re.lastIndex;
@@ -274,9 +330,21 @@ function renderBlock(block, i, math) {
   );
 }
 
-export default function RichText({ children, className = '', blocks = false }) {
-  const math = useMathNotation() === 'ar' ? ARABIC : LATIN;
+const isLive = (text) => text.includes('${') || text.includes(']{drag:');
+
+export default function RichText({ children, ...rest }) {
   const text = typeof children === 'string' ? children : '';
+  return isLive(text) ? <LiveRichText text={text} {...rest} /> : <Rich text={text} {...rest} />;
+}
+
+function LiveRichText({ text, ...rest }) {
+  const live = useLive();
+  return <Rich text={live ? live.fill(text) : text} live={live} {...rest} />;
+}
+
+function Rich({ text, live = null, className = '', blocks = false }) {
+  const notation = useMathNotation() === 'ar' ? ARABIC : LATIN;
+  const math = live ? { ...notation, live } : notation;
   const cls = className ? `rich-text ${className}` : 'rich-text';
 
   let parsed;

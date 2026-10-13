@@ -245,6 +245,8 @@ export function SceneProvider({
   );
 }
 
+export const useOptionalScene = (): SceneCtx | null => useContext(Ctx);
+
 export function useScene(): SceneCtx {
   const ctx = useContext(Ctx);
   if (!ctx) throw new Error('useScene must be used inside <SceneProvider>');

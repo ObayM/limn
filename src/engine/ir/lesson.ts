@@ -220,6 +220,7 @@ const slide = z.object({
   scenes: z.array(sceneBlockSchema).optional(),
   exercise: exercise.optional(),
   goals: z.array(goal).optional(),
+  live: z.record(z.string(), exprIRSchema).optional(),
 });
 
 const term = z.object({ key: z.string(), label: z.string(), text: z.string() });
