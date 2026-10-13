@@ -238,7 +238,7 @@ export const exercisesSection: DocSection = {
       syntax:
         'sort {\n  ask "..."\n  bin "Label": ["item", "item", ...]\n  bin "Other label": ["item", ...]\n  [hint "..."]\n  [! "explanation"]\n}',
       description:
-        'Drop each item into the bin it belongs to. Declare at least two `bin` groups; every item listed under a bin is shown in a shuffled tray and has to be put back. Reach for this when the lesson is about *telling cases apart* (which rule opens a derivative, which kind of discontinuity a function has), where a multiple choice only ever probes one case at a time. An item may appear in exactly one bin, or the compiler refuses to build, since there would be no single right answer. Items render as rich text, so `"$x^2\\sin x$"` is a fine item.',
+        'Drop each item into the bin it belongs to. Declare at least two `bin` groups; every item listed under a bin is shown in a shuffled tray and has to be put back. Reach for this when the lesson is about *telling cases apart* (which rule opens a derivative, which kind of discontinuity a function has), where a multiple choice only ever probes one case at a time. An item may appear in exactly one bin, or the compiler refuses to build, since there would be no single right answer. Items and bin labels render as rich text, so `"$x^2\\sin x$"` is a fine item.',
       props: [
         {
           name: 'bin',

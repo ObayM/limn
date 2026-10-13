@@ -118,7 +118,7 @@ export default function SortExercise({ slide, value, checked, onChange, revealAn
                 aria-label={t('exercise.binAria', { bin: bin.label, n: mine.length })}
                 className="text-start text-sm font-medium text-neutral-500 disabled:cursor-default"
               >
-                {bin.label}
+                <RichText>{bin.label}</RichText>
               </button>
               <div className="flex flex-wrap gap-2 min-h-12">
                 {mine.map((i) => (

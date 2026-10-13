@@ -63,6 +63,15 @@ describe('SortExercise tap-to-place', () => {
     expect(binButton('Product')).toHaveProperty('disabled', true);
   });
 
+  it('sets math in a bin label, like it does in an item', () => {
+    const source = LESSON.replace('bin "Chain"', 'bin "between $a$ and $b$"');
+    const mathSlide = lessonSchema.parse(compileLesson(source)).slides[0];
+    render(<SortExercise slide={mathSlide} value={null} checked={false} onChange={vi.fn()} />);
+    const bin = screen.getByRole('button', { name: /^between/ });
+    expect(bin.querySelectorAll('.katex')).toHaveLength(2);
+    expect(bin.textContent).not.toContain('$');
+  });
+
   it('recovers from a value left behind by another slide', () => {
     const onChange = setup(null);
     fireEvent.click(screen.getByRole('button', { name: 'e ln x' }));
