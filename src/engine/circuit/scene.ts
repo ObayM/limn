@@ -8,6 +8,7 @@ export interface CircuitSolution {
   I: Record<string, number>;
   short: boolean;
   scope: Scope;
+  degree: Record<string, number>;
 }
 
 const clean = (v: number) => (Number.isFinite(v) ? Number(v.toPrecision(12)) : v);
@@ -88,7 +89,13 @@ export function solveScene(objects: SceneObject[], scope: Scope): CircuitSolutio
         : Infinity;
   }
 
-  return { V: solved.V, I, short: solved.short, scope: out };
+  const degree: Record<string, number> = {};
+  for (const p of live) {
+    if (p.kind === 'node') continue;
+    for (const pt of [p.from, p.to]) degree[nodeKey(pt)] = (degree[nodeKey(pt)] ?? 0) + 1;
+  }
+
+  return { V: solved.V, I, short: solved.short, scope: out, degree };
 }
 
 export function partPower(solved: CircuitSolution, p: PartIR): number {
@@ -101,7 +108,6 @@ export interface CircuitReference {
   vmax: number;
   iref: number;
   full: Record<string, number>;
-  degree: Record<string, number>;
   chain: Record<string, { at: number; sense: 1 | -1; loop?: number }>;
 }
 
@@ -174,10 +180,5 @@ export function circuitReference(ir: SceneIR): CircuitReference {
 
   const full: Record<string, number> = {};
   for (const p of parts) if (p.kind === 'lamp') full[p.id] = p.full ?? brightest;
-  const degree: Record<string, number> = {};
-  for (const p of parts) {
-    if (p.kind === 'node') continue;
-    for (const pt of [p.from, p.to]) degree[nodeKey(pt)] = (degree[nodeKey(pt)] ?? 0) + 1;
-  }
-  return { vmax, iref, full, degree, chain: chains(parts) };
+  return { vmax, iref, full, chain: chains(parts) };
 }

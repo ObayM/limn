@@ -3,7 +3,7 @@ import { compile, compileLesson } from '@/engine/lang';
 import { sceneSchema } from '@/engine/ir/schema';
 import { lessonSchema } from '@/engine/ir/lesson';
 import { circuitReference, solveScene } from '@/engine/circuit/scene';
-import { circuitNames } from '@/engine/circuit/parts';
+import { circuitNames, nodeKey } from '@/engine/circuit/parts';
 import { verifyLesson } from '@/engine/verify';
 import { evenGap } from '@/engine/renderers/svg/circuit/Beads';
 
@@ -79,6 +79,20 @@ describe('a circuit scene', () => {
     expect(solveScene(ir.objects, { both: false }).scope.I_B).toBe(1);
     expect(solveScene(ir.objects, { both: true }).scope.I_B).toBe(2);
     expect(solveScene(ir.objects, { both: false }).scope.I_L2).toBe(0);
+  });
+
+  it('counts a junction only where three shown parts meet', () => {
+    const ir = circuit(`  bool two = false
+  battery B = (0, 0) -> (0, 4) { emf: 6 }
+  wire (0, 4) -> (4, 4)
+  lamp L1 = (4, 4) -> (4, 0) { ohm: 6 }
+  wire (4, 4) -> (6, 4) { show: two }
+  lamp L2 = (6, 4) -> (6, 0) { ohm: 6, show: two }
+  wire (6, 0) -> (4, 0) { show: two }
+  wire (4, 0) -> (0, 0)`);
+    const corner = nodeKey([4, 4]);
+    expect(solveScene(ir.objects, { two: false }).degree[corner]).toBe(2);
+    expect(solveScene(ir.objects, { two: true }).degree[corner]).toBe(3);
   });
 
   it('lights lamps relative to the brightest one at the start unless told', () => {
