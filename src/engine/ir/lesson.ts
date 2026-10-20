@@ -183,6 +183,8 @@ export const goal = z.object({
 
 export const CALLOUT_TONES = ['definition', 'trap', 'tip', 'note', 'more'] as const;
 
+const workedStep = z.object({ tex: z.string(), why: z.string().optional() });
+
 export const block = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('prose'), text: z.string() }),
   z.object({
@@ -197,6 +199,12 @@ export const block = z.discriminatedUnion('kind', [
     name: z.string(),
     tex: z.string(),
     units: z.string().optional(),
+    text: z.string().optional(),
+  }),
+  z.object({
+    kind: z.literal('worked'),
+    title: z.string().optional(),
+    steps: z.array(workedStep.extend({ detail: z.array(workedStep).optional() })),
     text: z.string().optional(),
   }),
   z.object({ kind: z.literal('scene'), index: z.number().int().nonnegative().optional() }),
@@ -295,13 +303,32 @@ export function slideProse(slide: Pick<SlideIR, 'body'> | null | undefined): str
           ? [b.text]
           : b.kind === 'law'
             ? [b.name, `$$${b.tex}$$`, b.units ?? '', b.text ?? '']
-            : [b.title ?? '', b.text]
+            : b.kind === 'worked'
+              ? [b.title ?? '', ...workedLines(b.steps), b.text ?? '']
+              : [b.title ?? '', b.text]
     )
     .filter(Boolean)
     .join('\n\n');
 }
 
 export type LawIR = Extract<BlockIR, { kind: 'law' }>;
+export type WorkedIR = Extract<BlockIR, { kind: 'worked' }>;
+type WorkedStepIR = WorkedIR['steps'][number];
+
+function workedLines(steps: WorkedStepIR[]): string[] {
+  return steps.flatMap((st) => [`$${st.tex}$`, st.why ?? '', ...workedLines(st.detail ?? [])]);
+}
+
+function mapWhy<S extends { why?: string; detail?: WorkedStepIR[] }>(
+  st: S,
+  fn: (text: string) => string
+): S {
+  return {
+    ...st,
+    ...(st.why !== undefined && { why: fn(st.why) }),
+    ...(st.detail && { detail: st.detail.map((d) => mapWhy(d, fn)) }),
+  };
+}
 
 const TERM_MARK = /\]\{term:([a-z][a-z0-9_]*)\}/g;
 
@@ -346,6 +373,13 @@ export function mapBodyText(
       return {
         ...b,
         ...(b.units !== undefined && { units: fn(b.units) }),
+        ...(b.text !== undefined && { text: fn(b.text) }),
+      };
+    if (b.kind === 'worked')
+      return {
+        ...b,
+        ...(b.title !== undefined && { title: fn(b.title) }),
+        steps: b.steps.map((st) => mapWhy(st, fn)),
         ...(b.text !== undefined && { text: fn(b.text) }),
       };
     return b;

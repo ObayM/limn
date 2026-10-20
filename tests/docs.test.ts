@@ -12,6 +12,7 @@ const GRAMMAR_KEYWORDS = [
   'note',
   'more',
   'law',
+  'worked',
   'term',
   'goal',
   'onwrong',

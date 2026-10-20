@@ -1,4 +1,4 @@
-import type { Expr, PropMap, Stmt, SlideStmt, Branch } from './ast';
+import type { Expr, PropMap, Stmt, SlideStmt, Branch, WorkedStep } from './ast';
 import type { SceneIR, PaneIR, SceneObject } from '@/engine/ir/types';
 import type { LessonIR, BlockIR, SceneBlockIR } from '@/engine/ir/lesson';
 import type { ExprIR, NumExpr, UnOp, BinOp, Value } from '@/engine/expr';
@@ -17,6 +17,7 @@ import { CompileError } from './errors';
 import { splitTemplate, countSlots, type TemplateSeg } from './template';
 import { memoryRefs, MEMORY_REF } from '@/engine/runtime/memory';
 import { DRAG_MARK, LIVE_SPAN } from '@/engine/live';
+import { lowerNew } from '@/engine/worked';
 import { withinTolerance } from '@/engine/checks/number';
 import { variantScope } from '@/engine/runtime/variant';
 import {
@@ -2834,6 +2835,21 @@ function emitSlide(
         ...(units && { units: tinted(units, item.ln) }),
         ...(item.text.trim() && { text: tinted(item.text, item.ln) }),
       });
+    } else if (item.k === 'worked') {
+      if (item.title !== null && !item.title.trim())
+        throw new CompileError('worked has an empty title, leave the title off instead', item.ln);
+      if (item.steps.length < 2)
+        throw new CompileError(
+          'worked needs at least two steps; a single line is a law or $$...$$ in prose',
+          item.ln
+        );
+      const tint = (text: string) => tinted(text, item.ln);
+      body.push({
+        kind: 'worked',
+        ...(item.title !== null && { title: tint(item.title) }),
+        steps: item.steps.map((st) => emitWorkedStep(st, tint)),
+        ...(item.text.trim() && { text: tint(item.text) }),
+      });
     } else if (item.k === 'scene') {
       const group =
         body[body.length - 1]?.kind === 'scene' ? sceneGroups[sceneGroups.length - 1] : undefined;
@@ -2978,6 +2994,31 @@ function emitSlide(
     ...(exercise && { exercise: after ? { ...exercise, after: after.on } : exercise }),
     ...(goals.length && { goals }),
     ...(live && { live }),
+  };
+}
+
+function emitWorkedStep(
+  st: WorkedStep,
+  tint: (text: string) => string
+): { tex: string; why?: string; detail?: { tex: string; why?: string }[] } {
+  if (!st.tex.trim())
+    throw new CompileError('this step has no math; step "..." holds the line itself', st.ln);
+  if (st.tex.includes('$'))
+    throw new CompileError(
+      'a step is the math itself, so leave out the $ around it, like step "2x = 8"',
+      st.ln
+    );
+  const tex = lowerNew(st.tex);
+  if (tex === null)
+    throw new CompileError('\\new needs braces around what changed, like \\new{6x}', st.ln);
+  if (st.why !== null && !st.why.trim())
+    throw new CompileError('why: is empty; say why this step follows, or leave it off', st.ln);
+  if (st.detail?.length === 0)
+    throw new CompileError('detail needs at least one step inside it', st.ln);
+  return {
+    tex,
+    ...(st.why !== null && { why: tint(st.why) }),
+    ...(st.detail && { detail: st.detail.map((d) => emitWorkedStep(d, tint)) }),
   };
 }
 

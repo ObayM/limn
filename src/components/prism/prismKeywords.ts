@@ -147,6 +147,8 @@ export const KEYWORDS = new Set([
   'by',
   'definition',
   'law',
+  'worked',
+  'detail',
   'term',
   'trap',
   'tip',

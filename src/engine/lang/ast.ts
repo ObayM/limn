@@ -82,6 +82,7 @@ export type Stmt =
       ln: number;
     }
   | { k: 'law'; name: string; props: PropMap; text: string; ln: number }
+  | { k: 'worked'; title: string | null; steps: WorkedStep[]; text: string; ln: number }
   | { k: 'goal'; prompt: string; props: PropMap; ln: number }
   | { k: 'quiz'; options: QuizOption[]; common: ExerciseCommon; ln: number }
   | {
@@ -183,6 +184,13 @@ export type SlideStmt = {
 };
 
 export type Branch = { slide: string; retry: boolean };
+
+export type WorkedStep = {
+  tex: string;
+  why: string | null;
+  detail: WorkedStep[] | null;
+  ln: number;
+};
 
 export type QuizOption = { text: string; correct: boolean; why?: string; onwrong?: Branch };
 

@@ -10,6 +10,7 @@ import type {
   WrongAnswer,
   ExerciseCommon,
   HotspotTarget,
+  WorkedStep,
   PartKind,
   CalloutTone,
   SpanKind,
@@ -508,6 +509,8 @@ function makeParser(tokens: Token[]) {
         items.push(parseCallout(peek().line));
       } else if (at('law')) {
         items.push(parseLaw(peek().line));
+      } else if (at('worked')) {
+        items.push(parseWorked(peek().line));
       } else if (at('goal')) {
         items.push(parseGoal(peek().line));
       } else if (at('quiz')) {
@@ -646,6 +649,82 @@ function makeParser(tokens: Token[]) {
     eat('RC');
     skipNL();
     return { k: 'law', name, props, text: parts.join('\n'), ln };
+  }
+
+  function unexpectedIn(where: string, holds: string): never {
+    const t = peek();
+    const what = t.type === 'IDENT' ? `"${t.raw}"` : t.type;
+    throw new CompileError(`unexpected ${what} in ${where}; it holds ${holds}`, t.line, t.col);
+  }
+
+  function parseWorked(ln: number): Stmt {
+    eat('IDENT', 'worked');
+    const title = check('STR') ? eatStr() : null;
+    eat('LC');
+    skipNL();
+    const steps: WorkedStep[] = [];
+    const parts: string[] = [];
+    while (!check('RC') && !check('EOF')) {
+      if (check('PROSE')) {
+        parts.push(peek().raw);
+        pos++;
+        skipNL();
+      } else if (at('step')) {
+        if (parts.length)
+          throw new CompileError(
+            'the > lines close the solution, so they go after the last step',
+            peek().line,
+            peek().col
+          );
+        steps.push(parseWorkedStep(true));
+      } else unexpectedIn('worked', 'step lines, then optional > lines');
+    }
+    eat('RC');
+    skipNL();
+    return { k: 'worked', title, steps, text: parts.join('\n'), ln };
+  }
+
+  function parseWorkedStep(canNest: boolean): WorkedStep {
+    const ln = peek().line;
+    eat('IDENT', 'step');
+    const tex = eatStr();
+    let why: string | null = null;
+    let detail: WorkedStep[] | null = null;
+    if (check('LC')) {
+      pos++;
+      skipNL();
+      while (!check('RC') && !check('EOF')) {
+        const t = peek();
+        if (at('why')) {
+          if (why !== null) throw new CompileError('this step already has a why:', t.line, t.col);
+          pos++;
+          eat('COLON');
+          why = eatStr();
+        } else if (at('detail')) {
+          if (!canNest)
+            throw new CompileError(
+              'a step inside detail cannot have its own detail, keep it to one level',
+              t.line,
+              t.col
+            );
+          if (detail) throw new CompileError('this step already has a detail', t.line, t.col);
+          pos++;
+          eat('LC');
+          skipNL();
+          detail = [];
+          while (!check('RC') && !check('EOF')) {
+            if (!at('step')) unexpectedIn('detail', 'step lines');
+            detail.push(parseWorkedStep(false));
+          }
+          eat('RC');
+        } else unexpectedIn('step', 'why: and an optional detail { ... }');
+        if (check('COMMA')) pos++;
+        skipNL();
+      }
+      eat('RC');
+    }
+    endStmt();
+    return { tex, why, detail, ln };
   }
 
   function parseGoal(ln: number): Stmt {

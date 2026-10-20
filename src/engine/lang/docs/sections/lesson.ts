@@ -148,6 +148,19 @@ export const lessonSection: DocSection = {
         'law "Electric current" {\n  tex: "I = \\dfrac{Q}{t}"\n  units: "$I$ in A, $Q$ in C, $t$ in s"\n  > The charge that passes a point each second.\n}',
     },
     {
+      keyword: 'worked',
+      syntax:
+        'worked ["Title"] {\n  step "..." [{ why: "...", detail { step "..." } }]\n  step "..."\n  [> text...]\n}',
+      description:
+        'A worked solution, one line at a time, each with the reason it follows. A `step` is the math itself in TeX with no `$` around it. Lines line up on their first `=` (or `<`, `\\le`, `\\Rightarrow`...), and a step that starts with `=` carries on the line above. `why:` is the reason in plain words, beside the line on a wide screen and under it on a narrow one. Wrap what just changed in `\\new{...}` to colour it, so the eye goes straight there. `detail { step ... }` folds finer steps under a step for whoever needs them, one level deep. The student taps through the steps, and `>` lines after the last step show once every step is out. Use it for the worked example of the example beat, then let them do the next one.',
+      props: [
+        { name: 'why', type: 'string', description: 'why this step follows from the one above' },
+        { name: 'detail', type: 'block', description: 'finer steps folded under this one' },
+      ],
+      example:
+        'worked "Differentiate $f(x) = (3x^2 + 1)^4$" {\n  step "f\'(x) = 4(3x^2 + 1)^3 \\cdot (3x^2 + 1)\'" { why: "Chain rule: the power comes down, the inside stays, times the inside\'s derivative" }\n  step "= 4(3x^2 + 1)^3 \\cdot \\new{6x}" {\n    why: "The inside\'s derivative"\n    detail {\n      step "(3x^2)\' = 6x" { why: "Power rule" }\n      step "(1)\' = 0" { why: "A constant does not change" }\n    }\n  }\n  step "= \\new{24x}(3x^2 + 1)^3" { why: "Tidy up: $4 \\cdot 6 = 24$" }\n}',
+    },
+    {
       keyword: 'term',
       syntax: 'term key "Word" {\n  > what it means...\n}\n\n> ... [the word]{term:key} ...',
       description:

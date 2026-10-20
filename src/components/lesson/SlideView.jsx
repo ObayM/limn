@@ -9,6 +9,7 @@ import RichText, { proseClass } from './RichText';
 import { TermsProvider } from './Terms';
 import Callout from './Callout';
 import Law from './Law';
+import Worked from './Worked';
 import GoalBanner from './GoalBanner';
 import HintLadder from './HintLadder';
 import QuizExercise from './exercises/QuizExercise';
@@ -115,6 +116,8 @@ export default function SlideView({
           <Callout key={i} block={block} />
         ) : block.kind === 'law' ? (
           <Law key={i} law={block} />
+        ) : block.kind === 'worked' ? (
+          <Worked key={i} worked={block} />
         ) : !scene ? null : block.index === undefined ? (
           <div key="scene" dir="ltr">
             <SceneView
