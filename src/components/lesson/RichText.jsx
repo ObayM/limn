@@ -9,7 +9,9 @@ import { useMathNotation } from '@/engine/artex/context';
 import { displayMath, proseBlocks } from '@/engine/prose';
 import { COLOR_TOKENS } from '@/engine/roles';
 import { useLive } from '@/engine/runtime/LiveText';
+import { proseShown } from '@/engine/runtime/beats';
 import { useTerm } from './Terms';
+import { cue, cued } from './reveal';
 
 export const proseClass = 'read block text-neutral-800';
 
@@ -246,7 +248,7 @@ function renderInline(text, math) {
   return parts;
 }
 
-function renderBlock(block, i, math) {
+function renderBlock(block, i, math, shown) {
   const gap = i === 0 ? '' : block.tight ? 'mt-2' : 'mt-4';
 
   if (block.kind === 'math') {
@@ -254,7 +256,10 @@ function renderBlock(block, i, math) {
       <div
         key={i}
         dir={math.dir}
-        className={i > 0 ? 'math-display mt-5 text-center' : 'math-display text-center'}
+        className={cued(
+          i > 0 ? 'math-display mt-5 text-center' : 'math-display text-center',
+          shown
+        )}
         dangerouslySetInnerHTML={{ __html: math.html(block.tex, true) }}
       />
     );
@@ -270,7 +275,7 @@ function renderBlock(block, i, math) {
         className={`${gap} ${block.ordered ? 'ps-7' : 'list-disc ps-6'} marker:text-neutral-500`}
       >
         {block.items.map((item, k) => (
-          <li key={k} className={k > 0 ? 'mt-1' : ''}>
+          <li key={k} className={cued(k > 0 ? 'mt-1' : '', shown, k)}>
             {renderInline(item, math)}
           </li>
         ))}
@@ -284,12 +289,15 @@ function renderBlock(block, i, math) {
         (text) => text && text.replace(MATH_SPAN, 'x').length > WORDY_CELL
       )
     );
-    const cell = (c, r) =>
-      `border-neutral-200 px-3 py-2 sm:px-4 ${c > 0 ? 'border-s' : ''} ${r > 0 ? 'border-t' : ''} ${CELL_ALIGN[block.align[c]] ?? 'text-start'} ${wordy[c] ? 'min-w-[11rem]' : ''}`;
+    const cell = (c, r, off = false) =>
+      `${off ? 'border-transparent' : 'border-neutral-200'} px-3 py-2 sm:px-4 ${c > 0 ? 'border-s' : ''} ${r > 0 ? 'border-t' : ''} ${CELL_ALIGN[block.align[c]] ?? 'text-start'} ${wordy[c] ? 'min-w-[11rem]' : ''}`;
     return (
       <div
         key={i}
-        className={`${gap} w-fit max-w-full overflow-x-auto rounded-xl border border-neutral-200 bg-card`}
+        className={cued(
+          `${gap} w-fit max-w-full overflow-x-auto rounded-xl border border-neutral-200 bg-card`,
+          shown
+        )}
       >
         <table className="border-collapse leading-snug">
           {block.head && (
@@ -309,9 +317,12 @@ function renderBlock(block, i, math) {
           )}
           <tbody>
             {block.rows.map((row, r) => (
-              <tr key={r}>
+              <tr key={r} className={r > 0 ? cue(shown, r) : undefined}>
                 {row.map((text, c) => (
-                  <td key={c} className={cell(c, block.head ? r + 1 : r)}>
+                  <td
+                    key={c}
+                    className={cell(c, block.head ? r + 1 : r, shown !== undefined && r >= shown)}
+                  >
                     {renderInline(text, math)}
                   </td>
                 ))}
@@ -324,7 +335,7 @@ function renderBlock(block, i, math) {
   }
 
   return (
-    <p key={i} className={gap}>
+    <p key={i} className={cued(gap, shown)}>
       {renderInline(block.text, math)}
     </p>
   );
@@ -342,7 +353,7 @@ function LiveRichText({ text, ...rest }) {
   return <Rich text={live ? live.fill(text) : text} live={live} {...rest} />;
 }
 
-function Rich({ text, live = null, className = '', blocks = false }) {
+function Rich({ text, live = null, className = '', blocks = false, reveal = undefined }) {
   const notation = useMathNotation() === 'ar' ? ARABIC : LATIN;
   const math = live ? { ...notation, live } : notation;
   const cls = className ? `rich-text ${className}` : 'rich-text';
@@ -353,7 +364,7 @@ function Rich({ text, live = null, className = '', blocks = false }) {
     const plain =
       parsed.length === 0 ||
       (parsed.length === 1 && (parsed[0].kind === 'p' || parsed[0].kind === 'math'));
-    if (plain) return <span className={cls}>{renderInline(text, math)}</span>;
+    if (plain) return <span className={cued(cls, reveal)}>{renderInline(text, math)}</span>;
   } else {
     const paragraphs = text.split(/\n\n+/);
     if (paragraphs.length <= 1) return <span className={cls}>{renderInline(text, math)}</span>;
@@ -363,5 +374,9 @@ function Rich({ text, live = null, className = '', blocks = false }) {
     });
   }
 
-  return <div className={cls}>{parsed.map((block, i) => renderBlock(block, i, math))}</div>;
+  const shown = reveal === undefined ? undefined : proseShown(parsed, reveal);
+
+  return (
+    <div className={cls}>{parsed.map((block, i) => renderBlock(block, i, math, shown?.[i]))}</div>
+  );
 }

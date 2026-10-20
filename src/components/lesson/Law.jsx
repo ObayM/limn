@@ -1,10 +1,16 @@
 'use client';
 import { Sigma } from 'lucide-react';
 import RichText from './RichText';
+import { cued } from './reveal';
 
-export default function Law({ law }) {
+export default function Law({ law, reveal = undefined }) {
   return (
-    <figure className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 rounded-xl bg-neutral-50 px-5 py-[18px]">
+    <figure
+      className={cued(
+        'grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 rounded-xl bg-neutral-50 px-5 py-[18px]',
+        reveal
+      )}
+    >
       <Sigma className="mt-1 h-5 w-5 text-primary-500" aria-hidden="true" />
       <figcaption>
         <RichText className="font-semibold leading-7 text-neutral-900">{law.name}</RichText>

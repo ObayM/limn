@@ -4,6 +4,7 @@ import { SceneRoot, SceneView } from '@/engine/runtime/Scene';
 import { LiveText } from '@/engine/runtime/LiveText';
 import { sceneViews, wholeScene } from '@/engine/ir/lesson';
 import { exerciseVisible } from '@/engine/runtime/flow';
+import { NO_BEAT, beatsOf, bodyOf, revealOf } from '@/engine/runtime/beats';
 import { emptyMemory, keptInitial, withMemory } from '@/engine/runtime/memory';
 import RichText, { proseClass } from './RichText';
 import { TermsProvider } from './Terms';
@@ -11,6 +12,7 @@ import Callout from './Callout';
 import Law from './Law';
 import Worked from './Worked';
 import GoalBanner from './GoalBanner';
+import { cue } from './reveal';
 import HintLadder from './HintLadder';
 import QuizExercise from './exercises/QuizExercise';
 import NumericExercise from './exercises/NumericExercise';
@@ -59,6 +61,8 @@ export default function SlideView({
   memory = NO_MEMORY,
   onHint = () => {},
   onShowMe = () => {},
+  beat = NO_BEAT,
+  split = false,
 }) {
   const t = useT();
   const slide = withMemory(source, memory);
@@ -69,7 +73,11 @@ export default function SlideView({
     setStep({ slideId: slide.id, idx });
     onStepChange(idx);
   };
-  const shown = checked || exerciseVisible(slide, goalsMet, stepIdx);
+  const staged = beat !== undefined;
+  const beats = useMemo(() => (staged ? beatsOf(source) : null), [source, staged]);
+  const reveal = beats ? revealOf(beats, beat) : undefined;
+  const count = (i) => reveal && (reveal.blocks[i] ?? 0);
+  const shown = staged || checked || exerciseVisible(slide, goalsMet, stepIdx);
   const showMe = (i) => {
     const goal = slide.goals?.[i];
     if (!goal?.showme) return;
@@ -97,54 +105,62 @@ export default function SlideView({
       }
     : undefined;
 
-  const blocks = slide.body ?? [];
-  const placed = blocks.some((b) => b.kind === 'scene');
-  const body = slide.scene && !placed ? [...blocks, { kind: 'scene' }] : blocks;
+  const body = bodyOf(slide);
   const revealed = checked && revealAnswer;
   const { scene, pane, scenes } = source;
   const whole = useMemo(() => wholeScene({ scene, pane, scenes }), [scene, pane, scenes]);
   const views = useMemo(() => sceneViews({ scene, pane, scenes }), [scene, pane, scenes]);
 
-  const text = (
-    <div className="flex flex-col gap-[26px]" data-role-scope>
-      {body.map((block, i) =>
-        block.kind === 'prose' ? (
-          <RichText key={i} blocks className={proseClass}>
-            {block.text}
-          </RichText>
-        ) : block.kind === 'callout' ? (
-          <Callout key={i} block={block} />
-        ) : block.kind === 'law' ? (
-          <Law key={i} law={block} />
-        ) : block.kind === 'worked' ? (
-          <Worked key={i} worked={block} />
-        ) : !scene ? null : block.index === undefined ? (
-          <div key="scene" dir="ltr">
-            <SceneView
-              ir={scene}
-              pane={pane}
-              onTap={onTap}
-              marker={marker}
-              revealed={revealed}
-              inputLayer={inputLayer}
-              tapLabel={t('exercise.sceneAria')}
-              onStepChange={handleStep}
-            />
-          </div>
-        ) : views[block.index + 1] ? (
-          <div key={`scene-${block.index}`} dir="ltr">
-            <SceneView {...views[block.index + 1]} revealed={revealed} />
-          </div>
-        ) : null
-      )}
+  const blocks = body.map((block, i) =>
+    block.kind === 'prose' ? (
+      <RichText key={i} blocks className={proseClass} reveal={count(i)}>
+        {block.text}
+      </RichText>
+    ) : block.kind === 'callout' ? (
+      <Callout key={i} block={block} reveal={count(i)} />
+    ) : block.kind === 'law' ? (
+      <Law key={i} law={block} reveal={count(i)} />
+    ) : block.kind === 'worked' ? (
+      <Worked key={i} worked={block} reveal={count(i)} />
+    ) : !scene ? null : block.index === undefined ? (
+      <div key="scene" dir="ltr" className={cue(count(i))}>
+        <SceneView
+          ir={scene}
+          pane={pane}
+          onTap={onTap}
+          marker={marker}
+          revealed={revealed}
+          inputLayer={inputLayer}
+          tapLabel={t('exercise.sceneAria')}
+          onStepChange={handleStep}
+          step={reveal && Math.max(0, count(i) - 1)}
+        />
+      </div>
+    ) : views[block.index + 1] ? (
+      <div key={`scene-${block.index}`} dir="ltr" className={cue(count(i))}>
+        <SceneView {...views[block.index + 1]} revealed={revealed} />
+      </div>
+    ) : null
+  );
 
+  const tail = (
+    <>
       {slide.goals && (
-        <GoalBanner key={slide.id} goals={slide.goals} goalsMet={goalsMet} onShowMe={showMe} />
+        <GoalBanner
+          key={slide.id}
+          goals={slide.goals}
+          goalsMet={goalsMet}
+          onShowMe={showMe}
+          reveal={reveal?.goals}
+        />
       )}
 
       {Exercise && (
         <div
-          className={slide.exercise?.after !== undefined ? 'animate-fade-in-up' : undefined}
+          className={
+            cue(reveal?.exercise) ??
+            (slide.exercise?.after !== undefined ? 'animate-fade-in-up' : undefined)
+          }
           data-feedback={checked ? (correct ? 'correct' : 'wrong') : undefined}
         >
           <Exercise
@@ -165,8 +181,26 @@ export default function SlideView({
           </div>
         </div>
       )}
-    </div>
+    </>
   );
+
+  const text =
+    split && whole ? (
+      <div className="grid grid-cols-2 items-start gap-x-10" data-role-scope>
+        <div className="flex min-w-0 flex-col gap-[26px]" data-column="text">
+          {blocks.filter((_, i) => body[i].kind !== 'scene')}
+          {tail}
+        </div>
+        <div className="sticky top-0 flex min-w-0 flex-col gap-[26px]" data-column="scenes">
+          {blocks.filter((_, i) => body[i].kind === 'scene')}
+        </div>
+      </div>
+    ) : (
+      <div className="flex flex-col gap-[26px]" data-role-scope>
+        {blocks}
+        {tail}
+      </div>
+    );
 
   const content = source.terms ? <TermsProvider terms={source.terms}>{text}</TermsProvider> : text;
 

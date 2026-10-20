@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { Check } from 'lucide-react';
 import RichText from './RichText';
+import { cued } from './reveal';
 import { useT } from '@/components/i18n/LocaleProvider';
 
 export const GOAL_STUCK_MS = 20_000;
@@ -13,6 +14,7 @@ export default function GoalBanner({
   goalsMet,
   onShowMe = () => {},
   stuckAfterMs = GOAL_STUCK_MS,
+  reveal = undefined,
 }) {
   const t = useT();
   const [stuck, setStuck] = useState(false);
@@ -36,7 +38,7 @@ export default function GoalBanner({
     'tap-target-h text-[0.9375rem] font-medium text-primary-500 underline-offset-4 hover:text-primary-600 hover:underline';
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className={cued('flex flex-col gap-3', reveal)}>
       {goals.map((goal, i) => {
         const met = !!goalsMet?.[i];
         const hints = hintsOf(goal);

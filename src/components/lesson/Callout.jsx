@@ -2,6 +2,7 @@
 import { useId, useState } from 'react';
 import { BookOpen, ChevronDown, CircleHelp, Info, Lightbulb, TriangleAlert } from 'lucide-react';
 import RichText from './RichText';
+import { cued } from './reveal';
 import { useT } from '@/components/i18n/LocaleProvider';
 
 const TONES = {
@@ -12,7 +13,7 @@ const TONES = {
   more: { Icon: CircleHelp, box: 'bg-neutral-50', icon: 'text-primary-500' },
 };
 
-export default function Callout({ block }) {
+export default function Callout({ block, reveal = undefined }) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const panelId = useId();
@@ -29,7 +30,7 @@ export default function Callout({ block }) {
 
   if (block.tone === 'more') {
     return (
-      <div className={`rounded-xl ${box}`}>
+      <div className={cued(`rounded-xl ${box}`, reveal)}>
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
@@ -56,7 +57,10 @@ export default function Callout({ block }) {
 
   return (
     <aside
-      className={`grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 rounded-xl px-5 py-[18px] ${box}`}
+      className={cued(
+        `grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 rounded-xl px-5 py-[18px] ${box}`,
+        reveal
+      )}
     >
       <Icon className={`mt-1 h-5 w-5 ${icon}`} aria-hidden="true" />
       <RichText className="font-semibold leading-7 text-neutral-900">{title}</RichText>

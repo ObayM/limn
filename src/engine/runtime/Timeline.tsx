@@ -26,6 +26,33 @@ function foldTo(ir: SceneIR, i: number): Record<string, number | boolean> {
   return s;
 }
 
+type Player = Pick<ReturnType<typeof useScene>, 'setMany' | 'animate' | 'setAttention'>;
+
+function playTo(ir: SceneIR, from: number, next: number, player: Player) {
+  const steps = ir.timeline ?? [];
+  const targetState = foldTo(ir, next);
+  // the step between i-1 and i describes that transition in both directions,
+  // so walking back undoes it with the same curve that played it
+  const step = next > from ? steps[next] : steps[from];
+
+  // a replay is a reset, not a rewind, so only single steps tween
+  if (Math.abs(next - from) === 1 && step) {
+    const nums: Record<string, number> = {};
+    const rest: Record<string, number | boolean> = {};
+    for (const k in targetState) {
+      const v = targetState[k];
+      if (typeof v === 'number') nums[k] = v;
+      else rest[k] = v;
+    }
+    player.setMany(rest);
+    player.animate(nums, step.duration, step.ease);
+  } else {
+    player.setMany(targetState);
+  }
+  const at = steps[next];
+  player.setAttention({ indicate: at?.indicate, focus: at?.focus, surround: at?.surround });
+}
+
 function safeBool(e: unknown, scope: Record<string, unknown>): boolean {
   try {
     return evalBool(e as never, scope as never);
@@ -54,14 +81,19 @@ function StepHint({ hint }: { hint: string }) {
 export default function Timeline({
   ir,
   onStepChange,
+  step,
 }: {
   ir: SceneIR;
   onStepChange?: (idx: number) => void;
+  step?: number;
 }) {
   const { scope, setMany, animate, setAttention } = useScene();
   const t = useT();
   const steps = ir.timeline ?? [];
-  const [idx, setIdx] = useState(0);
+  const driven = step !== undefined;
+  const [own, setOwn] = useState(0);
+  const idx = step ?? own;
+  const applied = useRef(idx);
   const mounted = useRef(false);
   const holding = steps[idx]?.wait;
   const waiting = idx < steps.length - 1 && Boolean(holding) && !safeBool(holding, scope);
@@ -69,40 +101,45 @@ export default function Timeline({
   useEffect(() => {
     if (mounted.current) return;
     mounted.current = true;
-    setMany(foldTo(ir, 0));
-    const first = ir.timeline?.[0];
+    setMany(foldTo(ir, idx));
+    const first = ir.timeline?.[idx];
     if (first?.indicate || first?.focus || first?.surround)
       setAttention({ indicate: first.indicate, focus: first.focus, surround: first.surround });
-  }, [ir, setMany, setAttention]);
+  }, [ir, idx, setMany, setAttention]);
+
+  useEffect(() => {
+    if (step === undefined || step === applied.current) return;
+    playTo(ir, applied.current, step, { setMany, animate, setAttention });
+    applied.current = step;
+  }, [ir, step, setMany, animate, setAttention]);
 
   const goto = (target: number) => {
     const next = Math.max(0, Math.min(steps.length - 1, target));
-    const targetState = foldTo(ir, next);
-    // the step between i-1 and i describes that transition in both directions,
-    // so walking back undoes it with the same curve that played it
-    const step = next > idx ? steps[next] : steps[idx];
-
-    // a replay is a reset, not a rewind, so only single steps tween
-    if (Math.abs(next - idx) === 1 && step) {
-      const nums: Record<string, number> = {};
-      const rest: Record<string, number | boolean> = {};
-      for (const k in targetState) {
-        const v = targetState[k];
-        if (typeof v === 'number') nums[k] = v;
-        else rest[k] = v;
-      }
-      setMany(rest);
-      animate(nums, step.duration, step.ease);
-    } else {
-      setMany(targetState);
-    }
-    setIdx(next);
+    playTo(ir, idx, next, { setMany, animate, setAttention });
+    setOwn(next);
     onStepChange?.(next);
-    const at = steps[next];
-    setAttention({ indicate: at?.indicate, focus: at?.focus, surround: at?.surround });
   };
 
   if (!steps.length) return null;
+
+  if (driven) {
+    if (!steps.some((st) => st.narrate)) return null;
+    return (
+      <div className="grid border-t border-neutral-200 p-4">
+        {steps.map(
+          (st, i) =>
+            st.narrate && (
+              <RichText
+                key={i}
+                className={`read-md col-start-1 row-start-1 block text-neutral-800 ${i === idx ? 'animate-reveal' : 'invisible'}`}
+              >
+                {st.narrate}
+              </RichText>
+            )
+        )}
+      </div>
+    );
+  }
 
   const atLast = idx >= steps.length - 1;
   const current = steps[idx];

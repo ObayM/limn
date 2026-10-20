@@ -48,6 +48,7 @@ type ViewProps = {
   inputLayer?: InputLayerConfig;
   tapLabel?: string;
   onStepChange?: (idx: number) => void;
+  step?: number;
 };
 
 type RootProps = {
@@ -76,6 +77,7 @@ export function SceneView({
   inputLayer,
   tapLabel,
   onStepChange,
+  step,
 }: ViewProps) {
   const second = useMemo(() => (pane ? { ...pane, state: ir.state } : null), [pane, ir.state]);
   const main = (
@@ -104,7 +106,9 @@ export function SceneView({
           main
         )}
       </div>
-      {ir.timeline && ir.timeline.length > 0 && <Timeline ir={ir} onStepChange={onStepChange} />}
+      {ir.timeline && ir.timeline.length > 0 && (
+        <Timeline ir={ir} onStepChange={onStepChange} step={step} />
+      )}
       {ir.controls && ir.controls.length > 0 && (
         <div className="flex flex-wrap gap-2 border-t border-neutral-200 p-2.5">
           {ir.controls.map((control, i) => {
