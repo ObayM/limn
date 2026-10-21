@@ -88,11 +88,13 @@ export function SceneProvider({
   children,
   onScopeChange,
   initial,
+  values,
 }: {
   ir: SceneIR;
   children: React.ReactNode;
   onScopeChange?: (scope: Scope) => void;
   initial?: Record<string, number>;
+  values?: Scope;
 }) {
   const [scope, setScope] = useState<Scope>(() => initScope(ir, initial));
   const [attention, setAttention] = useState<Attention>(NO_ATTENTION);
@@ -119,11 +121,12 @@ export function SceneProvider({
     () => (ir.space.type === 'circuit' ? circuitReference(ir) : null),
     [ir]
   );
+  const base = useMemo(() => (values ? { ...scope, ...values } : scope), [scope, values]);
   const circuit = useMemo(
-    () => (reference ? { ...solveScene(ir.objects, scope), ...reference } : null),
-    [ir, scope, reference]
+    () => (reference ? { ...solveScene(ir.objects, base), ...reference } : null),
+    [ir, base, reference]
   );
-  const view = useMemo(() => (circuit ? { ...scope, ...circuit.scope } : scope), [scope, circuit]);
+  const view = useMemo(() => (circuit ? { ...base, ...circuit.scope } : base), [base, circuit]);
 
   useEffect(() => {
     scopeRef.current = scope;

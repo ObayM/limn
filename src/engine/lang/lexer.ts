@@ -19,6 +19,11 @@ export function lex(source: string): Token[] {
     // line-initial "> " is prose (lesson text): the rest of the line is raw —
     // markdown, $latex$, even #, all preserved. never tokenized.
     const trimmed = raw.slice(contentStart);
+    if (trimmed.startsWith('>>') && (trimmed[2] === ' ' || trimmed.length === 2)) {
+      out.push(tok('BIG', trimmed.slice(2).replace(/^ /, ''), ln, contentStart + 1));
+      if (bracketDepth === 0) out.push(tok('NL', '\n', ln, raw.length + 1));
+      continue;
+    }
     if (trimmed[0] === '>' && (trimmed[1] === ' ' || trimmed.length === 1)) {
       out.push(tok('PROSE', trimmed.slice(1).replace(/^ /, ''), ln, contentStart + 1));
       if (bracketDepth === 0) out.push(tok('NL', '\n', ln, raw.length + 1));

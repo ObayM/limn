@@ -28,6 +28,7 @@ export type TT =
   | 'DOT'
   | 'BANG'
   | 'PROSE'
+  | 'BIG'
   | 'NL'
   | 'EOF';
 

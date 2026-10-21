@@ -164,6 +164,36 @@ const rectObj = z.object({
   ...objBase,
 });
 
+const cond = z.union([z.string(), exprIRSchema]);
+
+const gasObj = z.object({
+  type: z.literal('gas'),
+  from: z.tuple([z.number(), z.number()]).optional(),
+  to: z.tuple([z.number(), z.number()]).optional(),
+  path: z
+    .array(z.tuple([z.number(), z.number()]))
+    .min(3)
+    .optional(),
+  width: z.number().positive().optional(),
+  gap: z.number().int().nonnegative().optional(),
+  open: cond.optional(),
+  count: z.number().int().positive(),
+  seed: z.string(),
+  speed: z.number().positive(),
+  free: z.number().positive(),
+  r: z.number().positive(),
+  lattice: z.number().nonnegative(),
+  push: z.number(),
+  electrons: cond.optional(),
+  run: cond.optional(),
+  drift: cond.optional(),
+  mark: cond.optional(),
+  cuts: z.array(
+    z.object({ id: z.string(), x: z.number(), show: cond.optional(), count: cond.optional() })
+  ),
+  ...objBase,
+});
+
 // (x, y) is the center; r is the radius in scene units
 const circleObj = z.object({
   type: z.literal('circle'),
@@ -399,6 +429,7 @@ const sceneObject = z.discriminatedUnion('type', [
   calloutObj,
   angleObj,
   imageObj,
+  gasObj,
   point3Obj,
   segment3Obj,
   polygon3Obj,

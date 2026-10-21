@@ -51,6 +51,7 @@ export default function SvgRenderer({
   revealed,
   inputLayer,
   tapLabel = DEFAULT_TAP_LABEL,
+  frame,
 }: {
   ir: SceneIR;
   onTap?: (x: number, y: number) => void;
@@ -58,6 +59,7 @@ export default function SvgRenderer({
   revealed?: boolean;
   inputLayer?: InputLayerConfig;
   tapLabel?: string;
+  frame?: [number, number];
 }) {
   const { scope, set, attention, traces } = useScene();
   const sceneText = useSceneText();
@@ -93,11 +95,13 @@ export default function SvgRenderer({
     };
   }, []);
 
-  const W = Math.max(240, Math.round(measuredW ?? DEFAULT_W));
-  const H = Math.max(
-    ABS_MIN_H,
-    Math.min(Math.max(MIN_H, Math.min(Math.round(W * ASPECT), MAX_H)), roomH ?? MAX_H)
-  );
+  const W = frame?.[0] ?? Math.max(240, Math.round(measuredW ?? DEFAULT_W));
+  const H =
+    frame?.[1] ??
+    Math.max(
+      ABS_MIN_H,
+      Math.min(Math.max(MIN_H, Math.min(Math.round(W * ASPECT), MAX_H)), roomH ?? MAX_H)
+    );
 
   useLayoutEffect(() => {
     if (svgRef.current) layoutLabels(svgRef.current, W, H);
@@ -109,7 +113,14 @@ export default function SvgRenderer({
   const [xMin, xMax] = xDomain;
   const [yMin, yMax] = yDomain;
 
-  const cx: CoordSystem = planeCoords(xDomain, yDomain, W, H, ir.space.aspect);
+  const cx: CoordSystem = planeCoords(
+    xDomain,
+    yDomain,
+    W,
+    H,
+    ir.space.aspect,
+    frame ? 0 : PLOT_PAD
+  );
 
   const objects = expandObjects(ir.objects, scope);
   const keys = objectKeys(objects);
@@ -336,7 +347,7 @@ export default function SvgRenderer({
         role={ir.space.alt ? 'group' : undefined}
         aria-label={ir.space.alt}
         className="w-full select-none [&_[role=application]:focus-visible]:outline-2 [&_[role=application]:focus-visible]:outline-offset-[-3px] [&_[role=application]:focus-visible]:outline-primary-500"
-        style={{ touchAction: 'none' }}
+        style={{ touchAction: 'none', ...(frame && { overflow: 'visible' }) }}
       >
         <defs>
           <marker

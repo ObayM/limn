@@ -48,6 +48,17 @@ export type Stmt =
   | { k: 'pointer'; id: Expr | null; at: Expr; text: Expr; props: PropMap; ln: number }
   | { k: 'angle'; id: Expr; pts: Expr[]; props: PropMap; ln: number }
   | { k: 'image'; id: Expr; pos: Expr; props: PropMap; ln: number }
+  | {
+      k: 'gas';
+      id: Expr;
+      kind: 'band' | 'loop';
+      from?: Expr;
+      to?: Expr;
+      path?: Expr;
+      props: PropMap;
+      ln: number;
+    }
+  | { k: 'cut'; id: Expr; gasId: Expr; at: Expr; props: PropMap; ln: number }
   | { k: 'point3'; id: Expr; pos: Expr; props: PropMap; ln: number }
   | { k: 'segment3'; id: Expr; from: Expr; to: Expr; props: PropMap; ln: number }
   | { k: 'polygon3'; id: Expr; pts: Expr[]; props: PropMap; ln: number }
@@ -169,6 +180,13 @@ export type Stmt =
       model: string;
       common: ExerciseCommon;
       ln: number;
+    }
+  | {
+      k: 'video';
+      slug: string;
+      props: PropMap;
+      shots: ShotStmt[];
+      ln: number;
     };
 
 export type HotspotTarget =
@@ -180,6 +198,36 @@ export type SlideStmt = {
   title: string;
   props: PropMap;
   items: Stmt[];
+  ln: number;
+};
+
+export type VideoItemNode =
+  | { kind: 'line'; size: 'big' | 'text'; parts: string[]; ln: number }
+  | { kind: 'set'; values: Record<string, number | boolean | string>; ln: number }
+  | {
+      kind: 'animate';
+      to: Record<string, number>;
+      dur?: number;
+      ease?: 'linear' | 'easeIn' | 'easeOut' | 'easeInOut';
+      ln: number;
+    }
+  | { kind: 'pause'; seconds: number; ln: number };
+
+export type ScreenStmt = {
+  k: 'screen';
+  title: string;
+  say?: string;
+  items: VideoItemNode[];
+  ln: number;
+};
+
+export type ShotStmt = {
+  k: 'shot';
+  title: string;
+  props: PropMap;
+  scene?: Stmt;
+  enter?: { kind: 'zoom'; x: number; y: number; ln: number };
+  screens: ScreenStmt[];
   ln: number;
 };
 

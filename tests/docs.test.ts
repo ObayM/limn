@@ -86,6 +86,15 @@ const GRAMMAR_KEYWORDS = [
   'morph',
   'let',
   'def',
+  // videos
+  'video',
+  'shot',
+  'screen',
+  'set',
+  'animate',
+  'pause',
+  'gas',
+  'cut',
 ];
 
 describe('docs completeness', () => {
@@ -109,6 +118,11 @@ describe('docs completeness', () => {
 
 describe('toAIContext', () => {
   const ctx = toAIContext();
+
+  it('leaves the video grammar out of the lesson prompt', () => {
+    expect(ctx).not.toContain('## Videos');
+    expect(ctx).not.toContain('### gas');
+  });
 
   it('includes the lesson + exercise grammar so the model can author lessons', () => {
     expect(ctx).toContain('lesson');

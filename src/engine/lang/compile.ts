@@ -1,8 +1,9 @@
 import type { SceneIR } from '@/engine/ir/types';
 import type { LessonIR } from '@/engine/ir/lesson';
+import type { VideoIR } from '@/engine/ir/video';
 import { lex } from './lexer';
 import { parse } from './parser';
-import { emit, emitLesson, slideIdFor } from './emitter';
+import { emit, emitLesson, emitVideo, slideIdFor } from './emitter';
 import { CompileError } from './errors';
 
 function parseSource(source: string): ReturnType<typeof parse> {
@@ -29,6 +30,10 @@ export function compile(source: string): SceneIR {
 // compile a whole lesson (`lesson {}` source with slides)
 export function compileLesson(source: string): LessonIR {
   return emitLesson(parseSource(source));
+}
+
+export function compileVideo(source: string): VideoIR {
+  return emitVideo(parseSource(source));
 }
 
 // verify findings only carry a slide id, so pair each id with the line its

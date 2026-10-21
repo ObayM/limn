@@ -9,6 +9,7 @@ import { controlsSection } from './sections/controls';
 import { timelineSection } from './sections/timeline';
 import { logicSection } from './sections/logic';
 import { expressionsSection } from './sections/expressions';
+import { videoSection } from './sections/video';
 import { PRISM_COOKBOOK } from './cookbook';
 import { PRISM_ERRORS } from './errors';
 
@@ -38,6 +39,7 @@ Block structure is brace-delimited. Object/control properties go in a trailing
     timelineSection,
     logicSection,
     expressionsSection,
+    videoSection,
   ],
 };
 
@@ -89,6 +91,7 @@ export function toAIContext(): string {
   ];
 
   for (const section of PRISM_DOCS.sections) {
+    if (section.ai === false) continue;
     lines.push(`## ${section.title}`);
     lines.push(section.description);
     lines.push('');

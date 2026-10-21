@@ -5,6 +5,9 @@ import type {
   Stmt,
   IfCase,
   SlideStmt,
+  ShotStmt,
+  ScreenStmt,
+  VideoItemNode,
   QuizOption,
   Branch,
   WrongAnswer,
@@ -29,6 +32,57 @@ const SPACE_PROPS = new Set([
   'probe',
   'carriers',
 ]);
+
+const VIDEO_PROPS = new Set(['title', 'lang', 'subject', 'lesson']);
+const SHOT_PROPS = new Set(['id']);
+
+function splitParts(text: string, ln: number): string[] {
+  if (text.trim() === '') {
+    throw new CompileError('line cannot be empty', ln);
+  }
+  const parts: string[] = [];
+  let current = '';
+  let inMath = false;
+  let inDoubleMath = false;
+  let i = 0;
+  while (i < text.length) {
+    if (text[i] === '\\' && i + 1 < text.length) {
+      current += text[i] + text[i + 1];
+      i += 2;
+      continue;
+    }
+    if (!inMath && text.startsWith('$$', i)) {
+      inDoubleMath = !inDoubleMath;
+      current += '$$';
+      i += 2;
+      continue;
+    }
+    if (!inDoubleMath && text[i] === '$') {
+      inMath = !inMath;
+      current += '$';
+      i++;
+      continue;
+    }
+    if (!inMath && !inDoubleMath && text.slice(i, i + 3) === ' | ') {
+      const trimmed = current.trim();
+      if (trimmed === '') {
+        throw new CompileError('line cannot have an empty part', ln);
+      }
+      parts.push(trimmed);
+      current = '';
+      i += 3;
+      continue;
+    }
+    current += text[i];
+    i++;
+  }
+  const lastTrimmed = current.trim();
+  if (lastTrimmed === '') {
+    throw new CompileError('line cannot have an empty part', ln);
+  }
+  parts.push(lastTrimmed);
+  return parts;
+}
 
 // the whole parser lives in one closure over (tokens, pos); makeParser exposes
 // the two entry points — a full file, or a bare expression (f-string fragments etc.)
@@ -360,6 +414,10 @@ function makeParser(tokens: Token[]) {
         return parseAngle(ln);
       case 'image':
         return parseImage(ln);
+      case 'gas':
+        return parseGas(ln);
+      case 'cut':
+        return parseCut(ln);
       case 'point3':
         return parsePoint3(ln);
       case 'segment3':
@@ -428,6 +486,294 @@ function makeParser(tokens: Token[]) {
   }
 
   // --- lesson-level grammar -------------------------------------------------
+
+  function parseNumber(): number {
+    let sign = 1;
+    if (check('MINUS')) {
+      pos++;
+      sign = -1;
+    } else if (check('PLUS')) {
+      pos++;
+    }
+    const t = eat('NUM');
+    return sign * Number(t.raw);
+  }
+
+  function parseLiteralValue(): number | boolean | string {
+    if (check('STR')) {
+      return eatStr();
+    }
+    if (at('true')) {
+      pos++;
+      return true;
+    }
+    if (at('false')) {
+      pos++;
+      return false;
+    }
+    if (check('NUM') || check('MINUS') || check('PLUS')) {
+      return parseNumber();
+    }
+    const t = peek();
+    throw new CompileError(
+      `expected number, boolean, or string, got ${t.type} "${t.raw}"`,
+      t.line,
+      t.col
+    );
+  }
+
+  function parsePause(ln: number): VideoItemNode {
+    eat('IDENT', 'pause');
+    if (!check('NUM') && !check('MINUS') && !check('PLUS')) {
+      const t = peek();
+      throw new CompileError(`pause expects a number, got ${t.type}`, t.line, t.col);
+    }
+    const seconds = parseNumber();
+    if (seconds <= 0) {
+      throw new CompileError('pause seconds must be greater than 0', ln);
+    }
+    endStmt();
+    return { kind: 'pause', seconds, ln };
+  }
+
+  function parseAnimate(ln: number): VideoItemNode {
+    eat('IDENT', 'animate');
+    eat('LC');
+    skipNL();
+    const to: Record<string, number> = {};
+    while (!check('RC') && !check('EOF')) {
+      skipNL();
+      if (check('RC') || check('EOF')) break;
+      const key = eatIdent();
+      eat('COLON');
+      if (!check('NUM') && !check('MINUS') && !check('PLUS')) {
+        const t = peek();
+        throw new CompileError(
+          `animate value must be a number, got ${t.type} "${t.raw}"`,
+          t.line,
+          t.col
+        );
+      }
+      to[key] = parseNumber();
+      if (check('COMMA')) pos++;
+      skipNL();
+    }
+    eat('RC');
+
+    let dur = 1000;
+    let ease: 'linear' | 'easeIn' | 'easeOut' | 'easeInOut' = 'easeInOut';
+
+    if (check('LC')) {
+      eat('LC');
+      skipNL();
+      while (!check('RC') && !check('EOF')) {
+        skipNL();
+        if (check('RC') || check('EOF')) break;
+        const prop = eatIdent();
+        eat('COLON');
+        if (prop === 'dur') {
+          if (!check('NUM') && !check('MINUS') && !check('PLUS')) {
+            const t = peek();
+            throw new CompileError(`dur must be a number, got ${t.type}`, t.line, t.col);
+          }
+          dur = parseNumber();
+          if (dur <= 0) {
+            throw new CompileError('dur must be greater than 0', ln);
+          }
+        } else if (prop === 'ease') {
+          let easeStr: string;
+          if (check('STR')) {
+            easeStr = eatStr();
+          } else if (check('IDENT')) {
+            easeStr = eatIdent();
+          } else {
+            const t = peek();
+            throw new CompileError(`expected ease name, got ${t.type}`, t.line, t.col);
+          }
+          if (
+            easeStr !== 'linear' &&
+            easeStr !== 'easeIn' &&
+            easeStr !== 'easeOut' &&
+            easeStr !== 'easeInOut'
+          ) {
+            throw new CompileError(
+              `ease must be one of linear, easeIn, easeOut, easeInOut, got "${easeStr}"`,
+              ln
+            );
+          }
+          ease = easeStr;
+        } else {
+          throw new CompileError(`unknown animate property "${prop}"`, ln);
+        }
+        if (check('COMMA')) pos++;
+        skipNL();
+      }
+      eat('RC');
+    }
+    endStmt();
+    return { kind: 'animate', to, dur, ease, ln };
+  }
+
+  function parseSet(ln: number): VideoItemNode {
+    eat('IDENT', 'set');
+    eat('LC');
+    skipNL();
+    const values: Record<string, number | boolean | string> = {};
+    while (!check('RC') && !check('EOF')) {
+      skipNL();
+      if (check('RC') || check('EOF')) break;
+      const key = eatIdent();
+      eat('COLON');
+      values[key] = parseLiteralValue();
+      if (check('COMMA')) pos++;
+      skipNL();
+    }
+    eat('RC');
+    endStmt();
+    return { kind: 'set', values, ln };
+  }
+
+  function parseScreen(ln: number): ScreenStmt {
+    eat('IDENT', 'screen');
+    const title = eatStr();
+    eat('LC');
+    skipNL();
+    let say: string | undefined = undefined;
+    const items: VideoItemNode[] = [];
+    while (!check('RC') && !check('EOF')) {
+      skipNL();
+      if (check('RC') || check('EOF')) break;
+      if (at('say')) {
+        const sln = peek().line;
+        if (say !== undefined) {
+          throw new CompileError('a screen can have at most one say', sln);
+        }
+        eatIdent();
+        eat('COLON');
+        say = eatStr();
+        endStmt();
+      } else if (check('PROSE')) {
+        const t = peek();
+        pos++;
+        const parts = splitParts(t.raw, t.line);
+        items.push({ kind: 'line', size: 'text', parts, ln: t.line });
+        skipNL();
+      } else if (check('BIG')) {
+        const t = peek();
+        pos++;
+        const parts = splitParts(t.raw, t.line);
+        items.push({ kind: 'line', size: 'big', parts, ln: t.line });
+        skipNL();
+      } else if (at('set')) {
+        items.push(parseSet(peek().line));
+        skipNL();
+      } else if (at('animate')) {
+        items.push(parseAnimate(peek().line));
+        skipNL();
+      } else if (at('pause')) {
+        items.push(parsePause(peek().line));
+        skipNL();
+      } else {
+        const t = peek();
+        throw new CompileError(`unexpected item in screen: ${t.type} "${t.raw}"`, t.line, t.col);
+      }
+    }
+    eat('RC');
+    return { k: 'screen', title, say, items, ln };
+  }
+
+  function parseShot(ln: number): ShotStmt {
+    eat('IDENT', 'shot');
+    const title = eatStr();
+    eat('LC');
+    skipNL();
+    const props: PropMap = new Map();
+    let scene: Stmt | undefined = undefined;
+    let enter: { kind: 'zoom'; x: number; y: number; ln: number } | undefined = undefined;
+    const screens: ScreenStmt[] = [];
+    while (!check('RC') && !check('EOF')) {
+      skipNL();
+      if (check('RC') || check('EOF')) break;
+      if (at('scene')) {
+        const sln = peek().line;
+        if (scene) {
+          throw new CompileError('a shot can have at most one scene', sln);
+        }
+        scene = parseScene(sln);
+        skipNL();
+      } else if (at('screen')) {
+        screens.push(parseScreen(peek().line));
+        skipNL();
+      } else if (at('enter')) {
+        const eln = peek().line;
+        if (enter) {
+          throw new CompileError('a shot can have at most one enter', eln);
+        }
+        eatIdent();
+        eat('COLON');
+        const fn = eatIdent();
+        if (fn !== 'zoom') {
+          throw new CompileError(`expected zoom, got "${fn}"`, eln);
+        }
+        eat('LP');
+        const x = parseNumber();
+        eat('COMMA');
+        const y = parseNumber();
+        eat('RP');
+        enter = { kind: 'zoom', x, y, ln: eln };
+        endStmt();
+      } else if (check('IDENT')) {
+        const t = peek();
+        const key = eatIdent();
+        if (!SHOT_PROPS.has(key)) {
+          throw new CompileError(`unknown shot property "${key}"`, t.line, t.col);
+        }
+        eat('COLON');
+        props.set(key, parseExpr());
+        endStmt();
+      } else {
+        const t = peek();
+        throw new CompileError(
+          `expected screen, scene, or shot property, got ${t.type}`,
+          t.line,
+          t.col
+        );
+      }
+    }
+    eat('RC');
+    return { k: 'shot', title, props, scene, enter, screens, ln };
+  }
+
+  function parseVideo(ln: number): Stmt {
+    eat('IDENT', 'video');
+    const slug = eatStr();
+    eat('LC');
+    skipNL();
+    const props: PropMap = new Map();
+    const shots: ShotStmt[] = [];
+    while (!check('RC') && !check('EOF')) {
+      skipNL();
+      if (check('RC') || check('EOF')) break;
+      if (at('shot')) {
+        shots.push(parseShot(peek().line));
+        skipNL();
+      } else if (check('IDENT')) {
+        const t = peek();
+        const key = eatIdent();
+        if (!VIDEO_PROPS.has(key)) {
+          throw new CompileError(`unknown video property "${key}"`, t.line, t.col);
+        }
+        eat('COLON');
+        props.set(key, parseExpr());
+        endStmt();
+      } else {
+        const t = peek();
+        throw new CompileError(`expected a shot or video property, got ${t.type}`, t.line, t.col);
+      }
+    }
+    eat('RC');
+    return { k: 'video', slug, props, shots, ln };
+  }
 
   function parseLesson(ln: number): Stmt {
     eat('IDENT', 'lesson');
@@ -1706,6 +2052,40 @@ function makeParser(tokens: Token[]) {
     return { k: 'image', id, pos: pos_, props, ln };
   }
 
+  function parseGas(ln: number): Stmt {
+    eat('IDENT', 'gas');
+    const id = parseId();
+    if (check('ASSIGN')) {
+      eat('ASSIGN');
+      const e = parseExpr();
+      if (e.k !== 'arrow') throw new CompileError('gas band must be (x1, y1) -> (x2, y2)', ln);
+      const props = parsePropsBlock();
+      endStmt();
+      return { k: 'gas', id, kind: 'band', from: e.from, to: e.to, props, ln };
+    }
+    if (at('along')) {
+      eat('IDENT', 'along');
+      const path = parseExpr();
+      const props = parsePropsBlock();
+      endStmt();
+      return { k: 'gas', id, kind: 'loop', path, props, ln };
+    }
+    const t = peek();
+    throw new CompileError(`expected "=" or "along" after gas id, got ${t.type}`, t.line, t.col);
+  }
+
+  function parseCut(ln: number): Stmt {
+    eat('IDENT', 'cut');
+    const id = parseId();
+    eat('IDENT', 'on');
+    const gasId = parseId();
+    eat('IDENT', 'at');
+    const x = parseExpr();
+    const props = parsePropsBlock();
+    endStmt();
+    return { k: 'cut', id, gasId, at: x, props, ln };
+  }
+
   function parseSlider(ln: number): Stmt {
     eat('IDENT', 'slider');
     const bind = eatIdent();
@@ -1798,10 +2178,19 @@ function makeParser(tokens: Token[]) {
       }
       return [lesson];
     }
+    if (at('video')) {
+      const video = parseVideo(peek().line);
+      skipNL();
+      if (!check('EOF')) {
+        const t = peek();
+        throw new CompileError('unexpected content after the video block', t.line, t.col);
+      }
+      return [video];
+    }
     if (!at('scene')) {
       const t = peek();
       throw new CompileError(
-        'a Prism file must start with a "scene <type> { ... }" or "lesson" block',
+        'a Prism file must start with a "scene <type> { ... }", "lesson", or "video" block',
         t.line,
         t.col
       );

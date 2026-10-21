@@ -1,6 +1,8 @@
 import type { Expr, PropMap, Stmt, SlideStmt, Branch, WorkedStep } from './ast';
 import type { SceneIR, PaneIR, SceneObject } from '@/engine/ir/types';
 import type { LessonIR, BlockIR, SceneBlockIR } from '@/engine/ir/lesson';
+import type { VideoIR } from '@/engine/ir/video';
+import { videoSchema, VIDEO_IR_VERSION } from '@/engine/ir/video';
 import type { ExprIR, NumExpr, UnOp, BinOp, Value } from '@/engine/expr';
 import { sceneSchema, MAX_CURVE_STEPS, CARRIERS } from '@/engine/ir/schema';
 import {
@@ -327,6 +329,20 @@ function onlyProps(props: PropMap, known: readonly string[], what: string, ln: n
 }
 
 const COMMON_PROPS = ['color', 'style', 'show', 'width', 'alpha', 'draw', 'ghost'];
+const GAS_PROPS = [
+  'count',
+  'seed',
+  'speed',
+  'free',
+  'r',
+  'lattice',
+  'push',
+  'electrons',
+  'run',
+  'drift',
+  'mark',
+  'show',
+];
 const NOTE_PROPS = ['color', 'show', 'width', 'alpha'];
 const SPAN_PROPS = {
   brace: ['label', 'flip'],
@@ -419,6 +435,8 @@ export function emit(
   const shared = Object.keys(link.shared ?? {});
   const macros: Macros = seedMacros ? new Map(seedMacros) : new Map();
   const morphs: { from: string; to: string; by: ExprIR; ln: number }[] = [];
+  const cuts: { id: string; gas: string; x: number; show?: ExprIR; count?: ExprIR; ln: number }[] =
+    [];
   const attention: Attention[] = link.attention ?? [];
   let autoLabelId = 0;
   let circuit = false;
@@ -1491,6 +1509,99 @@ export function emit(
         break;
       }
 
+      case 'gas': {
+        if (circuit || ir.space?.type !== 'plane')
+          throw new CompileError('a gas only works inside a scene plane', s.ln);
+        const loop = s.kind === 'loop';
+        onlyProps(s.props, loop ? [...GAS_PROPS, 'width', 'gap', 'open'] : GAS_PROPS, 'gas', s.ln);
+        const num = (key: string, fallback: number) =>
+          propNum(s.props, key, s.ln, cScope) ?? fallback;
+        const cond = (key: string) => {
+          const e = s.props.get(key);
+          return e && e !== true ? asIR(lowerR(e, cScope, s.ln)) : undefined;
+        };
+        const pair = (e?: Expr): [number, number] => {
+          if (e?.k !== 'tuple' || e.items.length !== 2)
+            throw new CompileError('a gas point is (x, y)', s.ln);
+          return [cNum(e.items[0], cScope, s.ln), cNum(e.items[1], cScope, s.ln)];
+        };
+        const id = evalId(s.id, cScope, s.ln);
+        const obj: any = { id, type: 'gas', cuts: [] };
+        let across: number;
+        if (loop) {
+          if (s.path?.k !== 'list' || s.path.items.length < 3)
+            throw new CompileError('a gas loop needs a list of at least 3 points', s.ln);
+          obj.path = s.path.items.map(pair);
+          across = num('width', 0);
+          if (!(across > 0))
+            throw new CompileError('a gas loop needs width:, how thick the wire is', s.ln);
+          obj.width = across;
+          if (s.props.has('gap')) {
+            const gap = num('gap', -1);
+            if (!Number.isInteger(gap) || gap < 0 || gap >= obj.path.length)
+              throw new CompileError(`gap: is a segment from 0 to ${obj.path.length - 1}`, s.ln);
+            obj.gap = gap;
+          }
+          if (s.props.has('open') && obj.gap === undefined)
+            throw new CompileError('open: needs a gap: to open', s.ln);
+          const open = cond('open');
+          if (open) obj.open = open;
+        } else {
+          obj.from = pair(s.from);
+          obj.to = pair(s.to);
+          across = Math.abs(obj.to[1] - obj.from[1]);
+          if (!(across > 0) || obj.from[0] === obj.to[0])
+            throw new CompileError('a gas band needs two opposite corners', s.ln);
+        }
+        const seed = s.props.get('seed');
+        obj.seed =
+          seed && seed !== true
+            ? seed.k === 'str'
+              ? propStr(s.props, 'seed', cScope)
+              : String(cNum(seed, cScope, s.ln))
+            : id;
+        obj.count = num('count', 50);
+        if (!Number.isInteger(obj.count) || obj.count < 1)
+          throw new CompileError('count: is a whole number of electrons', s.ln);
+        obj.speed = num('speed', loop ? 3 : 0.867 * across);
+        obj.free = num('free', 0.35);
+        obj.r = num('r', loop ? 6 : 10);
+        obj.lattice = num('lattice', loop ? 0 : 1);
+        obj.push = num('push', 0.2);
+        for (const [key, v] of [
+          ['speed', obj.speed],
+          ['free', obj.free],
+          ['r', obj.r],
+        ] as const)
+          if (!(v > 0)) throw new CompileError(`${key}: must be more than 0`, s.ln);
+        if (obj.lattice < 0) throw new CompileError('lattice: cannot be negative', s.ln);
+        for (const key of ['electrons', 'run', 'drift', 'mark'] as const) {
+          const c = cond(key);
+          if (c) obj[key] = c;
+        }
+        const show = cond('show');
+        if (show) obj.visibleIf = show;
+        ir.objects.push(obj);
+        break;
+      }
+
+      case 'cut': {
+        if (circuit || ir.space?.type !== 'plane')
+          throw new CompileError('a cut only works inside a scene plane', s.ln);
+        onlyProps(s.props, ['show', 'count'], 'cut', s.ln);
+        const show = s.props.get('show');
+        const count = s.props.get('count');
+        cuts.push({
+          id: evalId(s.id, cScope, s.ln),
+          gas: evalId(s.gasId, cScope, s.ln),
+          x: cNum(s.at, cScope, s.ln),
+          ...(show && show !== true && { show: asIR(lowerR(show, cScope, s.ln)) }),
+          ...(count && count !== true && { count: asIR(lowerR(count, cScope, s.ln)) }),
+          ln: s.ln,
+        });
+        break;
+      }
+
       case 'part': {
         if (!circuit) throw new CompileError(`${s.kind} only works inside a scene circuit`, s.ln);
         if (repeatVars.length)
@@ -1679,6 +1790,30 @@ export function emit(
     }
   }
 
+  for (const cut of cuts) {
+    const gas = ir.objects.find((o: { id: string }) => o.id === cut.gas);
+    if (gas?.type !== 'gas')
+      throw new CompileError(
+        `"${cut.gas}" is not a gas here${suggest(
+          cut.gas,
+          ir.objects
+            .filter((o: { type: string }) => o.type === 'gas')
+            .map((o: { id: string }) => o.id)
+        )}`,
+        cut.ln
+      );
+    if (gas.path) throw new CompileError('a cut goes across a straight gas, not a loop', cut.ln);
+    if (gas.cuts.length) throw new CompileError(`"${cut.gas}" already has a cut`, cut.ln);
+    if (cut.x <= Math.min(gas.from[0], gas.to[0]) || cut.x >= Math.max(gas.from[0], gas.to[0]))
+      throw new CompileError('the cut has to be inside the gas, between its two ends', cut.ln);
+    gas.cuts.push({
+      id: cut.id,
+      x: cut.x,
+      ...(cut.show && { show: cut.show }),
+      ...(cut.count && { count: cut.count }),
+    });
+  }
+
   if (Object.keys(roles).length) {
     for (const o of ir.objects) {
       if (o.type !== 'label') continue;
@@ -1830,6 +1965,14 @@ function pBool(props: PropMap, key: string): boolean | undefined {
   const v = props.get(key);
   if (v === true) return true;
   if (v && v.k === 'bool') return v.v;
+  return undefined;
+}
+
+function pIdOrStr(props: PropMap, key: string): string | undefined {
+  const v = props.get(key);
+  if (!v || v === true) return undefined;
+  if (v.k === 'id') return v.name;
+  if (v.k === 'str') return v.v;
   return undefined;
 }
 
@@ -3258,6 +3401,157 @@ export function emitLesson(stmts: Stmt[]): LessonIR {
   if (!result.success) {
     const first = result.error.issues[0];
     throw new CompileError(`invalid lesson IR: ${first.path.join('.')} - ${first.message}`);
+  }
+  return result.data;
+}
+
+export function emitVideo(stmts: Stmt[]): VideoIR {
+  const root = stmts[0];
+  if (!root || root.k !== 'video') throw new CompileError('expected a video block');
+
+  const title = pStr(root.props, 'title');
+  if (!title) {
+    throw new CompileError('video requires a title', root.ln);
+  }
+
+  const lang = pIdOrStr(root.props, 'lang');
+  if (lang !== 'ar' && lang !== 'en') {
+    throw new CompileError('video requires lang to be "ar" or "en"', root.ln);
+  }
+
+  const subject = pIdOrStr(root.props, 'subject');
+  if (subject !== 'math' && subject !== 'physics') {
+    throw new CompileError('video requires subject to be "math" or "physics"', root.ln);
+  }
+
+  const lesson = pStr(root.props, 'lesson');
+  if (root.props.has('lesson') && lesson === undefined) {
+    throw new CompileError('lesson must be a string', root.ln);
+  }
+
+  if (root.shots.length === 0) {
+    throw new CompileError('video needs at least one shot', root.ln);
+  }
+
+  const shotIds = new Set<string>();
+  const shots = root.shots.map((shot, shotIndex) => {
+    const explicitId = pStr(shot.props, 'id');
+    if (shot.props.has('id') && explicitId === undefined) {
+      throw new CompileError('shot id must be a string', shot.ln);
+    }
+    const id = explicitId ?? `shot-${shotIndex + 1}`;
+    if (shotIds.has(id)) {
+      throw new CompileError(`two shots with the same id "${id}"`, shot.ln);
+    }
+    shotIds.add(id);
+
+    if (shotIndex === 0 && shot.enter) {
+      throw new CompileError('the first shot has nothing to zoom from', shot.enter.ln);
+    }
+
+    if (shot.screens.length === 0) {
+      throw new CompileError('shot needs at least one screen', shot.ln);
+    }
+
+    let sceneIR: SceneIR | undefined = undefined;
+    if (shot.scene) {
+      sceneIR = emit([shot.scene]);
+    }
+
+    const screens = shot.screens.map((screen) => {
+      const items = screen.items.map((item) => {
+        if (item.kind === 'set') {
+          if (!sceneIR) {
+            throw new CompileError('set needs a scene in this shot', item.ln);
+          }
+          for (const [key, val] of Object.entries(item.values)) {
+            if (!(key in sceneIR.state)) {
+              throw new CompileError(
+                `"${key}" is not declared in this shot's scene${suggest(key, Object.keys(sceneIR.state))}`,
+                item.ln
+              );
+            }
+            const stateDef = sceneIR.state[key];
+            if (stateDef.type === 'number') {
+              if (typeof val !== 'number') {
+                throw new CompileError(`"${key}" needs a number`, item.ln);
+              }
+            } else if (stateDef.type === 'boolean') {
+              if (typeof val !== 'boolean') {
+                throw new CompileError(`"${key}" needs true or false`, item.ln);
+              }
+            } else if (stateDef.type === 'enum') {
+              if (typeof val !== 'string' || !stateDef.options.includes(val)) {
+                throw new CompileError(
+                  `"${key}" must be one of ${stateDef.options.join(', ')}${typeof val === 'string' ? suggest(val, stateDef.options) : ''}`,
+                  item.ln
+                );
+              }
+            }
+          }
+          return { kind: 'set' as const, values: item.values };
+        } else if (item.kind === 'animate') {
+          if (!sceneIR) {
+            throw new CompileError('animate needs a scene in this shot', item.ln);
+          }
+          for (const [key, val] of Object.entries(item.to)) {
+            if (!(key in sceneIR.state)) {
+              throw new CompileError(
+                `"${key}" is not declared in this shot's scene${suggest(key, Object.keys(sceneIR.state))}`,
+                item.ln
+              );
+            }
+            const stateDef = sceneIR.state[key];
+            if (stateDef.type !== 'number') {
+              throw new CompileError(`"${key}" is not a number and cannot be animated`, item.ln);
+            }
+          }
+          return {
+            kind: 'animate' as const,
+            to: item.to,
+            dur: item.dur ?? 1000,
+            ease: item.ease ?? 'easeInOut',
+          };
+        } else if (item.kind === 'line') {
+          return {
+            kind: 'line' as const,
+            size: item.size,
+            parts: item.parts,
+          };
+        }
+        return { kind: 'pause' as const, seconds: item.seconds };
+      });
+
+      return {
+        title: screen.title,
+        ...(screen.say !== undefined && { say: screen.say }),
+        items,
+      };
+    });
+
+    return {
+      id,
+      title: shot.title,
+      ...(shot.enter && { enter: { kind: 'zoom' as const, x: shot.enter.x, y: shot.enter.y } }),
+      ...(sceneIR && { scene: sceneIR }),
+      screens,
+    };
+  });
+
+  const ir = {
+    version: VIDEO_IR_VERSION,
+    slug: root.slug,
+    title,
+    lang,
+    subject,
+    ...(lesson && { lesson }),
+    shots,
+  };
+
+  const result = videoSchema.safeParse(ir);
+  if (!result.success) {
+    const first = result.error.issues[0];
+    throw new CompileError(`invalid video IR: ${first.path.join('.')} - ${first.message}`);
   }
   return result.data;
 }

@@ -11,6 +11,7 @@ import Polygon from './primitives/Polygon';
 import Vector from './primitives/Vector';
 import Arc from './primitives/Arc';
 import Image from './primitives/Image';
+import Gas from './primitives/Gas';
 import Brace from './primitives/Brace';
 import Dimension from './primitives/Dimension';
 import Slope from './primitives/Slope';
@@ -38,5 +39,6 @@ export const svgPrimitives: Record<string, ComponentType<PrimProps>> = {
   callout: Callout,
   angle: Angle,
   image: Image,
+  gas: Gas,
   part: Part,
 };
