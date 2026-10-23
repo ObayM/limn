@@ -4,6 +4,7 @@ import { compileLesson } from '@/engine/lang';
 import { lessonSchema } from '@/engine/ir/lesson';
 import TableExercise from '@/components/lesson/exercises/TableExercise';
 import { MathNotationProvider, type MathNotation } from '@/engine/artex/context';
+import { LocaleProvider } from '@/components/i18n/LocaleProvider';
 
 const slide = lessonSchema.parse(
   compileLesson(`lesson "L" {
@@ -33,5 +34,20 @@ describe('a table exercise', () => {
 
   it('leaves a given cell alone on a latin page', () => {
     expect(givenCell('latin')).toBe('16');
+  });
+});
+
+describe('the score under a checked table', () => {
+  const score = (lang: string) =>
+    render(
+      <LocaleProvider lang={lang}>
+        <TableExercise slide={slide} value={['-2.5']} checked onChange={() => {}} />
+      </LocaleProvider>
+    ).container.textContent;
+
+  it('is in the page language', () => {
+    expect(score('en')).toContain('1 / 1 correct');
+    expect(score('ar')).toContain('صحيح: 1 من 1');
+    expect(score('ar')).not.toContain('correct');
   });
 });

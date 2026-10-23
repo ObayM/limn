@@ -3,6 +3,7 @@ import { useRef } from 'react';
 import RichText from '../RichText';
 import AnswerKeys from './AnswerKeys';
 import { useSceneText } from '@/engine/artex/context';
+import { useT } from '@/components/i18n/LocaleProvider';
 import { parseNumber } from './answers';
 
 // v2 table — a fill-in-the-blank function table. reads slide.exercise
@@ -10,6 +11,7 @@ import { parseNumber } from './answers';
 // value is a flat array of typed strings, one per blank cell in row-major
 // order — matches `flatBlanks` in the checkable registry.
 export default function TableExercise({ slide, value, checked, onChange, revealAnswer = true }) {
+  const t = useT();
   const ex = slide.exercise;
   const sceneText = useSceneText();
   const field = useRef(null);
@@ -103,7 +105,7 @@ export default function TableExercise({ slide, value, checked, onChange, revealA
 
       {checked && (
         <p className="mt-4 text-sm font-medium text-neutral-500">
-          {correctCount} / {totalBlanks} correct
+          {t('exercise.tableScore', { right: correctCount, total: totalBlanks })}
         </p>
       )}
 
