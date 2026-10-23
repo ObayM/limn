@@ -1,5 +1,6 @@
 'use client';
 import RichText from '../RichText';
+import { useSceneText } from '@/engine/artex/context';
 import { parseNumber } from './answers';
 
 // v2 table — a fill-in-the-blank function table. reads slide.exercise
@@ -8,6 +9,7 @@ import { parseNumber } from './answers';
 // order — matches `flatBlanks` in the checkable registry.
 export default function TableExercise({ slide, value, checked, onChange, revealAnswer = true }) {
   const ex = slide.exercise;
+  const sceneText = useSceneText();
   const totalBlanks = ex.rows.reduce((n, row) => n + row.filter((c) => c.blank).length, 0);
   const v = Array.isArray(value) ? value : new Array(totalBlanks).fill('');
   const correctCount = v.filter((s, i) => {
@@ -55,7 +57,7 @@ export default function TableExercise({ slide, value, checked, onChange, revealA
                         key={c}
                         className="read-md border-b border-neutral-100 px-4 py-2 text-neutral-900"
                       >
-                        {cell.value}
+                        {sceneText(String(cell.value))}
                       </td>
                     );
                   }
