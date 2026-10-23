@@ -101,7 +101,7 @@ export default function BuildExercise({
               onClick={() => filled && removeAt(at)}
               disabled={checked || !filled}
               aria-label={slotLabel(at)}
-              className={`mx-1 inline-flex h-11 min-w-16 items-center justify-center rounded-xl border-[1.5px] px-3 align-baseline text-neutral-900 transition-colors disabled:cursor-default max-md:min-w-12 max-md:px-2 max-md:mx-0.5 ${slotClass(at)}`}
+              className={`mx-1 inline-flex min-h-11 py-1 min-w-16 items-center justify-center rounded-xl border-[1.5px] px-3 align-baseline text-neutral-900 transition-colors disabled:cursor-default max-md:min-w-12 max-md:px-2 max-md:mx-0.5 ${slotClass(at)}`}
             >
               {filled && <RichText>{labelOf(placed[at])}</RichText>}
             </button>
@@ -123,7 +123,7 @@ export default function BuildExercise({
             onClick={() => filled && removeAt(i)}
             disabled={checked || !filled}
             aria-label={slotLabel(i)}
-            className={`read-md flex h-12 min-w-12 items-center justify-center rounded-xl border-[1.5px] px-2 leading-normal text-neutral-900 transition-colors disabled:cursor-default ${slotClass(i)}`}
+            className={`read-md flex min-h-12 py-1 min-w-12 items-center justify-center rounded-xl border-[1.5px] px-2 leading-normal text-neutral-900 transition-colors disabled:cursor-default ${slotClass(i)}`}
           >
             {filled && <RichText>{labelOf(placed[i])}</RichText>}
           </button>
@@ -161,8 +161,8 @@ export default function BuildExercise({
               disabled={disabled}
               className={`read-md flex items-center justify-center leading-normal transition-colors disabled:opacity-30 ${
                 isOp
-                  ? 'h-12 min-w-12 rounded-full border-[1.5px] border-neutral-300 px-2 text-neutral-800 hover:border-primary-300'
-                  : 'h-12 min-w-12 rounded-xl border-[1.5px] border-neutral-300 bg-card px-3 text-neutral-900 hover:border-primary-300'
+                  ? 'min-h-12 py-1 min-w-12 rounded-full border-[1.5px] border-neutral-300 px-2 text-neutral-800 hover:border-primary-300'
+                  : 'min-h-12 py-1 min-w-12 rounded-xl border-[1.5px] border-neutral-300 bg-card px-3 text-neutral-900 hover:border-primary-300'
               }`}
             >
               <RichText>{tok.label}</RichText>
@@ -181,7 +181,7 @@ export default function BuildExercise({
 
       {drag && (
         <DragGhost x={drag.x} y={drag.y}>
-          <span className="read-md inline-flex h-12 min-w-12 items-center justify-center rounded-xl border-[1.5px] border-primary-500 bg-card px-3 leading-normal text-neutral-900">
+          <span className="read-md inline-flex min-h-12 py-1 min-w-12 items-center justify-center rounded-xl border-[1.5px] border-primary-500 bg-card px-3 leading-normal text-neutral-900">
             <RichText>{dragLabel}</RichText>
           </span>
         </DragGhost>
