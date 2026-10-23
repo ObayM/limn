@@ -218,3 +218,27 @@ describe('axis lines', () => {
     expect(body("y'")).toBe('<msup><mi>ص</mi><mo>′</mo></msup>');
   });
 });
+
+describe('a long formula in running text', () => {
+  const pieces = (html: string) => html.match(/<math /g)?.length ?? 0;
+
+  it('can break after each relation, the way katex does in latin', () => {
+    const r = arabicMath(String.raw`y = \frac{1}{2} + x \le 3`, false, true);
+    expect(r.fallback).toBe(false);
+    expect(pieces(r.html)).toBe(3);
+    expect(r.html.match(/<wbr>/g)).toHaveLength(2);
+    expect(r.html).toMatch(/<mo>=<\/mo><\/math><wbr><math /);
+  });
+
+  it('stays one piece unless asked, and always in display', () => {
+    const tex = 'y = 2x';
+    expect(pieces(arabicMath(tex, false).html)).toBe(1);
+    expect(pieces(arabicMath(tex, true, true).html)).toBe(1);
+  });
+
+  it('does not break inside a group or at a closing relation', () => {
+    expect(pieces(arabicMath(String.raw`\left(x = 1\right)`, false, true).html)).toBe(1);
+    expect(pieces(arabicMath(String.raw`x^{a = b}`, false, true).html)).toBe(1);
+    expect(pieces(arabicMath('x =', false, true).html)).toBe(1);
+  });
+});

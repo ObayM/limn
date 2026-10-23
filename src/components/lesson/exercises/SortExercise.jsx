@@ -165,7 +165,10 @@ export default function SortExercise({ slide, value, checked, onChange, revealAn
       )}
 
       {checked && revealAnswer && ex.explanation && (
-        <RichText className="read-md block rounded-xl bg-neutral-50 px-5 py-4 text-center text-neutral-800">
+        <RichText
+          className="read-md block rounded-xl bg-neutral-50 px-5 py-4 text-center text-neutral-800"
+          fullFractions
+        >
           {ex.explanation}
         </RichText>
       )}

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { proseBlocks } from '@/engine/prose';
+import { displayFractions, proseBlocks } from '@/engine/prose';
 import { compileLesson } from '@/engine/lang';
 import { lessonSchema, slideProse } from '@/engine/ir/lesson';
 import { verifyLesson } from '@/engine/verify';
@@ -376,5 +376,43 @@ describe('the other readers of prose', () => {
       answer: 3
     }`;
     expect(codes(cell, 'steps')).toContain('V_ANSWER_ON_SCREEN');
+  });
+});
+
+describe('full-size fractions', () => {
+  it('sets a fraction display size', () => {
+    expect(displayFractions(String.raw`x = \frac{1}{2}`)).toBe(String.raw`x = \dfrac{1}{2}`);
+  });
+
+  it('sets a fraction inside a fraction full size too', () => {
+    expect(displayFractions(String.raw`\frac{\frac{a}{b}}{c}`)).toBe(
+      String.raw`\dfrac{\dfrac{a}{b}}{c}`
+    );
+  });
+
+  it('leaves a fraction in an exponent or a subscript small', () => {
+    for (const tex of [
+      String.raw`e^{-\frac{x}{2}}`,
+      String.raw`x_{\frac{1}{2}}`,
+      String.raw`e^\frac12`,
+      String.raw`e^{x + \sqrt{\frac{1}{2}}}`,
+    ])
+      expect(displayFractions(tex)).toBe(tex);
+  });
+
+  it('goes back to full size once the exponent closes', () => {
+    expect(displayFractions(String.raw`e^{x}\frac{1}{2}`)).toBe(String.raw`e^{x}\dfrac{1}{2}`);
+  });
+
+  it('does not count an escaped brace as a group', () => {
+    expect(displayFractions(String.raw`e^{\} \frac{1}{2}}`)).toBe(String.raw`e^{\} \frac{1}{2}}`);
+    expect(displayFractions(String.raw`\left\{ \frac{1}{2} \right.`)).toBe(
+      String.raw`\left\{ \dfrac{1}{2} \right.`
+    );
+  });
+
+  it('keeps a size the author already picked', () => {
+    for (const tex of [String.raw`\tfrac{1}{2}`, String.raw`\dfrac{1}{2}`, String.raw`\fracx`])
+      expect(displayFractions(tex)).toBe(tex);
   });
 });

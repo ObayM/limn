@@ -6,7 +6,7 @@ import { texColors, themeTex } from '@/engine/colors';
 import { ROLE_EVENT } from '@/engine/runtime/roleEvent';
 import { arabicMath } from '@/engine/artex';
 import { useMathNotation } from '@/engine/artex/context';
-import { displayMath, proseBlocks } from '@/engine/prose';
+import { displayFractions, displayMath, proseBlocks } from '@/engine/prose';
 import { COLOR_TOKENS } from '@/engine/roles';
 import { useLive } from '@/engine/runtime/LiveText';
 import { proseShown } from '@/engine/runtime/beats';
@@ -25,7 +25,7 @@ const LATIN = {
 const ARABIC = {
   dir: undefined,
   numerals: 'arabic-indic',
-  html: (src, displayMode) => arabicMath(src, displayMode).html,
+  html: (src, displayMode, breakable) => arabicMath(src, displayMode, breakable).html,
 };
 
 const CELL_ALIGN = { start: 'text-start', center: 'text-center', end: 'text-end' };
@@ -353,10 +353,21 @@ function LiveRichText({ text, ...rest }) {
   return <Rich text={live ? live.fill(text) : text} live={live} {...rest} />;
 }
 
-function Rich({ text, live = null, className = '', blocks = false, reveal = undefined }) {
+function Rich({
+  text,
+  live = null,
+  className = '',
+  blocks = false,
+  reveal = undefined,
+  fullFractions = false,
+}) {
   const notation = useMathNotation() === 'ar' ? ARABIC : LATIN;
-  const math = live ? { ...notation, live } : notation;
-  const cls = className ? `rich-text ${className}` : 'rich-text';
+  const sized = fullFractions
+    ? { ...notation, html: (src, display) => notation.html(displayFractions(src), display, true) }
+    : notation;
+  const math = live ? { ...sized, live } : sized;
+  const base = fullFractions ? 'rich-text full-fractions' : 'rich-text';
+  const cls = className ? `${base} ${className}` : base;
 
   let parsed;
   if (blocks) {

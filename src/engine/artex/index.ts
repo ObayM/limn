@@ -14,16 +14,27 @@ export function parseTex(src: string): PNode[] {
   return parseTree(texColors(src), { strict: 'ignore', throwOnError: true });
 }
 
-export function arabicMath(src: string, display: boolean): ArabicMath {
+// a <math> element never wraps, so a formula that may run past the column is
+// cut after each top-level relation, which is where katex breaks latin math
+function afterRelations(nodes: PNode[]): PNode[][] {
+  const pieces: PNode[][] = [[]];
+  nodes.forEach((n, i) => {
+    pieces[pieces.length - 1].push(n);
+    if (n.type === 'atom' && n.family === 'rel' && i < nodes.length - 1) pieces.push([]);
+  });
+  return pieces;
+}
+
+export function arabicMath(src: string, display: boolean, breakable = false): ArabicMath {
   const report = newReport();
   try {
-    const body = toMathML(parseTex(src), report);
+    const nodes = parseTex(src);
     const mode = display ? ' display="block"' : '';
-    return {
-      html: themeTex(`<math dir="rtl" class="artex"${mode}>${body}</math>`),
-      fallback: false,
-      report,
-    };
+    const pieces = breakable && !display ? afterRelations(nodes) : [nodes];
+    const html = pieces
+      .map((piece) => `<math dir="rtl" class="artex"${mode}>${toMathML(piece, report)}</math>`)
+      .join('<wbr>');
+    return { html: themeTex(html), fallback: false, report };
   } catch {
     const html = katex.renderToString(texColors(src), {
       throwOnError: false,

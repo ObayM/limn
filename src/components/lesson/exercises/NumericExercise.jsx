@@ -78,7 +78,10 @@ export default function NumericExercise({
       )}
 
       {checked && (correct || revealAnswer) && ex.explanation && (
-        <RichText className="read-md mt-3.5 block rounded-xl bg-neutral-50 px-5 py-4 text-neutral-800">
+        <RichText
+          className="read-md mt-3.5 block rounded-xl bg-neutral-50 px-5 py-4 text-neutral-800"
+          fullFractions
+        >
           {ex.explanation}
         </RichText>
       )}

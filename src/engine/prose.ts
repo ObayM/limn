@@ -105,6 +105,32 @@ export function displayMath(chunk: string): string | null {
   return chunk.trim().match(DISPLAY_ONLY)?.[1] ?? null;
 }
 
+const TEX_TOKEN = /\\[a-zA-Z]+|\\[\s\S]|[\s\S]/g;
+
+export function displayFractions(tex: string): string {
+  const groups: boolean[] = [];
+  let scripts = 0;
+  let scriptNext = false;
+  return tex.replace(TEX_TOKEN, (token) => {
+    if (token === '^' || token === '_') {
+      scriptNext = true;
+      return token;
+    }
+    if (/^\s$/.test(token)) return token;
+    const script = scriptNext;
+    scriptNext = false;
+    if (token === '{') {
+      groups.push(script);
+      if (script) scripts++;
+    } else if (token === '}') {
+      if (groups.pop()) scripts--;
+    } else if (token === '\\frac' && !script && scripts === 0) {
+      return '\\dfrac';
+    }
+    return token;
+  });
+}
+
 function chunkBlocks(chunk: string): ProseBlock[] {
   const tex = displayMath(chunk);
   if (tex !== null) return [{ kind: 'math', tex }];
