@@ -296,6 +296,22 @@ describe('space3 render (SSR smoke)', () => {
     expect(html).toContain('direction="ltr"');
   });
 
+  it('sets a tex label3 as math, not as its source', () => {
+    const tex = renderToStaticMarkup(
+      <Scene
+        ir={compile(`scene space3 {
+  x: [-4, 4]
+  y: [-4, 4]
+  z: [-4, 4]
+  label3 at (1, 0, 0) = "\\hat i" { tex }
+}`)}
+      />
+    );
+    expect(tex).toContain('katex');
+    expect(tex).not.toMatch(/<text[^>]*>\\hat i<\/text>/);
+    expect(tex).not.toContain('NaN');
+  });
+
   it('survives a camera that evaluates to nonsense', () => {
     const bad = compile(`scene space3 {
   x: [-1, 1]
