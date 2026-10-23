@@ -3165,8 +3165,22 @@ function emitWorkedStep(
   };
 }
 
-function validateMemory(slides: ReturnType<typeof emitSlide>[], stmts: SlideStmt[]) {
+function refLine(source: string[], from: number, to: number, ref: { fn: string; name: string }) {
+  const needles = [`${ref.fn}("${ref.name}"`, `${ref.fn}(\\"${ref.name}\\"`];
+  for (let ln = from; ln <= Math.min(to, source.length); ln++) {
+    if (needles.some((n) => source[ln - 1].includes(n))) return ln;
+  }
+  return from;
+}
+
+function validateMemory(
+  slides: ReturnType<typeof emitSlide>[],
+  stmts: SlideStmt[],
+  source: string[]
+) {
   slides.forEach((s, i) => {
+    const at = (ref: { fn: string; name: string }) =>
+      refLine(source, stmts[i].ln, (stmts[i + 1]?.ln ?? Infinity) - 1, ref);
     const texts = [
       slideProse(s),
       s.exercise?.prompt ?? '',
@@ -3184,12 +3198,12 @@ function validateMemory(slides: ReturnType<typeof emitSlide>[], stmts: SlideStmt
               ref.name,
               earlier.map((e) => e.id)
             )}`,
-            stmts[i].ln
+            at(ref)
           );
         if (from.exercise?.kind !== 'quiz' && from.exercise?.kind !== 'numeric')
           throw new CompileError(
             `answer("${ref.name}") can only show a quiz or numeric answer`,
-            stmts[i].ln
+            at(ref)
           );
       } else {
         const kept = slides.slice(0, i + 1).flatMap((e) =>
@@ -3200,7 +3214,7 @@ function validateMemory(slides: ReturnType<typeof emitSlide>[], stmts: SlideStmt
         if (!kept.includes(ref.name))
           throw new CompileError(
             `recall("${ref.name}") needs a param ${ref.name} { keep } on this slide or an earlier one${suggest(ref.name, kept)}`,
-            stmts[i].ln
+            at(ref)
           );
       }
     }
@@ -3348,7 +3362,7 @@ function emitTerms(stmts: Extract<Stmt, { k: 'lesson' }>['terms'], roles: Roles)
   });
 }
 
-export function emitLesson(stmts: Stmt[]): LessonIR {
+export function emitLesson(stmts: Stmt[], source = ''): LessonIR {
   const root = stmts[0];
   if (!root || root.k !== 'lesson') throw new CompileError('expected a lesson block');
 
@@ -3380,7 +3394,7 @@ export function emitLesson(stmts: Stmt[]): LessonIR {
   const slides = root.slides.map((s, i) => emitSlide(s, i, lessonMacros, roles, termKeys));
   if (kind === 'bank') validateBank(slides, root.slides);
   validateSlideFlow(slides, root.slides);
-  validateMemory(slides, root.slides);
+  validateMemory(slides, root.slides, source.split('\n'));
   validateExerciseIds(slides, root.slides);
   const ir = {
     version: LESSON_IR_VERSION,

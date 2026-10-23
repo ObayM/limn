@@ -109,4 +109,46 @@ describe('memory validation', () => {
 }`)
     ).toThrow(/needs a param h \{ keep \}/);
   });
+
+  const lineOf = (source: string) => {
+    try {
+      compileLesson(source);
+    } catch (e) {
+      return (e as { line?: number }).line;
+    }
+    return null;
+  };
+
+  it('points at the line the bad reference is on, not the slide', () => {
+    expect(
+      lineOf(`lesson "L" {
+  slide "First" {
+    id: "first"
+    > one
+    > two
+
+    tip {
+      > You said \${answer("nope")}.
+    }
+  }
+}`)
+    ).toBe(8);
+  });
+
+  it('points at a recall below a scene', () => {
+    expect(
+      lineOf(`lesson "L" {
+  slide "a" {
+    id: "a"
+    scene plane {
+      x: [0, 5]
+      y: [0, 5]
+      param k = 1 { range: [0, 5] }
+      slider k
+    }
+    > back to \${recall("h")}
+  }
+}`)
+    ).toBe(10);
+  });
 });

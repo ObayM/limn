@@ -29,7 +29,7 @@ export function compile(source: string): SceneIR {
 
 // compile a whole lesson (`lesson {}` source with slides)
 export function compileLesson(source: string): LessonIR {
-  return emitLesson(parseSource(source));
+  return emitLesson(parseSource(source), source);
 }
 
 export function compileVideo(source: string): VideoIR {
