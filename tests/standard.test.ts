@@ -228,3 +228,41 @@ ${alt}      param h = 1 { range: [0, 1], step: 0.1 }
     expect(l.slides[0].scene!.space.alt).toBe('A slider for h.');
   });
 });
+
+describe('a filled value that could change the shape of the text', () => {
+  const after = (prose: string) => `  slide "q" {
+    id: "q"
+    numeric {
+      ask "How many?"
+      answer: 3
+    }
+  }
+  slide "r" {
+    id: "r"
+${prose}
+  }`;
+
+  it('flags a value at the start of a line, which 3. would turn into a list', () => {
+    const found = checkStandard(lesson(after('    > ${answer("q")}. Right, that is the count.')));
+    const hit = found.find((f) => f.code === 'V_FILL_LINE_START')!;
+    expect(hit).toMatchObject({ slideId: 'r', severity: 'warning' });
+  });
+
+  it('flags one in a callout too', () => {
+    expect(codes(after('    tip {\n      > ${answer("q")} is the count.\n    }'))).toContain(
+      'V_FILL_LINE_START'
+    );
+  });
+
+  it('flags a value inside a table row, where a pipe in it would add a column', () => {
+    expect(
+      codes(after('    > | you said | count |\n    > |---|---|\n    > | ${answer("q")} | $3$ |'))
+    ).toContain('V_FILL_IN_TABLE');
+  });
+
+  it('leaves a value inside a sentence or a list item alone', () => {
+    const found = codes(after('    > You said ${answer("q")}.\n    > - and ${answer("q")} it is'));
+    expect(found).not.toContain('V_FILL_LINE_START');
+    expect(found).not.toContain('V_FILL_IN_TABLE');
+  });
+});

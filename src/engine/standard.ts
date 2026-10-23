@@ -311,10 +311,33 @@ function checkAlt(slide: SlideIR, out: Finding[]) {
   });
 }
 
+function checkFills(slide: SlideIR, out: Finding[]) {
+  const lines = (slide.body ?? [])
+    .flatMap((b) => ('text' in b && b.text ? b.text.split('\n') : []))
+    .map((line) => line.trim());
+  if (lines.some((line) => line.startsWith('${')))
+    out.push(
+      warn(
+        slide.id,
+        'V_FILL_LINE_START',
+        'a line starts with ${...}. it is filled in before lists are read, so a value like 3 followed by a dot turns the line into a numbered list. put a word before it'
+      )
+    );
+  if (lines.some((line) => line.startsWith('|') && line.includes('${')))
+    out.push(
+      warn(
+        slide.id,
+        'V_FILL_IN_TABLE',
+        'a table row holds ${...}. it is filled in before the table is read, so a value with a | in it adds a column. move it out of the table'
+      )
+    );
+}
+
 export function checkStandard(lesson: LessonIR): Finding[] {
   const out: Finding[] = [];
   for (const slide of lesson.slides) {
     checkAlt(slide, out);
+    checkFills(slide, out);
     checkGoals(slide, out);
     checkTask(slide, out);
     checkAnswerOnScreen(slide, out);
