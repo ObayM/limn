@@ -24,6 +24,11 @@ export const sortItems = (ex) =>
 
 const SOLUTION_SAMPLES = 60;
 
+const missesHit = (misses = [], hit) => {
+  const hits = misses.flatMap((m, i) => (hit(m) ? [i] : []));
+  return hits.length ? { miss: hits.join(',') } : {};
+};
+
 function regionCentre(region) {
   if (region.kind === 'rect') return [region.x + region.w / 2, region.y + region.h / 2];
   if (region.kind === 'circle') return [region.x, region.y];
@@ -69,6 +74,7 @@ export const exercises = {
     isComplete: (_slide, v) => v !== null,
     check: (slide, v) => v === slide.exercise.correct,
     solution: (slide) => slide.exercise.correct,
+    trace: (_slide, v) => ({ pick: v }),
   },
   numeric: {
     initial: () => '',
@@ -79,12 +85,20 @@ export const exercises = {
       return slide.exercise.answers.some((a) => withinTolerance(n, a, slide.exercise));
     },
     solution: (slide) => String(slide.exercise.answers[0]),
+    trace: (slide, v) => {
+      const ex = slide.exercise;
+      const n = parseNumber(v);
+      const hit = (ex.wrong ?? []).findIndex((w) => withinTolerance(n, w.value, ex));
+      return hit < 0 ? {} : { wrong: hit };
+    },
   },
   build: {
     initial: () => [],
     isComplete: (slide, v) => v && v.length === slide.exercise.slots,
     check: (slide, v) => v && slide.exercise.answers.some((ans) => sameSequence(ans, v)),
     solution: (slide) => slide.exercise.answers[0],
+    trace: (slide, v) =>
+      missesHit(slide.exercise.misses, (m) => Array.isArray(v) && v.includes(m.token)),
   },
   hotspot: {
     initial: () => null,
@@ -124,6 +138,12 @@ export const exercises = {
     check: (slide, v) =>
       Array.isArray(v) && slide.exercise.pairs.every((p, i) => sameAnswer(v[i], p.right)),
     solution: (slide) => slide.exercise.pairs.map((p) => p.right),
+    trace: (slide, v) => {
+      const ex = slide.exercise;
+      return missesHit(ex.misses, (m) =>
+        ex.pairs.some((p, i) => p.left === m.left && sameAnswer(v?.[i], m.right))
+      );
+    },
   },
   order: {
     initial: () => [],

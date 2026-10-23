@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { exercises } from '../src/components/lesson/exercises';
+import { compileLesson } from '@/engine/lang';
+import { lessonSchema } from '@/engine/ir/lesson';
 
 // the v2 checkable registry — operates on a whole slide, reading slide.exercise.
 
@@ -69,5 +71,58 @@ describe('exercises.build', () => {
   it('survives a null value', () => {
     expect(exercises.build.isComplete(slide, null)).toBeFalsy();
     expect(exercises.build.check(slide, null)).toBeFalsy();
+  });
+});
+
+describe('what a check tells the tracker', () => {
+  const slideOf = (body: string) =>
+    lessonSchema.parse(compileLesson(`lesson "L" {\n  slide "s" {\n    id: "s"\n${body}\n  }\n}`))
+      .slides[0];
+
+  it('names the quiz option picked by its place in the source', () => {
+    const quiz = slideOf(`    quiz {
+      ask "q"
+      - "a"
+      * "b"
+      - "c"
+    }`);
+    expect(exercises.quiz.trace(quiz, 2)).toEqual({ pick: 2 });
+  });
+
+  it('names the wrong line a number hit, never the number typed', () => {
+    const numeric = slideOf(`    numeric {
+      ask "n"
+      answer: 12
+      wrong 7 "added"
+      wrong 35 "multiplied"
+    }`);
+    expect(exercises.numeric.trace(numeric, '35')).toEqual({ wrong: 1 });
+    expect(exercises.numeric.trace(numeric, '13')).toEqual({});
+  });
+
+  it('names every build miss the student placed', () => {
+    const build = slideOf(`    build {
+      ask "b"
+      bank: ["3", "2", "x2", "x3"]
+      answer: ["3", "x2"]
+      miss "x3" "power drops"
+      miss "2" "that is the new power"
+    }`);
+    const ex = build.exercise as { bank: { id: string; label: string }[] };
+    const id = (label: string) => ex.bank.find((t) => t.label === label)!.id;
+    expect(exercises.build.trace(build, [id('2'), id('x3')])).toEqual({ miss: '0,1' });
+    expect(exercises.build.trace(build, [id('3'), id('x3')])).toEqual({ miss: '0' });
+    expect(exercises.build.trace(build, [id('3'), id('x2')])).toEqual({});
+  });
+
+  it('names every match miss the student made', () => {
+    const match = slideOf(`    match {
+      ask "m"
+      pair "sin" -> "cos"
+      pair "cos" -> "-sin"
+      miss "cos" -> "cos" "that is the derivative of sin"
+    }`);
+    expect(exercises.match.trace(match, ['cos', 'cos'])).toEqual({ miss: '0' });
+    expect(exercises.match.trace(match, ['cos', '-sin'])).toEqual({});
   });
 });
