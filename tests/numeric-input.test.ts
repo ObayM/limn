@@ -20,6 +20,11 @@ describe('parseNumber', () => {
     ['2.', 2],
     ['1e3', 1000],
     ['−3', -3],
+    ['5/2', 2.5],
+    ['-9/64', -9 / 64],
+    ['1 / 4', 0.25],
+    ['−1/8', -0.125],
+    ['.5/2', 0.25],
   ])('reads %j as %d', (input, n) => {
     expect(parseNumber(input)).toBe(n);
   });
@@ -31,7 +36,12 @@ describe('parseNumber', () => {
     'Infinity',
     '-Infinity',
     'NaN',
-    '1/2',
+    '1/0',
+    '0/0',
+    '1/-2',
+    '1/2/3',
+    '/2',
+    '1/',
     '2..5',
     'abc',
     '1e999',
@@ -49,6 +59,11 @@ describe('numeric registry', () => {
 
   it('grades a padded answer', () => {
     expect(exercises.numeric.check(slide, ' 2.5 ')).toBe(true);
+  });
+
+  it('grades a fraction the way the book prints it', () => {
+    expect(exercises.numeric.check(slide, '5/2')).toBe(true);
+    expect(exercises.numeric.check(slide, '1/2')).toBe(false);
   });
 
   it('refuses a hex literal', () => {

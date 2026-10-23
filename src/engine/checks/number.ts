@@ -1,7 +1,9 @@
 import { sciText, needsExponent } from '@/engine/format';
 
-const NUMBER = String.raw`[+-]?(?:\d+(?:\.\d*)?|\.\d+)`;
+const UNSIGNED = String.raw`(?:\d+(?:\.\d*)?|\.\d+)`;
+const NUMBER = `[+-]?${UNSIGNED}`;
 const PLAIN_NUMBER = new RegExp(`^${NUMBER}(?:e[+-]?\\d+)?$`, 'i');
+const FRACTION = new RegExp(`^(${NUMBER})/(${UNSIGNED})$`);
 const POWER_OF_TEN = new RegExp(`^(?:(${NUMBER})[×x*·])?10\\^[({]?([+-]?\\d+)[)}]?$`, 'i');
 const SUPERSCRIPT = '⁰¹²³⁴⁵⁶⁷⁸⁹';
 
@@ -21,8 +23,10 @@ export function parseNumber(v: unknown): number {
         '^' +
         [...run].map((c) => (c === '⁻' ? '-' : c === '⁺' ? '+' : SUPERSCRIPT.indexOf(c))).join('')
     )
-    .replace(/\s*([×x*·^])\s*/gi, '$1');
+    .replace(/\s*([×x*·^/])\s*/gi, '$1');
   if (PLAIN_NUMBER.test(s)) return finite(Number(s));
+  const fraction = FRACTION.exec(s);
+  if (fraction) return finite(Number(fraction[1]) / Number(fraction[2]));
   const power = POWER_OF_TEN.exec(s);
   return power ? finite(Number(`${power[1] ?? '1'}e${power[2]}`)) : NaN;
 }
