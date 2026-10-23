@@ -29,10 +29,34 @@ const lesson = lessonSchema.parse(
 }`)
 );
 
+const sameState = (id: string) => `  slide "${id}" {
+    id: "${id}"
+    scene plane {
+      x: [-5, 5]
+      y: [-5, 5]
+      param k = 0 { range: [0, 5], step: 1 }
+      button "bump" { step: { k: 1 } }
+      label at (0, 0) = "k is \${k}"
+    }
+  }`;
+
+const twins = lessonSchema.parse(
+  compileLesson(`lesson "L" {\n${sameState('first')}\n${sameState('second')}\n}`)
+);
+
 describe('MiniPlayer', () => {
   it('never hands one slide the answer state of the slide before it', () => {
     const { container } = render(<MiniPlayer lesson={lesson} />);
     fireEvent.click(container.querySelectorAll('.mini-player-tab')[1]);
     expect(screen.getByRole('button', { name: 'Subtract 3' })).toBeTruthy();
+  });
+
+  it('starts the next slide from its own state when it declares the same names', () => {
+    const { container } = render(<MiniPlayer lesson={twins} />);
+    fireEvent.click(screen.getByRole('button', { name: 'bump' }));
+    fireEvent.click(screen.getByRole('button', { name: 'bump' }));
+    expect(container.textContent).toContain('k is 2');
+    fireEvent.click(container.querySelectorAll('.mini-player-tab')[1]);
+    expect(container.textContent).toContain('k is 0');
   });
 });

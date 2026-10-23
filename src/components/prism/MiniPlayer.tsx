@@ -64,6 +64,7 @@ export default function MiniPlayer({ lesson }: { lesson: LessonIR }) {
 
       <TermsProvider terms={lesson.terms}>
         <SlideView
+          key={slide.id}
           slide={slide}
           value={value}
           checked={checked}
