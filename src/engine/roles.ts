@@ -25,12 +25,13 @@ export const STANDARD_ROLES: Roles = {
 const isToken = (c: string): c is ColorToken => (COLOR_TOKENS as readonly string[]).includes(c);
 
 export const SPAN = /\[([^\]\n]+)\]\{([a-z][\w-]*)(?::([a-z][\w-]*))?\}/g;
+const MATH_OR_SPAN = new RegExp(String.raw`\$\$[^$]+\$\$|\$[^$]+\$|` + SPAN.source, 'g');
 const TEX_COLOR = /\\(textcolor|color)\{([a-z][\w-]*)\}/g;
 
 export function applyRoles(text: string, roles: Roles, onUnknown: (name: string) => void): string {
   return text
-    .replace(SPAN, (whole, body: string, name: string, tagged?: string) => {
-      if (tagged) return whole;
+    .replace(MATH_OR_SPAN, (whole, body?: string, name?: string, tagged?: string) => {
+      if (name === undefined || tagged) return whole;
       if (roles[name]) return `[${body}]{${roles[name]}:${name}}`;
       if (isToken(name)) return whole;
       onUnknown(name);
