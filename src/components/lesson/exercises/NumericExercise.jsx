@@ -1,6 +1,8 @@
 'use client';
+import { useRef } from 'react';
 import { Check, X } from 'lucide-react';
 import RichText from '../RichText';
+import AnswerKeys from './AnswerKeys';
 import { useT } from '@/components/i18n/LocaleProvider';
 import { parseNumber, formatAnswer, withinTolerance } from './answers';
 
@@ -13,6 +15,7 @@ export default function NumericExercise({
   revealAnswer = true,
 }) {
   const t = useT();
+  const field = useRef(null);
   const ex = slide.exercise;
   const text = typeof value === 'string' ? value : '';
   const n = parseNumber(text);
@@ -35,6 +38,7 @@ export default function NumericExercise({
         className={`flex h-[60px] max-w-[22rem] items-center gap-2.5 rounded-xl border-[1.5px] px-[18px] transition-colors ${cls}`}
       >
         <input
+          ref={field}
           type="text"
           inputMode="decimal"
           value={text}
@@ -55,6 +59,8 @@ export default function NumericExercise({
           </span>
         )}
       </div>
+
+      {!checked && <AnswerKeys field={field} onType={(_, next) => onChange(next)} />}
 
       {checked && !correct && (
         <p className="read-md mt-2 text-danger-600">

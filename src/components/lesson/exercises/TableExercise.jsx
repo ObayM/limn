@@ -1,5 +1,7 @@
 'use client';
+import { useRef } from 'react';
 import RichText from '../RichText';
+import AnswerKeys from './AnswerKeys';
 import { useSceneText } from '@/engine/artex/context';
 import { parseNumber } from './answers';
 
@@ -10,6 +12,7 @@ import { parseNumber } from './answers';
 export default function TableExercise({ slide, value, checked, onChange, revealAnswer = true }) {
   const ex = slide.exercise;
   const sceneText = useSceneText();
+  const field = useRef(null);
   const totalBlanks = ex.rows.reduce((n, row) => n + row.filter((c) => c.blank).length, 0);
   const v = Array.isArray(value) ? value : new Array(totalBlanks).fill('');
   const correctCount = v.filter((s, i) => {
@@ -80,6 +83,8 @@ export default function TableExercise({ slide, value, checked, onChange, revealA
                         dir="ltr"
                         value={filled}
                         disabled={checked}
+                        data-blank={idx}
+                        onFocus={(e) => (field.current = e.target)}
                         onChange={(e) => setBlank(idx, e.target.value)}
                         className={`tap-target-h w-16 rounded-lg border-[1.5px] px-2 py-1 text-center font-mono font-semibold outline-none transition-colors ${cls}`}
                       />
@@ -91,6 +96,10 @@ export default function TableExercise({ slide, value, checked, onChange, revealA
           </tbody>
         </table>
       </div>
+
+      {!checked && (
+        <AnswerKeys field={field} onType={(el, next) => setBlank(Number(el.dataset.blank), next)} />
+      )}
 
       {checked && (
         <p className="mt-4 text-sm font-medium text-neutral-500">
