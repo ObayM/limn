@@ -99,13 +99,17 @@ function Steps({ steps, dir, className = '', shown = undefined }) {
   );
 }
 
-export default function Worked({ worked, reveal = undefined }) {
+export default function Worked({ worked, reveal = undefined, onStep = () => {} }) {
   const t = useT();
   const dir = useMathNotation() === 'ar' ? 'rtl' : 'ltr';
   const [shown, setShown] = useState(1);
   const total = worked.steps.length;
   const done = shown >= total;
   const driven = reveal === undefined ? undefined : workedShown(worked, reveal);
+  const showUpTo = (n) => {
+    setShown(n);
+    onStep(n);
+  };
 
   return (
     <figure className={cued('@container rounded-xl bg-neutral-50 px-5 py-[18px]', reveal)}>
@@ -123,11 +127,11 @@ export default function Worked({ worked, reveal = undefined }) {
       </div>
       {!driven && !done && (
         <div className="mt-5 flex flex-wrap items-center gap-2">
-          <Button size="sm" variant="secondary" onClick={() => setShown((n) => n + 1)}>
+          <Button size="sm" variant="secondary" onClick={() => showUpTo(shown + 1)}>
             {t('worked.next')}
           </Button>
           {total - shown > 1 && (
-            <Button size="sm" variant="ghost" onClick={() => setShown(total)}>
+            <Button size="sm" variant="ghost" onClick={() => showUpTo(total)}>
               {t('worked.all')}
             </Button>
           )}

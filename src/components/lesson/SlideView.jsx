@@ -14,6 +14,7 @@ import Worked from './Worked';
 import GoalBanner from './GoalBanner';
 import { cue } from './reveal';
 import HintLadder from './HintLadder';
+import StuckLadder from './StuckLadder';
 import QuizExercise from './exercises/QuizExercise';
 import NumericExercise from './exercises/NumericExercise';
 import BuildExercise from './exercises/BuildExercise';
@@ -61,6 +62,8 @@ export default function SlideView({
   memory = NO_MEMORY,
   onHint = () => {},
   onShowMe = () => {},
+  onStuck = () => {},
+  onAskTutor = undefined,
   beat = NO_BEAT,
   split = false,
 }) {
@@ -171,12 +174,19 @@ export default function SlideView({
             onChange={onChange}
             revealAnswer={revealAnswer}
           />
-          <div className="mt-4">
+          <div className="mt-4 flex flex-col items-start gap-2">
             <HintLadder
               key={slide.id}
               hints={slide.exercise.hints}
               disabled={checked}
               onReveal={onHint}
+            />
+            <StuckLadder
+              key={`stuck-${slide.id}`}
+              ladder={slide.exercise.stuck}
+              disabled={checked}
+              onStep={onStuck}
+              onAskTutor={onAskTutor}
             />
           </div>
         </div>
