@@ -1,10 +1,17 @@
-import { slideProse, slideScenes, type LessonIR, type SlideIR } from '@/engine/ir/lesson';
+import {
+  slideProse,
+  slideScenes,
+  workedLines,
+  type LessonIR,
+  type SlideIR,
+} from '@/engine/ir/lesson';
 import type { SceneIR } from '@/engine/ir/types';
 import type { ExprIR } from '@/engine/expr';
 import { evalExpr, evalText } from '@/engine/expr';
 import type { Finding } from './verify';
 import { solveScene } from '@/engine/circuit/scene';
-import { withinTolerance } from '@/engine/checks/number';
+import { parseNumber, withinTolerance } from '@/engine/checks/number';
+import { splitRelation } from '@/engine/worked';
 
 export const BANNED_PHRASES = [
   'note that',
@@ -72,6 +79,7 @@ function studentText(slide: SlideIR): string[] {
     if (ex.kind === 'quiz') for (const o of ex.options) out.push(o.text, o.why ?? '');
     if (ex.kind === 'hotspot') out.push(ex.miss ?? '');
     if (ex.kind === 'essay') out.push(ex.model);
+    if (ex.stuck) out.push(...workedLines(ex.stuck.steps), ex.stuck.text ?? '');
   }
   out.push(...slideScenes(slide).flatMap(labelTexts));
   return out.filter(Boolean);
@@ -214,6 +222,77 @@ function checkAnswerOnScreen(slide: SlideIR, out: Finding[]) {
   }
 }
 
+type Exercise = NonNullable<SlideIR['exercise']>;
+type LadderStep = NonNullable<Exercise['stuck']>['steps'][number];
+
+const TEX_NOISE = /\\(?:displaystyle|left|right|textcolor\{[a-z]+\}|[,;:!])|\s+/g;
+
+const texForm = (tex: string) =>
+  tex
+    .replace(/\\[dt]frac/g, '\\frac')
+    .replace(TEX_NOISE, '')
+    .replace(/\\frac\{(-?[\d.]+)\}\{([\d.]+)\}/g, '$1/$2')
+    .replace(/[{}]/g, '')
+    .replace(/[.,،]+$/, '');
+
+function sidesOf(tex: string): string[] {
+  let r = splitRelation(tex);
+  if (!r) return [tex];
+  const out: string[] = [];
+  while (r) {
+    const next = splitRelation(r.rhs);
+    out.push(next ? next.lhs : r.rhs);
+    r = next;
+  }
+  return out;
+}
+
+const mathIn = (text: string | undefined) =>
+  [...(text ?? '').matchAll(/\$\$([^$]+)\$\$|\$([^$]+)\$/g)].map((m) => m[1] ?? m[2]);
+
+const stepTex = (st: LadderStep): string[] => [
+  st.tex,
+  ...mathIn(st.why),
+  ...(st.detail ?? []).flatMap((d) => [d.tex, ...mathIn(d.why)]),
+];
+
+function answerSide(ex: Exercise): ((side: string) => boolean) | null {
+  if (ex.kind === 'numeric')
+    return (side) => ex.answers.some((a) => withinTolerance(parseNumber(texForm(side)), a, ex));
+  if (ex.kind !== 'quiz') return null;
+  const only = /^\$([^$]+)\$$/.exec(ex.options[ex.correct].text.trim());
+  if (!only) return null;
+  const want = texForm(sidesOf(only[1]).at(-1)!);
+  const n = parseNumber(want);
+  return (side) => texForm(side) === want || parseNumber(texForm(side)) === n;
+}
+
+function checkLadder(slide: SlideIR, out: Finding[]) {
+  const ex = slide.exercise;
+  const hit = ex?.stuck && answerSide(ex);
+  if (!ex?.stuck || !hit) return;
+  const shows = (texs: string[]) => texs.flatMap(sidesOf).some(hit);
+  const steps = ex.stuck.steps;
+  if (!shows([...stepTex(steps[steps.length - 1]), ...mathIn(ex.stuck.text)]))
+    out.push(
+      warn(
+        slide.id,
+        'V_STUCK_NO_ANSWER',
+        'the last step of the worked ladder never lands on the answer, so a student who climbs all of it is still short. end it on the answer'
+      )
+    );
+  if (shows(mathIn(ex.prompt))) return;
+  const early = steps.slice(0, -1).findIndex((st) => shows(stepTex(st)));
+  if (early >= 0)
+    out.push(
+      warn(
+        slide.id,
+        'V_STUCK_LEAKS_EARLY',
+        `step ${early + 1} of the worked ladder already gives the answer away, so the steps after it help nobody. keep the answer for the last step`
+      )
+    );
+}
+
 function checkVoice(slide: SlideIR, out: Finding[]) {
   const text = studentText(slide);
   if (text.some((t) => t.includes('—'))) {
@@ -341,6 +420,7 @@ export function checkStandard(lesson: LessonIR): Finding[] {
     checkGoals(slide, out);
     checkTask(slide, out);
     checkAnswerOnScreen(slide, out);
+    checkLadder(slide, out);
     checkVoice(slide, out);
   }
   if (lesson.kind !== 'bank') checkBeats(lesson, out);

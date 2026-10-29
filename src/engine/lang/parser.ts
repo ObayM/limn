@@ -14,6 +14,7 @@ import type {
   ExerciseCommon,
   HotspotTarget,
   WorkedStep,
+  WorkedStmt,
   PartKind,
   CalloutTone,
   SpanKind,
@@ -1003,7 +1004,7 @@ function makeParser(tokens: Token[]) {
     throw new CompileError(`unexpected ${what} in ${where}; it holds ${holds}`, t.line, t.col);
   }
 
-  function parseWorked(ln: number): Stmt {
+  function parseWorked(ln: number): WorkedStmt {
     eat('IDENT', 'worked');
     const title = check('STR') ? eatStr() : null;
     eat('LC');
@@ -1151,6 +1152,13 @@ function makeParser(tokens: Token[]) {
       }
       common.onwrong = { slide: target, retry };
       endStmt();
+      return true;
+    }
+    if (at('worked')) {
+      const t = peek();
+      if (common.stuck)
+        throw new CompileError('this exercise already has its worked ladder', t.line, t.col);
+      common.stuck = parseWorked(t.line);
       return true;
     }
     if (check('BANG')) {

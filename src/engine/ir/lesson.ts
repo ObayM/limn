@@ -15,6 +15,9 @@ export function irNeedsRecompile(ir: unknown): boolean {
 
 const branch = z.object({ slide: z.string(), retry: z.boolean().optional() });
 
+const workedStep = z.object({ tex: z.string(), why: z.string().optional() });
+const workedSteps = z.array(workedStep.extend({ detail: z.array(workedStep).optional() }));
+
 const exerciseBase = {
   prompt: z.string(),
   hints: z.array(z.string()).default([]),
@@ -22,6 +25,7 @@ const exerciseBase = {
   skill: z.string().optional(),
   onwrong: branch.optional(),
   after: z.union([z.literal('goals'), z.number().int().positive()]).optional(),
+  stuck: z.object({ steps: workedSteps, text: z.string().optional() }).optional(),
 };
 
 const quizExercise = z.object({
@@ -183,8 +187,6 @@ export const goal = z.object({
 
 export const CALLOUT_TONES = ['definition', 'trap', 'tip', 'note', 'more'] as const;
 
-const workedStep = z.object({ tex: z.string(), why: z.string().optional() });
-
 export const block = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('prose'), text: z.string() }),
   z.object({
@@ -204,7 +206,7 @@ export const block = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('worked'),
     title: z.string().optional(),
-    steps: z.array(workedStep.extend({ detail: z.array(workedStep).optional() })),
+    steps: workedSteps,
     text: z.string().optional(),
   }),
   z.object({ kind: z.literal('scene'), index: z.number().int().nonnegative().optional() }),
@@ -315,7 +317,7 @@ export type LawIR = Extract<BlockIR, { kind: 'law' }>;
 export type WorkedIR = Extract<BlockIR, { kind: 'worked' }>;
 type WorkedStepIR = WorkedIR['steps'][number];
 
-function workedLines(steps: WorkedStepIR[]): string[] {
+export function workedLines(steps: WorkedStepIR[]): string[] {
   return steps.flatMap((st) => [`$${st.tex}$`, st.why ?? '', ...workedLines(st.detail ?? [])]);
 }
 

@@ -23,6 +23,15 @@ export const exercisesSection: DocSection = {
         'lesson "Chain rule" {\n  slide "Under a root" {\n    id: "under-a-root"\n    numeric {\n      ask "For $h(x) = \\sqrt{x^2+9}$, find $h\'(4)$."\n      answer: 0.8\n      tolerance: 0.001\n      expect: 4/sqrt(4^2+9)\n      ! "$h\'(x) = x/\\sqrt{x^2+9}$, so $h\'(4) = 4/5$."\n    }\n  }\n}',
     },
     {
+      keyword: 'worked ladder',
+      syntax:
+        'numeric {\n  ask "..."\n  answer: ...\n  worked {\n    step "..."\n    step "..."\n    step "..."\n  }\n}',
+      description:
+        "The help behind a question's I'm stuck button. A `worked { }` written inside an exercise of any kind is that question's ladder, not a block on the slide, so none of it shows until the student asks, and then one step at a time. Steps read like any `worked` block (`why:`, `detail { }`, `\\new{...}`, closing `>` lines). Step 1 says what the question asks and names the idea, the middle steps do the working, and the last step lands on the answer. Three to six steps, no title, and fixed text, so no `${...}`, and a numeric with `vary` cannot have one. `dsl verify` warns when the last step never reaches the answer and when an earlier step already gives it away. It earns its keep in a bank, which has no detours.",
+      example:
+        'lesson "Higher derivatives" {\n  slide "Twice at a point" {\n    id: "d2-at-2"\n    numeric {\n      ask "If $y = x^3 - 2x$, find $\\dfrac{d^2y}{dx^2}$ at $x = 2$."\n      answer: 12\n      worked {\n        step "\\dfrac{d^2y}{dx^2} \\text{ at } x = 2" { why: "Differentiate twice, then put in $x = 2$" }\n        step "\\dfrac{dy}{dx} = 3x^2 - 2" { why: "Power rule on each term" }\n        step "\\dfrac{d^2y}{dx^2} = \\new{6x}" { why: "Again, and the $-2$ drops out" }\n        step "= 6 \\cdot 2 = 12" { why: "Put in $x = 2$" }\n      }\n    }\n  }\n}',
+    },
+    {
       keyword: 'quiz',
       syntax:
         'quiz {\n  ask "Question?"\n  - "wrong option" { [why: "..."] }\n  * "correct option"\n  [hint "..."]\n  [! "explanation"]\n}',

@@ -1,4 +1,13 @@
-import type { Expr, PropMap, Stmt, SlideStmt, Branch, WorkedStep } from './ast';
+import type {
+  Expr,
+  PropMap,
+  Stmt,
+  SlideStmt,
+  Branch,
+  WorkedStep,
+  WorkedStmt,
+  ExerciseCommon,
+} from './ast';
 import type { SceneIR, PaneIR, SceneObject } from '@/engine/ir/types';
 import type { LessonIR, BlockIR, SceneBlockIR } from '@/engine/ir/lesson';
 import type { VideoIR } from '@/engine/ir/video';
@@ -3072,7 +3081,7 @@ function emitSlide(
   }
 
   const exerciseItem = s.items.find((it) => 'common' in it) as
-    | { common: { after?: { on: 'goals' | number; ln: number } } }
+    | { common: ExerciseCommon }
     | undefined;
   const after = exerciseItem?.common.after;
   if (after && exercise) {
@@ -3090,6 +3099,9 @@ function emitSlide(
     }
   }
 
+  const ladder = exerciseItem?.common.stuck;
+  const stuck = ladder && exercise && emitStuck(ladder, exercise, (t) => tinted(t, ladder.ln));
+
   if (
     scene?.space?.type === 'numberline' &&
     (exercise?.kind === 'hotspot' || exercise?.kind === 'sketch')
@@ -3104,13 +3116,13 @@ function emitSlide(
     exercise?.kind === 'numeric' && 'vary' in exercise ? exercise.vary.map((v) => v.name) : [];
   const live = emitLive(body, scene, allowedIds, vary, s.ln);
 
-  if (JSON.stringify([exercise, goals]).includes(']{drag:'))
+  if (JSON.stringify([exercise, stuck, goals]).includes(']{drag:'))
     throw new CompileError(
       'a number in the text is dragged from the text of a slide, so take [...]{drag:...} out of the exercise or goal',
       s.ln
     );
 
-  if (JSON.stringify([exercise, goals]).includes(']{term:'))
+  if (JSON.stringify([exercise, stuck, goals]).includes(']{term:'))
     throw new CompileError(
       'a glossary word only opens from the text of a slide, so take [...]{term:...} out of the exercise or goal',
       s.ln
@@ -3134,10 +3146,49 @@ function emitSlide(
     ...(scene && { scene }),
     ...(pane && { pane }),
     ...(scenes && { scenes }),
-    ...(exercise && { exercise: after ? { ...exercise, after: after.on } : exercise }),
+    ...(exercise && {
+      exercise: { ...exercise, ...(after && { after: after.on }), ...(stuck && { stuck }) },
+    }),
     ...(goals.length && { goals }),
     ...(live && { live }),
   };
+}
+
+function emitStuck(
+  w: WorkedStmt,
+  exercise: { kind: string },
+  tint: (text: string) => string
+): { steps: ReturnType<typeof emitWorkedStep>[]; text?: string } {
+  if (w.title !== null)
+    throw new CompileError(
+      "a worked ladder opens from the I'm stuck button, so it takes no title",
+      w.ln
+    );
+  if (w.steps.length < 3)
+    throw new CompileError(
+      'a worked ladder needs at least 3 steps: what the question asks, the working, then the answer',
+      w.ln
+    );
+  if (w.steps.length > 6)
+    throw new CompileError(
+      'a worked ladder has at most 6 steps; fold the finer ones into a detail { } under a step',
+      w.ln
+    );
+  if ('vary' in exercise)
+    throw new CompileError(
+      'a worked ladder has fixed numbers, so it would be wrong for a numeric that varies; take out vary or the ladder',
+      w.ln
+    );
+  const stuck = {
+    steps: w.steps.map((st) => emitWorkedStep(st, tint)),
+    ...(w.text.trim() && { text: tint(w.text) }),
+  };
+  if (JSON.stringify(stuck).includes('${'))
+    throw new CompileError(
+      'a worked ladder is fixed text, so it cannot fill in ${...}; write the value out',
+      w.ln
+    );
+  return stuck;
 }
 
 function emitWorkedStep(

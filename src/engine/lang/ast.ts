@@ -93,7 +93,7 @@ export type Stmt =
       ln: number;
     }
   | { k: 'law'; name: string; props: PropMap; text: string; ln: number }
-  | { k: 'worked'; title: string | null; steps: WorkedStep[]; text: string; ln: number }
+  | WorkedStmt
   | { k: 'goal'; prompt: string; props: PropMap; ln: number }
   | { k: 'quiz'; options: QuizOption[]; common: ExerciseCommon; ln: number }
   | {
@@ -233,6 +233,14 @@ export type ShotStmt = {
 
 export type Branch = { slide: string; retry: boolean };
 
+export type WorkedStmt = {
+  k: 'worked';
+  title: string | null;
+  steps: WorkedStep[];
+  text: string;
+  ln: number;
+};
+
 export type WorkedStep = {
   tex: string;
   why: string | null;
@@ -253,4 +261,5 @@ export type ExerciseCommon = {
   onwrong?: Branch;
   after?: { on: 'goals' | number; ln: number };
   expect?: { expr: Expr; ln: number };
+  stuck?: WorkedStmt;
 };
