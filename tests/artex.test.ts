@@ -112,7 +112,13 @@ describe('arabic notation', () => {
 
   it('leaves arabic already in the source alone', () => {
     expect(body('ص = 2')).toBe('<mi>ص</mi><mo>=</mo><mn>٢</mn>');
-    expect(body('5\\text{ سم}')).toBe('<mn>٥</mn><mtext> سم</mtext>');
+    expect(body('5\\text{ سم}')).toBe('<mn>٥</mn><mtext> سم</mtext>');
+  });
+
+  it('keeps a space at the edge of text, which mathml would trim', () => {
+    expect(body('\\text{لكل } x')).toBe('<mtext>لكل </mtext><mi>س</mi>');
+    expect(body('\\text{ عند } x')).toBe('<mtext> عند </mtext><mi>س</mi>');
+    expect(body('\\text{لكل س}')).toBe('<mtext>لكل س</mtext>');
   });
 
   it('builds roots, limits, fences and negated relations', () => {

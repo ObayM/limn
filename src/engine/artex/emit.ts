@@ -57,6 +57,7 @@ const OPERATOR_CHAR = /^(?![∞∂∇∅])[\p{Sm}\p{P}]$/u;
 const ALIGN: Record<string, string> = { l: 'start', c: 'center', r: 'end' };
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const keepEdgeSpaces = (s: string) => s.replace(/^ +| +$/g, (m) => ' '.repeat(m.length));
 const isDigit = (n: PNode | undefined) => n?.type === 'textord' && /^[0-9]$/.test(n.text ?? '');
 const isDot = (n: PNode | undefined) => n?.type === 'textord' && n.text === '.';
 const list = (x: PNode['body']): PNode[] => (!x ? [] : Array.isArray(x) ? (x as PNode[]) : [x]);
@@ -287,7 +288,7 @@ export function toMathML(nodes: PNode[], report: Report): string {
       case 'spacing':
         return n.text === '\\nobreak' ? '' : '<mspace width="0.25em"></mspace>';
       case 'text':
-        return `<mtext>${esc(indicDigits(text(list(n.body))))}</mtext>`;
+        return `<mtext>${keepEdgeSpaces(esc(indicDigits(text(list(n.body)))))}</mtext>`;
       case 'mclass':
         return `<mrow>${seq(list(n.body))}</mrow>`;
       case 'htmlmathml':
