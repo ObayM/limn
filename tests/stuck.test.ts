@@ -177,6 +177,23 @@ ${ladder}
     );
   });
 
+  it('reads an answer that is a whole equation as the equation, not its last side', () => {
+    const quiz = (ladder: string) => `    quiz {
+      ask "Which relation holds on the unit circle?"
+      * "$y\\,y'' + (y')^2 + 1 = 0$"
+      - "$y'' = 0$"
+      worked {
+${ladder}
+      }
+    }`;
+    const climb = steps('x^2 + y^2 = 1', "x + y\\,y' = 0", "y\\,y'' + (y')^2 + 1 = 0");
+    expect(codes(quiz(climb))).not.toContain('V_STUCK_LEAKS_EARLY');
+    expect(codes(quiz(climb))).not.toContain('V_STUCK_NO_ANSWER');
+    expect(codes(quiz(steps('x^2 + y^2 = 1', "x + y\\,y' = 0", 'b')))).toContain(
+      'V_STUCK_NO_ANSWER'
+    );
+  });
+
   it('reads a fraction either way it is written', () => {
     const quiz = `    quiz {
       ask "Half of one?"

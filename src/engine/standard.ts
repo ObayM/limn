@@ -256,22 +256,48 @@ const stepTex = (st: LadderStep): string[] => [
   ...(st.detail ?? []).flatMap((d) => [d.tex, ...mathIn(d.why)]),
 ];
 
-function answerSide(ex: Exercise): ((side: string) => boolean) | null {
+function tailsOf(tex: string): string[] {
+  const out = [tex];
+  for (let r = splitRelation(tex); r; r = splitRelation(r.rhs)) out.push(r.rhs);
+  return out;
+}
+
+function hasTopLevelSum(tex: string): boolean {
+  let depth = 0;
+  for (let i = 0; i < tex.length; i++) {
+    const c = tex[i];
+    if ('({['.includes(c)) depth++;
+    else if (')}]'.includes(c)) depth--;
+    else if (depth === 0 && i > 0 && (c === '+' || c === '-')) return true;
+  }
+  return false;
+}
+
+function answerSide(ex: Exercise): ((tex: string) => boolean) | null {
   if (ex.kind === 'numeric')
-    return (side) => ex.answers.some((a) => withinTolerance(parseNumber(texForm(side)), a, ex));
+    return (tex) =>
+      sidesOf(tex).some((side) =>
+        ex.answers.some((a) => withinTolerance(parseNumber(texForm(side)), a, ex))
+      );
   if (ex.kind !== 'quiz') return null;
   const only = /^\$([^$]+)\$$/.exec(ex.options[ex.correct].text.trim());
   if (!only) return null;
+  const relation = splitRelation(only[1]);
+  if (relation && hasTopLevelSum(relation.lhs)) {
+    const whole = texForm(only[1]);
+    return (tex) => tailsOf(tex).some((t) => texForm(t) === whole);
+  }
   const want = texForm(sidesOf(only[1]).at(-1)!);
   const n = parseNumber(want);
-  return (side) => texForm(side) === want || parseNumber(texForm(side)) === n;
+  return (tex) =>
+    sidesOf(tex).some((side) => texForm(side) === want || parseNumber(texForm(side)) === n);
 }
 
 function checkLadder(slide: SlideIR, out: Finding[]) {
   const ex = slide.exercise;
   const hit = ex?.stuck && answerSide(ex);
   if (!ex?.stuck || !hit) return;
-  const shows = (texs: string[]) => texs.flatMap(sidesOf).some(hit);
+  const shows = (texs: string[]) => texs.some(hit);
   const steps = ex.stuck.steps;
   if (!shows([...stepTex(steps[steps.length - 1]), ...mathIn(ex.stuck.text)]))
     out.push(
