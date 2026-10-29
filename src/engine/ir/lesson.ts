@@ -180,7 +180,7 @@ export const goal = z.object({
   hints: z.array(z.string()).optional(),
   showme: z
     .object({
-      set: z.record(z.string(), z.union([z.number(), z.boolean()])),
+      set: z.record(z.string(), z.union([z.number(), z.boolean(), z.string()])),
       duration: z.number().nonnegative().optional(),
     })
     .optional(),

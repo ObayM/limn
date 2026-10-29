@@ -11,7 +11,7 @@ import type { SceneIR, PaneIR, Scope } from '@/engine/ir/types';
 
 export type SceneCommand = {
   id: number;
-  set: Record<string, number | boolean>;
+  set: Record<string, number | boolean | string>;
   duration?: number;
 };
 
@@ -22,7 +22,7 @@ function RunCommand({ command }: { command?: SceneCommand }) {
     if (!command || ran.current === command.id) return;
     ran.current = command.id;
     const tween: Record<string, number> = {};
-    const flip: Record<string, boolean> = {};
+    const flip: Record<string, boolean | string> = {};
     for (const [k, v] of Object.entries(command.set)) {
       if (typeof v === 'number') tween[k] = v;
       else flip[k] = v;

@@ -402,6 +402,16 @@ function propDict(
   return out;
 }
 
+function showmeDict(props: PropMap, ln: number) {
+  const v = props.get('showme');
+  if (v == null) return undefined;
+  if (v === true || v.k !== 'dict')
+    throw new CompileError('prop "showme" must be a { key: value } dict', ln);
+  const out: Record<string, number | boolean | string> = {};
+  for (const [k, e] of v.entries) out[k] = e.k === 'str' || e.k === 'bool' ? e.v : cNum(e, {}, ln);
+  return out;
+}
+
 function niceNum(v: number): string {
   return String(Math.round(v * 1e9) / 1e9);
 }
@@ -2708,7 +2718,11 @@ function validateGoalIds(expr: Expr, allowed: string[], ln: number): void {
   walk(expr);
 }
 
-function emitGoal(s: Extract<Stmt, { k: 'goal' }>, allowedIds: string[], settable: string[]) {
+function emitGoal(
+  s: Extract<Stmt, { k: 'goal' }>,
+  allowedIds: string[],
+  state: NonNullable<SceneIR['state']>
+) {
   const whenExpr = s.props.get('when');
   if (!whenExpr || whenExpr === true) throw new CompileError('goal needs a when: condition', s.ln);
   validateGoalIds(whenExpr, allowedIds, s.ln);
@@ -2718,11 +2732,27 @@ function emitGoal(s: Extract<Stmt, { k: 'goal' }>, allowedIds: string[], settabl
   if (hint && ladder) throw new CompileError('a goal takes hint: or hints: [...], not both', s.ln);
   if (ladder && (!ladder.length || ladder.some((h) => !h)))
     throw new CompileError('hints: needs a list of strings', s.ln);
-  const showme = propDict(s.props, 'showme', s.ln);
+  const showme = showmeDict(s.props, s.ln);
   if (showme) {
-    for (const k of Object.keys(showme)) {
-      if (!settable.includes(k))
+    const settable = Object.keys(state);
+    for (const [k, v] of Object.entries(showme)) {
+      const sv = state[k];
+      if (!sv)
         throw new CompileError(`showme: "${k}" is not defined here${suggest(k, settable)}`, s.ln);
+      if (typeof v === 'string') {
+        if (sv.type !== 'enum')
+          throw new CompileError(`showme: "${k}" is a ${sv.type}, so it takes no text`, s.ln);
+        if (!sv.options.includes(v))
+          throw new CompileError(
+            `showme: "${k}" has no option "${v}"${suggest(v, sv.options)}`,
+            s.ln
+          );
+      } else if (sv.type === 'enum') {
+        throw new CompileError(
+          `showme: "${k}" is a choice, so give it one of its options in quotes`,
+          s.ln
+        );
+      }
     }
   }
   const dur = s.props.get('dur');
@@ -3072,7 +3102,7 @@ function emitSlide(
       : stateIds;
   const tint = (t: string) => applyRoles(t, roles, () => {});
   const goals = goalItems.map((g) => {
-    const goal = emitGoal(g, allowedIds, stateIds);
+    const goal = emitGoal(g, allowedIds, scene?.state ?? {});
     return { ...goal, prompt: tint(goal.prompt) };
   });
   if (exercise && Object.keys(roles).length) {

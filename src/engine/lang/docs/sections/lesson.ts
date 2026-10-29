@@ -194,7 +194,8 @@ export const lessonSection: DocSection = {
         {
           name: 'showme',
           type: '{ key: value }',
-          description: 'state the Show me button animates to, which must meet the goal',
+          description:
+            'state the Show me button animates to, which must meet the goal; a choice takes one of its options in quotes',
         },
         {
           name: 'dur',

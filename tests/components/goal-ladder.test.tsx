@@ -89,3 +89,51 @@ describe('goal show me in a slide', () => {
     expect(scopes.some((s) => (s.h as number) < 0.01)).toBe(true);
   });
 });
+
+describe('show me on a picker', () => {
+  const lesson = (showme: string) => `lesson "L" {
+  slide "s" {
+    scene plane {
+      x: [0, 1]
+      y: [0, 1]
+      choice order = "AB" { options: ["AB", "BA"] }
+      param h = 1 { range: [0, 1] }
+      picker order
+    }
+    goal "Swap them" {
+      when: order == "BA"
+      hints: ["Try the other order"]
+      showme: ${showme}
+      dur: 0
+    }
+  }
+}`;
+
+  it('sets the choice to one of its options', () => {
+    const slide = lessonSchema.parse(compileLesson(lesson('{ order: "BA" }'))).slides[0];
+    expect(slide.goals![0].showme).toEqual({ set: { order: 'BA' }, duration: 0 });
+    vi.useFakeTimers();
+    const scopes: Record<string, unknown>[] = [];
+    render(
+      <SlideView
+        slide={slide}
+        value={null}
+        checked={false}
+        correct={null}
+        onChange={() => {}}
+        goalsMet={[false]}
+        onScopeChange={(s: Record<string, unknown>) => scopes.push(s)}
+      />
+    );
+    stuck();
+    fireEvent.click(screen.getByRole('button', { name: /show me/i }));
+    act(() => vi.advanceTimersByTime(100));
+    expect(scopes.at(-1)?.order).toBe('BA');
+  });
+
+  it('refuses text that is not an option, text for a number, and a number for a choice', () => {
+    expect(() => compileLesson(lesson('{ order: "CA" }'))).toThrow(/no option "CA"/);
+    expect(() => compileLesson(lesson('{ h: "BA" }'))).toThrow(/takes no text/);
+    expect(() => compileLesson(lesson('{ order: 1 }'))).toThrow(/one of its options/);
+  });
+});
