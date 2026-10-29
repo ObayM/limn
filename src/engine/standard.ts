@@ -60,7 +60,7 @@ function labelTexts(scene: SceneIR | undefined): string[] {
   const scope = initialScope(scene);
   const out: string[] = [];
   for (const o of scene.objects ?? []) {
-    if (o.type !== 'label' || o.phase === 'reveal') continue;
+    if ((o.type !== 'label' && o.type !== 'label3') || o.phase === 'reveal') continue;
     try {
       out.push(typeof o.text === 'string' ? o.text : evalText(o.text, scope as never));
     } catch {

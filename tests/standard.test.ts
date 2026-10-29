@@ -109,6 +109,23 @@ describe('answer on screen', () => {
     ).toContain('V_ANSWER_ON_SCREEN');
   });
 
+  it('flags a 3D readout that shows the answer at load', () => {
+    expect(
+      codes(`  slide "s" { id: "s"
+    scene space3 {
+      x: [-4, 4]
+      y: [-4, 4]
+      z: [-4, 4]
+      label3 at (0, 0, 1) = "length = \${3 * 4}"
+    }
+    numeric {
+      ask "How long is the green arrow?"
+      answer: 12
+    }
+  }`)
+    ).toContain('V_ANSWER_ON_SCREEN');
+  });
+
   it('ignores exponents that happen to match', () => {
     expect(
       codes(`  slide "s" { id: "s"
