@@ -163,6 +163,7 @@ export type Stmt =
   | {
       k: 'table';
       header: string[] | null;
+      rowLabels: string[] | null;
       rows: Expr[][];
       tolerance: Expr | null;
       common: ExerciseCommon;

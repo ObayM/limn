@@ -261,11 +261,16 @@ export const exercisesSection: DocSection = {
     {
       keyword: 'table',
       syntax:
-        'table {\n  ask "..."\n  [header: ["col", "col", ...]]\n  row: <value|blank(answer)>, <value|blank(answer)>, ...\n  [row: ...]\n  [tolerance: <n>]\n}',
+        'table {\n  ask "..."\n  [header: ["col", "col", ...]]\n  [rows: ["label", "label", ...]]\n  row: <value|blank(answer)>, <value|blank(answer)>, ...\n  [row: ...]\n  [tolerance: <n>]\n}',
       description:
         'Fill in the blanks of a function table. Each `row:` line lists one value per column — plain numbers are given, `blank(<answer>)` marks a cell the learner fills in (the argument is the expected value, and folds from an expression like any other answer). Every row needs the same number of cells; at least one cell across the whole table must be a `blank(...)`. `tolerance` applies to every blank. Correctness is shown per-blank plus an overall "X / N correct" count — partial credit is surfaced but never blocks Continue, same as every other exercise.',
       props: [
         { name: 'header', type: 'string[]', description: 'column headings (optional)' },
+        {
+          name: 'rows',
+          type: 'string[]',
+          description: 'one label per row, shown at its start, so the ask need not list the order',
+        },
         {
           name: 'row',
           type: 'value, value, ...',

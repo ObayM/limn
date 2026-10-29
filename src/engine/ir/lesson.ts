@@ -132,6 +132,7 @@ const tableCell = z.union([
 const tableExercise = z.object({
   kind: z.literal('table'),
   header: z.array(z.string()).optional(),
+  rowLabels: z.array(z.string()).optional(),
   rows: z.array(z.array(tableCell)).min(1),
   tolerance: z.number().nonnegative(),
   ...exerciseBase,

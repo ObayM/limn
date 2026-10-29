@@ -37,6 +37,33 @@ describe('a table exercise', () => {
   });
 });
 
+describe('a table with labelled rows', () => {
+  it('puts each label at the head of its row, with an empty corner over them', () => {
+    const labelled = lessonSchema.parse(
+      compileLesson(`lesson "L" {
+  slide "t" {
+    id: "t"
+    table {
+      ask "fill it"
+      header: ["$x$", "$y$"]
+      rows: ["A", "B"]
+      row: 1, blank(2)
+      row: 3, blank(4)
+    }
+  }
+}`)
+    ).slides[0];
+    const { container } = render(
+      <TableExercise slide={labelled} value={['', '']} checked={false} onChange={() => {}} />
+    );
+    const heads = [...container.querySelectorAll('tbody th[scope="row"]')].map(
+      (th) => th.textContent
+    );
+    expect(heads).toEqual(['A', 'B']);
+    expect(container.querySelectorAll('thead th')).toHaveLength(3);
+  });
+});
+
 describe('the score under a checked table', () => {
   const score = (lang: string) =>
     render(

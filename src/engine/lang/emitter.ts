@@ -2626,6 +2626,12 @@ function emitTable(s: Extract<Stmt, { k: 'table' }>) {
   if (s.header && s.header.length !== width) {
     throw new CompileError('table header length must match row length', s.ln);
   }
+  if (s.rowLabels && s.rowLabels.length !== s.rows.length) {
+    throw new CompileError(
+      `table rows: has ${s.rowLabels.length} labels for ${s.rows.length} rows`,
+      s.ln
+    );
+  }
   let hasBlank = false;
   const rows = s.rows.map((row) => {
     if (row.length !== width) {
@@ -2649,6 +2655,7 @@ function emitTable(s: Extract<Stmt, { k: 'table' }>) {
     kind: 'table' as const,
     prompt: s.common.ask,
     ...(s.header && { header: s.header }),
+    ...(s.rowLabels && { rowLabels: s.rowLabels }),
     rows,
     tolerance,
     hints: s.common.hints,

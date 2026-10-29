@@ -41,6 +41,7 @@ export default function TableExercise({ slide, value, checked, onChange, revealA
           {ex.header && (
             <thead>
               <tr>
+                {ex.rowLabels && <th />}
                 {ex.header.map((h, i) => (
                   <th
                     key={i}
@@ -55,6 +56,14 @@ export default function TableExercise({ slide, value, checked, onChange, revealA
           <tbody>
             {ex.rows.map((row, r) => (
               <tr key={r}>
+                {ex.rowLabels && (
+                  <th
+                    scope="row"
+                    className="border-b border-neutral-100 px-4 py-2 text-start text-sm font-medium text-neutral-500"
+                  >
+                    <RichText>{ex.rowLabels[r]}</RichText>
+                  </th>
+                )}
                 {row.map((cell, c) => {
                   if (!cell.blank) {
                     return (

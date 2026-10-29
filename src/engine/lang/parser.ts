@@ -1652,6 +1652,7 @@ function makeParser(tokens: Token[]) {
     eat('LC');
     skipNL();
     let header: string[] | null = null;
+    let rowLabels: string[] | null = null;
     const rows: Expr[][] = [];
     let tolerance: Expr | null = null;
     const common: ExerciseCommon = { ask: '', hints: [] };
@@ -1661,6 +1662,11 @@ function makeParser(tokens: Token[]) {
         pos++;
         eat('COLON');
         header = parseStrList();
+        endStmt();
+      } else if (at('rows')) {
+        pos++;
+        eat('COLON');
+        rowLabels = parseStrList();
         endStmt();
       } else if (at('row')) {
         pos++;
@@ -1681,14 +1687,14 @@ function makeParser(tokens: Token[]) {
         const t = peek();
         const what = t.type === 'IDENT' ? `"${t.raw}"` : t.type;
         throw new CompileError(
-          `unexpected ${what} in table — use ask/header/row/tolerance/hint/!`,
+          `unexpected ${what} in table — use ask/header/rows/row/tolerance/hint/!`,
           t.line,
           t.col
         );
       }
     }
     eat('RC');
-    return { k: 'table', header, rows, tolerance, common, ln };
+    return { k: 'table', header, rowLabels, rows, tolerance, common, ln };
   }
 
   function parseParam(ln: number): Stmt {

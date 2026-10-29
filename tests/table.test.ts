@@ -57,6 +57,18 @@ describe('table exercise compile', () => {
     ).toThrow(/header length/);
   });
 
+  it('labels its rows, one label per row', () => {
+    const ex = firstExercise(
+      'lesson "L" {\n  slide "s" { id: "s"\n    table {\n      ask "fill it"\n      header: ["x", "y"]\n      rows: ["$A$", "$B$"]\n      row: 1, blank(2)\n      row: 3, blank(4)\n    }\n  }\n}'
+    );
+    expect(ex.kind === 'table' && ex.rowLabels).toEqual(['$A$', '$B$']);
+    expect(() =>
+      compileLesson(
+        'lesson "L" {\n  slide "s" { id: "s"\n    table {\n      ask "fill it"\n      rows: ["A"]\n      row: 1, blank(2)\n      row: 3, blank(4)\n    }\n  }\n}'
+      )
+    ).toThrow(/1 labels for 2 rows/);
+  });
+
   it('rejects rows of mismatched width', () => {
     expect(() =>
       compileLesson(
