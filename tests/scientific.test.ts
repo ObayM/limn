@@ -68,6 +68,23 @@ describe('sci() and sig() in scene text', () => {
   });
 });
 
+describe('fixed() in scene text', () => {
+  const label3 = (text: string, state = '') => {
+    const ir = compile(
+      `scene space3 {\n  x: [-4, 4]\n  y: [-4, 4]\n  z: [-4, 4]\n${state}  label3 at (0, 0, 1) = "${text}"\n}`
+    );
+    const obj = ir.objects.find((o) => o.type === 'label3');
+    if (obj?.type !== 'label3' || typeof obj.text === 'string') throw new Error('no live label3');
+    return (scope: Record<string, number> = {}) => evalText(obj.text as never, scope);
+  };
+
+  it('keeps its decimals when the value folds to a constant, the same as a live one', () => {
+    const live = label3('${fixed(12 * sin(rad(th)), 2)}', '  param th = 30 { range: [0, 90] }\n');
+    expect(live({ th: 30 })).toBe('6.00');
+    expect(label3('${fixed(12 * sin(rad(30)), 2)}')()).toBe('6.00');
+  });
+});
+
 describe('typing an answer in scientific notation', () => {
   it.each([
     ['2.5e20', 2.5e20],

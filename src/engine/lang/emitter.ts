@@ -249,7 +249,7 @@ function lower(expr: Expr, cScope: CompileScope): NumExpr {
 // sci() and sig() say how a value is written, so inside text the call has to
 // survive folding even when its arguments are constants
 function lowerShown(expr: Expr, cScope: CompileScope): ExprIR {
-  if (expr.k !== 'call' || (expr.fn !== 'sci' && expr.fn !== 'sig'))
+  if (expr.k !== 'call' || !['sci', 'sig', 'fixed'].includes(expr.fn))
     return asIR(lower(expr, cScope));
   return { k: 'call', fn: expr.fn, args: expr.args.map((a) => asIR(lower(a, cScope))) };
 }
