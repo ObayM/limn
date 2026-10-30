@@ -86,7 +86,7 @@ function checkSceneCurves(slide: SlideIR, scene: SceneIR, out: Finding[]) {
 
 function checkTable(slide: SlideIR, out: Finding[]) {
   const ex = slide.exercise;
-  if (ex?.kind !== 'table') return;
+  if (ex?.kind !== 'table' || ex.vector) return;
   const curves = slideScenes(slide)
     .flatMap(sceneCurves)
     .filter((c) => !c.xExpr && !c.where && c.expr !== undefined);

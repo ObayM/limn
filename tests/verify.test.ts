@@ -338,6 +338,24 @@ describe('detour reachability', () => {
 }`;
     expect(codes(src)).toEqual([]);
   });
+
+  it('accepts a hidden slide reached only through a table blank', () => {
+    const src = `lesson "L" {
+  slide "main" {
+    id: "main"
+    table {
+      ask "fill it"
+      vector: 1, blank(2) { wrong -2 "sign" -> "o1" retry }
+    }
+  }
+  slide "scaffold" {
+    id: "o1"
+    hidden: true
+    > help
+  }
+}`;
+    expect(codes(src)).toEqual([]);
+  });
 });
 
 describe('the real content', () => {

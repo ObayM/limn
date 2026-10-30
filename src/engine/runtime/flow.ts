@@ -1,5 +1,6 @@
 import type { SlideIR } from '@/engine/ir/lesson';
 import { wrongHit } from '@/engine/checks/expression';
+import { blankHit, tableBlanks } from '@/engine/checks/table';
 
 export interface Detour {
   slideId: string;
@@ -59,6 +60,10 @@ export function wrongBranch(slide: SlideIR, answer: unknown): Detour | null {
       );
     specific = ex.misses?.find((m) => m.onwrong && paired(m.left, m.right))?.onwrong;
   }
+  if (ex.kind === 'table' && Array.isArray(answer))
+    specific = tableBlanks(ex)
+      .map((b, i) => b.wrong?.find((w) => w.onwrong && blankHit(ex, answer[i], w.value))?.onwrong)
+      .find(Boolean);
   const b = specific ?? ex.onwrong;
   return b ? { slideId: b.slide, retry: Boolean(b.retry) } : null;
 }

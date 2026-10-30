@@ -12,6 +12,7 @@ import type {
   Branch,
   WrongAnswer,
   MatchMiss,
+  TableCell,
   ExerciseCommon,
   HotspotTarget,
   WorkedStep,
@@ -1283,6 +1284,30 @@ function makeParser(tokens: Token[]) {
     return { k: 'moves', start, steps, common, ln };
   }
 
+  function parseWrong(): WrongAnswer {
+    const wln = peek().line;
+    pos++;
+    let entry: WrongAnswer;
+    if (at('expr') && tokens[pos + 1]?.type === 'STR') {
+      pos++;
+      entry = { expr: eatStr(), ln: wln };
+    } else entry = { value: parseOr(), ln: wln };
+    if (check('STR')) entry.why = eatStr();
+    if (check('ARROW')) {
+      pos++;
+      const slide = eatStr();
+      let retry = false;
+      if (at('retry')) {
+        pos++;
+        retry = true;
+      }
+      entry.onwrong = { slide, retry };
+    }
+    if (!entry.why && !entry.onwrong)
+      throw new CompileError('wrong <value> needs a "why" or a -> "detour-id"', wln);
+    return entry;
+  }
+
   function parseNumeric(ln: number): Stmt {
     eat('IDENT', 'numeric');
     eat('LC');
@@ -1304,27 +1329,7 @@ function makeParser(tokens: Token[]) {
         vary.push({ name, values: parseExpr(), ln: vln });
         endStmt();
       } else if (at('wrong')) {
-        const wln = peek().line;
-        pos++;
-        let entry: WrongAnswer;
-        if (at('expr') && tokens[pos + 1]?.type === 'STR') {
-          pos++;
-          entry = { expr: eatStr(), ln: wln };
-        } else entry = { value: parseOr(), ln: wln };
-        if (check('STR')) entry.why = eatStr();
-        if (check('ARROW')) {
-          pos++;
-          const slide = eatStr();
-          let retry = false;
-          if (at('retry')) {
-            pos++;
-            retry = true;
-          }
-          entry.onwrong = { slide, retry };
-        }
-        if (!entry.why && !entry.onwrong)
-          throw new CompileError('wrong <value> needs a "why" or a -> "detour-id"', wln);
-        wrong.push(entry);
+        wrong.push(parseWrong());
         endStmt();
       } else if (at('answer')) {
         pos++;
@@ -1679,7 +1684,8 @@ function makeParser(tokens: Token[]) {
     skipNL();
     let header: string[] | null = null;
     let rowLabels: string[] | null = null;
-    const rows: Expr[][] = [];
+    const rows: TableCell[][] = [];
+    let vector: 'tuple' | 'ijk' | null = null;
     let tolerance: Expr | null = null;
     const common: ExerciseCommon = { ask: '', hints: [] };
     while (!check('RC') && !check('EOF')) {
@@ -1694,13 +1700,20 @@ function makeParser(tokens: Token[]) {
         eat('COLON');
         rowLabels = parseStrList();
         endStmt();
-      } else if (at('row')) {
-        pos++;
+      } else if (at('row') || at('vector')) {
+        if (at('vector')) {
+          pos++;
+          vector = 'tuple';
+          if (at('ijk')) {
+            pos++;
+            vector = 'ijk';
+          }
+        } else pos++;
         eat('COLON');
-        const cells: Expr[] = [parseExpr()];
+        const cells: TableCell[] = [parseTableCell()];
         while (check('COMMA')) {
           pos++;
-          cells.push(parseExpr());
+          cells.push(parseTableCell());
         }
         rows.push(cells);
         endStmt();
@@ -1713,14 +1726,39 @@ function makeParser(tokens: Token[]) {
         const t = peek();
         const what = t.type === 'IDENT' ? `"${t.raw}"` : t.type;
         throw new CompileError(
-          `unexpected ${what} in table — use ask/header/rows/row/tolerance/hint/!`,
+          `unexpected ${what} in table — use ask/header/rows/row/vector/tolerance/hint/!`,
           t.line,
           t.col
         );
       }
     }
     eat('RC');
-    return { k: 'table', header, rowLabels, rows, tolerance, common, ln };
+    return { k: 'table', header, rowLabels, rows, vector, tolerance, common, ln };
+  }
+
+  function parseTableCell(): TableCell {
+    const ln = peek().line;
+    const expr = parseExpr();
+    const wrong: WrongAnswer[] = [];
+    if (check('LC')) {
+      pos++;
+      skipNL();
+      while (!check('RC') && !check('EOF')) {
+        if (!at('wrong')) {
+          const t = peek();
+          const what = t.type === 'IDENT' ? `"${t.raw}"` : t.type;
+          throw new CompileError(
+            `unexpected ${what} after a blank, only wrong lines go in its braces`,
+            t.line,
+            t.col
+          );
+        }
+        wrong.push(parseWrong());
+        endStmt();
+      }
+      eat('RC');
+    }
+    return { expr, wrong, ln };
   }
 
   function parseParam(ln: number): Stmt {

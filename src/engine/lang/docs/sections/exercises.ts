@@ -269,9 +269,9 @@ export const exercisesSection: DocSection = {
     {
       keyword: 'table',
       syntax:
-        'table {\n  ask "..."\n  [header: ["col", "col", ...]]\n  [rows: ["label", "label", ...]]\n  row: <value|blank(answer)>, <value|blank(answer)>, ...\n  [row: ...]\n  [tolerance: <n>]\n}',
+        'table {\n  ask "..."\n  [header: ["col", "col", ...]]\n  [rows: ["label", "label", ...]]\n  row: <value|blank(answer)>, <value|blank(answer)>, ...\n  [row: ...]\n  [tolerance: <n>]\n}\nvector [ijk]: <value|blank(answer)>, ...   (in place of the rows)\nblank(answer) { wrong <value> ["why"] [-> "detour-id" [retry]] }',
       description:
-        'Fill in the blanks of a function table. Each `row:` line lists one value per column — plain numbers are given, `blank(<answer>)` marks a cell the learner fills in (the argument is the expected value, and folds from an expression like any other answer). Every row needs the same number of cells; at least one cell across the whole table must be a `blank(...)`. `tolerance` applies to every blank. Correctness is shown per-blank plus an overall "X / N correct" count — partial credit is surfaced but never blocks Continue, same as every other exercise.',
+        'Fill in the blanks of a function table. Each `row:` line lists one value per column — plain numbers are given, `blank(<answer>)` marks a cell the learner fills in (the argument is the expected value, and folds from an expression like any other answer). Every row needs the same number of cells; at least one cell across the whole table must be a `blank(...)`. `tolerance` applies to every blank. Correctness is shown per-blank plus an overall "X / N correct" count — partial credit is surfaced but never blocks Continue, same as every other exercise. One `vector:` line in place of the rows asks for a vector, shown as (□, □, □), or as □ î + □ ĵ + □ k̂ with `vector ijk:`, each component typed and graded like a blank. A blank takes `wrong` lines in braces after it, like a numeric\'s: the why shows when that blank holds that value, and the detour follows `onwrong`, the first blank in reading order winning.',
       props: [
         { name: 'header', type: 'string[]', description: 'column headings (optional)' },
         {
@@ -283,7 +283,11 @@ export const exercisesSection: DocSection = {
           name: 'row',
           type: 'value, value, ...',
           description: 'one row — mix plain numbers and blank(answer) cells (repeatable)',
-          required: true,
+        },
+        {
+          name: 'vector',
+          type: '[ijk] value, value, ...',
+          description: 'one vector answer in place of the rows, two or three components with ijk',
         },
         {
           name: 'tolerance',
@@ -292,7 +296,7 @@ export const exercisesSection: DocSection = {
         },
       ],
       example:
-        'table {\n  ask "Complete the table for f(x) = x² - 1."\n  header: ["x", "f(x)"]\n  row: -2, blank(3)\n  row: -1, blank(0)\n  row: 0, blank(-1)\n  row: 1, blank(0)\n  row: 2, blank(3)\n  ! "Square x, then subtract 1."\n}',
+        'table {\n  ask "Finish $\\vec A \\times \\vec B$: its $\\hat i$ part is $-15$."\n  vector ijk: -15, blank(-7) { wrong 7 "The $\\hat j$ term has a minus outside." }, blank(-9)\n  ! "$-(8 - 1) = -7$ and $-6 - 3 = -9$."\n}',
     },
   ],
 };

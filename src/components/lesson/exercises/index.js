@@ -14,6 +14,7 @@ import {
 import { evalNum } from '@/engine/expr';
 import { sameAnswer, parseNumber, isNumberAnswer, withinTolerance } from './answers';
 import { leftoverExpr, wrongHit } from '@/engine/checks/expression';
+import { blankHit } from '@/engine/checks/table';
 
 const sameSequence = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
 
@@ -183,11 +184,16 @@ export const exercises = {
     check: (slide, v) => {
       const blanks = flatBlanks(slide.exercise);
       if (!Array.isArray(v) || v.length !== blanks.length) return false;
-      return blanks.every(
-        (b, i) => Math.abs(parseNumber(v[i]) - b.answer) <= slide.exercise.tolerance
-      );
+      return blanks.every((b, i) => blankHit(slide.exercise, v[i], b.answer));
     },
     solution: (slide) => flatBlanks(slide.exercise).map((b) => String(b.answer)),
+    trace: (slide, v) => {
+      const hits = flatBlanks(slide.exercise).flatMap((b, i) => {
+        const w = (b.wrong ?? []).findIndex((line) => blankHit(slide.exercise, v?.[i], line.value));
+        return w < 0 ? [] : [`${i}:${w}`];
+      });
+      return hits.length ? { wrong: hits.join(',') } : {};
+    },
   },
   moves: {
     initial: (slide) => slide.exercise.steps.map(() => []),
