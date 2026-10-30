@@ -2,7 +2,7 @@
 import { useRef } from 'react';
 import RichText from '../RichText';
 import AnswerKeys from './AnswerKeys';
-import { useSceneText } from '@/engine/artex/context';
+import { useMathNotation, useSceneText } from '@/engine/artex/context';
 import { useT } from '@/components/i18n/LocaleProvider';
 import { blankHit, tableBlanks } from '@/engine/checks/table';
 
@@ -16,6 +16,7 @@ export default function TableExercise({ slide, value, checked, onChange, revealA
   const t = useT();
   const ex = slide.exercise;
   const sceneText = useSceneText();
+  const arabic = useMathNotation() === 'ar';
   const field = useRef(null);
   const blanks = tableBlanks(ex);
   const totalBlanks = blanks.length;
@@ -63,13 +64,13 @@ export default function TableExercise({ slide, value, checked, onChange, revealA
 
   const vectorRow = () => (
     <div
-      dir="ltr"
+      dir={arabic ? 'rtl' : 'ltr'}
       data-vector
       className="read-md flex flex-wrap items-center gap-x-2 gap-y-3 text-neutral-900"
     >
       {ex.vector === 'tuple' && <span>(</span>}
       {ex.rows[0].map((cell, c) => {
-        let sep = c > 0 && (ex.vector === 'tuple' ? ',' : '+');
+        let sep = c > 0 && (ex.vector === 'tuple' ? (arabic ? '،' : ',') : '+');
         let shown = null;
         if (cell.blank) {
           blankIdx++;

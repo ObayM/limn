@@ -6,6 +6,7 @@ import { lessonSchema } from '@/engine/ir/lesson';
 import LessonPlayer from '@/components/lesson/LessonPlayer';
 import TableExercise from '@/components/lesson/exercises/TableExercise';
 import { LocaleProvider } from '@/components/i18n/LocaleProvider';
+import { MathNotationProvider } from '@/engine/artex/context';
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
@@ -116,7 +117,7 @@ describe('a vector answer', () => {
     expect(screen.queryByText('Dividing by a positive keeps the sign.')).toBeNull();
   });
 
-  it('is an ltr island on an arabic page, in brackets', () => {
+  it('runs right to left in arabic notation, like every other vector on the page', () => {
     const { container } = render(
       <LocaleProvider lang="ar">
         <div dir="rtl">
@@ -130,11 +131,31 @@ describe('a vector answer', () => {
       </LocaleProvider>
     );
     const row = container.querySelector('[data-vector]')!;
-    expect(row.getAttribute('dir')).toBe('ltr');
-    expect(row.querySelectorAll('input')).toHaveLength(3);
-    expect(row.textContent).toMatch(/^\(.*\)$/);
+    expect(row.getAttribute('dir')).toBe('rtl');
+    expect(row.querySelectorAll('input[dir="ltr"]')).toHaveLength(3);
+    expect(row.textContent).toBe('(،،)');
     expect(screen.getByRole('textbox', { name: 'المركبة 2' })).toBeTruthy();
     expect(container.querySelector('table')).toBeNull();
+  });
+
+  it('stays left to right on an arabic page with latin notation', () => {
+    const { container } = render(
+      <LocaleProvider lang="ar">
+        <MathNotationProvider notation="latin">
+          <div dir="rtl">
+            <TableExercise
+              slide={lesson.slides[0]}
+              value={['', '', '']}
+              checked={false}
+              onChange={() => {}}
+            />
+          </div>
+        </MathNotationProvider>
+      </LocaleProvider>
+    );
+    const row = container.querySelector('[data-vector]')!;
+    expect(row.getAttribute('dir')).toBe('ltr');
+    expect(row.textContent).toBe('(,,)');
   });
 
   it('writes each component against its unit vector in ijk form, given ones included', () => {
