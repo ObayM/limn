@@ -1149,6 +1149,12 @@ export function emit(
         }
         const where = s.props.get('where');
         if (where && where !== true) obj.where = asIR(lowerR(where, cScope, s.ln, ['x']));
+        const label = s.props.get('label');
+        if (label !== undefined) {
+          if (label === true || label.k !== 'str')
+            throw new CompileError('curve label: needs a string, like label: "f(x)"', s.ln);
+          obj.label = shownText(label, cScope, s.ln);
+        }
         applyCommon(obj, s.props, cScope, s.ln);
         ir.objects.push(obj);
         break;

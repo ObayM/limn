@@ -3,9 +3,19 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, it, expect } from 'vitest';
 import { compile } from '@/engine/lang';
 import { Scene } from '@/engine';
-import { placeLabels, type Box } from '@/engine/renderers/svg/labelLayout';
+import {
+  placeLabels,
+  dodgeCurves,
+  polylines,
+  type Box,
+  type Pt,
+} from '@/engine/renderers/svg/labelLayout';
 
 const box = (x: number, y: number, w = 60, h = 20): Box => ({ x, y, w, h });
+const across = (y: number): Pt[] => [
+  [0, y],
+  [400, y],
+];
 
 describe('label placement', () => {
   it('leaves labels that fit and do not touch where they were written', () => {
@@ -17,10 +27,10 @@ describe('label placement', () => {
   });
 
   it('pulls a label that runs off an edge back inside', () => {
-    expect(placeLabels([box(370, 10)], 400, 300)).toEqual([[-30, 0]]);
-    expect(placeLabels([box(-12, 10)], 400, 300)).toEqual([[12, 0]]);
-    expect(placeLabels([box(10, 290)], 400, 300)).toEqual([[0, -10]]);
-    expect(placeLabels([box(10, -8)], 400, 300)).toEqual([[0, 8]]);
+    expect(placeLabels([box(370, 10)], 400, 300)).toEqual([[-33, 0]]);
+    expect(placeLabels([box(-12, 10)], 400, 300)).toEqual([[15, 0]]);
+    expect(placeLabels([box(10, 290)], 400, 300)).toEqual([[0, -13]]);
+    expect(placeLabels([box(10, -8)], 400, 300)).toEqual([[0, 11]]);
   });
 
   it('starts a label wider than the frame at its left edge', () => {
@@ -64,6 +74,96 @@ describe('label placement', () => {
 
   it('ignores two labels that only brush sideways', () => {
     expect(placeLabels([box(10, 100), box(67, 100)], 400, 300)[1]).toEqual([0, 0]);
+  });
+});
+
+describe('labels and curves', () => {
+  it('leaves a label that clears every curve where it is', () => {
+    expect(dodgeCurves([box(50, 60, 30, 16)], [across(100)], 400, 300)).toEqual([[0, 0]]);
+  });
+
+  it('moves a label sitting on a curve to the nearest spot off it, up first', () => {
+    expect(dodgeCurves([box(50, 92, 30, 16)], [across(100)], 400, 300)).toEqual([[0, -12]]);
+  });
+
+  it('steps sideways off a steep curve rather than climbing it', () => {
+    const steep: Pt[] = [
+      [65, 0],
+      [65, 300],
+    ];
+    const [[dx, dy]] = dodgeCurves([box(50, 100, 30, 16)], [steep], 400, 300);
+    expect(dy).toBe(0);
+    expect(Math.abs(dx)).toBeLessThanOrEqual(20);
+  });
+
+  it('goes the other way when up would leave the frame', () => {
+    expect(dodgeCurves([box(50, 14, 30, 16)], [across(20)], 400, 300)).toEqual([[0, 12]]);
+  });
+
+  it('never lands a label on another label', () => {
+    const moves = dodgeCurves([box(50, 74, 30, 16), box(50, 92, 30, 16)], [across(100)], 400, 300);
+    expect(moves).toEqual([
+      [0, 0],
+      [0, 12],
+    ]);
+  });
+
+  it('leaves a label hemmed in by curves where the author put it', () => {
+    const lines = [52, 64, 76, 88, 100, 112, 124, 136, 148].map(across);
+    expect(dodgeCurves([box(50, 92, 30, 16)], lines, 400, 300)).toEqual([[0, 0]]);
+  });
+
+  it('dodges after the labels are kept apart', () => {
+    const moves = placeLabels([box(50, 40, 30, 16), box(50, 92, 30, 16)], 400, 300, [across(100)]);
+    expect(moves).toEqual([
+      [0, 0],
+      [0, -12],
+    ]);
+  });
+
+  it('keeps the spot a label already moved to while it is still clear', () => {
+    const label = [box(50, 92, 30, 16)];
+    expect(dodgeCurves(label, [across(100)], 400, 300, [[0, 12]])).toEqual([[0, 12]]);
+    expect(placeLabels(label, 400, 300, [across(100)], [[0, 12]])).toEqual([[0, 12]]);
+  });
+
+  it('picks again once the kept spot is on a curve or another label', () => {
+    expect(dodgeCurves([box(50, 92, 30, 16)], [across(100)], 400, 300, [[0, 4]])).toEqual([
+      [0, -12],
+    ]);
+    const below = [box(50, 106, 30, 16), box(50, 92, 30, 16)];
+    expect(dodgeCurves(below, [across(100)], 400, 300, [undefined, [0, 12]])).toEqual([
+      [0, 0],
+      [0, -12],
+    ]);
+  });
+
+  it('goes home once the spot it was written at is clear again', () => {
+    expect(dodgeCurves([box(50, 60, 30, 16)], [across(100)], 400, 300, [[0, 12]])).toEqual([
+      [0, 0],
+    ]);
+  });
+
+  it('slides a curve label back along its own curve when the end is crowded', () => {
+    const band = [8, 20, 32, 44, 56, 68].map(across);
+    const own = Array.from({ length: 51 }, (_, n): Pt => [240, 300 - 6 * n]);
+    const label = [box(250, 12, 30, 16)];
+    expect(dodgeCurves(label, [...band, own], 400, 300)).toEqual([[0, 0]]);
+    expect(dodgeCurves(label, [...band, own], 400, 300, [], [own])).toEqual([[-4, 66]]);
+  });
+
+  it('reads the polylines out of a drawn curve, a new one at every pen lift', () => {
+    expect(polylines(' M 1.00 2.50 L 3.00 -4.25 L 5 6 M 7.00 8.00 L 9.00 10.00')).toEqual([
+      [
+        [1, 2.5],
+        [3, -4.25],
+        [5, 6],
+      ],
+      [
+        [7, 8],
+        [9, 10],
+      ],
+    ]);
   });
 });
 

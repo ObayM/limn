@@ -2,13 +2,68 @@ import katex from 'katex';
 import { evalNumber, interpolate } from '@/engine/runtime/eval';
 import { resolveColor, texColors, themeTex } from '@/engine/colors';
 import type { PrimProps } from '@/engine/renderers/svg/types';
+import type { Scope } from '@/engine/ir/types';
 import { arabicMath } from '@/engine/artex';
 import { useMathNotation, useSceneText } from '@/engine/artex/context';
 
 const ALIGN = { start: 'left', middle: 'center', end: 'right' } as const;
 
-export default function Label({ obj, scope, cx }: PrimProps) {
+export function TexLabel({
+  x,
+  y,
+  text,
+  scope,
+  color,
+  span,
+  anchor = 'start',
+  fontSize = 18,
+}: {
+  x: number;
+  y: number;
+  text: Parameters<typeof interpolate>[0];
+  scope: Scope;
+  color: string;
+  span: number;
+  anchor?: keyof typeof ALIGN;
+  fontSize?: number;
+}) {
   const arabic = useMathNotation() === 'ar';
+  const raw = interpolate(text, scope);
+  const html = arabic
+    ? arabicMath(raw, false).html
+    : themeTex(katex.renderToString(texColors(raw), { throwOnError: false }));
+
+  return (
+    <foreignObject
+      data-label
+      x={anchor === 'middle' ? x - span / 2 : anchor === 'end' ? x - span : x}
+      y={y - fontSize}
+      width={span}
+      height={fontSize * 3}
+      overflow="visible"
+      pointerEvents="none"
+    >
+      <div
+        dir={arabic ? 'rtl' : 'ltr'}
+        style={{
+          fontSize,
+          color,
+          textAlign: ALIGN[anchor],
+          whiteSpace: 'nowrap',
+          lineHeight: 1.35,
+        }}
+      >
+        <span
+          data-label-box
+          style={{ display: 'inline-block', unicodeBidi: 'isolate' }}
+          dangerouslySetInnerHTML={{ __html: html }}
+        />
+      </div>
+    </foreignObject>
+  );
+}
+
+export default function Label({ obj, scope, cx }: PrimProps) {
   const sceneText = useSceneText();
   const px = cx.toX(evalNumber(obj.x, scope));
   const py = cx.toY(evalNumber(obj.y, scope));
@@ -16,43 +71,19 @@ export default function Label({ obj, scope, cx }: PrimProps) {
   const anchor: keyof typeof ALIGN = obj.anchor ?? 'start';
   const color = resolveColor(obj.color ?? 'neutral');
 
-  if (obj.tex) {
-    const fontSize = obj.fontSize ?? 18;
-    const raw = interpolate(obj.text, scope);
-    const html = arabic
-      ? arabicMath(raw, false).html
-      : themeTex(katex.renderToString(texColors(raw), { throwOnError: false }));
-
-    const span = 2 * cx.W;
+  if (obj.tex)
     return (
-      <foreignObject
-        data-label
-        x={anchor === 'middle' ? px - span / 2 : anchor === 'end' ? px - span : px}
-        y={py - fontSize}
-        width={span}
-        height={fontSize * 3}
-        overflow="visible"
-        pointerEvents="none"
-      >
-        <div
-          dir={arabic ? 'rtl' : 'ltr'}
-          style={{
-            fontSize,
-            color,
-            textAlign: ALIGN[anchor],
-            whiteSpace: 'nowrap',
-            lineHeight: 1.35,
-          }}
-        >
-          <span
-            data-label-box
-            style={{ display: 'inline-block', unicodeBidi: 'isolate' }}
-            dangerouslySetInnerHTML={{ __html: html }}
-          />
-        </div>
-      </foreignObject>
+      <TexLabel
+        x={px}
+        y={py}
+        text={obj.text}
+        scope={scope}
+        color={color}
+        span={2 * cx.W}
+        anchor={anchor}
+        fontSize={obj.fontSize ?? 18}
+      />
     );
-  }
 
   return (
     // the scene is an ltr island whatever the page direction, so `start` keeps
