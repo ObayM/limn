@@ -8,6 +8,7 @@ import type { SceneIR } from '@/engine/ir/types';
 import type { CoordSystem } from './types';
 import { objectKeys } from './keys';
 import AxisTitle from './AxisTitle';
+import { useHoveredRole, attentionOf, Surround } from './attention';
 import type { InputLayerConfig } from './InputLayer';
 import { useSceneText } from '@/engine/artex/context';
 
@@ -26,10 +27,11 @@ export default function NumberlineRenderer({
   revealed?: boolean;
   inputLayer?: InputLayerConfig;
 }) {
-  const { scope, set } = useScene();
+  const { scope, set, attention } = useScene();
   const sceneText = useSceneText();
   const svgRef = useRef<SVGSVGElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const hoveredRole = useHoveredRole(svgRef);
 
   const [measuredW, setMeasuredW] = useState<number | null>(null);
   useEffect(() => {
@@ -147,7 +149,9 @@ export default function NumberlineRenderer({
             return (
               <g
                 key={keys[i]}
-                className={draggable ? 'cursor-grab active:cursor-grabbing' : undefined}
+                className={draggable ? 'scene-obj cursor-grab active:cursor-grabbing' : 'scene-obj'}
+                data-obj={obj.id}
+                data-attention={attentionOf(obj, attention, hoveredRole)}
               >
                 {draggable && obj.draggable && (
                   <>
@@ -193,23 +197,32 @@ export default function NumberlineRenderer({
             if (!Number.isFinite(x)) return null;
             const X = cx.toX(x);
             return (
-              <text
+              <g
                 key={keys[i]}
-                x={X}
-                y={Y_MID - 28}
-                textAnchor="middle"
-                fontSize={obj.fontSize ?? 12}
-                fill={resolveColor(obj.color)}
-                stroke={LABEL_HALO}
-                strokeWidth={2}
-                paintOrder="stroke"
+                className="scene-obj"
+                data-obj={obj.id}
+                data-attention={attentionOf(obj, attention, hoveredRole)}
               >
-                {sceneText(interpolate(obj.text, scope))}
-              </text>
+                <text
+                  x={X}
+                  y={Y_MID - 28}
+                  textAnchor="middle"
+                  fontSize={obj.fontSize ?? 12}
+                  fill={resolveColor(obj.color)}
+                  stroke={LABEL_HALO}
+                  strokeWidth={2}
+                  paintOrder="stroke"
+                >
+                  {sceneText(interpolate(obj.text, scope))}
+                </text>
+              </g>
             );
           }
           return null;
         })}
+        {attention.surround?.map((id) => (
+          <Surround key={`surround-${id}`} id={id} svgRef={svgRef} scope={scope} />
+        ))}
       </svg>
     </div>
   );

@@ -93,6 +93,30 @@ describe('directing attention in 3D', () => {
   });
 });
 
+describe('directing attention on a numberline', () => {
+  const irN = compile(`scene numberline {
+  x: [0, 10]
+  point a = (2, 0)
+  point b = (5, 0)
+  label c at (8, 0) = "c"
+  step "look at a" { indicate: a }
+  step "only b matters" { focus: [b] }
+  step "this one" { surround: c }
+}`);
+
+  it('pulses, then dims everything but the focus, then rings an object', () => {
+    const { container } = render(<Scene ir={irN} />);
+    expect(attn(container, 'a')).toBe('indicate');
+    expect(attn(container, 'b')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /play/i }));
+    for (const id of ['a', 'c']) expect(attn(container, id)).toBe('dim');
+    expect(attn(container, 'b')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /play/i }));
+    expect(attn(container, 'a')).toBeNull();
+    expect(container.querySelector('rect[stroke-dasharray="6 5"]')).toBeTruthy();
+  });
+});
+
 describe('hovering a coloured word', () => {
   const slide = lessonSchema.parse(
     compileLesson(`lesson "L" {
