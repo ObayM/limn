@@ -51,6 +51,9 @@ const SCENES = {
   y: [-2, 2]
   z: [-2, 2]
   segment3 s = (0, 0, 0) -> (cos(1), sin(1), 0.7) { arrow }
+  arc3 t = [(1, 0, 0), (0, 0, 0), (cos(1), sin(1), 0.7)] { r: 0.6 }
+  arc3 c = [(cos(2), sin(2), 0), (0, 0, 0), (0, 0, 1)] { right }
+  label3 at (0.3, 0.2) = "θ" { fixed }
 }`,
 };
 

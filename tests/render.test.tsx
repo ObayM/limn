@@ -342,6 +342,92 @@ describe('space3 render (SSR smoke)', () => {
   });
 });
 
+describe('space3 angle arcs and fixed readouts (SSR)', () => {
+  const ir = compile(`scene space3 {
+  x: [0, 3]
+  y: [0, 3]
+  z: [0, 3]
+  param az = 40 { range: [0, 360], step: 5 }
+  param h = 2 { range: [0, 3] }
+  camera: [az, 20]
+  segment3 cable = (0, 0, 0) -> (2, 2, h) { arrow }
+  arc3 tx = [(1, 0, 0), (0, 0, 0), (2, 2, h)] { r: 0.8, label: "\\theta_x", color: accent }
+  label3 rx at (0.05, 0.1) = "readout \${h}" { fixed }
+  label3 at (2, 2, 2.4) = "tip"
+  slider az { label: "spin" }
+}`);
+  const draw = (initial: Record<string, number>) =>
+    renderToStaticMarkup(<Scene ir={ir} initial={initial} />);
+  const arcPath = (html: string) => html.match(/<path d="([^"]+)"/)?.[1];
+  const textAt = (html: string, text: string) =>
+    html.match(new RegExp(`<text x="([^"]+)" y="([^"]+)"[^>]*>${text}`))?.slice(1, 3);
+
+  it('draws the arc as a path and sets its label as math', () => {
+    const html = draw({ az: 40 });
+    expect(arcPath(html)).toMatch(/^M [\d.]+ [\d.]+( L [\d.]+ [\d.]+)+$/);
+    expect(html).toContain('katex');
+    expect(html).not.toContain('NaN');
+  });
+
+  it('turns the arc with the camera', () => {
+    expect(arcPath(draw({ az: 40 }))).not.toBe(arcPath(draw({ az: 130 })));
+  });
+
+  it('follows the arm it is drawn to', () => {
+    expect(arcPath(draw({ h: 2 }))).not.toBe(arcPath(draw({ h: 0.5 })));
+  });
+
+  it('keeps a fixed label where it is while the figure spins', () => {
+    const before = textAt(draw({ az: 40 }), 'readout');
+    expect(before).toBeDefined();
+    expect(textAt(draw({ az: 130 }), 'readout')).toEqual(before);
+    expect(textAt(draw({ az: 40 }), 'tip')).not.toEqual(textAt(draw({ az: 130 }), 'tip'));
+  });
+
+  it('puts a fixed label at its fraction of the frame', () => {
+    const [x, y] = textAt(draw({}), 'readout')!.map(Number);
+    expect(x).toBeCloseTo(0.05 * 640, 3);
+    expect(y).toBeCloseTo(0.1 * 460, 3);
+  });
+
+  it('keeps the readout live', () => {
+    expect(draw({ h: 2 })).toContain('readout 2');
+    expect(draw({ h: 1.5 })).toContain('readout 1.5');
+  });
+
+  it('draws a square corner for right', () => {
+    const html = renderToStaticMarkup(
+      <Scene
+        ir={compile(`scene space3 {
+  x: [0, 3]
+  y: [0, 3]
+  z: [0, 3]
+  arc3 c = [(1, 0, 0), (0, 0, 0), (0, 0, 1)] { right }
+}`)}
+      />
+    );
+    expect(arcPath(html)).toMatch(/^M [\d.]+ [\d.]+ L [\d.]+ [\d.]+ L [\d.]+ [\d.]+$/);
+  });
+
+  it('draws nothing when an arm collapses at runtime', () => {
+    const html = draw({ h: 0 });
+    expect(html).not.toContain('NaN');
+    const flat = renderToStaticMarkup(
+      <Scene
+        ir={compile(`scene space3 {
+  x: [0, 3]
+  y: [0, 3]
+  z: [0, 3]
+  param k = 0 { range: [0, 2] }
+  arc3 t = [(1, 0, 0), (0, 0, 0), (k, 0, 0)]
+}`)}
+      />
+    );
+    expect(arcPath(flat)).toBeUndefined();
+    expect(flat).not.toContain('NaN');
+  });
+});
+
 describe('linked views render both panes under one state (SSR smoke)', () => {
   const slide = compileLesson(
     readFileSync(fileURLToPath(new URL('./fixtures/panes.prism', import.meta.url)), 'utf8')

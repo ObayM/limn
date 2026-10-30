@@ -141,3 +141,106 @@ describe('3d objects', () => {
     ]);
   });
 });
+
+describe('arc3, an angle marked in space', () => {
+  it('emits the corner and a point on each arm, corner in the middle', () => {
+    const ir = scene(
+      '  arc3 t = [(1, 0, 0), (0, 0, 0), (2, 2, 2)] { r: 0.6, label: "\\theta_x", color: accent }'
+    );
+    expect(ir.objects[0]).toMatchObject({
+      type: 'arc3',
+      ax: 1,
+      ay: 0,
+      az: 0,
+      x: 0,
+      y: 0,
+      z: 0,
+      bx: 2,
+      by: 2,
+      bz: 2,
+      r: 0.6,
+      label: '\\theta_x',
+    });
+    expect(sceneSchema.safeParse(ir).success).toBe(true);
+  });
+
+  it('lets the arms, the radius and show follow state', () => {
+    const ir = scene(
+      '  param h = 1 { range: [0, 3] }\n  bool on = true\n  arc3 t = [(0, 0, 1), (0, 0, 0), (2, 2, h)] { r: h / 2, show: on }'
+    );
+    const arc = ir.objects[0] as Record<string, unknown>;
+    expect(arc.bz).toMatchObject({ k: 'id', name: 'h' });
+    expect(typeof arc.r).toBe('object');
+    expect(arc.visibleIf).toBeTruthy();
+    expect(sceneSchema.safeParse(ir).success).toBe(true);
+  });
+
+  it('takes right for a square corner', () => {
+    const ir = scene('  arc3 c = [(1, 0, 0), (0, 0, 0), (0, 0, 1)] { right }');
+    expect(ir.objects[0]).toMatchObject({ type: 'arc3', right: true });
+  });
+
+  it('keeps a live value in its label', () => {
+    const ir = scene(
+      '  param h = 1 { range: [0, 3] }\n  arc3 t = [(0, 0, 1), (0, 0, 0), (2, 2, h)] { label: "${deg(acos(h))}" }'
+    );
+    expect(JSON.stringify(ir.objects[0])).toContain('parts');
+  });
+
+  it('needs exactly three points', () => {
+    expect(() => scene('  arc3 t = [(1, 0, 0), (0, 0, 0)]')).toThrow(/three points/);
+  });
+
+  it('needs every point to be a triple', () => {
+    expect(() => scene('  arc3 t = [(1, 0), (0, 0, 0), (0, 1, 0)]')).toThrow(/x, y, z/);
+  });
+
+  it('refuses an arm with no length', () => {
+    expect(() => scene('  arc3 t = [(0, 0, 0), (0, 0, 0), (0, 1, 0)]')).toThrow(/length/);
+  });
+
+  it('refuses arms along one line, which span no plane', () => {
+    expect(() => scene('  arc3 t = [(1, 0, 0), (0, 0, 0), (-2, 0, 0)]')).toThrow(/one line/);
+  });
+
+  it('refuses a radius that is not positive', () => {
+    expect(() => scene('  arc3 t = [(1, 0, 0), (0, 0, 0), (0, 1, 0)] { r: 0 }')).toThrow(
+      /r: must be/
+    );
+  });
+
+  it('names a prop it does not know', () => {
+    expect(() => scene('  arc3 t = [(1, 0, 0), (0, 0, 0), (0, 1, 0)] { radius: 1 }')).toThrow(
+      /no "radius" property/
+    );
+  });
+
+  it('still catches an undefined identifier in an arm', () => {
+    expect(() => scene('  arc3 t = [(nope, 0, 0), (0, 0, 0), (0, 1, 0)]')).toThrow(CompileError);
+  });
+});
+
+describe('a fixed label3, pinned to the frame', () => {
+  it('sits at frame fractions with no depth', () => {
+    const ir = scene(
+      '  param t = 1 { range: [0, 3] }\n  label3 r at (0.05, 0.1) = "θ = ${t}°" { fixed, color: accent }'
+    );
+    const label = ir.objects[0] as Record<string, unknown>;
+    expect(label).toMatchObject({ type: 'label3', fixed: true, x: 0.05, y: 0.1 });
+    expect(label.z).toBeUndefined();
+    expect(JSON.stringify(label.text)).toContain('parts');
+    expect(sceneSchema.safeParse(ir).success).toBe(true);
+  });
+
+  it('takes a pair, not a point in space', () => {
+    expect(() => scene('  label3 at (0.1, 0.1, 0.1) = "x" { fixed }')).toThrow(/\(u, v\)/);
+  });
+
+  it('refuses a fraction outside the frame', () => {
+    expect(() => scene('  label3 at (1.5, 0.1) = "x" { fixed }')).toThrow(/0 to 1/);
+  });
+
+  it('still wants a triple without fixed', () => {
+    expect(() => scene('  label3 at (0.1, 0.1) = "x"')).toThrow(/x, y, z/);
+  });
+});

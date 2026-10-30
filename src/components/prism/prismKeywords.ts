@@ -27,6 +27,7 @@ export const KEYWORDS = new Set([
   'polygon3',
   'plane3',
   'label3',
+  'arc3',
   'circuit',
   'battery',
   'resistor',

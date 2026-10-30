@@ -5,6 +5,7 @@ import { evalNumber, evalBool, alphaOf } from '@/engine/runtime/eval';
 import { expandObjects } from '@/engine/runtime/expand';
 import { space3Primitives } from './registry3';
 import { useHoveredRole, attentionOf, Surround } from './attention';
+import { arcFrame } from './primitives3/Arc3';
 import { AXIS_LINE, AXIS_LABEL, LABEL_HALO, AXIS_LABEL_SIZE } from '@/engine/colors';
 import { spaceCoords3 } from './coords3';
 import { objectKeys } from './keys';
@@ -33,9 +34,14 @@ function depthOf(obj: Record<string, any>, scope: any, cx: Coord3): number {
       evalNumber(z as never, scope)
     )[2];
   switch (obj.type) {
-    case 'point3':
     case 'label3':
+      return obj.fixed ? Infinity : at(obj.x, obj.y, obj.z);
+    case 'point3':
       return at(obj.x, obj.y, obj.z);
+    case 'arc3': {
+      const f = arcFrame(obj, scope);
+      return f ? cx.project3(...f.at(f.theta / 2, f.r))[2] : 0;
+    }
     case 'segment3':
       return (at(obj.x1, obj.y1, obj.z1) + at(obj.x2, obj.y2, obj.z2)) / 2;
     case 'plane3':

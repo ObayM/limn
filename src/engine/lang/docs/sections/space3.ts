@@ -92,15 +92,35 @@ export const space3Section: DocSection = {
     },
     {
       keyword: 'label3',
-      syntax: 'label3 [<id>] at (x, y, z) = "text" { [props] }',
-      description: 'Free text anchored at a point in space. `${}` interpolates live values.',
+      syntax:
+        'label3 [<id>] at (x, y, z) = "text" { [props] }  |  label3 [<id>] at (u, v) = "text" { fixed }',
+      description:
+        'Free text anchored at a point in space, and `${}` interpolates live values. With `fixed` it is pinned to the frame and stays put while the figure spins, the place for a readout: `at (u, v)` is then fractions of the frame from its top-left corner, and the text grows away from the nearer side.',
       props: [
         { name: 'fontSize', type: 'number', description: 'text size in pixels' },
         { name: 'tex', type: 'flag', description: 'render as LaTeX' },
+        { name: 'fixed', type: 'flag', description: 'pin to the frame, at (u, v) from 0 to 1' },
       ],
       example: `${SCENE}
   point3 A = (2, 2, 2)
   label3 at (2, 2, 2.7) = "A"
+  label3 at (0.04, 0.08) = "spin = \${az}°" { fixed }
+}`,
+    },
+    {
+      keyword: 'arc3',
+      syntax:
+        'arc3 <id> = [(ax, ay, az), (vx, vy, vz), (bx, by, bz)] { [r: <n>], [label: "<tex>"], [right] }',
+      description:
+        'The angle at the middle point between the rays to the other two, drawn as an arc in the plane they span, so it turns with the figure. `r:` is the radius in scene units (a third of the shorter arm by default), `label:` is TeX set beside the middle of the arc, and `right` draws a square corner.',
+      props: [
+        { name: 'r', type: 'expr', description: 'radius in scene units' },
+        { name: 'label', type: 'string', description: 'TeX at the middle of the arc, `${}` live' },
+        { name: 'right', type: 'flag', description: 'a square corner instead of an arc' },
+      ],
+      example: `${SCENE}
+  segment3 v = (0, 0, 0) -> (2, 2, 2) { arrow, color: primary }
+  arc3 t = [(3, 0, 0), (0, 0, 0), (2, 2, 2)] { r: 1, label: "\\theta_x", color: accent }
 }`,
     },
   ],

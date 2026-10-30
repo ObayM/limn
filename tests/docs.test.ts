@@ -59,6 +59,7 @@ const GRAMMAR_KEYWORDS = [
   'polygon3',
   'plane3',
   'label3',
+  'arc3',
   // circuits
   'circuit',
   'battery',

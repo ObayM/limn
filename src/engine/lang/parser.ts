@@ -429,6 +429,8 @@ function makeParser(tokens: Token[]) {
         return parsePlane3(ln);
       case 'label3':
         return parseLabel3(ln);
+      case 'arc3':
+        return parseArc3(ln);
       case 'battery':
       case 'resistor':
       case 'lamp':
@@ -1983,6 +1985,16 @@ function makeParser(tokens: Token[]) {
     const props = parsePropsBlock();
     endStmt();
     return { k: 'label3', id, at, text, props, ln };
+  }
+
+  function parseArc3(ln: number): Stmt {
+    eat('IDENT', 'arc3');
+    const id = parseId();
+    eat('ASSIGN');
+    const list = parseExpr();
+    const props = parsePropsBlock();
+    endStmt();
+    return { k: 'arc3', id, pts: list.k === 'list' ? list.items : [], props, ln };
   }
 
   function parsePart(ln: number): Stmt {

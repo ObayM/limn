@@ -2,53 +2,96 @@ import katex from 'katex';
 import { evalNumber, interpolate } from '@/engine/runtime/eval';
 import { resolveColor, LABEL_HALO, texColors, themeTex } from '@/engine/colors';
 import type { Prim3Props } from '@/engine/renderers/svg/types';
+import type { Scope } from '@/engine/ir/types';
+import { px as round } from '@/engine/renderers/svg/coords';
 import { arabicMath } from '@/engine/artex';
 import { useMathNotation, useSceneText } from '@/engine/artex/context';
 
-export default function Label3({ obj, scope, cx }: Prim3Props) {
+export type Anchor = 'start' | 'middle' | 'end';
+
+const ALIGN = { start: 'left', middle: 'center', end: 'right' } as const;
+
+export function Tex3({
+  x,
+  y,
+  anchor = 'middle',
+  size,
+  color,
+  tex,
+  room,
+}: {
+  x: number;
+  y: number;
+  anchor?: Anchor;
+  size: number;
+  color: string;
+  tex: string;
+  room: number;
+}) {
   const arabic = useMathNotation() === 'ar';
-  const sceneText = useSceneText();
+  const html = arabic
+    ? arabicMath(tex, false).html
+    : themeTex(katex.renderToString(texColors(tex), { throwOnError: false }));
+  return (
+    <foreignObject
+      x={anchor === 'start' ? x : anchor === 'end' ? x - 2 * room : x - room}
+      y={y - size}
+      width={2 * room}
+      height={size * 3}
+      overflow="visible"
+      pointerEvents="none"
+    >
+      <div
+        dir={arabic ? 'rtl' : 'ltr'}
+        style={{
+          fontSize: size,
+          fontWeight: 600,
+          color,
+          textAlign: ALIGN[anchor],
+          whiteSpace: 'nowrap',
+          lineHeight: 1.35,
+        }}
+      >
+        <span
+          style={{ display: 'inline-block', unicodeBidi: 'isolate' }}
+          dangerouslySetInnerHTML={{ __html: html }}
+        />
+      </div>
+    </foreignObject>
+  );
+}
+
+function placeOf(obj: any, scope: Scope, cx: Prim3Props['cx']): [number, number, Anchor] {
+  if (obj.fixed) {
+    const u = evalNumber(obj.x, scope);
+    const v = evalNumber(obj.y, scope);
+    return [round(u * cx.W), round(v * cx.H), u < 1 / 3 ? 'start' : u > 2 / 3 ? 'end' : 'middle'];
+  }
   const x = evalNumber(obj.x, scope);
   const y = evalNumber(obj.y, scope);
   const z = evalNumber(obj.z, scope);
-  if (![x, y, z].every(Number.isFinite)) return null;
+  if (![x, y, z].every(Number.isFinite)) return [NaN, NaN, 'middle'];
   const [px, py] = cx.project3(x, y, z);
+  return [px, py, 'middle'];
+}
+
+export default function Label3({ obj, scope, cx }: Prim3Props) {
+  const sceneText = useSceneText();
+  const [px, py, anchor] = placeOf(obj, scope, cx);
   if (![px, py].every(Number.isFinite)) return null;
 
-  if (obj.tex) {
-    const fontSize = obj.fontSize ?? 16;
-    const raw = interpolate(obj.text, scope);
-    const html = arabic
-      ? arabicMath(raw, false).html
-      : themeTex(katex.renderToString(texColors(raw), { throwOnError: false }));
+  if (obj.tex)
     return (
-      <foreignObject
-        x={px - cx.W}
-        y={py - fontSize}
-        width={2 * cx.W}
-        height={fontSize * 3}
-        overflow="visible"
-        pointerEvents="none"
-      >
-        <div
-          dir={arabic ? 'rtl' : 'ltr'}
-          style={{
-            fontSize,
-            fontWeight: 600,
-            color: resolveColor(obj.color),
-            textAlign: 'center',
-            whiteSpace: 'nowrap',
-            lineHeight: 1.35,
-          }}
-        >
-          <span
-            style={{ display: 'inline-block', unicodeBidi: 'isolate' }}
-            dangerouslySetInnerHTML={{ __html: html }}
-          />
-        </div>
-      </foreignObject>
+      <Tex3
+        x={px}
+        y={py}
+        anchor={anchor}
+        size={obj.fontSize ?? 16}
+        color={resolveColor(obj.color)}
+        tex={interpolate(obj.text, scope)}
+        room={cx.W}
+      />
     );
-  }
 
   return (
     <text
@@ -56,7 +99,7 @@ export default function Label3({ obj, scope, cx }: Prim3Props) {
       y={py}
       direction="ltr"
       style={{ unicodeBidi: 'isolate' }}
-      textAnchor="middle"
+      textAnchor={anchor}
       fontSize={obj.fontSize ?? 13}
       fontWeight={600}
       fill={resolveColor(obj.color)}

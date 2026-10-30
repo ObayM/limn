@@ -64,6 +64,7 @@ export type Stmt =
   | { k: 'polygon3'; id: Expr; pts: Expr[]; props: PropMap; ln: number }
   | { k: 'plane3'; id: Expr; props: PropMap; ln: number }
   | { k: 'label3'; id: Expr | null; at: Expr; text: Expr; props: PropMap; ln: number }
+  | { k: 'arc3'; id: Expr; pts: Expr[]; props: PropMap; ln: number }
   | { k: 'part'; kind: PartKind; id: Expr | null; pts: Expr[]; props: PropMap; ln: number }
   | { k: 'slider'; bind: string; props: PropMap; ln: number }
   | { k: 'toggle'; bind: string; props: PropMap; ln: number }

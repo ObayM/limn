@@ -376,10 +376,27 @@ const label3Obj = z.object({
   type: z.literal('label3'),
   x: expr,
   y: expr,
-  z: expr,
+  z: expr.optional(),
+  fixed: z.boolean().optional(),
   text: liveText,
   fontSize: z.number().optional(),
   tex: z.boolean().optional(),
+  ...objBase,
+});
+const arc3Obj = z.object({
+  type: z.literal('arc3'),
+  x: expr,
+  y: expr,
+  z: expr,
+  ax: expr,
+  ay: expr,
+  az: expr,
+  bx: expr,
+  by: expr,
+  bz: expr,
+  r: expr.optional(),
+  label: liveText.optional(),
+  right: z.boolean().optional(),
   ...objBase,
 });
 
@@ -437,6 +454,7 @@ const sceneObject = z.discriminatedUnion('type', [
   polygon3Obj,
   plane3Obj,
   label3Obj,
+  arc3Obj,
   partObj,
   repeatObj,
 ]);
