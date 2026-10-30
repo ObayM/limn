@@ -605,6 +605,11 @@ export function emit(
         ln
       );
     }
+    if (isClock(ir.state[name]))
+      throw new CompileError(
+        `${what} can't move "${name}": "${name}" is a clock, only time moves it. bind its rate's param instead`,
+        ln
+      );
     return name;
   }
 
@@ -1059,6 +1064,36 @@ export function emit(
         const step = propNum(s.props, 'step', s.ln, cScope);
         if (step != null) varDef.step = step;
         if (s.props.get('keep') === true) varDef.keep = true;
+        const clock = s.props.get('clock');
+        const wrap = propNum(s.props, 'wrap', s.ln, cScope);
+        if (clock === undefined && wrap != null)
+          throw new CompileError(
+            'wrap: only means something with clock:, like param ph = 0 { clock: 1, wrap: 1 }',
+            s.ln
+          );
+        if (clock !== undefined) {
+          if (clock === true)
+            throw new CompileError(
+              'clock: needs a rate per second, like clock: 0.5 or clock: speed',
+              s.ln
+            );
+          const fixed = ['range', 'step', 'keep'].find((k) => s.props.has(k));
+          if (fixed)
+            throw new CompileError(
+              `"${s.name}" is a clock and moves on its own, so it takes no ${fixed === 'keep' ? 'keep' : `${fixed}:`}`,
+              s.ln
+            );
+          varDef.clock = link.stateOnly ? lower(clock, cScope) : lowerR(clock, cScope, s.ln);
+          if (wrap != null) {
+            if (!(wrap > 0)) throw new CompileError(`wrap: has to be above 0, got ${wrap}`, s.ln);
+            if (init < 0 || init >= wrap)
+              throw new CompileError(
+                `"${s.name}" starts at ${init}, outside [0, ${wrap}) where wrap: keeps it`,
+                s.ln
+              );
+            varDef.wrap = wrap;
+          }
+        }
         declare(s.name, varDef, s.ln);
         break;
       }
@@ -1749,7 +1784,15 @@ export function emit(
         const ease = propStr(s.props, 'ease', cScope);
         const hint = propStr(s.props, 'hint', cScope);
         const wait = s.props.get('wait');
-        if (wait && wait !== true) obj.wait = asIR(lowerR(wait, cScope, s.ln));
+        if (wait && wait !== true) {
+          obj.wait = asIR(lowerR(wait, cScope, s.ln));
+          const clock = clockRead(obj.wait, ir.state);
+          if (clock)
+            throw new CompileError(
+              `wait: holds the step until the student does something, and "${clock}" is a clock, so time alone would pass it. wait on a param the student moves`,
+              s.ln
+            );
+        }
         for (const key of ['indicate', 'focus', 'surround'] as const) {
           const v = s.props.get(key);
           if (v === undefined) continue;
@@ -1859,6 +1902,14 @@ export function emit(
 }
 
 const CIRCUIT_NAME = /^([IVP]_\w+|Req|short)$/;
+
+function isClock(def: SceneIR['state'][string] | undefined): boolean {
+  return def?.type === 'number' && def.clock !== undefined;
+}
+
+function clockRead(e: ExprIR, state: SceneIR['state']): string | undefined {
+  return irNames(e).find((name) => isClock(state[name]));
+}
 
 function describePart(p: PartIR): string {
   if (!isAutoId(p.id)) return `${p.kind} ${p.id}`;
@@ -2758,6 +2809,12 @@ function emitGoal(
   if (!whenExpr || whenExpr === true) throw new CompileError('goal needs a when: condition', s.ln);
   validateGoalIds(whenExpr, allowedIds, s.ln);
   const when = asIR(lower(whenExpr, {}));
+  const clock = clockRead(when, state);
+  if (clock)
+    throw new CompileError(
+      `a goal is met by what the student does, and "${clock}" is a clock, so waiting alone would meet it. make the goal read a param the student moves`,
+      s.ln
+    );
   const hint = pStr(s.props, 'hint');
   const ladder = pStrList(s.props, 'hints');
   if (hint && ladder) throw new CompileError('a goal takes hint: or hints: [...], not both', s.ln);
@@ -2770,6 +2827,11 @@ function emitGoal(
       const sv = state[k];
       if (!sv)
         throw new CompileError(`showme: "${k}" is not defined here${suggest(k, settable)}`, s.ln);
+      if (isClock(sv))
+        throw new CompileError(
+          `showme: can't set "${k}": "${k}" is a clock, only time moves it`,
+          s.ln
+        );
       if (typeof v === 'string') {
         if (sv.type !== 'enum')
           throw new CompileError(`showme: "${k}" is a ${sv.type}, so it takes no text`, s.ln);
@@ -2905,6 +2967,11 @@ function emitLive(
       if (def?.type !== 'number')
         throw new CompileError(
           `[...]{drag:${m[1]}}: this slide has no param "${m[1]}" to drag${suggest(m[1], params)}`,
+          ln
+        );
+      if (isClock(def))
+        throw new CompileError(
+          `[...]{drag:${m[1]}}: "${m[1]}" is a clock, only time moves it. drag the param its rate reads instead`,
           ln
         );
       if (def.min == null || def.max == null)

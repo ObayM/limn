@@ -130,6 +130,8 @@ export const KEYWORDS = new Set([
   'hints',
   'showme',
   'keep',
+  'clock',
+  'wrap',
   'role',
   'morph',
   'indicate',

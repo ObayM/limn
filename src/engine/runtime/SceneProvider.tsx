@@ -10,7 +10,8 @@ import React, {
 } from 'react';
 import type { SceneIR, Scope } from '@/engine/ir/types';
 import { evalNumber } from './eval';
-import { prefersReducedMotion } from './frames';
+import { onFrame, prefersReducedMotion } from './frames';
+import { clockNames, onlyClocksMoved, stepClocks } from './clock';
 import {
   circuitReference,
   solveScene,
@@ -30,6 +31,7 @@ type SceneCtx = {
   setAttention: (a: Attention) => void;
   traces: Record<string, [number, number][]>;
   circuit: CircuitView | null;
+  watch?: (el: Element) => () => void;
 };
 
 const MAX_TRACE = 600;
@@ -127,13 +129,26 @@ export function SceneProvider({
     [ir, base, reference]
   );
   const view = useMemo(() => (circuit ? { ...base, ...circuit.scope } : base), [base, circuit]);
+  const viewRef = useRef(view);
+  const sentRef = useRef<Scope | null>(null);
+  const clocks = useMemo(() => clockNames(ir.state), [ir]);
+  const clocksRef = useRef(clocks);
+  const clocked = clocks.length > 0;
+  const [onScreen, setOnScreen] = useState(0);
 
   useEffect(() => {
     scopeRef.current = scope;
   }, [scope]);
   useEffect(() => {
+    clocksRef.current = clocks;
+  }, [clocks]);
+  useEffect(() => {
+    viewRef.current = view;
+    const sent = sentRef.current;
+    sentRef.current = base;
+    if (sent && onlyClocksMoved(sent, base, clocksRef.current)) return;
     onScopeChangeRef.current?.(view);
-  }, [view]);
+  }, [view, base]);
 
   // scopeRef leads and the state mirrors it, so a set() followed synchronously
   // by an animate() reads the value the user just produced, not last render's
@@ -239,9 +254,48 @@ export function SceneProvider({
     [ir, commit, setMany]
   );
 
+  const watch = useCallback((el: Element) => {
+    if (typeof IntersectionObserver === 'undefined') {
+      setOnScreen((n) => n + 1);
+      return () => setOnScreen((n) => n - 1);
+    }
+    let seen = false;
+    const io = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting === seen) return;
+      seen = entry.isIntersecting;
+      setOnScreen((n) => n + (seen ? 1 : -1));
+    });
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      if (seen) setOnScreen((n) => n - 1);
+    };
+  }, []);
+
+  const ticking = clocked && onScreen > 0;
+  useEffect(() => {
+    if (!ticking || prefersReducedMotion()) return;
+    return onFrame((dt) => {
+      const now = scopeRef.current;
+      const moved = stepClocks(ir.state, { ...viewRef.current, ...now }, dt);
+      if (Object.keys(moved).length) commit({ ...now, ...moved });
+    });
+  }, [ticking, ir, commit]);
+
   return (
     <Ctx.Provider
-      value={{ scope: view, set, setMany, animate, ir, attention, setAttention, traces, circuit }}
+      value={{
+        scope: view,
+        set,
+        setMany,
+        animate,
+        ir,
+        attention,
+        setAttention,
+        traces,
+        circuit,
+        ...(clocked && { watch }),
+      }}
     >
       {children}
     </Ctx.Provider>

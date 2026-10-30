@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useMemo, useRef } from 'react';
-import { SceneProvider, useScene } from './SceneProvider';
+import { SceneProvider, useOptionalScene, useScene } from './SceneProvider';
 import Timeline from './Timeline';
 import SvgRenderer from '@/engine/renderers/svg/SvgRenderer';
 import NumberlineRenderer from '@/engine/renderers/svg/NumberlineRenderer';
@@ -80,6 +80,11 @@ export function SceneView({
   step,
 }: ViewProps) {
   const second = useMemo(() => (pane ? { ...pane, state: ir.state } : null), [pane, ir.state]);
+  const figure = useRef<HTMLElement>(null);
+  const watch = useOptionalScene()?.watch;
+  useEffect(() => {
+    if (watch && figure.current) return watch(figure.current);
+  }, [watch]);
   const main = (
     <Diagram
       ir={ir}
@@ -91,7 +96,7 @@ export function SceneView({
     />
   );
   return (
-    <figure className="overflow-hidden rounded-xl border border-neutral-200 bg-paper">
+    <figure ref={figure} className="overflow-hidden rounded-xl border border-neutral-200 bg-paper">
       <div className="[--color-card:var(--color-paper)]">
         {second ? (
           <div className="@container">

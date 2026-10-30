@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { exprIRSchema, textSchema } from '@/engine/expr';
+import { exprIRSchema, numExprSchema, textSchema } from '@/engine/expr';
 
 export const MAX_CURVE_STEPS = 2000;
 
@@ -18,6 +18,8 @@ const numberVar = z.object({
   max: z.number().optional(),
   step: z.number().optional(),
   keep: z.boolean().optional(),
+  clock: numExprSchema.optional(),
+  wrap: z.number().positive().optional(),
 });
 const booleanVar = z.object({ type: z.literal('boolean'), init: z.boolean() });
 const enumVar = z.object({
