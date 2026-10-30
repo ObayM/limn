@@ -466,3 +466,29 @@ describe('latin letters in arabic text', () => {
     ).toContain('V_AR_LATIN');
   });
 });
+
+describe('math in a title', () => {
+  const lessonWith = (lessonTitle: string, slideTitle: string, extra = '') =>
+    `lesson "${lessonTitle}" {\n  slide "${slideTitle}" {\n    id: "s1"\n${extra}\n  }\n}`;
+
+  it('flags $...$ in a slide title, naming it', () => {
+    const src = lessonWith('L', 'حد واحد من $(2x - 3y)^5$');
+    const found = verifyLesson(lessonSchema.parse(compileLesson(src))).filter(
+      (f) => f.code === 'V_TITLE_MATH'
+    );
+    expect(found).toHaveLength(1);
+    expect(found[0].slideId).toBe('s1');
+    expect(found[0].message).toContain('slide title');
+  });
+
+  it('flags $ in the lesson title and in cat:', () => {
+    expect(codes(lessonWith('The $x$ lesson', 'plain'))).toContain('V_TITLE_MATH');
+    expect(codes(lessonWith('L', 'plain', '    cat: "limits of $f$"'))).toContain('V_TITLE_MATH');
+  });
+
+  it('leaves clean titles alone, and math in the body', () => {
+    expect(codes(lessonWith('L', 'plain', '    > the value is $x$.'))).not.toContain(
+      'V_TITLE_MATH'
+    );
+  });
+});

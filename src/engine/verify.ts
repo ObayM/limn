@@ -380,6 +380,15 @@ function checkArabicLatin(slideId: string, v: unknown, out: Finding[]) {
   });
 }
 
+function checkTitleMath(slideId: string, what: string, text: string | undefined, out: Finding[]) {
+  if (!text?.includes('$')) return;
+  out.push({
+    slideId,
+    code: 'V_TITLE_MATH',
+    message: `the ${what} "${text}" has a $ in it, and titles show as plain text, so the dollars and the TeX would show raw. use the arabic letter or plain words instead`,
+  });
+}
+
 export function verifyLesson(lesson: LessonIR): Finding[] {
   const out: Finding[] = [];
   for (const slide of lesson.slides) {
@@ -392,7 +401,10 @@ export function verifyLesson(lesson: LessonIR): Finding[] {
     checkAlongDragRange(slide, out);
     checkFreeDragAnchor(slide, out);
     checkArabicLatin(slide.id, [slide, slideScenes(slide).map((sc) => sc.timeline ?? [])], out);
+    checkTitleMath(slide.id, 'slide title', slide.title, out);
+    checkTitleMath(slide.id, 'cat: value', slide.category, out);
   }
+  checkTitleMath('(lesson)', 'lesson title', lesson.title, out);
   checkArabicLatin('(lesson)', { title: lesson.title, summary: lesson.summary }, out);
   checkDetourReachable(lesson, out);
   return [...out.map((f) => ({ ...f, severity: 'error' as const })), ...checkStandard(lesson)];
