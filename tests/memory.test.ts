@@ -77,6 +77,12 @@ describe('lesson memory', () => {
     expect(m.answers['d-hook']).toBe('something real');
   });
 
+  it('restores the kept values saved with the progress, numbers only', () => {
+    const m = memoryFromHistory(lesson.slides, [], { h: 0.005, x: 'nope', y: null });
+    expect(m.kept).toEqual({ h: 0.005 });
+    expect(keptInitial(reveal, m)).toEqual({ h: 0.005 });
+  });
+
   it('leaves slides without references untouched', () => {
     expect(withMemory(hook, emptyMemory())).toBe(hook);
   });

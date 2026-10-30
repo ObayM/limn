@@ -61,7 +61,7 @@ export const sceneSection: DocSection = {
       keyword: 'param',
       syntax: 'param <name> = <number> { [range: [min,max]], [step: <number>], [keep] }',
       description:
-        'Declares a numeric state variable. Controls (sliders, steppers) and draggable objects write to it; object expressions read from it. The `{ ... }` block is optional, so omit it if there is nothing to configure. `keep` makes the value part of the lesson\'s memory: a later slide with a `keep` param of the same name starts where the student left it, and prose can show it with `${recall("name")}`.',
+        'Declares a numeric state variable. Controls (sliders, steppers) and draggable objects write to it; object expressions read from it. The `{ ... }` block is optional, so omit it if there is nothing to configure. `keep` makes the value part of the lesson\'s memory: a later slide with a `keep` param of the same name starts where the student left it (a reload too), and prose can show it with `${recall("name")}`.',
       props: [
         { name: 'range', type: '[number, number]', description: 'min/max bounds for controls' },
         { name: 'step', type: 'number', description: 'discrete step size' },

@@ -64,14 +64,18 @@ export function keepFromScope(
 
 export function memoryFromHistory(
   slides: SlideIR[],
-  history: { slideId?: string; answer?: unknown }[] | null | undefined
+  history: { slideId?: string; answer?: unknown }[] | null | undefined,
+  saved?: Record<string, unknown> | null
 ): LessonMemory {
   let memory = emptyMemory();
   for (const entry of history ?? []) {
     const slide = slides.find((s) => s.id === entry.slideId);
     if (slide) memory = remember(memory, slide, entry.answer);
   }
-  return memory;
+  const kept = Object.entries(saved ?? {}).filter(
+    (e): e is [string, number] => typeof e[1] === 'number' && Number.isFinite(e[1])
+  );
+  return kept.length ? { ...memory, kept: Object.fromEntries(kept) } : memory;
 }
 
 export function withMemory(slide: SlideIR, memory: LessonMemory): SlideIR {
