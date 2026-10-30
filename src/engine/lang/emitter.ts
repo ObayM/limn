@@ -30,6 +30,7 @@ import { memoryRefs, MEMORY_REF } from '@/engine/runtime/memory';
 import { DRAG_MARK, LIVE_SPAN } from '@/engine/live';
 import { lowerNew } from '@/engine/worked';
 import { withinTolerance } from '@/engine/checks/number';
+import { parseTypedExpr, exprNames } from '@/engine/checks/expression';
 import { variantScope } from '@/engine/runtime/variant';
 import {
   applyRoles,
@@ -2114,6 +2115,28 @@ function numericTolerance(s: Extract<Stmt, { k: 'numeric' }>) {
   return { tolerance };
 }
 
+function wrongForm(w: { expr: string; ln: number }, taken = new Set<string>()): ExprIR {
+  const e = parseTypedExpr(w.expr);
+  if (!e)
+    throw new CompileError(
+      `wrong expr "${w.expr}" doesn't read as an expression; write it the way a student types it, like "6 + h"`,
+      w.ln
+    );
+  const names = [...exprNames(e)];
+  if (!names.length)
+    throw new CompileError(
+      `wrong expr "${w.expr}" has no letter in it, so write it as a plain wrong <value>`,
+      w.ln
+    );
+  const clash = names.find((n) => taken.has(n));
+  if (clash)
+    throw new CompileError(
+      `wrong expr "${w.expr}" uses ${clash}, which is a vary name, and the student only ever sees its number`,
+      w.ln
+    );
+  return e;
+}
+
 function emitVaryingNumeric(s: Extract<Stmt, { k: 'numeric' }>) {
   const names = new Set<string>();
   const vary = s.vary.map((v) => {
@@ -2135,7 +2158,9 @@ function emitVaryingNumeric(s: Extract<Stmt, { k: 'numeric' }>) {
   const tol = numericTolerance(s);
   const near = (a: number, b: number) => withinTolerance(a, b, tol);
   const answerExprs = s.answers.map((a) => asIR(foldIR(lowerTree(a, {}))));
-  const wrongExprs = s.wrong.map((w) => asIR(foldIR(lowerTree(w.value, {}))));
+  const wrongExprs = s.wrong.map((w) =>
+    'expr' in w ? wrongForm(w, names) : asIR(foldIR(lowerTree(w.value, {})))
+  );
   const expectExpr = s.common.expect && asIR(foldIR(lowerTree(s.common.expect.expr, {})));
 
   const at = (e: ExprIR, scope: Record<string, number>, ln: number, what: string) => {
@@ -2173,6 +2198,7 @@ function emitVaryingNumeric(s: Extract<Stmt, { k: 'numeric' }>) {
     }
     const seen: number[] = [];
     s.wrong.forEach((w, j) => {
+      if ('expr' in w) return;
       const value = at(wrongExprs[j], scope, w.ln, 'wrong');
       if (answers.some((a) => near(a, value)))
         throw new CompileError(`wrong ${value} is also a right answer when ${where}`, w.ln);
@@ -2191,8 +2217,12 @@ function emitVaryingNumeric(s: Extract<Stmt, { k: 'numeric' }>) {
     ...tol,
     ...(s.wrong.length && {
       wrong: s.wrong.map((w, j) => ({
-        value: at(wrongExprs[j], variantScope(vary, 0), w.ln, 'wrong'),
-        valueExpr: wrongExprs[j],
+        ...('expr' in w
+          ? { expr: wrongExprs[j] }
+          : {
+              value: at(wrongExprs[j], variantScope(vary, 0), w.ln, 'wrong'),
+              valueExpr: wrongExprs[j],
+            }),
         ...(w.why && { why: w.why }),
         ...(w.onwrong && { onwrong: branchIR(w.onwrong) }),
       })),
@@ -2227,14 +2257,15 @@ function emitNumeric(s: Extract<Stmt, { k: 'numeric' }>) {
     }
   }
   const wrong = s.wrong.map((w) => {
-    const value = cNum(w.value, {}, w.ln);
-    if (answers.some((a) => withinTolerance(value, a, tol)))
-      throw new CompileError(`wrong ${value} is also a right answer`, w.ln);
-    return {
-      value,
+    const note = {
       ...(w.why && { why: w.why }),
       ...(w.onwrong && { onwrong: branchIR(w.onwrong) }),
     };
+    if ('expr' in w) return { expr: wrongForm(w), ...note };
+    const value = cNum(w.value, {}, w.ln);
+    if (answers.some((a) => withinTolerance(value, a, tol)))
+      throw new CompileError(`wrong ${value} is also a right answer`, w.ln);
+    return { value, ...note };
   });
   return {
     kind: 'numeric' as const,

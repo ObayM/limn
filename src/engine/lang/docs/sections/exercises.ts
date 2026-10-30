@@ -43,9 +43,9 @@ export const exercisesSection: DocSection = {
     {
       keyword: 'numeric',
       syntax:
-        'numeric {\n  ask "..."\n  answer: <number>\n  [answer: <another accepted value>]\n  [wrong <value> ["why"] [-> "detour-id" [retry]]]\n  [vary <name> in range(a, b) | [v1, v2, ...]]\n  [tolerance: <n> | <n>%]\n  [unit: "..."]\n}',
+        'numeric {\n  ask "..."\n  answer: <number>\n  [answer: <another accepted value>]\n  [wrong <value> | expr "..." ["why"] [-> "detour-id" [retry]]]\n  [vary <name> in range(a, b) | [v1, v2, ...]]\n  [tolerance: <n> | <n>%]\n  [unit: "..."]\n}',
       description:
-        'A free-entry numeric answer. The learner types a number and it counts as correct if it lands within `tolerance` of any listed `answer`. Answers fold from expressions, so `64/3` or `sqrt(2)` are fine. `tolerance` defaults to a tiny epsilon (so type an exact expected value, or widen it for estimates). Write it as a percentage, `tolerance: 2%`, to accept anything within that share of the answer, which is the form that fits a very large or very small answer or one that changes size under `vary`. The student may type scientific notation as `2.5e20`, `2.5×10^20`, `2.5x10^20` or `2.5*10^20`, and an answer that size is shown back the same way. `unit` is shown as a suffix in the input. A `wrong` line names a specific mistake: its `"why"` shows when a student types that value, and `-> "detour-id"` sends them to a scaffold made for that misconception (see `onwrong`).\n\n`vary` gives fresh numbers on every attempt. Declare `vary a in range(2, 10)` (or a list of values), write `${a}` in the question, and write `answer:`, `expect:` and `wrong` as expressions in `a`. The compiler works every combination out and refuses to build if `expect:` disagrees with the answer, or a `wrong` value is right, for any of them. Each time a student meets the question the server hands out a new signed seed, and grading uses that seed, so it stays on the server.',
+        'A free-entry numeric answer. The learner types a number and it counts as correct if it lands within `tolerance` of any listed `answer`. Answers fold from expressions, so `64/3` or `sqrt(2)` are fine. `tolerance` defaults to a tiny epsilon (so type an exact expected value, or widen it for estimates). Write it as a percentage, `tolerance: 2%`, to accept anything within that share of the answer, which is the form that fits a very large or very small answer or one that changes size under `vary`. The student may type scientific notation as `2.5e20`, `2.5×10^20`, `2.5x10^20` or `2.5*10^20`, and an answer that size is shown back the same way. `unit` is shown as a suffix in the input. A `wrong` line names a specific mistake: its `"why"` shows when a student types that value, and `-> "detour-id"` sends them to a scaffold made for that misconception (see `onwrong`). `wrong expr "6 + h"` catches an answer with a letter still in it, typed in any equal form (`h+6`, `(12+2h)/2`). A letter answer is always wrong; one that matches no `wrong expr` gets a note that it still has a variable.\n\n`vary` gives fresh numbers on every attempt. Declare `vary a in range(2, 10)` (or a list of values), write `${a}` in the question, and write `answer:`, `expect:` and `wrong` as expressions in `a`. The compiler works every combination out and refuses to build if `expect:` disagrees with the answer, or a `wrong` value is right, for any of them. Each time a student meets the question the server hands out a new signed seed, and grading uses that seed, so it stays on the server.',
       props: [
         { name: 'answer', type: 'number', description: 'an accepted value (repeatable)' },
         {
@@ -56,7 +56,7 @@ export const exercisesSection: DocSection = {
         { name: 'unit', type: 'string', description: 'label shown next to the input' },
         {
           name: 'wrong',
-          type: '<value> ["why"] [-> "slide-id" [retry]]',
+          type: '<value> | expr "<typed form>" ["why"] [-> "slide-id" [retry]]',
           description: 'a known wrong answer, its feedback, and its own detour (repeatable)',
         },
         {
@@ -67,7 +67,7 @@ export const exercisesSection: DocSection = {
         },
       ],
       example:
-        'numeric {\n  ask "As $n \\to \\infty$, the area under x² on [0,4]?"\n  answer: 64/3\n  tolerance: 0.05\n  hint "The antiderivative of x² is x³/3."\n  ! "x³/3 evaluated from 0 to 4 is 64/3."\n}',
+        'numeric {\n  ask "As $n \\to \\infty$, the area under x² on [0,4]?"\n  answer: 64/3\n  tolerance: 0.05\n  wrong expr "x^3/3" "That\'s the antiderivative. Now put in 4 and 0."\n  hint "The antiderivative of x² is x³/3."\n  ! "x³/3 evaluated from 0 to 4 is 64/3."\n}',
     },
     {
       keyword: 'build',

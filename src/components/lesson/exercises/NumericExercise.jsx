@@ -4,7 +4,8 @@ import { Check, X } from 'lucide-react';
 import RichText from '../RichText';
 import AnswerKeys from './AnswerKeys';
 import { useT } from '@/components/i18n/LocaleProvider';
-import { parseNumber, formatAnswer, withinTolerance } from './answers';
+import { formatAnswer } from './answers';
+import { exprNames, leftoverExpr, wrongHit } from '@/engine/checks/expression';
 
 export default function NumericExercise({
   slide,
@@ -18,8 +19,9 @@ export default function NumericExercise({
   const field = useRef(null);
   const ex = slide.exercise;
   const text = typeof value === 'string' ? value : '';
-  const n = parseNumber(text);
-  const why = ex.wrong?.find((w) => w.why && withinTolerance(n, w.value, ex))?.why;
+  const hit = wrongHit(ex, text);
+  const why = ex.wrong?.find((w) => w.why && hit(w))?.why;
+  const leftover = leftoverExpr(text, ex.unit);
 
   const cls = !checked
     ? 'border-neutral-300 bg-card focus-within:border-primary-500'
@@ -40,7 +42,9 @@ export default function NumericExercise({
         <input
           ref={field}
           type="text"
-          inputMode="decimal"
+          inputMode={ex.wrong?.some((w) => w.expr) ? 'text' : 'decimal'}
+          autoCapitalize="none"
+          autoCorrect="off"
           value={text}
           disabled={checked}
           onChange={(e) => onChange(e.target.value)}
@@ -81,6 +85,12 @@ export default function NumericExercise({
 
       {checked && !correct && why && (
         <RichText className="read-md mt-2 block text-danger-600">{why}</RichText>
+      )}
+
+      {checked && !correct && !why && leftover && (
+        <p className="read-md mt-2 text-danger-600">
+          {t('exercise.leftover', { name: [...exprNames(leftover)][0] })}
+        </p>
       )}
 
       {checked && (correct || revealAnswer) && ex.explanation && (

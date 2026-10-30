@@ -46,8 +46,9 @@ const numericExercise = z.object({
   wrong: z
     .array(
       z.object({
-        value: z.number(),
+        value: z.number().optional(),
         valueExpr: exprIRSchema.optional(),
+        expr: exprIRSchema.optional(),
         why: z.string().optional(),
         onwrong: branch.optional(),
       })

@@ -251,7 +251,11 @@ export type WorkedStep = {
 
 export type QuizOption = { text: string; correct: boolean; why?: string; onwrong?: Branch };
 
-export type WrongAnswer = { value: Expr; why?: string; onwrong?: Branch; ln: number };
+export type WrongAnswer = ({ value: Expr } | { expr: string }) & {
+  why?: string;
+  onwrong?: Branch;
+  ln: number;
+};
 
 // shared bits every exercise can declare: prompt (ask), hint ladder, explanation
 export type ExerciseCommon = {

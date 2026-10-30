@@ -45,7 +45,7 @@ export function instantiate(slide: SlideIR, seed: number): SlideIR {
       ...(ex.wrong && {
         wrong: ex.wrong.map(({ valueExpr, ...w }) => ({
           ...w,
-          value: valueExpr ? num(valueExpr) : w.value,
+          ...(valueExpr && { value: num(valueExpr) }),
           why: fillText(w.why, scope),
         })),
       }),

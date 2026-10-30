@@ -1,5 +1,5 @@
 import type { SlideIR } from '@/engine/ir/lesson';
-import { parseNumber, withinTolerance } from '@/engine/checks/number';
+import { wrongHit } from '@/engine/checks/expression';
 
 export interface Detour {
   slideId: string;
@@ -48,8 +48,8 @@ export function wrongBranch(slide: SlideIR, answer: unknown): Detour | null {
   let specific: { slide: string; retry?: boolean } | undefined;
   if (ex.kind === 'quiz' && typeof answer === 'number') specific = ex.options[answer]?.onwrong;
   if (ex.kind === 'numeric') {
-    const n = parseNumber(answer);
-    specific = ex.wrong?.find((w) => w.onwrong && withinTolerance(n, w.value, ex))?.onwrong;
+    const hit = wrongHit(ex, answer);
+    specific = ex.wrong?.find((w) => w.onwrong && hit(w))?.onwrong;
   }
   const b = specific ?? ex.onwrong;
   return b ? { slideId: b.slide, retry: Boolean(b.retry) } : null;

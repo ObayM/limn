@@ -1294,8 +1294,11 @@ function makeParser(tokens: Token[]) {
       } else if (at('wrong')) {
         const wln = peek().line;
         pos++;
-        const value = parseOr();
-        const entry: WrongAnswer = { value, ln: wln };
+        let entry: WrongAnswer;
+        if (at('expr') && tokens[pos + 1]?.type === 'STR') {
+          pos++;
+          entry = { expr: eatStr(), ln: wln };
+        } else entry = { value: parseOr(), ln: wln };
         if (check('STR')) entry.why = eatStr();
         if (check('ARROW')) {
           pos++;

@@ -13,6 +13,7 @@ import {
 } from '@/engine/checks/geometry';
 import { evalNum } from '@/engine/expr';
 import { sameAnswer, parseNumber, isNumberAnswer, withinTolerance } from './answers';
+import { leftoverExpr, wrongHit } from '@/engine/checks/expression';
 
 const sameSequence = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
 
@@ -78,7 +79,7 @@ export const exercises = {
   },
   numeric: {
     initial: () => '',
-    isComplete: (_slide, v) => isNumberAnswer(v),
+    isComplete: (slide, v) => isNumberAnswer(v) || leftoverExpr(v, slide.exercise.unit) !== null,
     check: (slide, v) => {
       const n = parseNumber(v);
       if (Number.isNaN(n)) return false;
@@ -86,9 +87,7 @@ export const exercises = {
     },
     solution: (slide) => String(slide.exercise.answers[0]),
     trace: (slide, v) => {
-      const ex = slide.exercise;
-      const n = parseNumber(v);
-      const hit = (ex.wrong ?? []).findIndex((w) => withinTolerance(n, w.value, ex));
+      const hit = (slide.exercise.wrong ?? []).findIndex(wrongHit(slide.exercise, v));
       return hit < 0 ? {} : { wrong: hit };
     },
   },
