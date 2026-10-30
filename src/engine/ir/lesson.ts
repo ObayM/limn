@@ -18,6 +18,11 @@ const branch = z.object({ slide: z.string(), retry: z.boolean().optional() });
 const workedStep = z.object({ tex: z.string(), why: z.string().optional() });
 const workedSteps = z.array(workedStep.extend({ detail: z.array(workedStep).optional() }));
 
+const showme = z.object({
+  set: z.record(z.string(), z.union([z.number(), z.boolean(), z.string()])),
+  duration: z.number().nonnegative().optional(),
+});
+
 const exerciseBase = {
   prompt: z.string(),
   hints: z.array(z.string()).default([]),
@@ -26,6 +31,7 @@ const exerciseBase = {
   onwrong: branch.optional(),
   after: z.union([z.literal('goals'), z.number().int().positive()]).optional(),
   stuck: z.object({ steps: workedSteps, text: z.string().optional() }).optional(),
+  showme: showme.optional(),
 };
 
 const quizExercise = z.object({
@@ -179,12 +185,7 @@ export const goal = z.object({
   when: exprIRSchema,
   hint: z.string().optional(),
   hints: z.array(z.string()).optional(),
-  showme: z
-    .object({
-      set: z.record(z.string(), z.union([z.number(), z.boolean(), z.string()])),
-      duration: z.number().nonnegative().optional(),
-    })
-    .optional(),
+  showme: showme.optional(),
 });
 
 export const CALLOUT_TONES = ['definition', 'trap', 'tip', 'note', 'more'] as const;

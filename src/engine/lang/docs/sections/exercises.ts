@@ -32,6 +32,14 @@ export const exercisesSection: DocSection = {
         'lesson "Higher derivatives" {\n  slide "Twice at a point" {\n    id: "d2-at-2"\n    numeric {\n      ask "If $y = x^3 - 2x$, find $\\dfrac{d^2y}{dx^2}$ at $x = 2$."\n      answer: 12\n      worked {\n        step "\\dfrac{d^2y}{dx^2} \\text{ at } x = 2" { why: "Differentiate twice, then put in $x = 2$" }\n        step "\\dfrac{dy}{dx} = 3x^2 - 2" { why: "Power rule on each term" }\n        step "\\dfrac{d^2y}{dx^2} = \\new{6x}" { why: "Again, and the $-2$ drops out" }\n        step "= 6 \\cdot 2 = 12" { why: "Put in $x = 2$" }\n      }\n    }\n  }\n}',
     },
     {
+      keyword: 'exercise showme',
+      syntax: 'quiz {\n  ...\n  hint "..."\n  showme: { k: v }\n  [dur: <ms>]\n}',
+      description:
+        "A goal's Show me, on an exercise of any kind. Once the last `hint` is out, a Show me button animates the slide's scene to these values (same rules as a goal's `showme`), so it needs a hint and a scene. It moves the picture, it never answers or costs credit.",
+      example:
+        'scene plane {\n  x: [-3, 3]\n  y: [-3, 3]\n  param a = 1 { range: [-2, 2], step: 0.5 }\n  curve f = a*x^2\n  slider a\n}\nquiz {\n  ask "What does a negative $a$ do?"\n  * "flips the parabola"\n  - "moves it left"\n  hint "Drag $a$ below zero."\n  showme: { a: -2 }\n}',
+    },
+    {
       keyword: 'quiz',
       syntax:
         'quiz {\n  ask "Question?"\n  - "wrong option" { [why: "..."] }\n  * "correct option"\n  [hint "..."]\n  [! "explanation"]\n}',

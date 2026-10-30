@@ -1,9 +1,10 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { SceneRoot, SceneView } from '@/engine/runtime/Scene';
 import { LiveText } from '@/engine/runtime/LiveText';
 import { sceneViews, wholeScene } from '@/engine/ir/lesson';
 import { exerciseVisible } from '@/engine/runtime/flow';
+import { prefersReducedMotion } from '@/engine/runtime/frames';
 import { NO_BEAT, beatsOf, bodyOf, revealOf } from '@/engine/runtime/beats';
 import { emptyMemory, keptInitial, withMemory } from '@/engine/runtime/memory';
 import RichText, { proseClass } from './RichText';
@@ -70,6 +71,7 @@ export default function SlideView({
   const t = useT();
   const slide = withMemory(source, memory);
   const [command, setCommand] = useState(null);
+  const root = useRef(null);
   const [step, setStep] = useState({ slideId: slide.id, idx: 0 });
   const stepIdx = step.slideId === slide.id ? step.idx : 0;
   const handleStep = (idx) => {
@@ -82,9 +84,14 @@ export default function SlideView({
   const count = (i) => reveal && (reveal.blocks[i] ?? 0);
   const shown = staged || checked || exerciseVisible(slide, goalsMet, stepIdx);
   const showMe = (i) => {
-    const goal = slide.goals?.[i];
-    if (!goal?.showme) return;
-    setCommand({ id: Date.now(), slideId: slide.id, ...goal.showme });
+    const showme = i === 'exercise' ? slide.exercise?.showme : slide.goals?.[i]?.showme;
+    if (!showme) return;
+    if (i === 'exercise')
+      root.current?.querySelector('figure')?.scrollIntoView?.({
+        block: 'center',
+        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      });
+    setCommand({ id: Date.now(), slideId: slide.id, ...showme });
     onShowMe(i);
   };
   const Exercise = slide.exercise && shown ? exerciseRegistry[slide.exercise.kind] : null;
@@ -180,6 +187,7 @@ export default function SlideView({
               hints={slide.exercise.hints}
               disabled={checked}
               onReveal={onHint}
+              onShowMe={slide.exercise.showme && (() => showMe('exercise'))}
             />
             <StuckLadder
               key={`stuck-${slide.id}`}
@@ -196,7 +204,7 @@ export default function SlideView({
 
   const text =
     split && whole ? (
-      <div className="grid grid-cols-2 items-start gap-x-10" data-role-scope>
+      <div ref={root} className="grid grid-cols-2 items-start gap-x-10" data-role-scope>
         <div className="flex min-w-0 flex-col gap-[26px]" data-column="text">
           {blocks.filter((_, i) => body[i].kind !== 'scene')}
           {tail}
@@ -206,7 +214,7 @@ export default function SlideView({
         </div>
       </div>
     ) : (
-      <div className="flex flex-col gap-[26px]" data-role-scope>
+      <div ref={root} className="flex flex-col gap-[26px]" data-role-scope>
         {blocks}
         {tail}
       </div>

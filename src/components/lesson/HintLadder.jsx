@@ -1,12 +1,21 @@
 'use client';
 import { useState } from 'react';
-import { Lightbulb } from 'lucide-react';
+import { Eye, Lightbulb } from 'lucide-react';
 import RichText from './RichText';
 import { useT } from '@/components/i18n/LocaleProvider';
 
-export default function HintLadder({ hints, disabled = false, onReveal = () => {} }) {
+const link =
+  'tap-target-h flex items-center gap-2 text-[0.9375rem] font-medium text-neutral-500 transition-colors hover:text-neutral-900';
+
+export default function HintLadder({
+  hints,
+  disabled = false,
+  onReveal = () => {},
+  onShowMe = undefined,
+}) {
   const t = useT();
   const [shown, setShown] = useState(0);
+  const [helped, setHelped] = useState(false);
   if (!hints?.length) return null;
 
   return (
@@ -26,10 +35,22 @@ export default function HintLadder({ hints, disabled = false, onReveal = () => {
             setShown(shown + 1);
             onReveal(shown + 1);
           }}
-          className="tap-target-h flex items-center gap-2 text-[0.9375rem] font-medium text-neutral-500 transition-colors hover:text-neutral-900"
+          className={link}
         >
           <Lightbulb className="h-[18px] w-[18px]" aria-hidden="true" />
           {shown === 0 ? t('exercise.hint') : t('exercise.anotherHint')}
+        </button>
+      )}
+      {onShowMe && shown >= hints.length && !helped && !disabled && (
+        <button
+          onClick={() => {
+            setHelped(true);
+            onShowMe();
+          }}
+          className={link}
+        >
+          <Eye className="h-[18px] w-[18px]" aria-hidden="true" />
+          {t('goal.showMe')}
         </button>
       )}
     </div>

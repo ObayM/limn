@@ -403,8 +403,7 @@ function propDict(
   return out;
 }
 
-function showmeDict(props: PropMap, ln: number) {
-  const v = props.get('showme');
+function showmeDict(v: Expr | true | undefined, ln: number) {
   if (v == null) return undefined;
   if (v === true || v.k !== 'dict')
     throw new CompileError('prop "showme" must be a { key: value } dict', ln);
@@ -2879,45 +2878,68 @@ function emitGoal(
   if (hint && ladder) throw new CompileError('a goal takes hint: or hints: [...], not both', s.ln);
   if (ladder && (!ladder.length || ladder.some((h) => !h)))
     throw new CompileError('hints: needs a list of strings', s.ln);
-  const showme = showmeDict(s.props, s.ln);
-  if (showme) {
-    const settable = Object.keys(state);
-    for (const [k, v] of Object.entries(showme)) {
-      const sv = state[k];
-      if (!sv)
-        throw new CompileError(`showme: "${k}" is not defined here${suggest(k, settable)}`, s.ln);
-      if (isClock(sv))
-        throw new CompileError(
-          `showme: can't set "${k}": "${k}" is a clock, only time moves it`,
-          s.ln
-        );
-      if (typeof v === 'string') {
-        if (sv.type !== 'enum')
-          throw new CompileError(`showme: "${k}" is a ${sv.type}, so it takes no text`, s.ln);
-        if (!sv.options.includes(v))
-          throw new CompileError(
-            `showme: "${k}" has no option "${v}"${suggest(v, sv.options)}`,
-            s.ln
-          );
-      } else if (sv.type === 'enum') {
-        throw new CompileError(
-          `showme: "${k}" is a choice, so give it one of its options in quotes`,
-          s.ln
-        );
-      }
-    }
-  }
-  const dur = s.props.get('dur');
-  const duration = dur && dur !== true ? cNum(dur, {}, s.ln) : undefined;
-  if (duration != null && !showme)
-    throw new CompileError('dur: only means something with showme:', s.ln);
+  const showme = emitShowme(s.props.get('showme'), s.props.get('dur'), state, s.ln);
   return {
     prompt: s.prompt,
     when,
     ...(hint && { hint }),
     ...(ladder && { hints: ladder }),
-    ...(showme && { showme: { set: showme, ...(duration != null && { duration }) } }),
+    ...(showme && { showme }),
   };
+}
+
+function emitShowme(
+  props: Expr | true | undefined,
+  dur: Expr | true | undefined,
+  state: NonNullable<SceneIR['state']>,
+  ln: number
+) {
+  const showme = showmeDict(props, ln);
+  if (showme) {
+    const settable = Object.keys(state);
+    for (const [k, v] of Object.entries(showme)) {
+      const sv = state[k];
+      if (!sv)
+        throw new CompileError(`showme: "${k}" is not defined here${suggest(k, settable)}`, ln);
+      if (isClock(sv))
+        throw new CompileError(
+          `showme: can't set "${k}": "${k}" is a clock, only time moves it`,
+          ln
+        );
+      if (typeof v === 'string') {
+        if (sv.type !== 'enum')
+          throw new CompileError(`showme: "${k}" is a ${sv.type}, so it takes no text`, ln);
+        if (!sv.options.includes(v))
+          throw new CompileError(
+            `showme: "${k}" has no option "${v}"${suggest(v, sv.options)}`,
+            ln
+          );
+      } else if (sv.type === 'enum') {
+        throw new CompileError(
+          `showme: "${k}" is a choice, so give it one of its options in quotes`,
+          ln
+        );
+      }
+    }
+  }
+  const duration = dur && dur !== true ? cNum(dur, {}, ln) : undefined;
+  if (duration != null && !showme)
+    throw new CompileError('dur: only means something with showme:', ln);
+  return showme && { set: showme, ...(duration != null && { duration }) };
+}
+
+function exerciseShowme(common: ExerciseCommon, scene: SceneIR | undefined) {
+  const cue = common.showme ?? common.dur;
+  if (!cue) return undefined;
+  if (common.showme && !scene)
+    throw new CompileError("showme: plays on the slide's scene, and this slide has none", cue.ln);
+  const showme = emitShowme(common.showme?.expr, common.dur?.expr, scene?.state ?? {}, cue.ln);
+  if (showme && !common.hints.length)
+    throw new CompileError(
+      'showme: is offered once the hints run out, so give the exercise a hint first',
+      cue.ln
+    );
+  return showme;
 }
 
 function emitScenes(
@@ -3295,6 +3317,7 @@ function emitSlide(
 
   const ladder = exerciseItem?.common.stuck;
   const stuck = ladder && exercise && emitStuck(ladder, exercise, (t) => tinted(t, ladder.ln));
+  const showme = exerciseItem && exerciseShowme(exerciseItem.common, scene);
 
   if (
     scene?.space?.type === 'numberline' &&
@@ -3341,7 +3364,12 @@ function emitSlide(
     ...(pane && { pane }),
     ...(scenes && { scenes }),
     ...(exercise && {
-      exercise: { ...exercise, ...(after && { after: after.on }), ...(stuck && { stuck }) },
+      exercise: {
+        ...exercise,
+        ...(after && { after: after.on }),
+        ...(stuck && { stuck }),
+        ...(showme && { showme }),
+      },
     }),
     ...(goals.length && { goals }),
     ...(live && { live }),

@@ -1126,6 +1126,15 @@ function makeParser(tokens: Token[]) {
       endStmt();
       return true;
     }
+    if (at('showme') || at('dur')) {
+      const key = peek().raw as 'showme' | 'dur';
+      const ln = peek().line;
+      pos++;
+      eat('COLON');
+      common[key] = { expr: parseExpr(), ln };
+      endStmt();
+      return true;
+    }
     if (at('after')) {
       const ln = peek().line;
       pos++;

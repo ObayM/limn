@@ -268,4 +268,6 @@ export type ExerciseCommon = {
   after?: { on: 'goals' | number; ln: number };
   expect?: { expr: Expr; ln: number };
   stuck?: WorkedStmt;
+  showme?: { expr: Expr; ln: number };
+  dur?: { expr: Expr; ln: number };
 };
