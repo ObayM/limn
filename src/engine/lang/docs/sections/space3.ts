@@ -12,7 +12,7 @@ export const space3Section: DocSection = {
   id: 'space3',
   title: 'Three dimensions',
   description:
-    'A `scene space3` draws in 3D. It needs a `z: [min, max]` alongside `x` and `y`, and it projects orthographically the way a textbook draws a solid — no perspective, so parallel edges stay parallel and lengths along an axis stay comparable. Axes, arrowheads and unit ticks are drawn for you. Point the `camera:` at a `param` and the learner can spin the figure, which is the only reliable way to resolve what is in front of what. The 3D objects below are only legal inside a `space3` scene, and the 2D ones (`curve`, `rect`, `circle`, ...) are not.',
+    'A `scene space3` draws in 3D. It needs a `z: [min, max]` alongside `x` and `y`, and it projects orthographically the way a textbook draws a solid — no perspective, so parallel edges stay parallel and lengths along an axis stay comparable. Axes, arrowheads and unit ticks are drawn for you, and `grid` numbers the ticks, as on a plane. Point the `camera:` at a `param` and the learner can spin the figure, which is the only reliable way to resolve what is in front of what. The 3D objects below are only legal inside a `space3` scene, and the 2D ones (`curve`, `rect`, `circle`, ...) are not.',
   entries: [
     {
       keyword: 'space3',
@@ -27,6 +27,7 @@ export const space3Section: DocSection = {
           description: 'azimuth and elevation in degrees; bind to state to let the learner spin it',
         },
         { name: 'axes', type: 'flag', description: 'set `axes: false` to hide the drawn axes' },
+        { name: 'grid', type: 'flag', description: 'number the unit ticks on each axis' },
       ],
       example: `${SCENE}
   point3 A = (3, 2, 2) { label: "A", guides }
@@ -34,17 +35,27 @@ export const space3Section: DocSection = {
     },
     {
       keyword: 'point3',
-      syntax: 'point3 <id> = (x, y, z) { [props] }',
+      syntax:
+        'point3 <id> = (x, y, z) { [drag: x -> a | xy -> (a, b)], [snap: <n>|(n1,n2)|grid], [props] }',
       description:
-        'A point in space. `guides` drops the dashed rails down to the xy plane and along to each axis, which is what makes an isolated dot readable — without them a projected point is genuinely ambiguous.',
+        'A point in space. `guides` drops the dashed rails down to the xy plane and along to each axis, which is what makes an isolated dot readable — without them a projected point is genuinely ambiguous.\n\nA pointer cannot pick a depth, so a dragged point3 moves along one world axis (`drag: z -> c`) or across one axis plane through it (`drag: xy -> (a, b)`, also `xz` and `yz`), writing the params in order. Draw it at exactly those params; `snap` rounds them as on a plane point.',
       props: [
         { name: 'label', type: 'string', description: 'text beside the point, `${}` interpolates' },
         { name: 'guides', type: 'flag', description: 'dashed rails to the coordinate planes' },
+        {
+          name: 'drag',
+          type: 'axes -> param(s)',
+          description: 'drag along an axis or across a plane',
+        },
+        { name: 'snap', type: 'number', description: 'round the dragged params to a step' },
         { name: 'r', type: 'number', description: 'radius in pixels' },
         { name: 'open', type: 'flag', description: 'hollow marker' },
       ],
       example: `${SCENE}
-  point3 P = (3, 2, 2) { label: "P(3, 2, 2)", guides, color: accent }
+  grid
+  param a = 3 { range: [-4, 4] }
+  param b = 2 { range: [-4, 4] }
+  point3 P = (a, b, 2) { label: "P(\${a}, \${b}, 2)", guides, color: accent, drag: xy -> (a, b), snap: 1 }
 }`,
     },
     {

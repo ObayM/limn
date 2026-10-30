@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, it, expect } from 'vitest';
 import { compile, compileLesson } from '@/engine/lang';
 import { Scene } from '@/engine';
+import { MathNotationProvider } from '@/engine/artex/context';
 
 // smoke test: server-render every scene in the flagship lesson to SVG. this
 // exercises the v2 IR → runtime path (evalExpr over every primitive) and would
@@ -339,6 +340,61 @@ describe('space3 render (SSR smoke)', () => {
     expect(renderToStaticMarkup(<Scene ir={withReveal} revealed />)).toContain(
       'hidden until checked'
     );
+  });
+});
+
+describe('numbered space3 axes (SSR)', () => {
+  const box = (camera: string, grid = true, domain = '[0, 5]') =>
+    compile(`scene space3 {
+  x: ${domain}
+  y: ${domain}
+  z: ${domain}
+  camera: ${camera}
+${grid ? '  grid\n' : ''}  point3 A = (2, 3, 1)
+}`);
+  const texts = (html: string) =>
+    [...html.matchAll(/<text x="([^"]+)" y="([^"]+)"[^>]*>([^<]*)<\/text>/g)].map((m) => ({
+      x: Number(m[1]),
+      y: Number(m[2]),
+      text: m[3].replace(/[⁦-⁩]/g, ''),
+    }));
+  const numbers = (html: string) => texts(html).filter((t) => /^-?[\d٠-٩]+$/.test(t.text));
+
+  it('numbers the unit marks on all three axes', () => {
+    const shown = numbers(renderToStaticMarkup(<Scene ir={box('[55, 26]')} />)).map((t) => t.text);
+    for (const n of ['1', '2', '3', '4']) expect(shown.filter((s) => s === n)).toHaveLength(3);
+  });
+
+  it('draws no numbers without grid', () => {
+    expect(numbers(renderToStaticMarkup(<Scene ir={box('[55, 26]', false)} />))).toEqual([]);
+  });
+
+  it.each([
+    ['[55, 26]', '[0, 5]'],
+    ['[140, 40]', '[0, 5]'],
+    ['[300, 12]', '[0, 5]'],
+    ['[20, 70]', '[0, 5]'],
+    ['[20, 70]', '[-5, 5.5]'],
+    ['[230, 30]', '[-5, 5.5]'],
+  ])('keeps every number clear of the axis letters from %s over %s', (camera, domain) => {
+    const html = renderToStaticMarkup(<Scene ir={box(camera, true, domain)} />);
+    const letters = texts(html).filter((t) => ['x', 'y', 'z'].includes(t.text));
+    expect(letters).toHaveLength(3);
+    const shown = numbers(html);
+    expect(shown.length).toBeGreaterThan(0);
+    for (const n of shown)
+      for (const l of letters) expect(Math.hypot(n.x - l.x, n.y - l.y)).toBeGreaterThan(16);
+  });
+
+  it('writes Arabic-Indic digits under the ar notation', () => {
+    const html = renderToStaticMarkup(
+      <MathNotationProvider notation="ar">
+        <Scene ir={box('[55, 26]')} />
+      </MathNotationProvider>
+    );
+    const shown = numbers(html).map((t) => t.text);
+    expect(shown).toContain('٢');
+    expect(shown.some((s) => /\d/.test(s))).toBe(false);
   });
 });
 

@@ -32,6 +32,57 @@ export function applyDrag(
   return out;
 }
 
+export type Drag3 = {
+  axis: 'x' | 'y' | 'z' | 'xy' | 'xz' | 'yz';
+  bind: string;
+  bind2?: string;
+  snap?: number | [number, number] | 'grid';
+};
+
+type Vec3 = [number, number, number];
+type Project3 = (x: number, y: number, z: number) => Vec3;
+
+const UNIT: Record<string, Vec3> = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
+const EDGE_ON = 0.1;
+
+export function worldDelta3(
+  project3: Project3,
+  at: Vec3,
+  axis: string,
+  move: [number, number]
+): number[] | null {
+  const [ox, oy] = project3(...at);
+  const image = (k: string): [number, number] => {
+    const [px, py] = project3(at[0] + UNIT[k][0], at[1] + UNIT[k][1], at[2] + UNIT[k][2]);
+    return [px - ox, py - oy];
+  };
+  const scale2 = ['x', 'y', 'z'].reduce((sum, k) => sum + Math.hypot(...image(k)) ** 2, 0) / 2;
+  const [a, b] = [...axis].map(image);
+  if (!b) {
+    const len2 = a[0] * a[0] + a[1] * a[1];
+    if (len2 < EDGE_ON * EDGE_ON * scale2) return null;
+    return [(move[0] * a[0] + move[1] * a[1]) / len2];
+  }
+  const det = a[0] * b[1] - a[1] * b[0];
+  if (Math.abs(det) < EDGE_ON * scale2) return null;
+  return [(move[0] * b[1] - move[1] * b[0]) / det, (a[0] * move[1] - a[1] * move[0]) / det];
+}
+
+export function applyDrag3(
+  drag: Drag3,
+  start: Record<string, number>,
+  delta: number[]
+): Record<string, number> {
+  const steps = snapSteps(drag.snap);
+  const out: Record<string, number> = {};
+  [drag.bind, drag.bind2].forEach((key, i) => {
+    if (!key || delta[i] == null) return;
+    const v = (start[key] ?? 0) + delta[i];
+    out[key] = steps[i] ? snapRound(v, steps[i]) : v;
+  });
+  return out;
+}
+
 export function snapRound(v: number, step: number): number {
   const decimals = Math.min(12, Math.max(0, -Math.floor(Math.log10(step)) + 3));
   return Number((Math.round(v / step) * step).toFixed(decimals));

@@ -329,6 +329,8 @@ function parseSnap(expr: Expr, ln: number): number | [number, number] | 'grid' {
   throw new CompileError('snap must be a number, (number, number), or grid', ln);
 }
 
+const DRAG3_AXES = ['x', 'y', 'z', 'xy', 'xz', 'yz'];
+
 // a prop nobody reads used to vanish from the IR without a word, so a typo or
 // a feature that doesn't exist looked like it compiled
 function onlyProps(props: PropMap, known: readonly string[], what: string, ln: number): void {
@@ -1371,6 +1373,41 @@ export function emit(
         if (s.props.has('guides')) obj.guides = true;
         const label = propStr(s.props, 'label', cScope);
         if (label) obj.label = liveText(label, cScope, s.ln);
+        const drag = s.props.get('drag');
+        if (drag && drag !== true) {
+          if (drag.k === 'arrow' && drag.from.k === 'call' && drag.from.fn === 'along')
+            throw new CompileError(
+              'along(...) drags a point on a plane. a point3 drags along x, y or z, or across xy, xz or yz',
+              s.ln
+            );
+          if (drag.k !== 'arrow' || drag.from.k !== 'id' || !DRAG3_AXES.includes(drag.from.name))
+            throw new CompileError(
+              'a point3 drags along x, y or z, or across xy, xz or yz, like drag: x -> a or drag: xy -> (a, b)',
+              s.ln
+            );
+          const axis = drag.from.name;
+          const targets = drag.to.k === 'tuple' ? drag.to.items : [drag.to];
+          if (targets.length !== axis.length)
+            throw new CompileError(
+              axis.length === 1
+                ? `drag: ${axis} is one axis, so it moves one param, like drag: ${axis} -> a`
+                : `drag: ${axis} is two axes, so it moves two params, like drag: ${axis} -> (a, b)`,
+              s.ln
+            );
+          const [bind, bind2] = targets.map((t) => {
+            const name = bindTo(t.k === 'id' ? t.name : ser(t, cScope), 'drag', s.ln);
+            const type = ir.state[name].type;
+            if (type !== 'number')
+              throw new CompileError(
+                `drag moves a number, but "${name}" is a ${type === 'boolean' ? 'bool' : 'choice'}`,
+                s.ln
+              );
+            return name;
+          });
+          obj.draggable = { axis, bind, ...(bind2 && { bind2 }) };
+          const snap = s.props.get('snap');
+          if (snap && snap !== true) obj.draggable.snap = parseSnap(snap, s.ln);
+        }
         applyCommon(obj, s.props, cScope, s.ln);
         ir.objects.push(obj);
         break;

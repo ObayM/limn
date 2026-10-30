@@ -3,15 +3,24 @@ import React, { useRef, useState, useEffect } from 'react';
 import { useScene } from '@/engine/runtime/SceneProvider';
 import { evalNumber, evalBool, alphaOf } from '@/engine/runtime/eval';
 import { expandObjects } from '@/engine/runtime/expand';
+import { applyDrag3, worldDelta3, type Drag3 } from '@/engine/runtime/drag';
 import { space3Primitives } from './registry3';
 import { useHoveredRole, attentionOf, Surround } from './attention';
 import { arcFrame } from './primitives3/Arc3';
-import { AXIS_LINE, AXIS_LABEL, LABEL_HALO, AXIS_LABEL_SIZE } from '@/engine/colors';
-import { spaceCoords3 } from './coords3';
+import {
+  AXIS_LINE,
+  AXIS_LABEL,
+  LABEL_HALO,
+  AXIS_LABEL_SIZE,
+  AXIS_LABEL_WEIGHT,
+  SCENE_FONT,
+} from '@/engine/colors';
+import { spaceCoords3, axisTicks3 } from './coords3';
+import { toDataCoords } from './coords';
 import { objectKeys } from './keys';
-import type { SceneIR } from '@/engine/ir/types';
+import type { SceneIR, Scope } from '@/engine/ir/types';
 import type { Coord3 } from './types';
-import { useMathNotation } from '@/engine/artex/context';
+import { useMathNotation, useSceneText } from '@/engine/artex/context';
 import { AXIS_NAMES } from '@/engine/artex/sceneText';
 
 const DEFAULT_W = 640;
@@ -56,7 +65,7 @@ function depthOf(obj: Record<string, any>, scope: any, cx: Coord3): number {
 }
 
 export default function Space3Renderer({ ir, revealed }: { ir: SceneIR; revealed?: boolean }) {
-  const { scope, attention } = useScene();
+  const { scope, set, attention } = useScene();
   const wrapRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const hoveredRole = useHoveredRole(svgRef);
@@ -102,6 +111,47 @@ export default function Space3Renderer({ ir, revealed }: { ir: SceneIR; revealed
     Number.isFinite(el) ? el : DEFAULT_CAMERA[1]
   );
 
+  const startDrag = (obj: Point3Like) => (e: React.PointerEvent) => {
+    const drag = obj.draggable;
+    const svg = svgRef.current;
+    if (!drag || !svg) return;
+    e.preventDefault();
+    const at = whereIs(obj, scope);
+    const start = startOf(drag, scope);
+    const [qx, qy] = toDataCoords(svg, e.clientX, e.clientY, cx);
+    const move = (ev: PointerEvent) => {
+      const [mx, my] = toDataCoords(svg, ev.clientX, ev.clientY, cx);
+      const delta = worldDelta3(cx.project3, at, drag.axis, [mx - qx, my - qy]);
+      if (!delta) return;
+      const patch = applyDrag3(drag, start, delta);
+      for (const key in patch) set(key, patch[key]);
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+  };
+
+  const keyDrag = (obj: Point3Like) => (e: React.KeyboardEvent) => {
+    const drag = obj.draggable;
+    const dir = ARROWS[e.key];
+    if (!drag || !dir) return;
+    e.preventDefault();
+    const fast = e.shiftKey ? 5 : 1;
+    const steps = keySteps3(drag, cx);
+    const delta = drag.axis.length === 2 ? dir : [dir[0] || dir[1]];
+    const patch = applyDrag3(
+      drag,
+      startOf(drag, scope),
+      delta.map((d, i) => d * steps[i] * fast)
+    );
+    for (const key in patch) set(key, patch[key]);
+  };
+
   const visible = expandObjects(ir.objects as never, scope).filter(
     (o: Record<string, any>) =>
       (o.phase !== 'reveal' || revealed) && (!o.visibleIf || evalBool(o.visibleIf, scope))
@@ -121,7 +171,7 @@ export default function Space3Renderer({ ir, revealed }: { ir: SceneIR; revealed
         className="w-full select-none"
         style={{ touchAction: 'none' }}
       >
-        {ir.space.axes !== false && <Axes3 cx={cx} />}
+        {ir.space.axes !== false && <Axes3 cx={cx} numbered={ir.space.grid === true} />}
         {painted.map(({ o, i }) => {
           const Prim = space3Primitives[o.type];
           if (!Prim) return null;
@@ -134,8 +184,9 @@ export default function Space3Renderer({ ir, revealed }: { ir: SceneIR; revealed
               data-obj={o.id}
               data-attention={attentionOf(o, attention, hoveredRole)}
               opacity={alpha === null || alpha > 0.99 ? undefined : alpha}
+              pointerEvents={o.draggable ? undefined : 'none'}
             >
-              <Prim obj={o} scope={scope} cx={cx} />
+              <Prim obj={o} scope={scope} cx={cx} startDrag={startDrag} keyDrag={keyDrag} />
             </g>
           );
         })}
@@ -147,17 +198,55 @@ export default function Space3Renderer({ ir, revealed }: { ir: SceneIR; revealed
   );
 }
 
-function Axes3({ cx }: { cx: Coord3 }) {
+type Point3Like = { x: unknown; y: unknown; z: unknown; draggable?: Drag3 };
+
+const ARROWS: Record<string, [number, number]> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, 1],
+  ArrowDown: [0, -1],
+};
+
+function whereIs(obj: Point3Like, scope: Scope): [number, number, number] {
+  const at = (v: unknown) => evalNumber(v as never, scope);
+  return [at(obj.x), at(obj.y), at(obj.z)];
+}
+
+function startOf(drag: Drag3, scope: Scope): Record<string, number> {
+  const out: Record<string, number> = { [drag.bind]: Number(scope[drag.bind] ?? 0) };
+  if (drag.bind2) out[drag.bind2] = Number(scope[drag.bind2] ?? 0);
+  return out;
+}
+
+function keySteps3(drag: Drag3, cx: Coord3): number[] {
+  const { snap } = drag;
+  if (snap === 'grid') return [1, 1];
+  if (Array.isArray(snap)) return snap;
+  if (typeof snap === 'number') return [snap, snap];
+  const domains = { x: cx.xDomain, y: cx.yDomain, z: cx.zDomain };
+  return [...drag.axis].map((k) => {
+    const [lo, hi] = domains[k as 'x' | 'y' | 'z'];
+    return (hi - lo) / 40;
+  });
+}
+
+function Axes3({ cx, numbered }: { cx: Coord3; numbered: boolean }) {
   const arabic = useMathNotation() === 'ar';
   const axes: { to: [number, number, number]; from: [number, number, number]; name: string }[] = [
     { from: [cx.xDomain[0], 0, 0], to: [cx.xDomain[1], 0, 0], name: 'x' },
     { from: [0, cx.yDomain[0], 0], to: [0, cx.yDomain[1], 0], name: 'y' },
     { from: [0, 0, cx.zDomain[0]], to: [0, 0, cx.zDomain[1]], name: 'z' },
   ];
+  const letters = axes.map(({ from, to }): [number, number] => {
+    const [ax, ay] = cx.project3(...from);
+    const [bx, by] = cx.project3(...to);
+    const angle = Math.atan2(by - ay, bx - ax);
+    return [bx + 12 * Math.cos(angle), by + 12 * Math.sin(angle)];
+  });
 
   return (
     <g>
-      {axes.map(({ from, to, name }) => {
+      {axes.map(({ from, to, name }, i) => {
         const [ax, ay] = cx.project3(...from);
         const [bx, by] = cx.project3(...to);
         if (![ax, ay, bx, by].every(Number.isFinite)) return null;
@@ -189,7 +278,14 @@ function Axes3({ cx }: { cx: Coord3 }) {
             >
               {arabic ? AXIS_NAMES[name] : name}
             </text>
-            <Ticks cx={cx} axis={name} />
+            <Ticks
+              cx={cx}
+              axis={name}
+              angle={angle}
+              unitPx={Math.hypot(bx - ax, by - ay) / (to[i] - from[i])}
+              numbered={numbered}
+              letters={letters}
+            />
           </g>
         );
       })}
@@ -197,26 +293,66 @@ function Axes3({ cx }: { cx: Coord3 }) {
   );
 }
 
+const NUMBER_OFFSET = 12;
+const LETTER_ROOM = 18;
+
 // unit marks along each axis: without them a projected axis gives no sense of scale
-function Ticks({ cx, axis }: { cx: Coord3; axis: string }) {
+function Ticks({
+  cx,
+  axis,
+  angle,
+  unitPx,
+  numbered,
+  letters,
+}: {
+  cx: Coord3;
+  axis: string;
+  angle: number;
+  unitPx: number;
+  numbered: boolean;
+  letters: [number, number][];
+}) {
+  const sceneText = useSceneText();
   const domain = axis === 'x' ? cx.xDomain : axis === 'y' ? cx.yDomain : cx.zDomain;
-  const [lo, hi] = domain;
-  const span = hi - lo;
-  const stepSize = span > 12 ? 5 : span > 6 ? 2 : 1;
-  const marks: number[] = [];
-  for (let v = Math.ceil(lo / stepSize) * stepSize; v <= hi + 1e-9; v += stepSize) {
-    if (Math.abs(v) > 1e-9) marks.push(v);
-  }
+  const { marks, labels } = axisTicks3(domain, unitPx);
+  const [nx, ny] = [-Math.sin(angle), Math.cos(angle)];
+  const side = 2 * ny - nx >= 0 ? 1 : -1;
+  const at = (v: number): [number, number, number] =>
+    axis === 'x' ? [v, 0, 0] : axis === 'y' ? [0, v, 0] : [0, 0, v];
 
   return (
     <g>
       {marks.map((v) => {
-        const at: [number, number, number] =
-          axis === 'x' ? [v, 0, 0] : axis === 'y' ? [0, v, 0] : [0, 0, v];
-        const [px, py] = cx.project3(...at);
+        const [px, py] = cx.project3(...at(v));
         if (![px, py].every(Number.isFinite)) return null;
         return <circle key={v} cx={px} cy={py} r={2} fill={AXIS_LINE} />;
       })}
+      {numbered &&
+        labels.map((v) => {
+          const [px, py] = cx.project3(...at(v));
+          const x = round3(px + side * NUMBER_OFFSET * nx);
+          const y = round3(py + side * NUMBER_OFFSET * ny);
+          if (![x, y].every(Number.isFinite)) return null;
+          if (letters.some(([lx, ly]) => Math.hypot(x - lx, y - ly) < LETTER_ROOM)) return null;
+          return (
+            <text
+              key={`n${v}`}
+              x={x}
+              y={y}
+              textAnchor="middle"
+              dominantBaseline="central"
+              fontSize={AXIS_LABEL_SIZE}
+              fontWeight={AXIS_LABEL_WEIGHT}
+              fill={AXIS_LABEL}
+              stroke={LABEL_HALO}
+              strokeWidth={3}
+              paintOrder="stroke"
+              style={{ fontVariantNumeric: 'tabular-nums', fontFamily: SCENE_FONT }}
+            >
+              {sceneText(String(v))}
+            </text>
+          );
+        })}
     </g>
   );
 }

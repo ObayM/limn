@@ -337,6 +337,14 @@ const point3Obj = z.object({
   // drop dashed rails down to the coordinate planes, the standard way a textbook
   // shows where a point sits
   guides: z.boolean().optional(),
+  draggable: z
+    .object({
+      axis: z.enum(['x', 'y', 'z', 'xy', 'xz', 'yz']),
+      bind: z.string(),
+      bind2: z.string().optional(),
+      snap: z.union([z.number(), z.tuple([z.number(), z.number()]), z.literal('grid')]).optional(),
+    })
+    .optional(),
   ...objBase,
 });
 const segment3Obj = z.object({

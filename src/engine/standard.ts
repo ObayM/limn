@@ -50,7 +50,7 @@ function isInteractive(scene: SceneIR | undefined): boolean {
   if (scene.controls?.length) return true;
   return (scene.objects ?? []).some(
     (o) =>
-      (o.type === 'point' && Boolean((o as { draggable?: unknown }).draggable)) ||
+      ((o.type === 'point' || o.type === 'point3') && Boolean(o.draggable)) ||
       (o.type === 'part' && Boolean(o.bind))
   );
 }
@@ -100,8 +100,12 @@ function checkGoals(slide: SlideIR, out: Finding[]) {
     slideScenes(slide)
       .flatMap((sc) => sc.objects)
       .flatMap((o) => {
-        const d = (o as { draggable?: { bind: string; bindY?: string; snap?: unknown } }).draggable;
-        return d?.snap != null ? [d.bind, d.bindY].filter((b): b is string => Boolean(b)) : [];
+        const d = (
+          o as { draggable?: { bind: string; bindY?: string; bind2?: string; snap?: unknown } }
+        ).draggable;
+        return d?.snap != null
+          ? [d.bind, d.bindY, d.bind2].filter((b): b is string => Boolean(b))
+          : [];
       })
   );
 

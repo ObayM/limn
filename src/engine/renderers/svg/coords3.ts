@@ -28,6 +28,26 @@ export function cameraBasis(azimuthDeg: number, elevationDeg: number) {
   };
 }
 
+const LABEL_GAP = 20;
+const TIP_ROOM = 14;
+
+export function axisTicks3(domain: [number, number], unitPx: number) {
+  const [lo, hi] = domain;
+  const span = hi - lo;
+  const step = span > 12 ? 5 : span > 6 ? 2 : 1;
+  const marks: number[] = [];
+  for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) {
+    if (Math.abs(v) > 1e-9) marks.push(v);
+  }
+  const every = [1, 2, 5, 10].map((m) => m * step).find((g) => g * unitPx >= LABEL_GAP);
+  const labels = every
+    ? marks.filter(
+        (v) => Math.abs(v / every - Math.round(v / every)) < 1e-9 && (hi - v) * unitPx >= TIP_ROOM
+      )
+    : [];
+  return { marks, labels };
+}
+
 export function spaceCoords3(
   xDomain: [number, number],
   yDomain: [number, number],

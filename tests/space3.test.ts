@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { compile } from '@/engine/lang';
 import { CompileError } from '@/engine/lang/errors';
 import { sceneSchema } from '@/engine/ir/schema';
+import { axisTicks3 } from '@/engine/renderers/svg/coords3';
 
 const scene = (body: string) =>
   compile(`scene space3 {\n  x: [-4, 4]\n  y: [-4, 4]\n  z: [-4, 4]\n${body}\n}`);
@@ -242,5 +243,71 @@ describe('a fixed label3, pinned to the frame', () => {
 
   it('still wants a triple without fixed', () => {
     expect(() => scene('  label3 at (0.1, 0.1) = "x"')).toThrow(/x, y, z/);
+  });
+});
+
+describe('a draggable point3', () => {
+  const ABC =
+    '  param a = 0 { range: [-3, 3] }\n  param b = 0 { range: [-3, 3] }\n  param c = 0 { range: [-3, 3] }\n';
+
+  it('moves along one world axis, writing one param', () => {
+    const ir = scene(`${ABC}  point3 P = (a, 1, 2) { drag: x -> a }`);
+    expect(ir.objects[0]).toMatchObject({ type: 'point3', draggable: { axis: 'x', bind: 'a' } });
+    expect(sceneSchema.safeParse(ir).success).toBe(true);
+  });
+
+  it('moves across one axis plane, writing two params in order, snapped', () => {
+    const ir = scene(`${ABC}  point3 P = (a, 1, c) { drag: xz -> (a, c), snap: 0.5 }`);
+    expect(ir.objects[0]).toMatchObject({
+      draggable: { axis: 'xz', bind: 'a', bind2: 'c', snap: 0.5 },
+    });
+    expect(sceneSchema.safeParse(ir).success).toBe(true);
+  });
+
+  it.each([
+    ['a param that does not exist', 'point3 P = (a, 0, 0) { drag: x -> nope }', /no such state/],
+    ['a bool', 'bool on = false\n  point3 P = (a, 0, 0) { drag: x -> on }', /"on" is a bool/],
+    ['an axis that is not x, y or z', 'point3 P = (a, 0, 0) { drag: w -> a }', /x, y or z/],
+    ['the same axis twice', 'point3 P = (a, 0, 0) { drag: xx -> (a, b) }', /x, y or z/],
+    ['two axes but one param', 'point3 P = (a, b, 0) { drag: xy -> a }', /two axes.*two params/],
+    [
+      'one axis but two params',
+      'point3 P = (a, b, 0) { drag: x -> (a, b) }',
+      /one axis.*one param/,
+    ],
+    ['along(), which is for a flat point', 'point3 P = (a, 0, 0) { drag: along(Q) -> a }', /along/],
+  ])('refuses %s', (_, line, message) => {
+    expect(() => scene(`${ABC}  ${line}`)).toThrow(message);
+  });
+
+  it('refuses a clock, since only time moves it', () => {
+    expect(() =>
+      scene('  param ph = 0 { clock: 1, wrap: 1 }\n  point3 P = (ph, 0, 0) { drag: x -> ph }')
+    ).toThrow(/"ph" is a clock/);
+  });
+});
+
+describe('numbered 3d axes', () => {
+  it('takes grid, the way a plane numbers its axes', () => {
+    expect(scene('  grid').space.grid).toBe(true);
+    expect(scene('').space.grid).toBeUndefined();
+  });
+
+  it('numbers every unit mark when there is room', () => {
+    expect(axisTicks3([0, 5], 50)).toEqual({ marks: [1, 2, 3, 4, 5], labels: [1, 2, 3, 4] });
+  });
+
+  it('numbers fewer marks as the axis gets shorter on screen', () => {
+    expect(axisTicks3([0, 5], 14).labels).toEqual([2, 4]);
+    expect(axisTicks3([-4, 4], 6).labels).toEqual([-4]);
+  });
+
+  it('numbers nothing on an axis that points at the eye', () => {
+    expect(axisTicks3([0, 5], 1).labels).toEqual([]);
+  });
+
+  it('leaves the arrow tip to the axis letter', () => {
+    expect(axisTicks3([0, 5], 50).labels).not.toContain(5);
+    expect(axisTicks3([0, 5.5], 50).labels).toContain(5);
   });
 });

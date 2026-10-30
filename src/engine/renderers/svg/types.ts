@@ -23,6 +23,8 @@ export interface Prim3Props {
   obj: any;
   scope: Scope;
   cx: Coord3;
+  startDrag?: (obj: any) => (e: PointerEvent) => void;
+  keyDrag?: (obj: any) => (e: KeyboardEvent) => void;
 }
 
 export interface PrimProps {

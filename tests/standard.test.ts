@@ -70,6 +70,24 @@ describe('something to do', () => {
     ).toContain('V_SCENE_NO_TASK');
   });
 
+  it('counts a draggable point3 as something to drag', () => {
+    const body = `  slide "s" { id: "s"
+    scene space3 {
+      x: [0, 4]
+      y: [0, 4]
+      z: [0, 4]
+      alt: "a point to move"
+      param a = 1 { range: [0, 4] }
+      param c = 1 { range: [0, 4] }
+      point3 P = (a, 1, c) { drag: xz -> (a, c), snap: 1 }
+    }
+  }`;
+    expect(codes(body)).toContain('V_SCENE_NO_TASK');
+    const goal = body.replace('    }\n  }', '    }\n    goal "Lift it to 3" { when: c == 3 }\n  }');
+    expect(codes(goal)).not.toContain('V_SCENE_NO_TASK');
+    expect(codes(goal)).not.toContain('V_GOAL_FLOAT_EQ');
+  });
+
   it('flags a reading-only slide on the main path', () => {
     expect(codes(`  slide "s" { id: "s"\n    > Just words.\n  }`)).toContain('V_SLIDE_NO_ACTION');
   });

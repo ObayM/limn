@@ -1,9 +1,10 @@
 import { evalNumber, interpolate } from '@/engine/runtime/eval';
 import { resolveColor, LABEL_HALO, STROKE } from '@/engine/colors';
+import { shortNum } from '@/engine/format';
 import type { Prim3Props } from '@/engine/renderers/svg/types';
 import { useSceneText } from '@/engine/artex/context';
 
-export default function Point3({ obj, scope, cx }: Prim3Props) {
+export default function Point3({ obj, scope, cx, startDrag, keyDrag }: Prim3Props) {
   const sceneText = useSceneText();
   const x = evalNumber(obj.x, scope);
   const y = evalNumber(obj.y, scope);
@@ -15,18 +16,56 @@ export default function Point3({ obj, scope, cx }: Prim3Props) {
 
   const color = resolveColor(obj.color);
   const r = obj.r ?? 5;
+  const draggable = !!obj.draggable && !!startDrag;
+  const onPointerDown = draggable ? startDrag(obj) : undefined;
+  const keys =
+    draggable && keyDrag
+      ? {
+          tabIndex: 0,
+          role: 'slider',
+          'aria-label': obj.label ? interpolate(obj.label, scope) : obj.id,
+          'aria-valuetext': `(${shortNum(x)}, ${shortNum(y)}, ${shortNum(z)})`,
+          'aria-valuenow': { x, y, z }[obj.draggable.axis[0] as 'x' | 'y' | 'z'],
+          onKeyDown: keyDrag(obj),
+        }
+      : {};
 
   return (
     <g>
       {obj.guides && <Guides x={x} y={y} z={z} cx={cx} color={color} />}
-      <circle
-        cx={px}
-        cy={py}
-        r={r}
-        fill={obj.open ? LABEL_HALO : color}
-        stroke={color}
-        strokeWidth={STROKE.data}
-      />
+      <g
+        className={
+          draggable
+            ? 'cursor-grab active:cursor-grabbing outline-none [&:focus-visible>circle:first-child]:opacity-40'
+            : undefined
+        }
+        {...keys}
+      >
+        {draggable && (
+          <>
+            <circle cx={px} cy={py} r={r + 8} fill={color} opacity={0.12} />
+            <circle
+              cx={px}
+              cy={py}
+              r={r + 4}
+              fill="none"
+              stroke={color}
+              strokeWidth={2}
+              opacity={0.55}
+            />
+            <circle cx={px} cy={py} r={r + 16} fill="transparent" onPointerDown={onPointerDown} />
+          </>
+        )}
+        <circle
+          cx={px}
+          cy={py}
+          r={r}
+          fill={obj.open ? LABEL_HALO : color}
+          stroke={color}
+          strokeWidth={STROKE.data}
+          onPointerDown={onPointerDown}
+        />
+      </g>
       {obj.label && (
         <text
           x={px + r + 6}
