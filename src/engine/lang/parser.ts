@@ -1128,6 +1128,14 @@ function makeParser(tokens: Token[]) {
       endStmt();
       return true;
     }
+    if (at('reading')) {
+      const ln = peek().line;
+      pos++;
+      eat('COLON');
+      common.reading = { expr: parseExpr(), ln };
+      endStmt();
+      return true;
+    }
     if (at('showme') || at('dur')) {
       const key = peek().raw as 'showme' | 'dur';
       const ln = peek().line;
@@ -1197,9 +1205,15 @@ function makeParser(tokens: Token[]) {
         const text = eatStr();
         let why: string | undefined;
         let onwrong: Branch | undefined;
+        let value: Expr | undefined;
         if (check('LC')) {
           const optLine = peek().line;
           const p = parsePropsBlock();
+          const v = p.get('value');
+          if (v !== undefined) {
+            if (v === true) throw new CompileError('value: on an option needs a number', optLine);
+            value = v;
+          }
           const w = p.get('why');
           if (w && w !== true && w.k === 'str') why = w.v;
           const o = p.get('onwrong');
@@ -1211,7 +1225,7 @@ function makeParser(tokens: Token[]) {
             throw new CompileError('retry only means something next to onwrong:', optLine);
           }
         }
-        options.push({ text, correct, why, ...(onwrong && { onwrong }) });
+        options.push({ text, correct, why, ...(onwrong && { onwrong }), ...(value && { value }) });
         endStmt();
       } else {
         const t = peek();

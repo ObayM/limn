@@ -2221,6 +2221,7 @@ function emitQuiz(s: Extract<Stmt, { k: 'quiz' }>) {
         text: o.text,
         ...(o.why && { why: o.why }),
         ...(o.onwrong && { onwrong: branchIR(o.onwrong) }),
+        ...(o.value && { value: cNum(o.value, {}, s.ln) }),
       };
     }),
     correct,
@@ -3226,6 +3227,12 @@ function emitSlide(
         item.common.expect.ln
       );
     }
+    if ('common' in item && item.common.reading && item.k !== 'quiz' && item.k !== 'numeric') {
+      throw new CompileError(
+        `reading: only works on a quiz or a numeric exercise, not ${item.k}`,
+        item.common.reading.ln
+      );
+    }
     if (item.k === 'prose') {
       const last = body[body.length - 1];
       const text = tinted(item.text, item.ln);
@@ -3359,6 +3366,24 @@ function emitSlide(
           ...circuitNames(slideScenes({ scene, pane, scenes }).flatMap((sc) => sc.objects)),
         ]
       : stateIds;
+  const reading = s.items.flatMap((it) => ('common' in it && it.common.reading) || [])[0];
+  const quizItem = s.items.find((it) => it.k === 'quiz') as
+    | Extract<Stmt, { k: 'quiz' }>
+    | undefined;
+  if (exercise && reading) {
+    if (scene?.space.type !== 'circuit')
+      throw new CompileError(
+        'reading: needs a scene circuit on the slide to read from',
+        reading.ln
+      );
+    validateGoalIds(reading.expr, allowedIds, reading.ln);
+    Object.assign(exercise, { reading: asIR(lower(reading.expr, {})) });
+  } else if (quizItem?.options.some((o) => o.value)) {
+    throw new CompileError(
+      'value: on an option only means something next to reading:',
+      quizItem.ln
+    );
+  }
   const tint = (t: string) => applyRoles(t, roles, () => {});
   const goals = goalItems.map((g) => {
     const goal = emitGoal(g, allowedIds, scene?.state ?? {});

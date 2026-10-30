@@ -251,7 +251,13 @@ export type WorkedStep = {
   ln: number;
 };
 
-export type QuizOption = { text: string; correct: boolean; why?: string; onwrong?: Branch };
+export type QuizOption = {
+  text: string;
+  correct: boolean;
+  why?: string;
+  onwrong?: Branch;
+  value?: Expr;
+};
 
 export type WrongAnswer = ({ value: Expr } | { expr: string }) & {
   why?: string;
@@ -272,6 +278,7 @@ export type ExerciseCommon = {
   onwrong?: Branch;
   after?: { on: 'goals' | number; ln: number };
   expect?: { expr: Expr; ln: number };
+  reading?: { expr: Expr; ln: number };
   stuck?: WorkedStmt;
   showme?: { expr: Expr; ln: number };
   dur?: { expr: Expr; ln: number };

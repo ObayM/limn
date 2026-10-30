@@ -37,9 +37,17 @@ const exerciseBase = {
 const quizExercise = z.object({
   kind: z.literal('quiz'),
   options: z
-    .array(z.object({ text: z.string(), why: z.string().optional(), onwrong: branch.optional() }))
+    .array(
+      z.object({
+        text: z.string(),
+        why: z.string().optional(),
+        onwrong: branch.optional(),
+        value: z.number().optional(),
+      })
+    )
     .min(2),
   correct: z.number().int().nonnegative(),
+  reading: exprIRSchema.optional(),
   ...exerciseBase,
 });
 
@@ -62,6 +70,7 @@ const numericExercise = z.object({
     .optional(),
   vary: z.array(z.object({ name: z.string(), values: z.array(z.number()).min(1) })).optional(),
   answerExprs: z.array(exprIRSchema).optional(),
+  reading: exprIRSchema.optional(),
   ...exerciseBase,
 });
 

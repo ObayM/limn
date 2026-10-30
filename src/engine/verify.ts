@@ -1,6 +1,8 @@
 import { slideScenes, type LessonIR, type SlideIR } from '@/engine/ir/lesson';
 import type { SceneIR } from '@/engine/ir/types';
 import { evalNum } from '@/engine/expr';
+import { solveScene } from '@/engine/circuit/scene';
+import { withinTolerance } from '@/engine/checks/number';
 import { checkStandard } from './standard';
 import { exerciseBranches } from './lang/emitter';
 import { LETTERS } from './artex/notation';
@@ -116,6 +118,47 @@ function checkTable(slide: SlideIR, out: Finding[]) {
       });
     }
   }
+}
+
+function checkCircuit(slide: SlideIR, out: Finding[]) {
+  const ex = slide.exercise;
+  if ((ex?.kind !== 'quiz' && ex?.kind !== 'numeric') || !ex.reading) return;
+  if (ex.kind === 'numeric' && ex.vary?.length) return;
+  const state = initialState(slide.scene);
+  const fail = (message: string) =>
+    out.push({ slideId: slide.id, code: 'V_CIRCUIT_VALUE', message });
+  let reading: number;
+  try {
+    const objects = slideScenes(slide).flatMap((sc) => sc.objects);
+    const scope = { ...state, ...solveScene(objects, state).scope };
+    reading = evalNum(ex.reading as never, scope as never);
+  } catch {
+    return fail('reading: could not be worked out from the circuit at its starting state');
+  }
+  if (!Number.isFinite(reading))
+    return fail(`reading: works out to ${reading} at the circuit's starting state`);
+  const shown = Number(reading.toPrecision(6));
+
+  if (ex.kind === 'numeric') {
+    if (!ex.answers.some((a) => withinTolerance(reading, a, ex)))
+      fail(
+        `the circuit reads ${shown}, but the answer is ${ex.answers.join(' or ')}, so the key is wrong`
+      );
+    return;
+  }
+
+  const matches = (v: number) => Math.abs(v - reading) <= Math.max(Math.abs(reading) * 0.005, 1e-9);
+  const right = ex.options[ex.correct];
+  if (right.value === undefined)
+    fail(`the circuit reads ${shown}, but the correct option "${right.text}" has no value:`);
+  else if (!matches(right.value))
+    fail(`the circuit reads ${shown}, but the correct option "${right.text}" says ${right.value}`);
+  ex.options.forEach((o, i) => {
+    if (i !== ex.correct && o.value !== undefined && matches(o.value))
+      fail(
+        `the circuit reads ${shown}, and the wrong option "${o.text}" says ${o.value}, so it matches too`
+      );
+  });
 }
 
 function checkTargetsInDomain(slide: SlideIR, out: Finding[]) {
@@ -394,6 +437,7 @@ export function verifyLesson(lesson: LessonIR): Finding[] {
   for (const slide of lesson.slides) {
     checkCurves(slide, out);
     checkTable(slide, out);
+    checkCircuit(slide, out);
     checkTargetsInDomain(slide, out);
     checkMatchOrder(slide, out);
     checkSort(slide, out);

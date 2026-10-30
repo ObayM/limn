@@ -139,4 +139,12 @@ export const PRISM_ERRORS: DocError[] = [
     bad: 'lesson "Practice" {\n  kind: "bank"\n  slide "Q1" {\n    id: "q1"\n    cat: "Round 1"\n    numeric {\n      ask "2 + 2?"\n      skill: "add"\n      answer: 4\n      onwrong: "help"\n    }\n  }\n  slide "Help" {\n    id: "help"\n    hidden: true\n    > count on your fingers\n  }\n}',
     good: 'lesson "Practice" {\n  kind: "bank"\n  slide "Q1" {\n    id: "q1"\n    cat: "Round 1"\n    numeric {\n      ask "2 + 2?"\n      skill: "add"\n      answer: 4\n      ! "Two and two make four. [Adding, from the start](lesson:add-1)"\n    }\n  }\n}',
   },
+  {
+    code: 'E_READING_NO_CIRCUIT',
+    title: 'A reading needs a circuit',
+    explanation:
+      '`reading:` checks a question against the circuit solver, so the slide needs a `scene circuit` to read from. On any other slide there is nothing to solve.',
+    bad: 'lesson "L" {\n  slide "Q" {\n    id: "q"\n    quiz {\n      ask "How much current flows?"\n      reading: I_L\n      * "2 A" { value: 2 }\n      - "3 A" { value: 3 }\n    }\n  }\n}',
+    good: 'lesson "L" {\n  slide "Q" {\n    id: "q"\n    scene circuit {\n      x: [-1, 9]\n      y: [-1, 5]\n      battery B = (0, 0) -> (0, 4) { emf: 12 }\n      lamp L = (0, 4) -> (0, 0) { ohm: 6 }\n    }\n    quiz {\n      ask "How much current flows?"\n      reading: I_L\n      * "2 A" { value: 2 }\n      - "3 A" { value: 3 }\n    }\n  }\n}',
+  },
 ];

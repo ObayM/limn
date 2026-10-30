@@ -23,6 +23,14 @@ export const exercisesSection: DocSection = {
         'lesson "Chain rule" {\n  slide "Under a root" {\n    id: "under-a-root"\n    numeric {\n      ask "For $h(x) = \\sqrt{x^2+9}$, find $h\'(4)$."\n      answer: 0.8\n      tolerance: 0.001\n      expect: 4/sqrt(4^2+9)\n      ! "$h\'(x) = x/\\sqrt{x^2+9}$, so $h\'(4) = 4/5$."\n    }\n  }\n}',
     },
     {
+      keyword: 'reading',
+      syntax: 'quiz {\n  reading: <expr>\n  * "2 A" { value: 2 }\n  - "3 A" { value: 3 }\n}',
+      description:
+        "`expect:` for a circuit question, on a `quiz` or `numeric`: a formula over the circuit's readings (`I_R1`, `V_R1`, `P_R1`, `Req`) and params. A quiz option can carry a `value:`. `dsl verify` solves the circuit at its starting state and blocks the lesson (`V_CIRCUIT_VALUE`) if the correct option's value is over 0.5% off, missing, or a wrong option matches too; a numeric needs an `answer` within `tolerance` of it. Needs a `scene circuit`.",
+      example:
+        'lesson "Series" {\n  slide "Current" {\n    id: "current"\n    scene circuit {\n      x: [-1, 9]\n      y: [-1, 5]\n      battery B = (0, 0) -> (0, 4) { emf: 12 }\n      lamp L = (0, 4) -> (0, 0) { ohm: 6 }\n    }\n    quiz {\n      ask "How much current flows?"\n      reading: I_L\n      * "2 A" { value: 2 }\n      - "3 A" { value: 3 }\n    }\n  }\n}',
+    },
+    {
       keyword: 'worked ladder',
       syntax:
         'numeric {\n  ask "..."\n  answer: ...\n  worked {\n    step "..."\n    step "..."\n    step "..."\n  }\n}',
