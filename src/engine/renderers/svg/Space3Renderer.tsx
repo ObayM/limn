@@ -4,6 +4,7 @@ import { useScene } from '@/engine/runtime/SceneProvider';
 import { evalNumber, evalBool, alphaOf } from '@/engine/runtime/eval';
 import { expandObjects } from '@/engine/runtime/expand';
 import { space3Primitives } from './registry3';
+import { useHoveredRole, attentionOf, Surround } from './attention';
 import { AXIS_LINE, AXIS_LABEL, LABEL_HALO, AXIS_LABEL_SIZE } from '@/engine/colors';
 import { spaceCoords3 } from './coords3';
 import { objectKeys } from './keys';
@@ -49,8 +50,10 @@ function depthOf(obj: Record<string, any>, scope: any, cx: Coord3): number {
 }
 
 export default function Space3Renderer({ ir, revealed }: { ir: SceneIR; revealed?: boolean }) {
-  const { scope } = useScene();
+  const { scope, attention } = useScene();
   const wrapRef = useRef<HTMLDivElement>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const hoveredRole = useHoveredRole(svgRef);
   const [measuredW, setMeasuredW] = useState<number | null>(null);
   const [roomH, setRoomH] = useState<number | null>(null);
 
@@ -105,6 +108,7 @@ export default function Space3Renderer({ ir, revealed }: { ir: SceneIR; revealed
   return (
     <div ref={wrapRef} className="w-full">
       <svg
+        ref={svgRef}
         viewBox={`0 0 ${W} ${H}`}
         role="img"
         aria-label={ir.space.alt}
@@ -117,15 +121,21 @@ export default function Space3Renderer({ ir, revealed }: { ir: SceneIR; revealed
           if (!Prim) return null;
           const alpha = alphaOf(o, scope);
           if (alpha !== null && alpha < 0.01) return null;
-          const el = <Prim key={keys[i]} obj={o} scope={scope} cx={cx} />;
-          return alpha === null || alpha > 0.99 ? (
-            el
-          ) : (
-            <g key={keys[i]} opacity={alpha}>
-              {el}
+          return (
+            <g
+              key={keys[i]}
+              className="scene-obj"
+              data-obj={o.id}
+              data-attention={attentionOf(o, attention, hoveredRole)}
+              opacity={alpha === null || alpha > 0.99 ? undefined : alpha}
+            >
+              <Prim obj={o} scope={scope} cx={cx} />
             </g>
           );
         })}
+        {attention.surround?.map((id) => (
+          <Surround key={`surround-${id}`} id={id} svgRef={svgRef} scope={scope} />
+        ))}
       </svg>
     </div>
   );
