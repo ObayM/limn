@@ -191,3 +191,116 @@ ${chain}
     ).toThrow(/then: only works on a hidden slide/);
   });
 });
+
+describe('a detour per match miss', () => {
+  const src = (misses: string) => `lesson "L" {
+  slide "Laws" {
+    id: "laws"
+    match {
+      ask "Write each with the laws."
+      pair "ln(5x)" -> "ln 5 + ln x"
+      pair "ln(x/4)" -> "ln x - ln 4"
+      pair "ln x^x" -> "x ln x"
+      decoy "ln x / ln 4"
+      decoy "(ln x)^x"
+${misses}
+      onwrong: "d-general" retry
+    }
+  }
+  slide "Divide" {
+    id: "d-divide"
+    hidden: true
+    > Division subtracts.
+  }
+  slide "Outside" {
+    id: "d-outside"
+    hidden: true
+    > The power is on x.
+  }
+  slide "General" {
+    id: "d-general"
+    hidden: true
+    > Back to the laws.
+  }
+}`;
+  const lesson = lessonSchema.parse(
+    compileLesson(
+      src(`      miss "ln(x/4)" -> "ln x / ln 4" "Division inside is subtraction outside." -> "d-divide" retry
+      miss "ln x^x" -> "(ln x)^x" "The power is on x." -> "d-outside"
+      miss "ln(5x)" -> "ln x / ln 4" "That is a quotient."`)
+    )
+  );
+  const laws = lesson.slides[0];
+  const right = ['ln 5 + ln x', 'ln x - ln 4', 'x ln x'];
+
+  it('compiles each miss with its detour', () => {
+    const ex = laws.exercise!;
+    expect(ex.kind === 'match' && ex.misses).toEqual([
+      {
+        left: 'ln(x/4)',
+        right: 'ln x / ln 4',
+        why: 'Division inside is subtraction outside.',
+        onwrong: { slide: 'd-divide', retry: true },
+      },
+      {
+        left: 'ln x^x',
+        right: '(ln x)^x',
+        why: 'The power is on x.',
+        onwrong: { slide: 'd-outside' },
+      },
+      { left: 'ln(5x)', right: 'ln x / ln 4', why: 'That is a quotient.' },
+    ]);
+  });
+
+  it('routes each miss to its own detour, falling back to onwrong:', () => {
+    expect(wrongBranch(laws, [right[0], 'ln x / ln 4', right[2]])).toEqual({
+      slideId: 'd-divide',
+      retry: true,
+    });
+    expect(wrongBranch(laws, [right[0], right[1], '(ln x)^x'])).toEqual({
+      slideId: 'd-outside',
+      retry: false,
+    });
+    expect(wrongBranch(laws, ['ln x / ln 4', right[1], right[2]])?.slideId).toBe('d-general');
+    expect(wrongBranch(laws, ['x ln x', right[1], 'ln 5 + ln x'])?.slideId).toBe('d-general');
+  });
+
+  it('takes the first declared miss when a match makes several', () => {
+    expect(wrongBranch(laws, [right[0], 'ln x / ln 4', '(ln x)^x'])?.slideId).toBe('d-divide');
+    const flipped = lessonSchema.parse(
+      compileLesson(
+        src(`      miss "ln x^x" -> "(ln x)^x" "The power is on x." -> "d-outside"
+      miss "ln(x/4)" -> "ln x / ln 4" "Division inside is subtraction outside." -> "d-divide" retry`)
+      )
+    ).slides[0];
+    expect(wrongBranch(flipped, [right[0], 'ln x / ln 4', '(ln x)^x'])?.slideId).toBe('d-outside');
+  });
+
+  it('fires each miss detour once, but a different one can still fire', () => {
+    const slides = lesson.slides;
+    const divide = [right[0], 'ln x / ln 4', right[2]];
+    let f = stageBranch(slides, initialFlow(0), false, divide);
+    expect(f.pending?.slideId).toBe('d-divide');
+    f = next(slides, f).state;
+    f = next(slides, f).state;
+    expect(f.detour).toBeNull();
+    expect(stageBranch(slides, f, false, divide).pending).toBeNull();
+    expect(stageBranch(slides, f, false, [right[0], right[1], '(ln x)^x']).pending?.slideId).toBe(
+      'd-outside'
+    );
+  });
+
+  it('checks a miss detour points at a hidden slide', () => {
+    expect(() =>
+      compileLesson(src(`      miss "ln x^x" -> "(ln x)^x" "The power is on x." -> "d-outsid"`))
+    ).toThrow(/"d-outsid" is not a slide in this lesson/);
+    expect(() =>
+      compileLesson(
+        src(`      miss "ln x^x" -> "(ln x)^x" "The power is on x." -> "d-outside"`).replace(
+          '    id: "d-outside"\n    hidden: true\n',
+          '    id: "d-outside"\n'
+        )
+      )
+    ).toThrow(/"d-outside" needs hidden: true/);
+  });
+});

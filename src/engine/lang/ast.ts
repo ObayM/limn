@@ -144,7 +144,7 @@ export type Stmt =
       k: 'match';
       pairs: [Expr, Expr][];
       decoys: string[];
-      misses: { left: string; right: string; why: string; ln: number }[];
+      misses: MatchMiss[];
       common: ExerciseCommon;
       ln: number;
     }
@@ -257,6 +257,8 @@ export type WrongAnswer = ({ value: Expr } | { expr: string }) & {
   onwrong?: Branch;
   ln: number;
 };
+
+export type MatchMiss = { left: string; right: string; why: string; onwrong?: Branch; ln: number };
 
 // shared bits every exercise can declare: prompt (ask), hint ladder, explanation
 export type ExerciseCommon = {

@@ -2637,7 +2637,12 @@ function emitMatch(s: Extract<Stmt, { k: 'match' }>) {
         `miss "${m.left}" -> "${m.right}" is the correct pairing, not a mistake`,
         m.ln
       );
-    return { left: m.left, right: m.right, why: m.why };
+    return {
+      left: m.left,
+      right: m.right,
+      why: m.why,
+      ...(m.onwrong && { onwrong: branchIR(m.onwrong) }),
+    };
   });
   return {
     kind: 'match' as const,
@@ -3503,6 +3508,8 @@ export function exerciseBranches(
     for (const o of exercise.options) if (o.onwrong) out.push(o.onwrong);
   if (exercise.kind === 'numeric')
     for (const w of exercise.wrong ?? []) if (w.onwrong) out.push(w.onwrong);
+  if (exercise.kind === 'match')
+    for (const m of exercise.misses ?? []) if (m.onwrong) out.push(m.onwrong);
   return out;
 }
 

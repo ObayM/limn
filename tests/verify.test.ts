@@ -318,6 +318,26 @@ describe('detour reachability', () => {
 }`;
     expect(codes(src)).toEqual([]);
   });
+
+  it('accepts a hidden slide reached only through a match miss', () => {
+    const src = `lesson "L" {
+  slide "main" {
+    id: "main"
+    match {
+      ask "pair them"
+      pair "a" -> "1"
+      pair "b" -> "2"
+      miss "a" -> "2" "swapped" -> "o1" retry
+    }
+  }
+  slide "scaffold" {
+    id: "o1"
+    hidden: true
+    > help
+  }
+}`;
+    expect(codes(src)).toEqual([]);
+  });
 });
 
 describe('the real content', () => {

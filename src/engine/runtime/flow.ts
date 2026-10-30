@@ -51,6 +51,14 @@ export function wrongBranch(slide: SlideIR, answer: unknown): Detour | null {
     const hit = wrongHit(ex, answer);
     specific = ex.wrong?.find((w) => w.onwrong && hit(w))?.onwrong;
   }
+  if (ex.kind === 'match' && Array.isArray(answer)) {
+    const paired = (left: string, right: string) =>
+      ex.pairs.some(
+        (p, i) =>
+          p.left === left && typeof answer[i] === 'string' && answer[i].trim() === right.trim()
+      );
+    specific = ex.misses?.find((m) => m.onwrong && paired(m.left, m.right))?.onwrong;
+  }
   const b = specific ?? ex.onwrong;
   return b ? { slideId: b.slide, retry: Boolean(b.retry) } : null;
 }

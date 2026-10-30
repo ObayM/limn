@@ -114,7 +114,11 @@ const matchExercise = z.object({
   kind: z.literal('match'),
   pairs: z.array(z.object({ left: z.string(), right: z.string() })).min(2),
   decoys: z.array(z.string()).optional(),
-  misses: z.array(z.object({ left: z.string(), right: z.string(), why: z.string() })).optional(),
+  misses: z
+    .array(
+      z.object({ left: z.string(), right: z.string(), why: z.string(), onwrong: branch.optional() })
+    )
+    .optional(),
   ...exerciseBase,
 });
 

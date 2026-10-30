@@ -11,6 +11,7 @@ import type {
   QuizOption,
   Branch,
   WrongAnswer,
+  MatchMiss,
   ExerciseCommon,
   HotspotTarget,
   WorkedStep,
@@ -1544,7 +1545,7 @@ function makeParser(tokens: Token[]) {
     skipNL();
     const pairs: [Expr, Expr][] = [];
     const decoys: string[] = [];
-    const misses: { left: string; right: string; why: string; ln: number }[] = [];
+    const misses: MatchMiss[] = [];
     const common: ExerciseCommon = { ask: '', hints: [] };
     while (!check('RC') && !check('EOF')) {
       if (parseCommonLine(common)) continue;
@@ -1554,7 +1555,18 @@ function makeParser(tokens: Token[]) {
         const e = parseExpr();
         if (e.k !== 'arrow' || e.from.k !== 'str' || e.to.k !== 'str')
           throw new CompileError('miss must be "left" -> "right" "why"', line);
-        misses.push({ left: e.from.v, right: e.to.v, why: eatStr(), ln: line });
+        const miss: MatchMiss = { left: e.from.v, right: e.to.v, why: eatStr(), ln: line };
+        if (check('ARROW')) {
+          pos++;
+          const slide = eatStr();
+          let retry = false;
+          if (at('retry')) {
+            pos++;
+            retry = true;
+          }
+          miss.onwrong = { slide, retry };
+        }
+        misses.push(miss);
         endStmt();
       } else if (at('pair')) {
         pos++;

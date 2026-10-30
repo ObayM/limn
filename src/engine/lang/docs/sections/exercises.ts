@@ -206,9 +206,9 @@ export const exercisesSection: DocSection = {
     {
       keyword: 'match',
       syntax:
-        'match {\n  ask "..."\n  pair "left" -> "right"\n  [pair "left2" -> "right2" ...]\n  [decoy "extra wrong right"]\n  [miss "left" -> "wrong right" "why"]\n  [hint "..."]\n  [! "explanation"]\n}',
+        'match {\n  ask "..."\n  pair "left" -> "right"\n  [pair "left2" -> "right2" ...]\n  [decoy "extra wrong right"]\n  [miss "left" -> "wrong right" "why" [-> "detour-id" [retry]]]\n  [hint "..."]\n  [! "explanation"]\n}',
       description:
-        'Tap-left-then-tap-right pairing. Tap a left item, then tap the right item it belongs with — at least two `pair` lines are required. `decoy` adds extra right-side entries that never pair with anything, making the match harder to guess. The right column is shuffled (seeded off the left texts, so it stays put across re-renders of the same exercise). `miss "left" -> "right" "why"` names one tempting wrong pairing and explains the mistake; it shows after a check that made that pairing.',
+        'Tap-left-then-tap-right pairing. Tap a left item, then tap the right item it belongs with — at least two `pair` lines are required. `decoy` adds extra right-side entries that never pair with anything, making the match harder to guess. The right column is shuffled (seeded off the left texts, so it stays put across re-renders of the same exercise). `miss "left" -> "right" "why"` names one tempting wrong pairing and explains the mistake; it shows after a check that made that pairing. A trailing `-> "detour-id"` sends that pairing to its own detour (see `onwrong`), the first listed if a check makes several.',
       props: [
         {
           name: 'pair',
@@ -222,7 +222,7 @@ export const exercisesSection: DocSection = {
         },
         {
           name: 'miss',
-          type: '"left" -> "right" "why"',
+          type: '"left" -> "right" "why" [-> "detour-id"]',
           description: 'feedback for one wrong pairing (repeatable)',
         },
       ],
