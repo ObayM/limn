@@ -71,6 +71,9 @@ import {
   DECLARING,
 } from './emit/helpers';
 import type { EmitCtx } from './emit/ctx';
+import { emitParam } from './constructs/state/param';
+import { emitBool } from './constructs/state/bool';
+import { emitChoice } from './constructs/state/choice';
 import { emitSlider } from './constructs/controls/slider';
 import { emitToggle } from './constructs/controls/toggle';
 import { emitStepper } from './constructs/controls/stepper';
@@ -659,72 +662,17 @@ export function emit(
       }
 
       case 'param': {
-        known('param', s.props, s.ln);
-        const init = cNum(s.init, cScope, s.ln);
-        const varDef: any = { type: 'number', init };
-        const range = s.props.get('range');
-        if (range && range !== true && range.k === 'list' && range.items.length >= 2) {
-          varDef.min = cNum(range.items[0], cScope, s.ln);
-          varDef.max = cNum(range.items[1], cScope, s.ln);
-        }
-        const step = propNum(s.props, 'step', s.ln, cScope);
-        if (step != null) varDef.step = step;
-        if (s.props.get('keep') === true) varDef.keep = true;
-        const clock = s.props.get('clock');
-        const wrap = propNum(s.props, 'wrap', s.ln, cScope);
-        if (clock === undefined && wrap != null)
-          throw new CompileError(
-            'wrap: only means something with clock:, like param ph = 0 { clock: 1, wrap: 1 }',
-            s.ln
-          );
-        if (clock !== undefined) {
-          if (clock === true)
-            throw new CompileError(
-              'clock: needs a rate per second, like clock: 0.5 or clock: speed',
-              s.ln
-            );
-          const fixed = ['range', 'step', 'keep'].find((k) => s.props.has(k));
-          if (fixed)
-            throw new CompileError(
-              `"${s.name}" is a clock and moves on its own, so it takes no ${fixed === 'keep' ? 'keep' : `${fixed}:`}`,
-              s.ln
-            );
-          varDef.clock = link.stateOnly ? lower(clock, cScope) : lowerR(clock, cScope, s.ln);
-          if (wrap != null) {
-            if (!(wrap > 0)) throw new CompileError(`wrap: has to be above 0, got ${wrap}`, s.ln);
-            if (init < 0 || init >= wrap)
-              throw new CompileError(
-                `"${s.name}" starts at ${init}, outside [0, ${wrap}) where wrap: keeps it`,
-                s.ln
-              );
-            varDef.wrap = wrap;
-          }
-        }
-        declare(s.name, varDef, s.ln);
+        emitParam(s, cScope, ctx);
         break;
       }
 
       case 'bool_d': {
-        declare(s.name, { type: 'boolean', init: Boolean(compileEval(s.init, cScope)) }, s.ln);
+        emitBool(s, cScope, ctx);
         break;
       }
 
       case 'choice_d': {
-        known('choice', s.props, s.ln);
-        if (s.init.k !== 'str')
-          throw new CompileError('choice init must be a string literal', s.ln);
-        const optsExpr = s.props.get('options');
-        if (!optsExpr || optsExpr === true || optsExpr.k !== 'list' || !optsExpr.items.length) {
-          throw new CompileError('choice needs options: [...]', s.ln);
-        }
-        const options = optsExpr.items.map((item) => {
-          if (item.k !== 'str') throw new CompileError('choice options must be strings', s.ln);
-          return item.v;
-        });
-        if (!options.includes(s.init.v)) {
-          throw new CompileError(`choice init "${s.init.v}" is not in options`, s.ln);
-        }
-        declare(s.name, { type: 'enum', init: s.init.v, options }, s.ln);
+        emitChoice(s, cScope, ctx);
         break;
       }
 
