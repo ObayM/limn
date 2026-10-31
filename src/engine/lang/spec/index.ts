@@ -3,10 +3,11 @@ import type { ConstructSpec, PropSpec, PropType } from './types';
 import { OBJECTS } from './objects';
 import { ANNOTATIONS } from './annotations';
 import { OBJECTS3 } from './objects3';
+import { PARTS } from './circuit';
 
 export type { ConstructSpec, PropSpec, PropType, Family } from './types';
 
-export const SPEC: readonly ConstructSpec[] = [...OBJECTS, ...ANNOTATIONS, ...OBJECTS3];
+export const SPEC: readonly ConstructSpec[] = [...OBJECTS, ...ANNOTATIONS, ...OBJECTS3, ...PARTS];
 
 const BY_KEYWORD = new Map(SPEC.map((s) => [s.keyword, s]));
 

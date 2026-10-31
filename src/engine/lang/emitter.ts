@@ -1782,6 +1782,7 @@ export function emit(
 
       case 'part': {
         if (!circuit) throw new CompileError(`${s.kind} only works inside a scene circuit`, s.ln);
+        known(s.kind, s.props, s.ln);
         if (repeatVars.length)
           throw new CompileError(
             `a ${s.kind} can't go inside repeat; use for, which builds the parts once`,

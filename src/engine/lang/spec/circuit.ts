@@ -1,0 +1,131 @@
+import type { ConstructSpec, PropSpec } from './types';
+import { OBJECT_COMMON } from './objects';
+
+// every part takes signs here so emitPart can say why only a battery has terminals to mark
+export const PART_COMMON: readonly PropSpec[] = [...OBJECT_COMMON, { name: 'signs', type: 'flag' }];
+
+export const PARTS: readonly ConstructSpec[] = [
+  {
+    keyword: 'battery',
+    family: 'circuit',
+    ir: 'part',
+    syntax: 'battery <id> = (x1, y1) -> (x2, y2) { emf: <expr>, [rin: <expr>] }',
+    doc: 'The arrow points at the + terminal, the long plate. `rin:` is the internal resistance; without it the battery is ideal, and a wire straight across it is a short. `signs` writes + and - beside the plates, for a student who has not learned which plate is which. A battery cannot be flipped by a negative `emf:`; draw two batteries the two ways round and pick one with `show:`.',
+    props: [
+      { name: 'emf', type: 'expr', required: true, doc: 'volts' },
+      { name: 'rin', type: 'expr', doc: 'internal resistance in ohms' },
+      { name: 'signs', type: 'flag', doc: 'mark the terminals + and -' },
+      { name: 'label', type: 'text', doc: 'text beside it, `${}` interpolates' },
+    ],
+    common: PART_COMMON,
+    example:
+      'scene circuit {\n  x: [-1, 9]\n  y: [-1, 5]\n  battery B = (0, 0) -> (0, 4) { emf: 12, label: "12 V" }\n  wire (0, 4) -> (8, 4)\n  resistor R = (8, 4) -> (8, 0) { ohm: 4 }\n  wire (8, 0) -> (0, 0)\n}',
+  },
+  {
+    keyword: 'resistor',
+    family: 'circuit',
+    ir: 'part',
+    syntax: 'resistor <id> = (x1, y1) -> (x2, y2) { ohm: <expr> }',
+    doc: '`ohm:` can use state, so a slider changes the resistance live.',
+    props: [
+      { name: 'ohm', type: 'expr', required: true, doc: 'resistance' },
+      { name: 'label', type: 'text', doc: 'text beside it' },
+    ],
+    common: PART_COMMON,
+    example:
+      'scene circuit {\n  x: [-1, 9]\n  y: [-1, 5]\n  param r = 4 { range: [1, 12] }\n  battery B = (0, 0) -> (0, 4) { emf: 12, label: "12 V" }\n  wire (0, 4) -> (8, 4)\n  resistor R = (8, 4) -> (8, 0) { ohm: r, label: "${r} Ω" }\n  slider r\n  wire (8, 0) -> (0, 0)\n}',
+  },
+  {
+    keyword: 'lamp',
+    family: 'circuit',
+    ir: 'part',
+    syntax: 'lamp <id> = (x1, y1) -> (x2, y2) { ohm: <expr>, [full: <watts>] }',
+    doc: 'A lamp is a resistor that shows its power as a fill. By default the brightest lamp at the start is full, so dimming and brightening read as changes from there; `full:` fixes the power that counts as fully lit.',
+    props: [
+      { name: 'ohm', type: 'expr', required: true, doc: 'resistance' },
+      { name: 'full', type: 'num', doc: 'watts at full brightness' },
+      { name: 'label', type: 'text' },
+    ],
+    common: PART_COMMON,
+    example:
+      'scene circuit {\n  x: [-1, 9]\n  y: [-1, 5]\n  battery B = (0, 0) -> (0, 4) { emf: 12, label: "12 V" }\n  wire (0, 4) -> (8, 4)\n  lamp L = (8, 4) -> (8, 0) { ohm: 6 }\n  wire (8, 0) -> (0, 0)\n}',
+  },
+  {
+    keyword: 'rheostat',
+    family: 'circuit',
+    ir: 'part',
+    syntax: 'rheostat <id> = (x1, y1) -> (x2, y2) { ohm: <expr> }',
+    doc: 'A variable resistor, drawn with the arrow. Bind `ohm:` to a param and add a slider.',
+    props: [
+      { name: 'ohm', type: 'expr', required: true, doc: 'resistance' },
+      { name: 'label', type: 'text' },
+    ],
+    common: PART_COMMON,
+    example:
+      'scene circuit {\n  x: [-1, 9]\n  y: [-1, 5]\n  param r = 6 { range: [0, 12] }\n  battery B = (0, 0) -> (0, 4) { emf: 12, label: "12 V" }\n  wire (0, 4) -> (8, 4)\n  rheostat Rh = (8, 4) -> (8, 0) { ohm: r }\n  slider r\n  wire (8, 0) -> (0, 0)\n}',
+  },
+  {
+    keyword: 'switch',
+    family: 'circuit',
+    ir: 'part',
+    syntax: 'switch <id> = (x1, y1) -> (x2, y2) { closed: <bool | expr> }',
+    doc: 'Give `closed:` a `bool` and the student can tap the switch to flip it. A constant or an expression makes a switch the student cannot touch.',
+    props: [
+      {
+        name: 'closed',
+        type: 'expr',
+        required: true,
+        shows: 'bool or expr',
+        doc: 'whether it conducts',
+      },
+      { name: 'label', type: 'text' },
+    ],
+    common: PART_COMMON,
+    example:
+      'scene circuit {\n  x: [-1, 9]\n  y: [-1, 5]\n  bool k = false\n  battery B = (0, 0) -> (0, 4) { emf: 12 }\n  switch S = (0, 4) -> (8, 4) { closed: k }\n  lamp L = (8, 4) -> (8, 0) { ohm: 6 }\n  wire (8, 0) -> (0, 0)\n}',
+  },
+  {
+    keyword: 'wire',
+    family: 'circuit',
+    ir: 'part',
+    syntax: 'wire [<id> =] (x1, y1) -> (x2, y2) [-> (x3, y3) ...]',
+    doc: 'A wire can bend through any number of points. It needs no name; name a straight piece if you want its current, like `I_w`.',
+    props: [{ name: 'label', type: 'text' }],
+    common: PART_COMMON,
+    example:
+      'scene circuit {\n  x: [-1, 9]\n  y: [-1, 5]\n  battery B = (0, 0) -> (0, 4) { emf: 6 }\n  wire (0, 4) -> (8, 4) -> (8, 2)\n  resistor R = (8, 2) -> (8, 0) { ohm: 3 }\n  wire (8, 0) -> (0, 0)\n}',
+  },
+  {
+    keyword: 'ammeter',
+    family: 'circuit',
+    ir: 'part',
+    syntax: 'ammeter <id> = (x1, y1) -> (x2, y2)',
+    doc: 'An ideal ammeter: no resistance, and its reading shows beside it.',
+    props: [{ name: 'label', type: 'text' }],
+    common: PART_COMMON,
+    example:
+      'scene circuit {\n  x: [-1, 9]\n  y: [-1, 5]\n  battery B = (0, 0) -> (0, 4) { emf: 12, label: "12 V" }\n  wire (0, 4) -> (8, 4)\n  ammeter A = (8, 4) -> (8, 2)\n  resistor R = (8, 2) -> (8, 0) { ohm: 4 }\n  wire (8, 0) -> (0, 0)\n}',
+  },
+  {
+    keyword: 'voltmeter',
+    family: 'circuit',
+    ir: 'part',
+    syntax: 'voltmeter <id> = (x1, y1) -> (x2, y2)',
+    doc: 'An ideal voltmeter: it takes no current, so it changes nothing, and reads the voltage between its two ends. Draw it beside the part it measures with its own wires.',
+    props: [{ name: 'label', type: 'text' }],
+    common: PART_COMMON,
+    example:
+      'scene circuit {\n  x: [-1, 9]\n  y: [-1, 5]\n  battery B = (0, 0) -> (0, 4) { emf: 12 }\n  wire (0, 4) -> (6, 4)\n  resistor R = (6, 4) -> (6, 0) { ohm: 4 }\n  wire (6, 4) -> (8, 4)\n  voltmeter V = (8, 4) -> (8, 0)\n  wire (8, 0) -> (6, 0) -> (0, 0)\n}',
+  },
+  {
+    keyword: 'node',
+    family: 'circuit',
+    ir: 'part',
+    syntax: 'node <id> = (x, y) { [label: <string>] }',
+    doc: 'Names a point where parts meet and draws it with its name, so `V_a` reads its potential.',
+    props: [{ name: 'label', type: 'text' }],
+    common: PART_COMMON,
+    example:
+      'scene circuit {\n  x: [-1, 9]\n  y: [-1, 5]\n  battery B = (0, 0) -> (0, 4) { emf: 12 }\n  wire (0, 4) -> (8, 4)\n  resistor R1 = (8, 4) -> (8, 2) { ohm: 2 }\n  resistor R2 = (8, 2) -> (8, 0) { ohm: 4 }\n  wire (8, 0) -> (0, 0)\n  node a = (8, 2)\n  label at (4, 2) = "V at a = ${V_a} V" { anchor: middle }\n}',
+  },
+];

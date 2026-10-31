@@ -37,15 +37,6 @@ const GRAMMAR_KEYWORDS = [
   'space3',
   // circuits
   'circuit',
-  'battery',
-  'resistor',
-  'lamp',
-  'rheostat',
-  'switch',
-  'wire',
-  'ammeter',
-  'voltmeter',
-  'node',
   // controls
   'slider',
   'toggle',
