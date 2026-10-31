@@ -21,6 +21,5 @@ export interface ParserCtx {
   parseStrList(): string[];
   parseId(): Expr;
   eatStr(): string;
-  parseFile(): Stmt[];
   parseBareExpr(): Expr;
 }

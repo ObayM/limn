@@ -4,7 +4,7 @@ import { mapBodyText } from '@/engine/ir/lesson';
 import type { BlockIR } from '@/engine/ir/lesson';
 import type { ExprIR } from '@/engine/expr';
 import { lex } from '../lexer';
-import { parseExprTokens } from '../parser';
+import { parseExprTokens } from '../parse/core';
 import { CompileError } from '../errors';
 import { MEMORY_REF } from '@/engine/runtime/memory';
 import { DRAG_MARK, LIVE_SPAN } from '@/engine/live';

@@ -4,7 +4,7 @@ import { BUILTINS, BUILTIN_NAMES, CONSTS } from '@/engine/expr';
 import type { ExprIR, NumExpr } from '@/engine/expr';
 import { sceneSchema } from '@/engine/ir/schema';
 import { lex } from '../lexer';
-import { parseExprTokens } from '../parser';
+import { parseExprTokens } from '../parse/core';
 import { CompileError } from '../errors';
 import { applyRoles, roleColor, STANDARD_ROLES } from '@/engine/roles';
 import type { Roles } from '@/engine/roles';

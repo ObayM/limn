@@ -3,7 +3,7 @@ import type { SceneIR } from '@/engine/ir/types';
 import { evalExpr, ExprError, BUILTINS, BUILTIN_NAMES, CONSTS } from '@/engine/expr';
 import type { ExprIR, NumExpr, UnOp, BinOp, Value } from '@/engine/expr';
 import { lex } from '../lexer';
-import { parseExprTokens } from '../parser';
+import { parseExprTokens } from '../parse/core';
 import { CompileError } from '../errors';
 import { propNames, specOf } from '../spec';
 

@@ -1,6 +1,46 @@
 import type { Stmt } from '../ast';
 import type { CompileScope } from '../emit/helpers';
 import type { EmitCtx } from '../emit/ctx';
+import type { ParserCtx } from '../parse/ctx';
+import { parseParam } from './state/param';
+import { parseBoolDecl } from './state/bool';
+import { parseChoice } from './state/choice';
+import { parseLet } from './logic/let';
+import { parseDef } from './logic/def';
+import { parseFor } from './logic/for';
+import { parseRepeat } from './logic/repeat';
+import { parseIf } from './logic/if';
+import { parseReveal } from './logic/reveal';
+import { parseCurve } from './objects/curve';
+import { parseArea } from './objects/area';
+import { parsePoint } from './objects/point';
+import { parseLine } from './objects/line';
+import { parseLabel } from './objects/label';
+import { parseRect } from './objects/rect';
+import { parseCircle } from './objects/circle';
+import { parsePolygon } from './objects/polygon';
+import { parseVector } from './objects/vector';
+import { parseArc } from './objects/arc';
+import { parseSpan } from './annotations/span';
+import { parsePointer } from './annotations/callout';
+import { parseAngle } from './annotations/angle';
+import { parseImage } from './objects/image';
+import { parseGas } from './video/gas';
+import { parseCut } from './video/cut';
+import { parsePoint3 } from './objects3/point3';
+import { parseSegment3 } from './objects3/segment3';
+import { parsePolygon3 } from './objects3/polygon3';
+import { parsePlane3 } from './objects3/plane3';
+import { parseLabel3 } from './objects3/label3';
+import { parseArc3 } from './objects3/arc3';
+import { parsePart } from './circuit/part';
+import { parseSlider } from './controls/slider';
+import { parseToggle } from './controls/toggle';
+import { parseStepper } from './controls/stepper';
+import { parsePicker } from './controls/picker';
+import { parseButton } from './controls/button';
+import { parseStep } from './timeline/step';
+import { parseMorph } from './logic/morph';
 import { emitLet } from './logic/let';
 import { emitDef } from './logic/def';
 import { emitFor } from './logic/for';
@@ -92,3 +132,56 @@ export const EMITTERS: { [K in Stmt['k']]?: Emitter<K> } = {
   morph: emitMorph,
   step: emitStep,
 };
+
+export const PARSERS = new Map<string, (p: ParserCtx, ln: number) => Stmt>([
+  ['param', parseParam],
+  ['bool', parseBoolDecl],
+  ['choice', parseChoice],
+  ['let', parseLet],
+  ['def', parseDef],
+  ['for', parseFor],
+  ['repeat', parseRepeat],
+  ['if', parseIf],
+  ['reveal', parseReveal],
+  ['curve', parseCurve],
+  ['area', parseArea],
+  ['point', parsePoint],
+  ['line', parseLine],
+  ['label', parseLabel],
+  ['rect', parseRect],
+  ['circle', parseCircle],
+  ['polygon', parsePolygon],
+  ['vector', parseVector],
+  ['arc', parseArc],
+  ['brace', parseSpan],
+  ['dimension', parseSpan],
+  ['slope', parseSpan],
+  ['highlight', parseSpan],
+  ['callout', parsePointer],
+  ['angle', parseAngle],
+  ['image', parseImage],
+  ['gas', parseGas],
+  ['cut', parseCut],
+  ['point3', parsePoint3],
+  ['segment3', parseSegment3],
+  ['polygon3', parsePolygon3],
+  ['plane3', parsePlane3],
+  ['label3', parseLabel3],
+  ['arc3', parseArc3],
+  ['battery', parsePart],
+  ['resistor', parsePart],
+  ['lamp', parsePart],
+  ['rheostat', parsePart],
+  ['switch', parsePart],
+  ['wire', parsePart],
+  ['ammeter', parsePart],
+  ['voltmeter', parsePart],
+  ['node', parsePart],
+  ['slider', parseSlider],
+  ['toggle', parseToggle],
+  ['stepper', parseStepper],
+  ['picker', parsePicker],
+  ['button', parseButton],
+  ['step', parseStep],
+  ['morph', parseMorph],
+]);
