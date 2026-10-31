@@ -315,18 +315,17 @@ export function emit(
     const out = { k: 'bin', op: '-', l: { k: 'num', v: 1 }, r: m.by } as ExprIR;
     a.alpha = a.alpha == null ? out : { k: 'bin', op: '*', l: asIR(a.alpha), r: out };
     b.alpha = b.alpha == null ? m.by : { k: 'bin', op: '*', l: asIR(b.alpha), r: m.by };
-    if (a.x !== undefined && b.x !== undefined && a.y !== undefined && b.y !== undefined) {
-      const [ax, ay, bx, by] = [a.x, a.y, b.x, b.y].map(asIR);
-      const lerp = (p: ExprIR, q: ExprIR): ExprIR => ({
+    for (const axis of ['x', 'y', 'z']) {
+      if (a[axis] === undefined || b[axis] === undefined) continue;
+      const [p, q] = [asIR(a[axis]), asIR(b[axis])];
+      const lerp = (): ExprIR => ({
         k: 'bin',
         op: '+',
         l: p,
         r: { k: 'bin', op: '*', l: { k: 'bin', op: '-', l: q, r: p }, r: m.by },
       });
-      a.x = lerp(ax, bx);
-      a.y = lerp(ay, by);
-      b.x = lerp(ax, bx);
-      b.y = lerp(ay, by);
+      a[axis] = lerp();
+      b[axis] = lerp();
     }
   }
 

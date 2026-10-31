@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, it, expect } from 'vitest';
 import { compile } from '@/engine/lang';
 import { Scene } from '@/engine';
+import { evalExpr } from '@/engine/expr';
 
 const scene = (m: number) =>
   compile(`scene plane {
@@ -71,5 +72,21 @@ describe('morph', () => {
   morph a -> b
 }`)
     ).toThrow(/morph needs by:/);
+  });
+
+  it('carries a 3d object through z too', () => {
+    const ir = compile(`scene space3 {
+  x: [-2, 2]
+  y: [-2, 2]
+  z: [-2, 2]
+  param m = 0.5 { range: [0, 1] }
+  label3 a at (0, 0, 0) = "a"
+  label3 b at (0, 0, 2) = "b"
+  morph a -> b { by: m }
+}`);
+    const z = (id: string) =>
+      evalExpr((ir.objects.find((o) => o.id === id) as unknown as { z: never }).z, { m: 0.5 });
+    expect(z('a')).toBe(1);
+    expect(z('b')).toBe(1);
   });
 });
