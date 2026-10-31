@@ -184,3 +184,59 @@ describe('exercise slides need an explicit id', () => {
     expect(() => compileLesson(src)).not.toThrow(/needs an explicit id/);
   });
 });
+
+describe('object ids', () => {
+  const scene = (body: string) => `scene plane {\n  x: [-1, 1]\n  y: [-1, 1]\n${body}\n}`;
+  const failure = (src: string): CompileError => {
+    try {
+      compile(src);
+    } catch (e) {
+      return e as CompileError;
+    }
+    throw new Error('compiled');
+  };
+  const again = (id: string) => `"${id}" is already used by another object or group`;
+
+  it('refuses two objects with one id, on the second one', () => {
+    const e = failure(scene('  point A = (0, 0)\n  circle A = (1, 1) { r: 0.2 }'));
+    expect(e.raw).toBe(again('A'));
+    expect(e.line).toBe(5);
+  });
+
+  it('refuses a plain id written inside a for', () => {
+    const e = failure(
+      scene('  for i in range(0, 3) {\n    rect b = (i, 0) { w: 0.5, h: 0.5 }\n  }')
+    );
+    expect(e.raw).toBe(again('b'));
+    expect(e.line).toBe(5);
+  });
+
+  it('refuses a def called twice with a plain id', () => {
+    const e = failure(scene('  def dot(x) {\n    point p = (x, 0)\n  }\n  dot(0)\n  dot(1)'));
+    expect(e.raw).toBe(again('p'));
+  });
+
+  it('refuses two objects with one id in a repeat body', () => {
+    const e = failure(
+      scene(
+        '  param n = 2\n  repeat i in range(0, n) {\n    point p = (i, 0)\n    point p = (i, 1)\n  }'
+      )
+    );
+    expect(e.raw).toBe(again('p'));
+    expect(e.line).toBe(7);
+  });
+
+  it('lets each pass of a for name its own object', () => {
+    const ir = compile(
+      scene('  for i in range(0, 3) {\n    rect f"b{i}" = (i, 0) { w: 0.5, h: 0.5 }\n  }')
+    );
+    expect(ir.objects.map((o) => o.id)).toEqual(['b0', 'b1', 'b2']);
+  });
+
+  it('lets a repeat body use an id that also names an object outside it', () => {
+    const src = scene(
+      '  param n = 2\n  point p = (0, 1)\n  repeat i in range(0, n) {\n    point p = (i, 0)\n  }'
+    );
+    expect(() => compile(src)).not.toThrow();
+  });
+});

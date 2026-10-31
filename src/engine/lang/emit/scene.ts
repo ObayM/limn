@@ -26,7 +26,7 @@ import {
   isClock,
 } from './helpers';
 import type { EmitCtx } from './ctx';
-import { groupIds, leaves } from './groups';
+import { groupIds, leaves, reused } from './groups';
 import type { Leaf } from './groups';
 import { specOf, propsOf, spaceWords } from '../spec';
 import { EMITTERS } from '../constructs';
@@ -322,6 +322,12 @@ export function emit(
         `"${o.id}" is already used by another object or group`,
         groups.get(o.id)!
       );
+  const twice = reused(ir.objects);
+  if (twice)
+    throw new CompileError(
+      `"${twice.id}" is already used by another object or group`,
+      lines.get(twice)
+    );
 
   if (!link.attention) checkAttention(attention, ir.objects);
 

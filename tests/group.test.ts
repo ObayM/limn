@@ -394,7 +394,7 @@ describe('group: ids', () => {
 
   it('allows a group made with an f-string id in a loop', () => {
     const o = objects(
-      plane('  for i in range(0, 2) {\n    group f"g{i}" { point p = (i, 0) }\n  }')
+      plane('  for i in range(0, 2) {\n    group f"g{i}" { point f"p{i}" = (i, 0) }\n  }')
     );
     expect(o.map((x) => x.group)).toEqual([['g0'], ['g1']]);
   });

@@ -26,7 +26,7 @@ const SCENES = {
   x: [-3, 3]
   y: [-3, 3]
   for i in range(0, 6) {
-    point p = (2*cos(i*1.1), 2*sin(i*1.1))
+    point f"p{i}" = (2*cos(i*1.1), 2*sin(i*1.1))
   }
   vector v = (0, 0) -> (cos(0.7), sin(0.7)) { color: accent }
   arc a = (0, 0) { r: 1.3, from: 17, to: 133 }
