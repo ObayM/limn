@@ -9,6 +9,7 @@ import type { CoordSystem } from './types';
 import { objectKeys } from './keys';
 import AxisTitle from './AxisTitle';
 import { useHoveredRole, attentionOf, Surround } from './attention';
+import { contextual, ink } from './context';
 import type { InputLayerConfig } from './InputLayer';
 import { useSceneText } from '@/engine/artex/context';
 
@@ -132,7 +133,8 @@ export default function NumberlineRenderer({
         )}
         {ticks}
 
-        {objects.map((obj, i) => {
+        {objects.map((raw, i) => {
+          const obj = contextual(raw);
           if (obj.phase === 'reveal' && !revealed) return null;
           if (obj.visibleIf && !evalBool(obj.visibleIf, scope)) return null;
           const alpha = alphaOf(obj, scope);
@@ -181,7 +183,7 @@ export default function NumberlineRenderer({
                     textAnchor="middle"
                     fontSize={12}
                     fontWeight={700}
-                    fill={color}
+                    fill={ink(obj, color)}
                     stroke={LABEL_HALO}
                     strokeWidth={3}
                     paintOrder="stroke"
@@ -208,7 +210,7 @@ export default function NumberlineRenderer({
                   y={Y_MID - 28}
                   textAnchor="middle"
                   fontSize={obj.fontSize ?? 12}
-                  fill={resolveColor(obj.color)}
+                  fill={ink(obj, resolveColor(obj.color))}
                   stroke={LABEL_HALO}
                   strokeWidth={2}
                   paintOrder="stroke"

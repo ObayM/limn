@@ -1,5 +1,6 @@
 import { evalNumber, interpolate } from '@/engine/runtime/eval';
 import { resolveColor, dash, LABEL_HALO, SHAPE_STROKE_WIDTH } from '@/engine/colors';
+import { ink } from '@/engine/renderers/svg/context';
 import type { Prim3Props } from '@/engine/renderers/svg/types';
 import { useSceneText } from '@/engine/artex/context';
 
@@ -78,7 +79,7 @@ export default function Plane3({ obj, scope, cx }: Prim3Props) {
           textAnchor="middle"
           fontSize={12}
           fontWeight={600}
-          fill={color}
+          fill={ink(obj, color)}
           stroke={LABEL_HALO}
           strokeWidth={3}
           paintOrder="stroke"

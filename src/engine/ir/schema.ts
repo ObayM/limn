@@ -79,6 +79,7 @@ const objBase = {
   draw: expr.optional(),
   ghost: z.object({ param: z.string(), values: z.array(z.number()) }).optional(),
   strokeWidth: z.number().optional(),
+  context: z.boolean().optional(),
   style: z.enum(['solid', 'dashed', 'dotted']).optional(),
   visibleIf: z.union([z.string(), exprIRSchema]).optional(),
 

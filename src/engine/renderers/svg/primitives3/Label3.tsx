@@ -1,6 +1,7 @@
 import katex from 'katex';
 import { evalNumber, interpolate } from '@/engine/runtime/eval';
 import { resolveColor, LABEL_HALO, texColors, themeTex } from '@/engine/colors';
+import { ink } from '@/engine/renderers/svg/context';
 import type { Prim3Props } from '@/engine/renderers/svg/types';
 import type { Scope } from '@/engine/ir/types';
 import { px as round } from '@/engine/renderers/svg/coords';
@@ -87,7 +88,7 @@ export default function Label3({ obj, scope, cx }: Prim3Props) {
         y={py}
         anchor={anchor}
         size={obj.fontSize ?? 16}
-        color={resolveColor(obj.color)}
+        color={ink(obj, resolveColor(obj.color))}
         tex={interpolate(obj.text, scope)}
         room={cx.W}
       />
@@ -102,7 +103,7 @@ export default function Label3({ obj, scope, cx }: Prim3Props) {
       textAnchor={anchor}
       fontSize={obj.fontSize ?? 13}
       fontWeight={600}
-      fill={resolveColor(obj.color)}
+      fill={ink(obj, resolveColor(obj.color))}
       stroke={LABEL_HALO}
       strokeWidth={3}
       paintOrder="stroke"

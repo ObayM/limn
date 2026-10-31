@@ -1,6 +1,7 @@
 import katex from 'katex';
 import { evalNumber, interpolate } from '@/engine/runtime/eval';
 import { resolveColor, texColors, themeTex } from '@/engine/colors';
+import { ink } from '@/engine/renderers/svg/context';
 import type { PrimProps } from '@/engine/renderers/svg/types';
 import type { Scope } from '@/engine/ir/types';
 import { arabicMath } from '@/engine/artex';
@@ -69,7 +70,7 @@ export default function Label({ obj, scope, cx }: PrimProps) {
   const py = cx.toY(evalNumber(obj.y, scope));
   if (!Number.isFinite(px) || !Number.isFinite(py)) return null;
   const anchor: keyof typeof ALIGN = obj.anchor ?? 'start';
-  const color = resolveColor(obj.color ?? 'neutral');
+  const color = ink(obj, resolveColor(obj.color ?? 'neutral'));
 
   if (obj.tex)
     return (

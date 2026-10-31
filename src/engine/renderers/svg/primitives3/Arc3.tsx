@@ -1,5 +1,6 @@
 import { evalNumber, interpolate } from '@/engine/runtime/eval';
 import { resolveColor } from '@/engine/colors';
+import { ink } from '@/engine/renderers/svg/context';
 import type { Prim3Props } from '@/engine/renderers/svg/types';
 import type { Scope } from '@/engine/ir/types';
 import { px } from '@/engine/renderers/svg/coords';
@@ -74,7 +75,7 @@ export default function Arc3({ obj, scope, cx }: Prim3Props) {
           y={px(my + away[1] * gap + NOTE_SIZE * 0.35)}
           anchor={away[0] > 0.35 ? 'start' : away[0] < -0.35 ? 'end' : 'middle'}
           size={NOTE_SIZE}
-          color={color}
+          color={ink(obj, color)}
           tex={interpolate(obj.label, scope)}
           room={cx.W}
         />

@@ -1,5 +1,6 @@
 import { evalNumber, interpolate } from '@/engine/runtime/eval';
 import { resolveColor, GROUND } from '@/engine/colors';
+import { ink } from '@/engine/renderers/svg/context';
 import { shortNum } from '@/engine/format';
 import type { PrimProps } from '@/engine/renderers/svg/types';
 import { useSceneText } from '@/engine/artex/context';
@@ -62,7 +63,14 @@ export default function Point({ obj, scope, cx, startDrag, keyDrag }: PrimProps)
         onPointerDown={onPointerDown}
       />
       {obj.label && (
-        <text data-label x={px + r + 7} y={py - r - 3} fontSize={13} fontWeight={600} fill={color}>
+        <text
+          data-label
+          x={px + r + 7}
+          y={py - r - 3}
+          fontSize={13}
+          fontWeight={600}
+          fill={ink(obj, color)}
+        >
           {sceneText(interpolate(obj.label, scope))}
         </text>
       )}

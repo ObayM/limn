@@ -6,6 +6,7 @@ import { applyDrag, type Draggable } from '@/engine/runtime/drag';
 import { expandObjects } from '@/engine/runtime/expand';
 import { svgPrimitives } from './registry';
 import { useHoveredRole, attentionOf, Surround } from './attention';
+import { contextual } from './context';
 import { objectKeys } from './keys';
 import { layoutLabels } from './labelLayout';
 import AxisTitle from './AxisTitle';
@@ -428,7 +429,7 @@ export default function SvgRenderer({
               opacity={alpha === null || alpha > 0.99 ? undefined : alpha}
             >
               <Prim
-                obj={obj}
+                obj={contextual(obj)}
                 scope={scope}
                 cx={cx}
                 points={points}

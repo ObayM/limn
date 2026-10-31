@@ -5,6 +5,7 @@ import { evalNumber, evalBool, alphaOf } from '@/engine/runtime/eval';
 import { expandObjects } from '@/engine/runtime/expand';
 import { applyDrag3, worldDelta3, type Drag3 } from '@/engine/runtime/drag';
 import { space3Primitives } from './registry3';
+import { contextual } from './context';
 import { useHoveredRole, attentionOf, Surround } from './attention';
 import { arcFrame } from './primitives3/Arc3';
 import {
@@ -186,7 +187,13 @@ export default function Space3Renderer({ ir, revealed }: { ir: SceneIR; revealed
               opacity={alpha === null || alpha > 0.99 ? undefined : alpha}
               pointerEvents={o.draggable ? undefined : 'none'}
             >
-              <Prim obj={o} scope={scope} cx={cx} startDrag={startDrag} keyDrag={keyDrag} />
+              <Prim
+                obj={contextual(o)}
+                scope={scope}
+                cx={cx}
+                startDrag={startDrag}
+                keyDrag={keyDrag}
+              />
             </g>
           );
         })}

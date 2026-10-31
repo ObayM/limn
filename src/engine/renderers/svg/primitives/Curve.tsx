@@ -3,6 +3,7 @@ import { resolveColor, dash, STROKE } from '@/engine/colors';
 import { PLOT_PAD } from '@/engine/renderers/svg/coords';
 import type { PrimProps } from '@/engine/renderers/svg/types';
 import { MAX_CURVE_STEPS } from '@/engine/ir/schema';
+import { ink } from '@/engine/renderers/svg/context';
 import { TexLabel } from './Label';
 
 const SAMPLES = 240;
@@ -73,7 +74,7 @@ export default function Curve({ obj, scope, cx }: PrimProps) {
           y={end[1] + NUDGE[1]}
           text={obj.label}
           scope={scope}
-          color={color}
+          color={ink(obj, color)}
           span={2 * cx.W}
         />
       )}

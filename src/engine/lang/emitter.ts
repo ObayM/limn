@@ -640,6 +640,7 @@ export function emit(
       obj.ghost = { param, values: list.items.map((e) => cNum(e, cScope, ln)) };
     }
     if (style) obj.style = style;
+    if (props.get('context') === true) obj.context = true;
     if (show && show !== true) obj.visibleIf = asIR(lowerR(show, cScope, ln));
     if (width && width !== true) {
       const w = lowerR(width, cScope, ln);

@@ -1,5 +1,6 @@
 import { evalNumber, interpolate } from '@/engine/runtime/eval';
 import { resolveColor, LABEL_HALO, STROKE } from '@/engine/colors';
+import { ink } from '@/engine/renderers/svg/context';
 import { shortNum } from '@/engine/format';
 import type { Prim3Props } from '@/engine/renderers/svg/types';
 import { useSceneText } from '@/engine/artex/context';
@@ -74,7 +75,7 @@ export default function Point3({ obj, scope, cx, startDrag, keyDrag }: Prim3Prop
           style={{ unicodeBidi: 'isolate' }}
           fontSize={12}
           fontWeight={600}
-          fill={color}
+          fill={ink(obj, color)}
           stroke={LABEL_HALO}
           strokeWidth={3}
           paintOrder="stroke"
