@@ -360,12 +360,6 @@ const GAS_PROPS = [
   'show',
 ];
 const NOTE_PROPS = ['color', 'show', 'width', 'alpha'];
-const SPAN_PROPS = {
-  brace: ['label', 'flip'],
-  dimension: ['label', 'offset', 'style'],
-  slope: ['run', 'rise', 'over', 'style'],
-  highlight: ['pad', 'opacity'],
-};
 
 function propNum(
   props: PropMap,
@@ -1610,7 +1604,7 @@ export function emit(
         const id = evalId(s.id, cScope, s.ln);
         const [x1, y1] = lowerPairR(s.from, cScope, s.ln);
         const [x2, y2] = lowerPairR(s.to, cScope, s.ln);
-        onlyProps(s.props, [...SPAN_PROPS[s.kind], ...NOTE_PROPS], s.kind, s.ln);
+        known(s.kind, s.props, s.ln);
         const obj: any = { id, type: s.kind, x1, y1, x2, y2 };
         for (const key of ['label', 'run', 'rise']) {
           const text = propStr(s.props, key, cScope);
@@ -1633,7 +1627,7 @@ export function emit(
         const to = s.props.get('to');
         if (!to || to === true) throw new CompileError('callout needs a to: (x, y) point', s.ln);
         const [tx, ty] = lowerPairR(to, cScope, s.ln);
-        onlyProps(s.props, ['to', 'size', ...NOTE_PROPS], 'callout', s.ln);
+        known('callout', s.props, s.ln);
         const obj: any = { id, type: 'callout', x, y, tx, ty };
         obj.text = shownText(s.text, cScope, s.ln);
         const size = propNum(s.props, 'size', s.ln, cScope);
@@ -1652,7 +1646,7 @@ export function emit(
           );
         const id = evalId(s.id, cScope, s.ln);
         const [[ax, ay], [x, y], [bx, by]] = s.pts.map((pt) => lowerPairR(pt, cScope, s.ln));
-        onlyProps(s.props, ['label', 'r', 'right', ...NOTE_PROPS], 'angle', s.ln);
+        known('angle', s.props, s.ln);
         const obj: any = { id, type: 'angle', ax, ay, x, y, bx, by };
         const label = propStr(s.props, 'label', cScope);
         if (label) obj.label = liveText(label, cScope, s.ln);

@@ -1,10 +1,11 @@
 import type { DocEntry } from '../docs/types';
 import type { ConstructSpec, PropSpec, PropType } from './types';
 import { OBJECTS } from './objects';
+import { ANNOTATIONS } from './annotations';
 
 export type { ConstructSpec, PropSpec, PropType, Family } from './types';
 
-export const SPEC: readonly ConstructSpec[] = [...OBJECTS];
+export const SPEC: readonly ConstructSpec[] = [...OBJECTS, ...ANNOTATIONS];
 
 const BY_KEYWORD = new Map(SPEC.map((s) => [s.keyword, s]));
 

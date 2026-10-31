@@ -33,13 +33,6 @@ const GRAMMAR_KEYWORDS = [
   'param',
   'bool',
   'choice',
-  // annotations
-  'brace',
-  'dimension',
-  'slope',
-  'callout',
-  'angle',
-  'highlight',
   // three dimensions
   'space3',
   'point3',
