@@ -43,7 +43,7 @@ export function emitPoint3(
         s.ln
       );
     const [bind, bind2] = targets.map((t) => {
-      const name = ctx.bindTo(t.k === 'id' ? t.name : ser(t, cScope), 'drag', s.ln);
+      const name = ctx.bindTo(t.k === 'id' ? t.name : ser(t, cScope, s.ln), 'drag', s.ln);
       const type = ctx.ir.state[name].type;
       if (type !== 'number')
         throw new CompileError(

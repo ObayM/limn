@@ -3,7 +3,7 @@ import { evalExpr, CONSTS } from '@/engine/expr';
 import type { ExprIR, Value } from '@/engine/expr';
 import { CompileError } from '../../errors';
 import { roleColor, isColorToken, COLOR_TOKENS } from '@/engine/roles';
-import { suggest, freeIds, cNum, asIR, cBool } from '../../emit/helpers';
+import { suggest, freeIds, fixedName, cNum, asIR, cBool } from '../../emit/helpers';
 import type { CompileScope } from '../../emit/helpers';
 import type { EmitCtx } from '../../emit/ctx';
 import { SPACE_MODULES, spaceModule } from '../../emit/space';
@@ -31,7 +31,7 @@ export function emitSpace(
   const own = ctx.domain?.open(s, cScope);
   if (!isNumberline && (!yV || yV === true || yV.k !== 'list'))
     throw new CompileError('scene needs y: [min, max]', s.ln);
-  const live = (e: Expr) => freeIds(e).some((n) => !(n in cScope) && !(n in CONSTS));
+  const live = (e: Expr) => freeIds(e).some((n) => !fixedName(n, cScope));
   const xLive = xV.items.some(live);
   const yLive = yV && yV !== true && yV.k === 'list' && yV.items.some(live);
   if ((xLive || yLive) && isNumberline)

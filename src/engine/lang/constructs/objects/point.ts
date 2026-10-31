@@ -72,9 +72,9 @@ export function emitPoint(
         obj.draggable = { axis, bind: ctx.bindTo(drag.to.name, 'drag', s.ln) };
       } else if (drag.to.k === 'tuple' && drag.to.items.length === 2) {
         const bindX =
-          drag.to.items[0].k === 'id' ? drag.to.items[0].name : ser(drag.to.items[0], cScope);
+          drag.to.items[0].k === 'id' ? drag.to.items[0].name : ser(drag.to.items[0], cScope, s.ln);
         const bindY =
-          drag.to.items[1].k === 'id' ? drag.to.items[1].name : ser(drag.to.items[1], cScope);
+          drag.to.items[1].k === 'id' ? drag.to.items[1].name : ser(drag.to.items[1], cScope, s.ln);
         obj.draggable = {
           axis,
           bind: ctx.bindTo(bindX, 'drag', s.ln),

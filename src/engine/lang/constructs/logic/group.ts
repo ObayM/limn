@@ -8,6 +8,7 @@ import { frameOf, lowerObject } from '../../emit/transform';
 import type { Move } from '../../emit/transform';
 import type { EmitCtx } from '../../emit/ctx';
 import type { ParserCtx } from '../../parse/ctx';
+import { parseCallArgs } from './call';
 import type { NumExpr } from '@/engine/expr';
 
 const DECLARED: Partial<Record<Stmt['k'], string>> = {
@@ -133,7 +134,12 @@ export function emitGroup(
 export function parseGroup(p: ParserCtx, ln: number): Stmt {
   p.eat('IDENT', 'group');
   const id = p.parseId();
-  const body = p.parseBraceBlock();
+  let body: Stmt[];
+  if (p.check('ASSIGN')) {
+    p.eat('ASSIGN');
+    const fn = p.eatIdent();
+    body = [{ k: 'call_s', fn, args: parseCallArgs(p), ln }];
+  } else body = p.parseBraceBlock();
   const props = p.parsePropsBlock();
   p.endStmt();
   return { k: 'group', id, body, props, ln };

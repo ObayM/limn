@@ -5,9 +5,12 @@ import type { EmitCtx } from '../../emit/ctx';
 import type { ParserCtx } from '../../parse/ctx';
 import { parseOr } from '../../parse/expr';
 
+const liveCond = (name: string) =>
+  `if decides when the lesson compiles, and "${name}" changes as the scene runs; put show: on the objects instead`;
+
 export function emitIf(s: Extract<Stmt, { k: 'if_s' }>, cScope: CompileScope, ctx: EmitCtx): void {
   for (const { cond, body } of s.cases) {
-    const take = cBool(cond, cScope, s.ln);
+    const take = cBool(cond, cScope, s.ln, liveCond);
     if (take) {
       ctx.run(body, { ...cScope });
       return;

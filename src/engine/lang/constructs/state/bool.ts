@@ -9,7 +9,7 @@ export function emitBool(
   cScope: CompileScope,
   ctx: EmitCtx
 ): void {
-  ctx.declare(s.name, { type: 'boolean', init: Boolean(compileEval(s.init, cScope)) }, s.ln);
+  ctx.declare(s.name, { type: 'boolean', init: Boolean(compileEval(s.init, cScope, s.ln)) }, s.ln);
 }
 
 export function parseBoolDecl(p: ParserCtx, ln: number): Stmt {

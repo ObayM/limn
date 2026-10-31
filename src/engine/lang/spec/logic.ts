@@ -44,8 +44,8 @@ export const LOGIC: readonly ConstructSpec[] = [
     spaces: [...FLAT.filter((t) => t !== 'circuit'), 'space3'],
     tier: 'composition',
     syntax:
-      'group <id> {\n  ...objects...\n} [{ at: (x, y), rotate: <degrees>, scale: <k>, origin: (x, y), alpha: <expr>, show: <expr>, context }]',
-    doc: "Moves, turns and scales a set of objects as one thing. Write the children in the group's own coordinates and the compiler rewrites each one's points, so `at`, `rotate` and `scale` can read a param and the whole set follows a slider. A child point p lands at `at + origin + scale * R(rotate) * (p - origin)`: `at` moves the group, `rotate` turns it (degrees counter-clockwise), `scale` grows it, and `origin` is the pivot the turn and the growth happen about, in the children's coordinates (default (0, 0)). In a space3 scene `at` and `origin` are (x, y, z) and `rotate` is (rx, ry, rz) in degrees, applied about x, then y, then z. Marker sizes, stroke widths and text sizes are pixels and never scale. `alpha`, `show` and `context` go to every child. The group's id works in a step's `indicate`, `focus` and `surround`, and in `morph`, where it crossfades and nothing moves. Groups nest (the inner one applies first) and may hold a `repeat`, and a `repeat` may hold a group. Declare params, controls, steps and morphs outside it. A group that moves refuses what can't be rewritten exactly: a draggable point, an `area`, a `gas`, a curve with `where:`, a line given by `through:`, and a rotated `image`, `highlight` or `slope`.",
+      'group <id> {\n  ...objects...\n} [{ at: (x, y), rotate: <degrees>, scale: <k>, origin: (x, y), alpha: <expr>, show: <expr>, context }]\ngroup <id> = <def>(args) [{ ...same props }]',
+    doc: "Moves, turns and scales a set of objects as one thing. Write the children in the group's own coordinates and the compiler rewrites each one's points, so `at`, `rotate` and `scale` can read a param and the whole set follows a slider. A child point p lands at `at + origin + scale * R(rotate) * (p - origin)`: `at` moves the group, `rotate` turns it (degrees counter-clockwise), `scale` grows it, and `origin` is the pivot the turn and the growth happen about, in the children's coordinates (default (0, 0)). In a space3 scene `at` and `origin` are (x, y, z) and `rotate` is (rx, ry, rz) in degrees, applied about x, then y, then z. Marker sizes, stroke widths and text sizes are pixels and never scale. `alpha`, `show` and `context` go to every child. The group's id works in a step's `indicate`, `focus` and `surround`, and in `morph`, where it crossfades and nothing moves. `group L = ladder(theta, 10) { at: (1, 0) }` is the same as a group holding that one `def` call, and the call's arguments may read params. Groups nest (the inner one applies first) and may hold a `repeat`, and a `repeat` may hold a group. Declare params, controls, steps and morphs outside it. A group that moves refuses what can't be rewritten exactly: a draggable point, an `area`, a `gas`, a curve with `where:`, a line given by `through:`, and a rotated `image`, `highlight` or `slope`.",
     props: [
       { name: 'at', type: 'point', ir: false, doc: 'where the group sits, (x, y) or (x, y, z)' },
       {
@@ -82,7 +82,7 @@ export const LOGIC: readonly ConstructSpec[] = [
     keyword: 'let',
     family: 'logic',
     syntax: 'let <name> = <expr>',
-    doc: 'Assigns a compile-time constant. Can reference other `let` values and loop variables. Not a runtime state variable.',
+    doc: "Names a value. Can reference other `let` values and loop variables. A value that reads state (`let a = t * 2`) follows the scene, but can't set a `for` range, an `if` or an id.",
     props: [],
     example: 'let w = 0.4\nlet h = 2.5\nrect r = (0, 0) { w: w, h: h }',
   },
@@ -90,7 +90,7 @@ export const LOGIC: readonly ConstructSpec[] = [
     keyword: 'def',
     family: 'logic',
     syntax: 'def <name>(param1, param2, ...) {\n  ...\n}',
-    doc: "Defines a reusable macro. Call it like a function — arguments are substituted as compile-time values. Declared inside a `scene`, it's callable only in that scene. Declared at the top of a `lesson` (alongside its `slide`s), it's callable from every slide's scene in that lesson.",
+    doc: "Defines a reusable macro. Call it like a function: an argument is a number, or an expression that reads the scene's state and follows it live (a live one can't set a `for` range, an `if` or an id). Declared inside a `scene`, it's callable only in that scene. Declared at the top of a `lesson` (alongside its `slide`s), it's callable from every slide's scene in that lesson.",
     props: [],
     example:
       'def tick(x, len) {\n  line f"t{x}" = (x, 0) -> (x, len) { color: neutral }\n}\n\ntick(1, 0.2)\ntick(2, 0.2)\ntick(5, 0.4)',

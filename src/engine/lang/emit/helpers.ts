@@ -1,14 +1,14 @@
 import type { Expr, PropMap, Stmt, Branch } from '../ast';
 import type { SceneIR } from '@/engine/ir/types';
 import { evalExpr, ExprError, BUILTINS, BUILTIN_NAMES, CONSTS } from '@/engine/expr';
-import type { ExprIR, NumExpr, UnOp, BinOp, Value } from '@/engine/expr';
+import type { ExprIR, NumExpr, UnOp, BinOp, Value, Scope } from '@/engine/expr';
 import { lex } from '../lexer';
 import { parseExprTokens } from '../parse/core';
 import { CompileError } from '../errors';
 import { propNames, propsOf, shownType, specOf } from '../spec';
 import type { PropSpec } from '../spec';
 
-export type CompileScope = Record<string, number | boolean>;
+export type CompileScope = Record<string, number | boolean | ExprIR>;
 export type Macros = Map<string, { params: string[]; body: Stmt[] }>;
 
 // parser Expr → ExprIR for the evaluable subset. tuple/list/dict/arrow are
@@ -34,16 +34,47 @@ export function toExprIR(expr: Expr): ExprIR {
   }
 }
 
-export function compileEval(expr: Expr, scope: CompileScope): number | boolean {
+export const isLive = (v: number | boolean | ExprIR | undefined): v is ExprIR =>
+  typeof v === 'object';
+
+export const fixedName = (name: string, scope: CompileScope): boolean =>
+  name in scope ? !isLive(scope[name]) : name in CONSTS;
+
+export const fixedIn = (expr: Expr, scope: CompileScope): boolean =>
+  freeIds(expr).every((n) => fixedName(n, scope));
+
+const liveMessage = (name: string) =>
+  `"${name}" changes as the scene runs, so it can't be used here; this needs a number fixed when the lesson compiles`;
+
+export type LiveHint = (name: string) => string;
+
+function refuseLive(tree: ExprIR, scope: CompileScope, ln?: number, hint?: LiveHint): void {
+  const name = irNames(tree).find((n) => n in scope && isLive(scope[n]));
+  if (name !== undefined) throw new CompileError((hint ?? liveMessage)(name), ln);
+}
+
+export function compileEval(expr: Expr, scope: CompileScope, ln?: number): number | boolean {
   let v;
   try {
-    v = evalExpr(toExprIR(expr), scope);
+    const tree = toExprIR(expr);
+    refuseLive(tree, scope, ln);
+    v = evalExpr(tree, scope as Scope);
   } catch (e) {
-    if (e instanceof ExprError) throw new CompileError(e.message);
+    if (e instanceof ExprError) throw new CompileError(e.message, ln);
     throw e;
   }
-  if (typeof v === 'string') throw new CompileError(`cannot use a string here`);
+  if (typeof v === 'string') throw new CompileError(`cannot use a string here`, ln);
   return v;
+}
+
+export function bindValue(
+  expr: Expr,
+  cScope: CompileScope,
+  ln: number,
+  lowerR: (expr: Expr, cScope: CompileScope, ln: number) => NumExpr
+): number | boolean | ExprIR {
+  if (fixedIn(expr, cScope)) return compileEval(expr, cScope, ln);
+  return lowerR(expr, cScope, ln);
 }
 
 // tiny levenshtein so typos get a "did you mean" hint
@@ -109,7 +140,13 @@ export function treeAt(expr: Expr, ln: number): ExprIR {
 
 // compile-time positions (loop bounds, param inits, prop numbers...) must fully
 // resolve against the compile scope — unknowns are errors now, not silent zeros
-export function checkCompileIds(tree: ExprIR, scope: CompileScope, ln: number): void {
+export function checkCompileIds(
+  tree: ExprIR,
+  scope: CompileScope,
+  ln: number,
+  hint?: LiveHint
+): void {
+  refuseLive(tree, scope, ln, hint);
   const walk = (e: ExprIR): void => {
     switch (e.k) {
       case 'id':
@@ -140,12 +177,12 @@ export function checkCompileIds(tree: ExprIR, scope: CompileScope, ln: number): 
   walk(tree);
 }
 
-export function cNum(expr: Expr, scope: CompileScope, ln: number): number {
+export function cNum(expr: Expr, scope: CompileScope, ln: number, hint?: LiveHint): number {
   const tree = treeAt(expr, ln);
-  checkCompileIds(tree, scope, ln);
+  checkCompileIds(tree, scope, ln, hint);
   let v: Value;
   try {
-    v = evalExpr(tree, scope);
+    v = evalExpr(tree, scope as Scope);
   } catch (e) {
     if (e instanceof ExprError) throw new CompileError(e.message, ln);
     throw e;
@@ -161,6 +198,7 @@ export function lowerTree(expr: Expr, cScope: CompileScope): ExprIR {
     case 'id': {
       if (expr.name in cScope) {
         const v = cScope[expr.name];
+        if (isLive(v)) return v;
         return typeof v === 'boolean' ? { k: 'bool', v } : { k: 'num', v };
       }
       return { k: 'id', name: expr.name };
@@ -219,11 +257,11 @@ export function lowerShown(expr: Expr, cScope: CompileScope): ExprIR {
   return { k: 'call', fn: expr.fn, args: expr.args.map((a) => asIR(lower(a, cScope))) };
 }
 
-export function cBool(expr: Expr, scope: CompileScope, ln: number): boolean {
+export function cBool(expr: Expr, scope: CompileScope, ln: number, hint?: LiveHint): boolean {
   const tree = treeAt(expr, ln);
-  checkCompileIds(tree, scope, ln);
+  checkCompileIds(tree, scope, ln, hint);
   try {
-    const v = evalExpr(tree, scope);
+    const v = evalExpr(tree, scope as Scope);
     return typeof v === 'string' ? v !== '' : Boolean(v);
   } catch (e) {
     if (e instanceof ExprError) throw new CompileError(e.message, ln);
@@ -231,7 +269,7 @@ export function cBool(expr: Expr, scope: CompileScope, ln: number): boolean {
   }
 }
 
-export function ser(expr: Expr, cScope: CompileScope): string {
+export function ser(expr: Expr, cScope: CompileScope, ln?: number): string {
   switch (expr.k) {
     case 'num':
       return String(expr.v);
@@ -242,24 +280,29 @@ export function ser(expr: Expr, cScope: CompileScope): string {
     case 'id': {
       if (expr.name in cScope) {
         const v = cScope[expr.name];
+        if (isLive(v))
+          throw new CompileError(
+            `"${expr.name}" stands for an expression; a drag target has to be a param written by name`,
+            ln
+          );
         return typeof v === 'number' ? niceNum(v) : String(v);
       }
       return expr.name;
     }
     case 'un': {
       const op = expr.op === 'not' ? '!' : expr.op;
-      return `(${op}${ser(expr.e, cScope)})`;
+      return `(${op}${ser(expr.e, cScope, ln)})`;
     }
     case 'bin': {
-      const l = ser(expr.l, cScope);
-      const r = ser(expr.r, cScope);
+      const l = ser(expr.l, cScope, ln);
+      const r = ser(expr.r, cScope, ln);
       const op = expr.op === 'and' ? '&&' : expr.op === 'or' ? '||' : expr.op;
       return `(${l}${op}${r})`;
     }
     case 'call':
-      return `${expr.fn}(${expr.args.map((a) => ser(a, cScope)).join(',')})`;
+      return `${expr.fn}(${expr.args.map((a) => ser(a, cScope, ln)).join(',')})`;
     case 'tuple':
-      return expr.items.map((i) => ser(i, cScope)).join(',');
+      return expr.items.map((i) => ser(i, cScope, ln)).join(',');
     default:
       throw new CompileError(`cannot serialize "${expr.k}" as a runtime expression`);
   }
@@ -277,9 +320,35 @@ export function evalFstr(raw: string, cScope: CompileScope): string {
   });
 }
 
+function refuseLiveId(raw: string, cScope: CompileScope, ln: number): void {
+  for (const part of raw.match(/\{[^}]+\}/g) ?? []) {
+    let frag: Expr;
+    try {
+      frag = parseExprTokens(lex(part.slice(1, -1).trim()));
+    } catch {
+      continue;
+    }
+    const name = freeIds(frag).find((n) => !fixedName(n, cScope));
+    if (name === undefined) continue;
+    if (name in cScope)
+      throw new CompileError(
+        `an id is fixed when the lesson compiles, so it can't read "${name}", which changes as the scene runs`,
+        ln
+      );
+    const fixed = Object.keys(cScope).filter((n) => fixedName(n, cScope));
+    throw new CompileError(
+      `an id is fixed when the lesson compiles, and "${name}" isn't a compile-time value here${suggest(name, fixed)}`,
+      ln
+    );
+  }
+}
+
 export function evalId(expr: Expr, cScope: CompileScope, ln: number): string {
   if (expr.k === 'id') return expr.name;
-  if (expr.k === 'str') return expr.fstr ? evalFstr(expr.v, cScope) : expr.v;
+  if (expr.k === 'str') {
+    if (expr.fstr) refuseLiveId(expr.v, cScope, ln);
+    return expr.fstr ? evalFstr(expr.v, cScope) : expr.v;
+  }
   throw new CompileError('expected an identifier or string as object id', ln);
 }
 

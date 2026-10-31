@@ -5,14 +5,17 @@ import type { CompileScope } from '../../emit/helpers';
 import type { EmitCtx } from '../../emit/ctx';
 import type { ParserCtx } from '../../parse/ctx';
 
+const liveRange = (name: string) =>
+  `a for range is fixed when the lesson compiles, and "${name}" changes as the scene runs; use repeat for a count that follows the scene`;
+
 export function emitFor(
   s: Extract<Stmt, { k: 'for_s' }>,
   cScope: CompileScope,
   ctx: EmitCtx
 ): void {
-  const startV = cNum(s.start, cScope, s.ln);
-  const endV = cNum(s.end, cScope, s.ln);
-  const stepV = s.step ? cNum(s.step, cScope, s.ln) : 1;
+  const startV = cNum(s.start, cScope, s.ln, liveRange);
+  const endV = cNum(s.end, cScope, s.ln, liveRange);
+  const stepV = s.step ? cNum(s.step, cScope, s.ln, liveRange) : 1;
   if (!(stepV > 0)) throw new CompileError('range step must be > 0', s.ln);
   let count = 0;
   for (let v = startV; v < endV - 1e-9; v += stepV) {
