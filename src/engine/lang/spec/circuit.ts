@@ -108,7 +108,14 @@ export const PARTS: readonly ConstructSpec[] = [
     ir: 'part',
     syntax: 'ammeter <id> = (x1, y1) -> (x2, y2)',
     doc: 'An ideal ammeter: no resistance, and its reading shows beside it.',
-    props: [{ name: 'label', type: 'text' }],
+    props: [
+      { name: 'label', type: 'text' },
+      {
+        name: 'blind',
+        type: 'flag',
+        doc: 'draw the meter with ? for its reading, so a question can ask what it reads',
+      },
+    ],
     common: PART_COMMON,
     example:
       'scene circuit {\n  x: [-1, 9]\n  y: [-1, 5]\n  battery B = (0, 0) -> (0, 4) { emf: 12, label: "12 V" }\n  wire (0, 4) -> (8, 4)\n  ammeter A = (8, 4) -> (8, 2)\n  resistor R = (8, 2) -> (8, 0) { ohm: 4 }\n  wire (8, 0) -> (0, 0)\n}',
@@ -120,7 +127,14 @@ export const PARTS: readonly ConstructSpec[] = [
     ir: 'part',
     syntax: 'voltmeter <id> = (x1, y1) -> (x2, y2)',
     doc: 'An ideal voltmeter: it takes no current, so it changes nothing, and reads the voltage between its two ends. Draw it beside the part it measures with its own wires.',
-    props: [{ name: 'label', type: 'text' }],
+    props: [
+      { name: 'label', type: 'text' },
+      {
+        name: 'blind',
+        type: 'flag',
+        doc: 'draw the meter with ? for its reading, so a question can ask what it reads',
+      },
+    ],
     common: PART_COMMON,
     example:
       'scene circuit {\n  x: [-1, 9]\n  y: [-1, 5]\n  battery B = (0, 0) -> (0, 4) { emf: 12 }\n  wire (0, 4) -> (6, 4)\n  resistor R = (6, 4) -> (6, 0) { ohm: 4 }\n  wire (6, 4) -> (8, 4)\n  voltmeter V = (8, 4) -> (8, 0)\n  wire (8, 0) -> (6, 0) -> (0, 0)\n}',

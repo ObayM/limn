@@ -93,6 +93,8 @@ function emitPart(
     if (rin != null) extra.rin = rin;
     if (signs === true || (signs !== undefined && cBool(signs, cScope, s.ln))) extra.signs = true;
   }
+  const blind = s.props.get('blind');
+  if (blind === true || (blind !== undefined && cBool(blind, cScope, s.ln))) extra.blind = true;
   if (s.kind === 'resistor' || s.kind === 'lamp' || s.kind === 'rheostat') extra.ohm = need('ohm');
   if (s.kind === 'lamp') {
     const full = propNum(s.props, 'full', s.ln, cScope);

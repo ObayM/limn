@@ -394,7 +394,8 @@ export default function Part({ obj, scope, cx }: PrimProps) {
 
   const r = Math.max(8, Math.min(15, len / 2 - 6));
   const ammeter = part.kind === 'ammeter';
-  const arrow = trend > 0 ? ' ↑' : trend < 0 ? ' ↓' : '';
+  const arrow = part.blind ? '' : trend > 0 ? ' ↑' : trend < 0 ? ' ↓' : '';
+  const shown = part.blind ? '?' : meterReading(value, ammeter ? 'A' : 'V');
   return (
     <g pointerEvents="none">
       {withLeads(r)}
@@ -412,13 +413,7 @@ export default function Part({ obj, scope, cx }: PrimProps) {
         {ammeter ? 'A' : 'V'}
       </text>
       {dots}
-      {side(
-        r + 10,
-        meterReading(value, ammeter ? 'A' : 'V'),
-        true,
-        `${meterReading(value, ammeter ? 'A' : 'V')} ↑`,
-        arrow
-      )}
+      {side(r + 10, shown, true, `${shown} ↑`, arrow)}
       {label && side(r + 30, label)}
     </g>
   );

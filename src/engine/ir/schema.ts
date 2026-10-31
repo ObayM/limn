@@ -439,6 +439,7 @@ const partObj = z.object({
   bind: z.string().optional(),
   full: z.number().optional(),
   signs: z.boolean().optional(),
+  blind: z.boolean().optional(),
   label: liveText.optional(),
   ...objBase,
 });
