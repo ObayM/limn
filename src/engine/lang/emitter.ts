@@ -47,7 +47,6 @@ import { circuitNames, isAutoId, isPart, nodeKey, type PartIR } from '@/engine/c
 import {
   CompileScope,
   Macros,
-  compileEval,
   suggest,
   freeIds,
   cNum,
@@ -71,6 +70,14 @@ import {
   DECLARING,
 } from './emit/helpers';
 import type { EmitCtx } from './emit/ctx';
+import { emitLet } from './constructs/logic/let';
+import { emitDef } from './constructs/logic/def';
+import { emitFor } from './constructs/logic/for';
+import { emitRepeat } from './constructs/logic/repeat';
+import { emitIf } from './constructs/logic/if';
+import { emitReveal } from './constructs/logic/reveal';
+import { emitCall } from './constructs/logic/call';
+import { emitMorph } from './constructs/logic/morph';
 import { emitParam } from './constructs/state/param';
 import { emitBool } from './constructs/state/bool';
 import { emitChoice } from './constructs/state/choice';
@@ -365,102 +372,37 @@ export function emit(
     if (link.stateOnly && !DECLARING.has(s.k)) return;
     switch (s.k) {
       case 'let': {
-        (cScope as any)[s.name] = compileEval(s.value, cScope);
+        emitLet(s, cScope, ctx);
         break;
       }
 
       case 'def': {
-        macros.set(s.name, { params: s.params, body: s.body });
+        emitDef(s, cScope, ctx);
         break;
       }
 
       case 'for_s': {
-        const startV = cNum(s.start, cScope, s.ln);
-        const endV = cNum(s.end, cScope, s.ln);
-        const stepV = s.step ? cNum(s.step, cScope, s.ln) : 1;
-        if (!(stepV > 0)) throw new CompileError('range step must be > 0', s.ln);
-        let count = 0;
-        for (let v = startV; v < endV - 1e-9; v += stepV) {
-          if (++count > 5000) throw new CompileError('range exceeded 5000 iterations', s.ln);
-          const iterScope = { ...cScope, [s.var]: Math.round(v * 1e9) / 1e9 };
-          run(s.body, iterScope);
-        }
+        emitFor(s, cScope, ctx);
         break;
       }
 
       case 'repeat_s': {
-        const startV = cNum(s.start, cScope, s.ln);
-        if (startV !== 0) throw new CompileError('repeat range must start at 0', s.ln);
-        if (ctx.repeatVars.includes(s.var))
-          throw new CompileError(
-            `repeat variable "${s.var}" is already used by an enclosing repeat`,
-            s.ln
-          );
-        const count = lowerR(s.count, cScope, s.ln);
-
-        const savedObjects = ir.objects;
-        const savedRepeatVars = ctx.repeatVars;
-        ir.objects = [];
-        ctx.repeatVars = [...ctx.repeatVars, s.var];
-        run(s.body, cScope);
-        const body = ir.objects;
-        ir.objects = savedObjects;
-        ctx.repeatVars = savedRepeatVars;
-
-        if (!body.length) throw new CompileError('repeat body has no objects', s.ln);
-        ir.objects.push({
-          id: `__repeat_${ctx.autoLabelId++}`,
-          type: 'repeat',
-          var: s.var,
-          count,
-          body,
-        });
+        emitRepeat(s, cScope, ctx);
         break;
       }
 
       case 'if_s': {
-        for (const { cond, body } of s.cases) {
-          const take = cBool(cond, cScope, s.ln);
-          if (take) {
-            run(body, { ...cScope });
-            return;
-          }
-        }
-        if (s.elseBody) run(s.elseBody, { ...cScope });
+        emitIf(s, cScope, ctx);
         break;
       }
 
       case 'reveal': {
-        const savedObjects = ir.objects;
-        ir.objects = [];
-        run(s.body, cScope);
-        const revealed = ir.objects;
-        ir.objects = savedObjects;
-        if (!revealed.length) throw new CompileError('reveal body has no objects', s.ln);
-        if (revealed.some(isPart))
-          throw new CompileError(
-            'a circuit part cannot be revealed; give it show: with a bool and set that instead',
-            s.ln
-          );
-        for (const obj of revealed) obj.phase = 'reveal';
-        ir.objects.push(...revealed);
+        emitReveal(s, cScope, ctx);
         break;
       }
 
       case 'call_s': {
-        const macro = macros.get(s.fn);
-        if (!macro) throw new CompileError(`undefined macro "${s.fn}"`, s.ln);
-        if (s.args.length !== macro.params.length) {
-          throw new CompileError(
-            `"${s.fn}" expects ${macro.params.length} args, got ${s.args.length}`,
-            s.ln
-          );
-        }
-        const callScope: CompileScope = { ...cScope };
-        for (let i = 0; i < macro.params.length; i++) {
-          callScope[macro.params[i]] = compileEval(s.args[i], cScope);
-        }
-        run(macro.body, callScope);
+        emitCall(s, cScope, ctx);
         break;
       }
 
@@ -906,10 +848,7 @@ export function emit(
       }
 
       case 'morph': {
-        known('morph', s.props, s.ln);
-        const by = s.props.get('by');
-        if (!by || by === true) throw new CompileError('morph needs by: <param from 0 to 1>', s.ln);
-        morphs.push({ from: s.from, to: s.to, by: asIR(lowerR(by, cScope, s.ln)), ln: s.ln });
+        emitMorph(s, cScope, ctx);
         break;
       }
 
