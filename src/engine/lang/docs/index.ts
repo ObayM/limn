@@ -1,3 +1,5 @@
+import type { AiTier, AiTopic, DocEntry, DocSection } from './types';
+import { AI_TOPICS } from './types';
 import { lessonSection } from './sections/lesson';
 import { exercisesSection } from './sections/exercises';
 import { sceneSection } from './sections/scene';
@@ -78,7 +80,13 @@ export function docsToCompletions() {
   );
 }
 
-export function toAIContext(): string {
+const tierOf = (entry: DocEntry, section: DocSection): AiTier =>
+  entry.tier ?? section.tier ?? 'core';
+
+// the prompt is a small core plus the topics a request needs, so the language can grow
+// without every feature costing every generation its share of the budget
+export function toAIContext({ topics = [] }: { topics?: readonly AiTopic[] } = {}): string {
+  const wanted = new Set<AiTier>(['core', ...topics]);
   const lines: string[] = [
     `Prism — ${PRISM_DOCS.tagline}`,
     '',
@@ -92,11 +100,13 @@ export function toAIContext(): string {
 
   for (const section of PRISM_DOCS.sections) {
     if (section.ai === false) continue;
+    const entries = section.entries.filter((e) => wanted.has(tierOf(e, section)));
+    if (!entries.length) continue;
     lines.push(`## ${section.title}`);
     lines.push(section.description);
     lines.push('');
 
-    for (const entry of section.entries) {
+    for (const entry of entries) {
       lines.push(`### ${entry.keyword}`);
       lines.push(`Syntax: ${entry.syntax}`);
       lines.push(entry.description);
@@ -124,26 +134,59 @@ export function toAIContext(): string {
   lines.push(COMPLETE_EXAMPLE);
   lines.push('');
 
-  lines.push('# COOKBOOK — reach for these patterns, not just raw syntax');
-  lines.push('');
-  for (const entry of PRISM_COOKBOOK) {
-    lines.push(`## ${entry.title}`);
-    lines.push(entry.description);
-    lines.push(entry.source);
+  if (wanted.has('patterns')) {
+    lines.push('# COOKBOOK — reach for these patterns, not just raw syntax');
     lines.push('');
+    for (const entry of PRISM_COOKBOOK) {
+      lines.push(`## ${entry.title}`);
+      lines.push(entry.description);
+      lines.push(entry.source);
+      lines.push('');
+    }
   }
 
-  lines.push('# COMMON ERRORS — if you get one of these, here is the fix');
-  lines.push('');
-  for (const err of PRISM_ERRORS) {
-    lines.push(`## ${err.code}: ${err.title}`);
-    lines.push(err.explanation);
-    lines.push('bad:');
-    lines.push(err.bad);
-    lines.push('good:');
-    lines.push(err.good);
+  if (wanted.has('errors')) {
+    lines.push('# COMMON ERRORS — if you get one of these, here is the fix');
     lines.push('');
+    for (const err of PRISM_ERRORS) {
+      lines.push(`## ${err.code}: ${err.title}`);
+      lines.push(err.explanation);
+      lines.push('bad:');
+      lines.push(err.bad);
+      lines.push('good:');
+      lines.push(err.good);
+      lines.push('');
+    }
   }
 
   return lines.join('\n');
+}
+
+const EXTRA_SIGNS: Partial<Record<AiTopic, RegExp>> = {
+  space3: /\b3d\b|three[- ]dimension|ثلاثي|فراغ/i,
+  circuit: /\b(current|voltage|resistance|ohm|electric\w*)\b|دائر|تيار|جهد|مقاوم/i,
+  'lesson-extras': /\{term:|\$\{|\bglossary\b/i,
+  errors: /\bline \d+(:\d+)?:|\berror\b/i,
+};
+
+// which topics a request or a source being revised needs: any keyword the topic documents,
+// plus a few plain words for it
+export function topicsFor(text: string): AiTopic[] {
+  const words = new Set(text.toLowerCase().match(/[a-z][a-z0-9]*/g) ?? []);
+  const found = new Set<AiTopic>();
+  for (const section of PRISM_DOCS.sections) {
+    if (section.ai === false) continue;
+    for (const entry of section.entries) {
+      const tier = tierOf(entry, section);
+      if (tier !== 'core' && words.has(entry.keyword.toLowerCase())) found.add(tier);
+    }
+  }
+  for (const topic of AI_TOPICS) if (EXTRA_SIGNS[topic]?.test(text)) found.add(topic);
+  return AI_TOPICS.filter((t) => found.has(t));
+}
+
+// a whole lesson leans on the cookbook's patterns; a scene only needs what its request names
+export function contextFor(kind: 'lesson' | 'scene', text: string): string {
+  const topics = topicsFor(text);
+  return toAIContext({ topics: kind === 'lesson' ? ['patterns', ...topics] : topics });
 }

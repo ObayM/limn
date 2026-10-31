@@ -19,6 +19,7 @@ export const sceneSection: DocSection = {
     },
     {
       keyword: 'linked views',
+      tier: 'lesson-extras',
       syntax: 'slide "..." {\n  scene <type> { ... }\n  scene <type> { ... }\n}',
       description:
         'A slide can hold any number of scenes, all sharing one state: a param, bool or choice declared in one can be read, dragged, bound and animated from all, and goals, `showme:` and `after:` see it all. Declare each name once. Two scenes back to back sit side by side (stacked on a phone), their controls in one strip; a scene after text is its own block, shown where it is written. A circuit must come first, and only the first scene (or the one beside it) may have steps. Each scene needs its own `alt:`.',

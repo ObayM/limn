@@ -1,3 +1,15 @@
+export const AI_TOPICS = [
+  'space3',
+  'circuit',
+  'annotations',
+  'exercises-advanced',
+  'lesson-extras',
+  'patterns',
+  'errors',
+] as const;
+export type AiTopic = (typeof AI_TOPICS)[number];
+export type AiTier = 'core' | AiTopic;
+
 export interface DocProp {
   name: string;
   type: string;
@@ -11,6 +23,7 @@ export interface DocEntry {
   description: string;
   props?: DocProp[];
   example?: string;
+  tier?: AiTier;
 }
 
 export interface DocSection {
@@ -19,4 +32,5 @@ export interface DocSection {
   description: string;
   entries: DocEntry[];
   ai?: false;
+  tier?: AiTier;
 }

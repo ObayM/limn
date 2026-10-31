@@ -46,6 +46,7 @@ export const BODY: readonly ConstructSpec[] = [
   {
     keyword: 'more',
     family: 'body',
+    tier: 'lesson-extras',
     syntax: 'more ["Title"] {\n  > text...\n}',
     doc: 'A folded box the student opens when the main explanation did not land. It stays closed until tapped, and without a title it asks "Didn\'t get it?". Put a second angle on the idea inside (an analogy, a smaller case), not the same words again. Same shape as `definition`.',
     props: [],
@@ -55,6 +56,7 @@ export const BODY: readonly ConstructSpec[] = [
   {
     keyword: 'law',
     family: 'body',
+    tier: 'lesson-extras',
     syntax: 'law "Name" {\n  tex: "..."\n  [units: "..."]\n  [> text...]\n}',
     doc: 'A named formula, set on its own line where you write it and collected into the formula sheet of the lesson and of its course. `tex:` is the formula itself with no `$` around it; colour the quantities with `\\textcolor{current}{I}` so they match the prose and the scene. `units:` is one short line under it saying what each symbol is measured in, and `>` lines add a sentence when the formula needs one. Use it once per formula, on the slide where the student has just worked it out, never as an opener.',
     props: [

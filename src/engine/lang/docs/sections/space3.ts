@@ -12,6 +12,7 @@ const SCENE = `scene space3 {
 
 export const space3Section: DocSection = {
   id: 'space3',
+  tier: 'space3',
   title: 'Three dimensions',
   description:
     'A `scene space3` draws in 3D. It needs a `z: [min, max]` alongside `x` and `y`, and it projects orthographically the way a textbook draws a solid — no perspective, so parallel edges stay parallel and lengths along an axis stay comparable. Axes, arrowheads and unit ticks are drawn for you, and `grid` numbers the ticks, as on a plane. Point the `camera:` at a `param` and the learner can spin the figure, which is the only reliable way to resolve what is in front of what. The 3D objects below are only legal inside a `space3` scene, and the 2D ones (`curve`, `rect`, `circle`, ...) are not.',

@@ -93,6 +93,7 @@ export function docEntry(spec: ConstructSpec): DocEntry {
       })),
     }),
     ...(spec.example !== undefined && { example: spec.example }),
+    ...(spec.tier && { tier: spec.tier }),
   };
 }
 

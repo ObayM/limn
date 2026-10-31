@@ -210,6 +210,7 @@ export const OBJECTS: readonly ConstructSpec[] = [
   {
     keyword: 'image',
     family: 'object',
+    tier: 'lesson-extras',
     spaces: FLAT,
     ir: 'image',
     syntax:

@@ -76,6 +76,7 @@ export const EXERCISES: readonly ConstructSpec[] = [
   {
     keyword: 'hotspot',
     family: 'exercise',
+    tier: 'exercises-advanced',
     spaces: FLAT,
     syntax:
       'hotspot {\n  ask "..."\n  target rect (x, y) { w: <n>, h: <n> }\n  [target circle (x, y) { r: <n> }]\n  [miss "..."]\n}',
@@ -96,6 +97,7 @@ export const EXERCISES: readonly ConstructSpec[] = [
   {
     keyword: 'sketch',
     family: 'exercise',
+    tier: 'exercises-advanced',
     spaces: FLAT,
     syntax:
       'sketch curve {\n  ask "..."\n  [follows: <expr in x>]\n  [over: [start, end]]\n  [overlay]\n  [near (x, y) ...]\n  [tol: <n>]\n}\nsketch points {\n  ask "..."\n  near (x, y)\n  [near (x, y) ...]\n  [tol: <n>]\n}\nsketch line {\n  ask "..."\n  through (x, y)\n  slope: <n>\n  [tol: <n>]\n  [slopeTol: <n>]\n}',
@@ -140,6 +142,7 @@ export const EXERCISES: readonly ConstructSpec[] = [
   {
     keyword: 'moves',
     family: 'exercise',
+    tier: 'exercises-advanced',
     syntax:
       'moves {\n  ask "..."\n  from "starting expression"\n  move "what it becomes" {\n    * "the right next move"\n    - "a tempting wrong move" { why: "..." }\n  }\n  [move ...]\n}',
     doc: 'Pick the next move. The student sees an expression and chooses what to do to it; the right choice turns it into the next line, a wrong one shows its `why` and they choose again. It reads like a worked solution the student drives, which is where procedural fluency gets built. Every move needs one `*` right choice and at least one real wrong one, shuffled on screen. The exercise counts as correct only when every move was right first time.',
@@ -159,6 +162,7 @@ export const EXERCISES: readonly ConstructSpec[] = [
   {
     keyword: 'essay',
     family: 'exercise',
+    tier: 'exercises-advanced',
     syntax:
       'essay {\n  ask "..."\n  > the model answer\n  [> more lines of it ...]\n  [hint "..."]\n  [! "a note shown after the grade"]\n}',
     doc: 'An open question the engine cannot check: explain why, derive, state the law. The student answers on their own, taps to see the model answer written in the `>` lines, then grades themselves got it, part of it or missed it. That grade is the check: there is no Check button, only a full "got it" counts as right, and "part of it" brings the question back sooner in review without counting as a lapse. The model answer is rich text like slide prose, so `$$...$$`, `- ` lists and role tints all work in it. Write it the way a marker wants it: the key point first, short enough to compare against at a glance. Reach for it in a bank for the book\'s written questions; in a lesson, a `quiz` or `numeric` that can actually be checked is nearly always the better step.',
@@ -177,6 +181,7 @@ export const EXERCISES: readonly ConstructSpec[] = [
   {
     keyword: 'match',
     family: 'exercise',
+    tier: 'exercises-advanced',
     syntax:
       'match {\n  ask "..."\n  pair "left" -> "right"\n  [pair "left2" -> "right2" ...]\n  [decoy "extra wrong right"]\n  [miss "left" -> "wrong right" "why" [-> "detour-id" [retry]]]\n  [hint "..."]\n  [! "explanation"]\n}',
     doc: 'Tap-left-then-tap-right pairing. Tap a left item, then tap the right item it belongs with — at least two `pair` lines are required. `decoy` adds extra right-side entries that never pair with anything, making the match harder to guess. The right column is shuffled (seeded off the left texts, so it stays put across re-renders of the same exercise). `miss "left" -> "right" "why"` names one tempting wrong pairing and explains the mistake; it shows after a check that made that pairing. A trailing `-> "detour-id"` sends that pairing to its own detour (see `onwrong`), the first listed if a check makes several.',
@@ -201,6 +206,7 @@ export const EXERCISES: readonly ConstructSpec[] = [
   {
     keyword: 'order',
     family: 'exercise',
+    tier: 'exercises-advanced',
     syntax:
       'order {\n  ask "..."\n  item "..."\n  [item "..." ...]\n  [decoy "..."]\n  [hint "..."]\n  [! "explanation"]\n}',
     doc: "Put a shuffled list of items back into the right order. The `item` lines are declared in their correct sequence — that's both the answer and the source of the tokens shown (shuffled) to the learner. `decoy` adds extra tokens that don't belong in the sequence at all. Like `build`, but without the operator/operand token styling and without separate `bank:`/`answer:` arrays — there is exactly one correct order.",
@@ -218,6 +224,7 @@ export const EXERCISES: readonly ConstructSpec[] = [
   {
     keyword: 'sort',
     family: 'exercise',
+    tier: 'exercises-advanced',
     syntax:
       'sort {\n  ask "..."\n  bin "Label": ["item", "item", ...]\n  bin "Other label": ["item", ...]\n  [hint "..."]\n  [! "explanation"]\n}',
     doc: 'Drop each item into the bin it belongs to. Declare at least two `bin` groups; every item listed under a bin is shown in a shuffled tray and has to be put back. Reach for this when the lesson is about *telling cases apart* (which rule opens a derivative, which kind of discontinuity a function has), where a multiple choice only ever probes one case at a time. An item may appear in exactly one bin, or the compiler refuses to build, since there would be no single right answer. Items and bin labels render as rich text, so `"$x^2\\sin x$"` is a fine item.',
@@ -235,6 +242,7 @@ export const EXERCISES: readonly ConstructSpec[] = [
   {
     keyword: 'table',
     family: 'exercise',
+    tier: 'exercises-advanced',
     syntax:
       'table {\n  ask "..."\n  [header: ["col", "col", ...]]\n  [rows: ["label", "label", ...]]\n  row: <value|blank(answer)>, <value|blank(answer)>, ...\n  [row: ...]\n  [tolerance: <n>]\n}\nvector [ijk]: <value|blank(answer)>, ...   (in place of the rows)\nblank(answer) { wrong <value> ["why"] [-> "detour-id" [retry]] }',
     doc: 'Fill in the blanks of a function table. Each `row:` line lists one value per column — plain numbers are given, `blank(<answer>)` marks a cell the learner fills in (the argument is the expected value, and folds from an expression like any other answer). Every row needs the same number of cells; at least one cell across the whole table must be a `blank(...)`. `tolerance` applies to every blank. Correctness is shown per-blank plus an overall "X / N correct" count — partial credit is surfaced but never blocks Continue, same as every other exercise. One `vector:` line in place of the rows asks for a vector, shown as (□, □, □), or as □ î + □ ĵ + □ k̂ with `vector ijk:`, each component typed and graded like a blank. A blank takes `wrong` lines in braces after it, like a numeric\'s: the why shows when that blank holds that value, and the detour follows `onwrong`, the first blank in reading order winning.',

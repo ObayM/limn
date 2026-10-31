@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest';
 import { compile } from '@/engine/lang';
 import { sceneSchema } from '@/engine/ir/schema';
 import { Scene } from '@/engine';
-import { PRISM_DOCS, toAIContext } from '@/engine/lang/docs';
+import { PRISM_DOCS, contextFor } from '@/engine/lang/docs';
 
 const plane = (body: string) => compile(`scene plane {\n  x: [0, 10]\n  y: [0, 10]\n${body}\n}`);
 const only = (body: string) => plane(body).objects[plane(body).objects.length - 1];
@@ -229,8 +229,8 @@ describe('annotation docs', () => {
     ]);
   });
 
-  it('reach the ai prompt, so the generators can use them', () => {
-    const ctx = toAIContext();
+  it('reach the ai prompt when a request names one, so the generators can use them', () => {
+    const ctx = contextFor('scene', 'mark the gap with a brace');
     for (const entry of section.entries) expect(ctx).toContain(`### ${entry.keyword}`);
   });
 });

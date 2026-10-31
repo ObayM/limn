@@ -1,3 +1,5 @@
+import type { AiTier } from '../docs/types';
+
 export type PropType =
   | 'num'
   | 'expr'
@@ -53,4 +55,6 @@ export interface ConstructSpec {
   props: readonly PropSpec[];
   common?: readonly PropSpec[];
   example?: string;
+  // which slice of the AI prompt carries it; absent means the section's
+  tier?: AiTier;
 }

@@ -78,6 +78,7 @@ export const LESSON: readonly ConstructSpec[] = [
   {
     keyword: 'term',
     family: 'lesson',
+    tier: 'lesson-extras',
     syntax: 'term key "Word" {\n  > what it means...\n}\n\n> ... [the word]{term:key} ...',
     doc: "A glossary entry, declared at lesson level beside `role`. It shows nowhere by itself: mark the word in a slide's text as `[word]{term:key}` and the student can tap it to read the meaning, and every term of a course is listed on its glossary page. The key is lowercase latin (`a-z`, digits, `_`) even in an Arabic lesson; the word and its meaning are in the lesson's language. Keep a meaning to a sentence or two in plain words, it cannot point at another term. Mark the word the first time it matters on a slide, not every time. A term can be tapped in prose, callouts and laws, never inside an exercise or a goal.",
     props: [],
@@ -87,6 +88,7 @@ export const LESSON: readonly ConstructSpec[] = [
   {
     keyword: 'role',
     family: 'lesson',
+    tier: 'lesson-extras',
     syntax: 'role <name> = <colour>\n[words]{name}\n$\\textcolor{name}{x}$\ncolor: name',
     doc: 'Colour roles tie a word in the text to the thing it names in the picture. Declare `role distance = accent` once at the top of the lesson, then use `distance` wherever a colour goes: `color: distance` on a scene object, `[the distance]{distance}` around words in prose, questions and goals, and `\\textcolor{distance}{d}` inside math. Everything playing that role comes out the same colour, so "distance" in the sentence and the distance leg on the graph are visibly the same thing. The colour is one of primary, accent, success, danger, warning or neutral, and about three roles per lesson is plenty. Physics has four roles built in that need no declaration: `current`, `voltage`, `resistance` and `charge`. Each is a colour and a role at once, so `[the current]{current}`, `color: current` and `\\textcolor{current}{I}` work in any lesson and a quantity looks the same everywhere.',
     props: [],

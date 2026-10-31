@@ -30,6 +30,7 @@ export const lessonSection: DocSection = {
     docEntry(specOf('role')),
     {
       keyword: 'answer',
+      tier: 'lesson-extras',
       syntax: '${answer("slide-id")}\n${answer("slide-id", "fallback")}\n${recall("param")}',
       description:
         'Lesson memory. Inside prose, a question or a goal, `${answer("slide-id")}` shows what the student answered on an earlier quiz or numeric slide (the option they picked, or the number they typed), and `${recall("name")}` shows the last value of a `keep` param. This is how a reveal can say "you guessed rounding" and how the naming slide can use the number the student found themselves. The slide has to come earlier in the lesson, which the compiler checks. Before there is an answer the fallback shows, or `?` if you gave none.',
@@ -38,6 +39,7 @@ export const lessonSection: DocSection = {
     },
     {
       keyword: 'live',
+      tier: 'lesson-extras',
       syntax: '> ... ${expression} ...\n> ... [${R} Ω]{drag:R} ...',
       description:
         "Explorable text. In prose, a callout or a law, `${expression}` shows a value read off the slide's scene and follows it as the student moves things: any state (`param`, `bool`, `choice`) and, beside a circuit, its readings (`I_X`, `V_X`, `P_X`, `Req`). It is rounded like a label, so reach for `fixed(x, 2)`, `sig(x, 3)` or `sci(x, 2)` to say how it is written, and it works inside `$...$` and `**bold**`. `[text]{drag:name}` turns the text into a number the student drags sideways (or moves with the arrow keys) to change the param `name`, which needs a `range:`; put `${name}` in the text so it shows what it sets. Use them for the one sentence that states the relation, so the sentence itself stays true while the diagram moves. The slide needs a scene, and neither works inside an exercise or a goal.",

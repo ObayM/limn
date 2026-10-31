@@ -9,6 +9,7 @@ export const exercisesSection: DocSection = {
   entries: [
     {
       keyword: 'expect',
+      tier: 'exercises-advanced',
       syntax: 'expect: <expression>',
       description:
         "A correctness check for the author, not the learner. Goes inside a `numeric` exercise and states, as a formula, *why* the answer is what it is. The compiler works it out and refuses to build if it disagrees with `answer:`. It's double-entry bookkeeping for math: writing `answer: 0.8` next to `expect: 4/sqrt(4^2+9)` means a slipped decimal becomes a compile error instead of a wrong answer a student has to argue with. Nothing about it reaches the browser. Only `numeric` takes it, since it needs one unambiguous value to compare against.",
@@ -25,6 +26,7 @@ export const exercisesSection: DocSection = {
     },
     {
       keyword: 'reading',
+      tier: 'circuit',
       syntax: 'quiz {\n  reading: <expr>\n  * "2 A" { value: 2 }\n  - "3 A" { value: 3 }\n}',
       description:
         "`expect:` for a circuit question, on a `quiz` or `numeric`: a formula over the circuit's readings (`I_R1`, `V_R1`, `P_R1`, `Req`) and params. A quiz option can carry a `value:`. `dsl verify` solves the circuit at its starting state and blocks the lesson (`V_CIRCUIT_VALUE`) if the correct option's value is over 0.5% off, missing, or a wrong option matches too; a numeric needs an `answer` within `tolerance` of it. Needs a `scene circuit`.",
@@ -42,6 +44,7 @@ export const exercisesSection: DocSection = {
     },
     {
       keyword: 'exercise showme',
+      tier: 'exercises-advanced',
       syntax: 'quiz {\n  ...\n  hint "..."\n  showme: { k: v }\n  [dur: <ms>]\n}',
       description:
         "A goal's Show me, on an exercise of any kind. Once the last `hint` is out, a Show me button animates the slide's scene to these values (same rules as a goal's `showme`), so it needs a hint and a scene. It moves the picture, it never answers or costs credit.",

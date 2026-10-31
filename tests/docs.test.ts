@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { PRISM_DOCS, toAIContext } from '@/engine/lang/docs';
+import { PRISM_DOCS, toAIContext, topicsFor, contextFor } from '@/engine/lang/docs';
+import { AI_TOPICS } from '@/engine/lang/docs/types';
 
 const GRAMMAR_KEYWORDS = [
   // lesson level
@@ -50,8 +51,51 @@ describe('toAIContext', () => {
     expect(ctx).toContain('ONLY');
   });
 
-  it('is a reasonable size (not empty, not runaway)', () => {
+  it('keeps the core under 45,000 characters and each topic under 20,000', () => {
     expect(ctx.length).toBeGreaterThan(1000);
-    expect(ctx.length).toBeLessThan(100000);
+    expect(ctx.length).toBeLessThanOrEqual(45_000);
+    for (const topic of AI_TOPICS) {
+      const extra = toAIContext({ topics: [topic] }).length - ctx.length;
+      expect(extra, topic).toBeGreaterThan(0);
+      expect(extra, topic).toBeLessThanOrEqual(20_000);
+    }
+  });
+
+  it('carries every entry exactly once across the core and all topics', () => {
+    const all = toAIContext({ topics: AI_TOPICS });
+    for (const section of PRISM_DOCS.sections.filter((s) => s.ai !== false))
+      for (const entry of section.entries)
+        expect(all.split(`\n### ${entry.keyword}\n`).length - 1, entry.keyword).toBe(1);
+  });
+
+  it('leaves a topic out until it is asked for', () => {
+    expect(ctx).not.toContain('### point3');
+    expect(ctx).not.toContain('### battery');
+    expect(ctx).not.toContain('# COOKBOOK');
+    expect(toAIContext({ topics: ['space3'] })).toContain('### point3');
+  });
+});
+
+describe('topicsFor', () => {
+  it('picks a topic from a keyword it documents', () => {
+    expect(topicsFor('scene space3 {\n  point3 P = (1, 1, 1)\n}')).toContain('space3');
+    expect(topicsFor('a battery and two lamps in series')).toContain('circuit');
+    expect(topicsFor('hotspot { ask "tap the vertex" }')).toContain('exercises-advanced');
+  });
+
+  it('picks a topic from a plain word for it', () => {
+    expect(topicsFor('the volume of a 3D box')).toContain('space3');
+    expect(topicsFor('شدة التيار في الدائرة')).toContain('circuit');
+    expect(topicsFor('line 4: point needs a name')).toContain('errors');
+  });
+
+  it('adds nothing for a plain request', () => {
+    expect(topicsFor('the derivative of x squared')).toEqual([]);
+  });
+
+  it('gives a lesson the cookbook and a scene only what it names', () => {
+    expect(contextFor('lesson', 'limits')).toContain('# COOKBOOK');
+    expect(contextFor('scene', 'limits')).not.toContain('# COOKBOOK');
+    expect(contextFor('scene', 'a circuit with a lamp')).toContain('### lamp');
   });
 });
