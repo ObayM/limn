@@ -49,17 +49,8 @@ import type { EmitCtx } from './emit/ctx';
 import { EMITTERS } from './constructs';
 import type { Emitter } from './constructs';
 import { CIRCUIT_NAME, checkCircuit } from './constructs/circuit/check';
-import { emitQuiz } from './constructs/exercises/quiz';
-import { emitNumeric } from './constructs/exercises/numeric';
-import { emitBuild } from './constructs/exercises/build';
-import { emitHotspot } from './constructs/exercises/hotspot';
-import { emitSketch } from './constructs/exercises/sketch';
-import { emitMatch } from './constructs/exercises/match';
-import { emitOrder } from './constructs/exercises/order';
-import { emitEssay } from './constructs/exercises/essay';
-import { emitSort } from './constructs/exercises/sort';
-import { emitMoves } from './constructs/exercises/moves';
-import { emitTable } from './constructs/exercises/table';
+import { isExercise, emitExercise } from './constructs/exercises';
+import type { ExerciseOut } from './constructs/exercises';
 
 export function emit(
   stmts: Stmt[],
@@ -752,19 +743,7 @@ function emitSlide(
       );
     });
   };
-  let exercise:
-    | ReturnType<typeof emitQuiz>
-    | ReturnType<typeof emitNumeric>
-    | ReturnType<typeof emitBuild>
-    | ReturnType<typeof emitHotspot>
-    | ReturnType<typeof emitSketch>
-    | ReturnType<typeof emitMatch>
-    | ReturnType<typeof emitOrder>
-    | ReturnType<typeof emitSort>
-    | ReturnType<typeof emitTable>
-    | ReturnType<typeof emitMoves>
-    | ReturnType<typeof emitEssay>
-    | undefined;
+  let exercise: ExerciseOut | undefined;
   const goalItems: Extract<Stmt, { k: 'goal' }>[] = [];
 
   for (const item of s.items) {
@@ -865,40 +844,11 @@ function emitSlide(
         body.push({ kind: 'scene', ...(sceneGroups.length && { index: sceneGroups.length - 1 }) });
         sceneGroups.push([item]);
       }
-    } else if (item.k === 'quiz') {
+    } else if (isExercise(item)) {
       if (exercise) throw new CompileError('a slide can have at most one exercise', item.ln);
-      exercise = emitQuiz(item);
-    } else if (item.k === 'numeric') {
-      if (exercise) throw new CompileError('a slide can have at most one exercise', item.ln);
-      exercise = emitNumeric(item);
-    } else if (item.k === 'build') {
-      if (exercise) throw new CompileError('a slide can have at most one exercise', item.ln);
-      exercise = emitBuild(item);
-    } else if (item.k === 'hotspot') {
-      if (exercise) throw new CompileError('a slide can have at most one exercise', item.ln);
-      exercise = emitHotspot(item);
-    } else if (item.k === 'sketch') {
-      if (exercise) throw new CompileError('a slide can have at most one exercise', item.ln);
-      exercise = emitSketch(item);
-    } else if (item.k === 'match') {
-      if (exercise) throw new CompileError('a slide can have at most one exercise', item.ln);
-      exercise = emitMatch(item);
-    } else if (item.k === 'order') {
-      if (exercise) throw new CompileError('a slide can have at most one exercise', item.ln);
-      exercise = emitOrder(item);
-    } else if (item.k === 'sort') {
-      if (exercise) throw new CompileError('a slide can have at most one exercise', item.ln);
-      exercise = emitSort(item);
-    } else if (item.k === 'table') {
-      if (exercise) throw new CompileError('a slide can have at most one exercise', item.ln);
-      exercise = emitTable(item);
-    } else if (item.k === 'moves') {
-      if (exercise) throw new CompileError('a slide can have at most one exercise', item.ln);
-      exercise = emitMoves(item);
-    } else if (item.k === 'essay') {
-      if (exercise) throw new CompileError('a slide can have at most one exercise', item.ln);
-      const essay = emitEssay(item);
-      exercise = { ...essay, model: tinted(essay.model, item.ln) };
+      const emitted = emitExercise(item);
+      exercise =
+        emitted.kind === 'essay' ? { ...emitted, model: tinted(emitted.model, item.ln) } : emitted;
     } else if (item.k === 'goal') {
       goalItems.push(item);
     }
