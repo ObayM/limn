@@ -8,7 +8,7 @@ import type { Roles } from '@/engine/roles';
 import { SLIDE_BEATS } from '../../icons';
 import { circuitNames } from '@/engine/circuit/parts';
 import { Macros, suggest, asIR, lower, Attention, pStr, pBool, slug } from '../../emit/helpers';
-import { isExercise, emitExercise } from '../exercises';
+import { isExercise, emitExercise, exerciseParser } from '../exercises';
 import type { ExerciseOut } from '../exercises';
 import { emit, checkAttention } from '../../emit/scene';
 import { validateGoalIds, emitGoal, exerciseShowme, parseGoal } from '../body/goal';
@@ -18,17 +18,6 @@ import type { ParserCtx } from '../../parse/ctx';
 import { parseScene } from '../body/scene';
 import { parseCallout } from '../body/callout';
 import { parseLaw } from '../body/law';
-import { parseQuiz } from '../exercises/quiz';
-import { parseNumeric } from '../exercises/numeric';
-import { parseBuild } from '../exercises/build';
-import { parseHotspot } from '../exercises/hotspot';
-import { parseSketch } from '../exercises/sketch';
-import { parseMatch } from '../exercises/match';
-import { parseOrder } from '../exercises/order';
-import { parseSort } from '../exercises/sort';
-import { parseMoves } from '../exercises/moves';
-import { parseTable } from '../exercises/table';
-import { parseEssay } from '../exercises/essay';
 
 // --- lesson emission --------------------------------------------------------
 
@@ -438,28 +427,8 @@ export function parseSlide(p: ParserCtx, ln: number): SlideStmt {
       items.push(parseWorked(p, p.peek().line));
     } else if (p.at('goal')) {
       items.push(parseGoal(p, p.peek().line));
-    } else if (p.at('quiz')) {
-      items.push(parseQuiz(p, p.peek().line));
-    } else if (p.at('numeric')) {
-      items.push(parseNumeric(p, p.peek().line));
-    } else if (p.at('build')) {
-      items.push(parseBuild(p, p.peek().line));
-    } else if (p.at('hotspot')) {
-      items.push(parseHotspot(p, p.peek().line));
-    } else if (p.at('sketch')) {
-      items.push(parseSketch(p, p.peek().line));
-    } else if (p.at('match')) {
-      items.push(parseMatch(p, p.peek().line));
-    } else if (p.at('order')) {
-      items.push(parseOrder(p, p.peek().line));
-    } else if (p.at('sort')) {
-      items.push(parseSort(p, p.peek().line));
-    } else if (p.at('moves')) {
-      items.push(parseMoves(p, p.peek().line));
-    } else if (p.at('table')) {
-      items.push(parseTable(p, p.peek().line));
-    } else if (p.at('essay')) {
-      items.push(parseEssay(p, p.peek().line));
+    } else if (p.check('IDENT') && exerciseParser(p.peek().raw)) {
+      items.push(exerciseParser(p.peek().raw)!(p, p.peek().line));
     } else if (p.check('IDENT') && SLIDE_PROPS.has(p.peek().raw)) {
       const key = p.eatIdent();
       p.eat('COLON');

@@ -1,37 +1,46 @@
 import type { Stmt } from '../../ast';
-import { emitQuiz } from './quiz';
-import { emitNumeric } from './numeric';
-import { emitBuild } from './build';
-import { emitHotspot } from './hotspot';
-import { emitSketch } from './sketch';
-import { emitMatch } from './match';
-import { emitOrder } from './order';
-import { emitSort } from './sort';
-import { emitTable } from './table';
-import { emitMoves } from './moves';
-import { emitEssay } from './essay';
+import type { ParserCtx } from '../../parse/ctx';
+import { emitQuiz, parseQuiz } from './quiz';
+import { emitNumeric, parseNumeric } from './numeric';
+import { emitBuild, parseBuild } from './build';
+import { emitHotspot, parseHotspot } from './hotspot';
+import { emitSketch, parseSketch } from './sketch';
+import { emitMatch, parseMatch } from './match';
+import { emitOrder, parseOrder } from './order';
+import { emitSort, parseSort } from './sort';
+import { emitTable, parseTable } from './table';
+import { emitMoves, parseMoves } from './moves';
+import { emitEssay, parseEssay } from './essay';
 
 export const EXERCISES = {
-  quiz: emitQuiz,
-  numeric: emitNumeric,
-  build: emitBuild,
-  hotspot: emitHotspot,
-  sketch: emitSketch,
-  match: emitMatch,
-  order: emitOrder,
-  sort: emitSort,
-  table: emitTable,
-  moves: emitMoves,
-  essay: emitEssay,
+  quiz: { parse: parseQuiz, emit: emitQuiz },
+  numeric: { parse: parseNumeric, emit: emitNumeric },
+  build: { parse: parseBuild, emit: emitBuild },
+  hotspot: { parse: parseHotspot, emit: emitHotspot },
+  sketch: { parse: parseSketch, emit: emitSketch },
+  match: { parse: parseMatch, emit: emitMatch },
+  order: { parse: parseOrder, emit: emitOrder },
+  sort: { parse: parseSort, emit: emitSort },
+  table: { parse: parseTable, emit: emitTable },
+  moves: { parse: parseMoves, emit: emitMoves },
+  essay: { parse: parseEssay, emit: emitEssay },
 };
 
 export type ExerciseStmt = Extract<Stmt, { k: keyof typeof EXERCISES }>;
-export type ExerciseOut = ReturnType<(typeof EXERCISES)[keyof typeof EXERCISES]>;
+export type ExerciseOut = ReturnType<(typeof EXERCISES)[keyof typeof EXERCISES]['emit']>;
+
+const PARSERS = new Map<string, (p: ParserCtx, ln: number) => Stmt>(
+  Object.entries(EXERCISES).map(([k, x]) => [k, x.parse])
+);
 
 export function isExercise(s: Stmt): s is ExerciseStmt {
-  return Object.hasOwn(EXERCISES, s.k);
+  return PARSERS.has(s.k);
 }
 
 export function emitExercise(s: ExerciseStmt): ExerciseOut {
-  return (EXERCISES[s.k] as (s: ExerciseStmt) => ExerciseOut)(s);
+  return (EXERCISES[s.k].emit as (s: ExerciseStmt) => ExerciseOut)(s);
+}
+
+export function exerciseParser(word: string): ((p: ParserCtx, ln: number) => Stmt) | undefined {
+  return PARSERS.get(word);
 }
