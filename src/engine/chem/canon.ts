@@ -3,7 +3,7 @@ import { parseSmiles, components, neighborsOf, implicitHydrogens, type Molecule 
 const LEAF_BUDGET = 50000;
 const ORGANIC = new Set(['C', 'N', 'O', 'S', 'F', 'Cl', 'Br', 'I']);
 
-function foldHydrogens(mol: Molecule): Molecule {
+export function foldHydrogens(mol: Molecule): Molecule {
   const nb = neighborsOf(mol);
   const drop = new Set<number>();
   const extra = mol.atoms.map(() => 0);
