@@ -138,7 +138,8 @@ export default function NumberlineRenderer({
           if (obj.phase === 'reveal' && !revealed) return null;
           if (obj.visibleIf && !evalBool(obj.visibleIf, scope)) return null;
           const alpha = alphaOf(obj, scope);
-          if (alpha !== null && alpha < 0.5) return null;
+          if (alpha !== null && alpha < 0.01) return null;
+          const opacity = alpha === null || alpha > 0.99 ? undefined : alpha;
           if (obj.type === 'point') {
             const x = evalNumber(obj.x, scope);
             if (!Number.isFinite(x)) return null;
@@ -154,6 +155,7 @@ export default function NumberlineRenderer({
                 className={draggable ? 'scene-obj cursor-grab active:cursor-grabbing' : 'scene-obj'}
                 data-obj={obj.id}
                 data-attention={attentionOf(obj, attention, hoveredRole)}
+                opacity={opacity}
               >
                 {draggable && obj.draggable && (
                   <>
@@ -204,6 +206,7 @@ export default function NumberlineRenderer({
                 className="scene-obj"
                 data-obj={obj.id}
                 data-attention={attentionOf(obj, attention, hoveredRole)}
+                opacity={opacity}
               >
                 <text
                   x={X}

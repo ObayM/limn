@@ -23,4 +23,10 @@ describe('a numberline', () => {
     const markup = html('  point p = (10, 0)\n');
     expect(attr(markup, 'circle', 'cx')).toContain(Math.max(...attr(markup, 'text', 'x')));
   });
+
+  it('fades a point with alpha: rather than dropping it below a half', () => {
+    const markup = html('  point p = (5, 0) { alpha: 0.3 }\n');
+    expect(markup).toContain('data-obj="p"');
+    expect(markup).toContain('opacity="0.3"');
+  });
 });
