@@ -74,6 +74,9 @@ import {
   DECLARING,
 } from './emit/helpers';
 import type { EmitCtx } from './emit/ctx';
+import { emitSpan } from './constructs/annotations/span';
+import { emitCallout } from './constructs/annotations/callout';
+import { emitAngle } from './constructs/annotations/angle';
 import { emitCurve } from './constructs/objects/curve';
 import { emitArea } from './constructs/objects/area';
 import { emitPoint } from './constructs/objects/point';
@@ -1051,61 +1054,17 @@ export function emit(
       }
 
       case 'span': {
-        flatOnly(s.kind, s.ln);
-        const id = evalId(s.id, cScope, s.ln);
-        const [x1, y1] = lowerPairR(s.from, cScope, s.ln);
-        const [x2, y2] = lowerPairR(s.to, cScope, s.ln);
-        known(s.kind, s.props, s.ln);
-        const obj: any = { id, type: s.kind, x1, y1, x2, y2 };
-        for (const key of ['label', 'run', 'rise']) {
-          const text = propStr(s.props, key, cScope);
-          if (text) obj[key] = liveText(text, cScope, s.ln);
-        }
-        for (const key of ['flip', 'over']) if (s.props.has(key)) obj[key] = true;
-        for (const key of ['offset', 'pad', 'opacity']) {
-          const n = propNum(s.props, key, s.ln, cScope);
-          if (n != null) obj[key] = n;
-        }
-        applyCommon(obj, s.props, cScope, s.ln);
-        ir.objects.push(obj);
+        emitSpan(s, cScope, ctx);
         break;
       }
 
       case 'pointer': {
-        flatOnly('callout', s.ln);
-        const id = s.id ? evalId(s.id, cScope, s.ln) : `__note_${ctx.autoLabelId++}`;
-        const [x, y] = lowerPairR(s.at, cScope, s.ln);
-        const to = s.props.get('to');
-        if (!to || to === true) throw new CompileError('callout needs a to: (x, y) point', s.ln);
-        const [tx, ty] = lowerPairR(to, cScope, s.ln);
-        known('callout', s.props, s.ln);
-        const obj: any = { id, type: 'callout', x, y, tx, ty };
-        obj.text = shownText(s.text, cScope, s.ln);
-        const size = propNum(s.props, 'size', s.ln, cScope);
-        if (size != null) obj.fontSize = size;
-        applyCommon(obj, s.props, cScope, s.ln);
-        ir.objects.push(obj);
+        emitCallout(s, cScope, ctx);
         break;
       }
 
       case 'angle': {
-        flatOnly('angle', s.ln);
-        if (s.pts.length !== 3)
-          throw new CompileError(
-            'angle needs three points: [(ax, ay), (vx, vy), (bx, by)], the corner in the middle',
-            s.ln
-          );
-        const id = evalId(s.id, cScope, s.ln);
-        const [[ax, ay], [x, y], [bx, by]] = s.pts.map((pt) => lowerPairR(pt, cScope, s.ln));
-        known('angle', s.props, s.ln);
-        const obj: any = { id, type: 'angle', ax, ay, x, y, bx, by };
-        const label = propStr(s.props, 'label', cScope);
-        if (label) obj.label = liveText(label, cScope, s.ln);
-        const r = propNum(s.props, 'r', s.ln, cScope);
-        if (r != null) obj.r = r;
-        if (s.props.has('right')) obj.right = true;
-        applyCommon(obj, s.props, cScope, s.ln);
-        ir.objects.push(obj);
+        emitAngle(s, cScope, ctx);
         break;
       }
 
