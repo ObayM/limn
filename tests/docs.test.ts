@@ -6,19 +6,10 @@ const GRAMMAR_KEYWORDS = [
   'lesson',
   'slide',
   '>',
-  'definition',
-  'trap',
-  'tip',
-  'note',
-  'more',
-  'law',
-  'worked',
   'term',
-  'goal',
   'onwrong',
   'expect',
   // scene + state
-  'scene',
   // three dimensions
   'space3',
   // circuits

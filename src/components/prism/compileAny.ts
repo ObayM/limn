@@ -1,33 +1,15 @@
 import { compileLesson, CompileError, formatCompileError } from '@/engine/lang';
 import type { LessonIR } from '@/engine/ir/lesson';
+import { SPEC } from '@/engine/lang/spec';
 
 // a doc/cookbook/playground snippet can be a full lesson, a bare slide, a bare
 // scene, a single exercise/goal/prose fragment, or a bare scene-level object —
 // wrap whatever it is so it always ends up as valid `lesson { slide { ... } }`
 // source, so one compiler entry point (compileLesson) and one renderer
 // (MiniPlayer) cover every doc example.
-const SLIDE_ITEM_KEYWORDS = new Set([
-  'definition',
-  'trap',
-  'tip',
-  'note',
-  'more',
-  'law',
-  'worked',
-  'goal',
-  'quiz',
-  'numeric',
-  'build',
-  'hotspot',
-  'sketch',
-  'match',
-  'order',
-  'sort',
-  'table',
-  'moves',
-  'essay',
-  'scene',
-]);
+const SLIDE_ITEM_KEYWORDS = new Set(
+  SPEC.filter((s) => s.family === 'body' || s.family === 'exercise').map((s) => s.keyword)
+);
 
 function firstWord(src: string): string {
   const m = src.trimStart().match(/^[a-zA-Z_][a-zA-Z0-9_]*/);
