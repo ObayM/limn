@@ -8,6 +8,7 @@ import { drawMolecule, SmilesError } from '@/engine/chem/draw';
 import { molarMass, molecularFormula } from '@/engine/chem/formula';
 import { LayoutError } from '@/engine/chem/layout2d';
 import type { View } from '@/engine/chem/layout2d';
+import { atPosition3, emitMolecule3 } from './molecule3';
 
 const VIEWS: readonly View[] = ['full', 'condensed', 'skeletal'];
 const BOND_WIDTH = 1.6;
@@ -23,7 +24,8 @@ export function emitMolecule(
   const id = evalId(s.id, cScope, s.ln);
   if (ctx.groups.has(id))
     throw new CompileError(`"${id}" is already used by another object or group`, s.ln);
-  if (ctx.ir.space.aspect !== 'equal')
+  const space3 = ctx.ir.space.type === 'space3';
+  if (!space3 && ctx.ir.space.aspect !== 'equal')
     throw new CompileError(
       'a molecule needs aspect: equal on its scene, or its bond angles come out skewed',
       s.ln
@@ -36,9 +38,31 @@ export function emitMolecule(
   const viewV = s.props.get('view');
   let view: View = 'full';
   if (viewV !== undefined && viewV !== true) {
-    if (viewV.k !== 'id' || !VIEWS.includes(viewV.name as View))
-      throw new CompileError('molecule view: takes full | condensed | skeletal', s.ln);
-    view = viewV.name as View;
+    if (viewV.k === 'id' && viewV.name === 'ball') {
+      if (!space3)
+        throw new CompileError(
+          'view: ball is the 3D drawing, it needs a scene space3. In a plane scene use full, condensed or skeletal',
+          s.ln
+        );
+    } else if (viewV.k !== 'id' || !VIEWS.includes(viewV.name as View))
+      throw new CompileError('molecule view: takes ball | full | condensed | skeletal', s.ln);
+    else if (space3)
+      throw new CompileError(
+        `view: ${viewV.name} is a flat drawing, it needs a plane scene. In a scene space3 a molecule is view: ball`,
+        s.ln
+      );
+    else view = viewV.name as View;
+  }
+
+  if (space3) {
+    const at3 = atPosition3(s.props.get('at'), cScope, s.ln);
+    const sizeV3 = s.props.get('size');
+    const size3 = sizeV3 !== undefined && sizeV3 !== true ? cNum(sizeV3, cScope, s.ln) : 1;
+    if (!(size3 > 0)) throw new CompileError('molecule size: must be above zero', s.ln);
+    const common3: any = {};
+    ctx.applyCommon(common3, s.props, cScope, s.ln);
+    emitMolecule3(s, smiles, at3, size3, s.props.has('labels'), common3, cScope, ctx);
+    return;
   }
 
   const atV = s.props.get('at');

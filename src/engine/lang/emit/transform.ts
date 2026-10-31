@@ -164,6 +164,10 @@ export function lowerObject(
       moveKeys(f, o, keys('x'));
       o.unit = grow(f, o.unit);
       return;
+    case 'ball3':
+      moveKeys(f, o, keys('x'));
+      o.r = grow(f, o.r);
+      return;
     case 'label3':
       if (o.fixed)
         refuse("a fixed label3 sits in the frame, so it can't sit in a group that moves");

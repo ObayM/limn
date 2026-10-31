@@ -352,6 +352,16 @@ const point3Obj = z.object({
     .optional(),
   ...objBase,
 });
+const ball3Obj = z.object({
+  type: z.literal('ball3'),
+  x: expr,
+  y: expr,
+  z: expr,
+  r: z.number(),
+  text: z.string().optional(),
+  light: z.boolean().optional(),
+  ...objBase,
+});
 const segment3Obj = z.object({
   type: z.literal('segment3'),
   x1: expr,
@@ -476,6 +486,7 @@ const sceneObject = z.discriminatedUnion('type', [
   atomObj,
   gasObj,
   point3Obj,
+  ball3Obj,
   segment3Obj,
   polygon3Obj,
   plane3Obj,

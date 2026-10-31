@@ -45,6 +45,14 @@ export const PRISM_ERRORS: DocError[] = [
     good: 'scene plane {\n  x: [-4, 4]\n  y: [-3, 3]\n  aspect: equal\n  molecule m = "CC(C)O"\n}',
   },
   {
+    code: 'E_MOLECULE_VIEW',
+    title: 'A molecule drawn the wrong way for its scene',
+    explanation:
+      'A molecule has two kinds of drawing. `full`, `condensed` and `skeletal` are flat and need a `scene plane` with `aspect: equal`. `ball` is the 3D ball-and-stick model and needs a `scene space3` (where it is the default, so `view` can be left out). Mixing them is an error that names the scene it needs. In space3 `at` takes three numbers.',
+    bad: 'scene space3 {\n  x: [-2, 2]\n  y: [-2, 2]\n  z: [-2, 2]\n  molecule m = "C" { view: skeletal }\n}',
+    good: 'scene space3 {\n  x: [-2, 2]\n  y: [-2, 2]\n  z: [-2, 2]\n  molecule m = "C" { view: ball }\n}',
+  },
+  {
     code: 'E_REACTION_ATOMS',
     title: 'A reaction does not balance',
     explanation:

@@ -139,7 +139,7 @@ describe('molecule errors', () => {
 
   it('is refused outside a plane', () => {
     const e = fails('scene numberline {\n  x: [-5, 5]\n  molecule m = "C"\n}');
-    expect(e.raw).toMatch(/needs a plane scene, not a numberline/);
+    expect(e.raw).toMatch(/needs a plane or a space3 scene, not a numberline/);
   });
 
   it('refuses two molecules with one id', () => {

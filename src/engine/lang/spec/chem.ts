@@ -5,29 +5,36 @@ export const CHEM: readonly ConstructSpec[] = [
   {
     keyword: 'molecule',
     family: 'object',
-    spaces: ['plane'],
+    spaces: ['plane', 'space3'],
     tier: 'chem',
     syntax:
-      'molecule <id> = "<SMILES>" { [at: (x, y)], [view: full | condensed | skeletal], [size: <n>], [props] }',
-    doc: 'Draws a molecule from its SMILES string, the way the book draws it. `full` shows every atom and every hydrogen (methane is a carbon with four bonds), `condensed` writes the hydrogens into the carbons (`CH3`, `CH2`) and draws only the chain, `skeletal` is the zig-zag with a bare line for each carbon. A single ring of benzene gets its circle. The scene must say `aspect: equal`, so the bond angles stay true. `at` is where the middle of the drawing sits (default (0, 0)). `size` is the length of one drawn bond in scene units (default 1; in `full` view a C-C bond is two of them, because the C-H bonds are one). Atom text grows with the scene, so a bigger `size` means bigger letters. A SMILES that does not parse, or an atom with too many bonds, is a compile error that points at the column. The drawing is ordinary objects: `<id>` names the whole molecule in `indicate`, `focus`, `surround` and `morph`, `<id>_C2` is the second carbon (counted in SMILES order, `<id>_O1`, `<id>_Cl1`), `<id>_C1_C2` is the bond between two atoms and `<id>_C1_H2` a bond to a drawn hydrogen. A carbon with no letter in the skeletal view has no object of its own, only its bonds do. A functional group in it is a group too: `<id>_OH` lights every hydroxyl (its O, its H and the bond between them), and the names are `OH`, `COOH`, `CHO`, `ketone`, `ester`, `ether`, `NH2`, `F`, `Cl`, `Br`, `I`, `alkene`, `alkyne` and `benzene` (a group the molecule does not have is an error in `indicate`). Labels read the molecule: `{formula(<id>)}` is its formula in Hill order (C₂H₆O, or C_{2}H_{6}O in a `tex` label) and `{mass(<id>)}` its molar mass in g/mol, both filled in at compile time from a molecule declared above the label. To move or turn a molecule with a param, put it in a `group`.',
+      'molecule <id> = "<SMILES>" { [at: (x, y)], [view: full | condensed | skeletal | ball], [size: <n>], [labels], [props] }',
+    doc: 'Draws a molecule from its SMILES string, the way the book draws it. `full` shows every atom and every hydrogen (methane is a carbon with four bonds), `condensed` writes the hydrogens into the carbons (`CH3`, `CH2`) and draws only the chain, `skeletal` is the zig-zag with a bare line for each carbon. A single ring of benzene gets its circle. The scene must say `aspect: equal`, so the bond angles stay true. `at` is where the middle of the drawing sits (default (0, 0)). `size` is the length of one drawn bond in scene units (default 1; in `full` view a C-C bond is two of them, because the C-H bonds are one). Atom text grows with the scene, so a bigger `size` means bigger letters. A SMILES that does not parse, or an atom with too many bonds, is a compile error that points at the column. The drawing is ordinary objects: `<id>` names the whole molecule in `indicate`, `focus`, `surround` and `morph`, `<id>_C2` is the second carbon (counted in SMILES order, `<id>_O1`, `<id>_Cl1`), `<id>_C1_C2` is the bond between two atoms and `<id>_C1_H2` a bond to a drawn hydrogen. A carbon with no letter in the skeletal view has no object of its own, only its bonds do. A functional group in it is a group too: `<id>_OH` lights every hydroxyl (its O, its H and the bond between them), and the names are `OH`, `COOH`, `CHO`, `ketone`, `ester`, `ether`, `NH2`, `F`, `Cl`, `Br`, `I`, `alkene`, `alkyne` and `benzene` (a group the molecule does not have is an error in `indicate`). Labels read the molecule: `{formula(<id>)}` is its formula in Hill order (C₂H₆O, or C_{2}H_{6}O in a `tex` label) and `{mass(<id>)}` its molar mass in g/mol, both filled in at compile time from a molecule declared above the label. To move or turn a molecule with a param, put it in a `group`.\n\nIn a `scene space3` the same molecule is `view: ball`, the default there: balls and sticks with the real bond lengths and angles, built by the compiler (methane is a tetrahedron with 109.5 degrees between the bonds, ethene is flat with 120, ethyne is a straight line with 180, and a chain of carbons zig-zags). `at` is then `(x, y, z)`, `size` scales the whole model (default 1 is about one angstrom per scene unit, so a scene from -2 to 2 fits a small molecule), and the flag `labels` writes the element letter on each ball. Carbon is dark, hydrogen light, oxygen red, nitrogen blue, the halogens green and orange and purple, and a `color` on the molecule paints every ball one colour. A double bond is two sticks and a triple is three, lying in the plane of the molecule. An aromatic bond is one stick. `view: ball` in a plane scene, and `full`, `condensed` or `skeletal` in a space3 scene, are compile errors. The model is ordinary `ball3` and `segment3` objects, so the camera, `slider` for the spin and `indicate`, `focus` and the groups work as in the flat view. Every atom is named like the flat view (`<id>_C1`, `<id>_H3`, `<id>_C1_H2`, `<id>_C1_C2`) and can stand in for a point in any 3D position: `arc3 a = [m_H1, m_C1, m_H2] { label: "109.5°" }` marks the angle between two bonds, and `segment3` or `label3` take the same names.',
     props: [
       {
         name: 'at',
-        type: 'pair',
+        type: 'point',
         ir: false,
-        doc: 'where the middle of the drawing sits (default (0, 0))',
+        doc: 'where the middle of the drawing sits, (x, y) or (x, y, z) in space3 (default the origin)',
       },
       {
         name: 'view',
-        type: { enum: ['full', 'condensed', 'skeletal'] },
+        type: { enum: ['full', 'condensed', 'skeletal', 'ball'] },
         ir: false,
-        doc: 'how it is drawn (default full)',
+        doc: 'how it is drawn (default full in a plane scene, ball in space3)',
       },
       {
         name: 'size',
         type: 'num',
         ir: false,
         doc: 'scene units per drawn bond, text scales with it (default 1)',
+      },
+      {
+        name: 'labels',
+        type: 'flag',
+        ir: false,
+        spaces: ['space3'],
+        doc: 'write the element letter on each ball',
       },
     ],
     common: OBJECT_COMMON.filter((p) =>

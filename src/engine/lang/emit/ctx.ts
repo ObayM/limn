@@ -26,6 +26,7 @@ export interface EmitCtx {
   lines: WeakMap<object, number>;
   groups: Map<string, number>;
   molecules: Map<string, Molecule>;
+  atoms3: Map<string, [number, number, number]>;
   autoLabelId: number;
   domain: SpaceModule | undefined;
   inPart: boolean;

@@ -47,6 +47,7 @@ function depthOf(obj: Record<string, any>, scope: any, cx: Coord3): number {
     case 'label3':
       return obj.fixed ? Infinity : at(obj.x, obj.y, obj.z);
     case 'point3':
+    case 'ball3':
       return at(obj.x, obj.y, obj.z);
     case 'arc3': {
       const f = arcFrame(obj, scope);

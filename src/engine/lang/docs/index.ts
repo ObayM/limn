@@ -168,7 +168,7 @@ const EXTRA_SIGNS: Partial<Record<AiTopic, RegExp>> = {
   space3: /\b3d\b|three[- ]dimension|ثلاثي|فراغ/i,
   circuit: /\b(current|voltage|resistance|ohm|electric\w*)\b|دائر|تيار|جهد|مقاوم/i,
   'lesson-extras': /\{term:|\$\{|\bglossary\b/i,
-  chem: /\b(molecules?|smiles|organic|alkane|alkene|alkyl|ethanol|benzene|isomers?)\b|كيمياء|عضو/i,
+  chem: /\b(molecules?|smiles|organic|alkane|alkene|alkyl|ethanol|benzene|isomers?|methane|ethene|ethyne|tetrahedr\w*)\b|كيمياء|عضو/i,
   errors: /\bline \d+(:\d+)?:|\berror\b/i,
 };
 

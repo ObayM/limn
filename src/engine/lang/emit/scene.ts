@@ -58,6 +58,7 @@ export function emit(
   const lines = new WeakMap<object, number>();
   const groups = new Map<string, number>();
   const molecules = new Map<string, Molecule>();
+  const atoms3 = new Map<string, [number, number, number]>();
   const ctx: EmitCtx = {
     ir,
     roles,
@@ -72,6 +73,7 @@ export function emit(
     lines,
     groups,
     molecules,
+    atoms3,
     autoLabelId: 0,
     domain: undefined,
     inPart: false,
@@ -166,6 +168,7 @@ export function emit(
   }
 
   function lowerTripleR(expr: Expr, cScope: CompileScope, ln: number): [NumExpr, NumExpr, NumExpr] {
+    if (expr.k === 'id' && atoms3.has(expr.name)) return [...atoms3.get(expr.name)!];
     if (expr.k !== 'tuple' || expr.items.length !== 3) {
       throw new CompileError('expected an (x, y, z) triple', ln);
     }
