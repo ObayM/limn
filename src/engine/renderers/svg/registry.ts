@@ -18,7 +18,7 @@ import Slope from './primitives/Slope';
 import Highlight from './primitives/Highlight';
 import Callout from './primitives/Callout';
 import Angle from './primitives/Angle';
-import Part from './primitives/Part';
+import Part from './circuit/Part';
 
 // type -> renderer. adding a primitive is just dropping one in here (like blockRegistry)
 export const svgPrimitives: Record<string, ComponentType<PrimProps>> = {

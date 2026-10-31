@@ -1,5 +1,5 @@
 'use client';
-import React, { useRef, useState, useEffect, useLayoutEffect } from 'react';
+import React, { Fragment, useRef, useState, useEffect, useLayoutEffect } from 'react';
 import { useScene } from '@/engine/runtime/SceneProvider';
 import { evalNumber, evalBool, alphaOf, drawOf } from '@/engine/runtime/eval';
 import { applyDrag, type Draggable } from '@/engine/runtime/drag';
@@ -29,7 +29,7 @@ import {
 } from '@/engine/runtime/keyboardCursor';
 import InputLayer, { type InputLayerConfig } from './InputLayer';
 import KeyboardCrosshair from './KeyboardCrosshair';
-import { ProbeMarks, ProbeTargets } from './circuit/Probe';
+import { OVERLAYS } from './overlays';
 import type { SceneIR, Scope } from '@/engine/ir/types';
 import type { CoordSystem } from './types';
 import { useSceneText } from '@/engine/artex/context';
@@ -71,7 +71,7 @@ export default function SvgRenderer({
   const [measuredW, setMeasuredW] = useState<number | null>(null);
   const [roomH, setRoomH] = useState<number | null>(null);
   const [keyCursor, setKeyCursor] = useState<Cursor | null>(null);
-  const [probePicks, setProbePicks] = useState<string[]>([]);
+  const drawOverlays = OVERLAYS.map((use) => use(ir));
   useEffect(() => {
     const el = wrapRef.current;
     if (!el || typeof ResizeObserver === 'undefined') return;
@@ -118,8 +118,8 @@ export default function SvgRenderer({
   );
 
   const objects = expandObjects(ir.objects, scope);
+  const overlays = drawOverlays.map((draw) => draw(cx));
   const keys = objectKeys(objects);
-  const probing = ir.space.type === 'circuit' && ir.space.probe === true;
 
   // grab point positions so a "line through: <id>" can latch onto them
   const points: Record<string, { x: number; y: number }> = {};
@@ -376,7 +376,7 @@ export default function SvgRenderer({
             onKeyDown={handleTapKey}
           />
         )}
-        {probing && <ProbeTargets cx={cx} picks={probePicks} setPicks={setProbePicks} />}
+        {overlays.map((o, i) => o.under && <Fragment key={i}>{o.under}</Fragment>)}
         {Object.entries(traces).map(([id, path]) => {
           const owner = objects.find((o) => o.id === id);
           if (!owner || path.length < 2) return null;
@@ -439,7 +439,7 @@ export default function SvgRenderer({
             </g>
           );
         })}
-        {probing && <ProbeMarks cx={cx} picks={probePicks} />}
+        {overlays.map((o, i) => o.over && <Fragment key={i}>{o.over}</Fragment>)}
         {attention.surround?.map((id) => (
           <Surround key={`surround-${id}`} id={id} svgRef={svgRef} scope={scope} />
         ))}

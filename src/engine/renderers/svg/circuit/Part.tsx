@@ -12,9 +12,9 @@ import type { PrimProps } from '@/engine/renderers/svg/types';
 import { px } from '@/engine/renderers/svg/coords';
 import type { SceneIR } from '@/engine/ir/types';
 import { CARRIERS, type Carriers } from '@/engine/ir/schema';
-import Beads, { evenGap } from '@/engine/renderers/svg/circuit/Beads';
+import Beads, { evenGap } from './Beads';
 import { useT } from '@/components/i18n/LocaleProvider';
-import { useCircuit } from '@/engine/renderers/svg/circuit/useCircuit';
+import { useCircuit } from './useCircuit';
 
 const INK = 'var(--color-neutral-700)';
 const WIRE = 3.5;

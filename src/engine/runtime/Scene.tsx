@@ -5,8 +5,7 @@ import Timeline from './Timeline';
 import SvgRenderer from '@/engine/renderers/svg/SvgRenderer';
 import NumberlineRenderer from '@/engine/renderers/svg/NumberlineRenderer';
 import Space3Renderer from '@/engine/renderers/svg/Space3Renderer';
-import HeightView from '@/engine/renderers/svg/circuit/HeightView';
-import HeightToggle, { type CircuitView } from '@/engine/controls/HeightToggle';
+import { ALT_VIEWS } from '@/engine/renderers/svg/views';
 import { controlRegistry } from '@/engine/controls/registry';
 import type { InputLayerConfig } from '@/engine/renderers/svg/InputLayer';
 import type { SceneIR, PaneIR, Scope } from '@/engine/ir/types';
@@ -87,11 +86,11 @@ export function SceneView({
   useEffect(() => {
     if (watch && figure.current) return watch(figure.current);
   }, [watch]);
-  const heightable = ir.space.type === 'circuit' && ir.space.height === true;
-  const [view, setView] = useState<CircuitView>('flat');
+  const alt = ALT_VIEWS.find((v) => v.available(ir));
+  const [altOn, setAltOn] = useState(false);
   const main =
-    heightable && view === 'height' ? (
-      <HeightView ir={ir} />
+    alt && altOn ? (
+      <alt.View ir={ir} />
     ) : (
       <Diagram
         ir={ir}
@@ -121,9 +120,9 @@ export function SceneView({
       {ir.timeline && ir.timeline.length > 0 && (
         <Timeline ir={ir} onStepChange={onStepChange} step={step} />
       )}
-      {(heightable || (ir.controls && ir.controls.length > 0)) && (
+      {(alt || (ir.controls && ir.controls.length > 0)) && (
         <div className="flex flex-wrap gap-2 border-t border-neutral-200 p-2.5">
-          {heightable && <HeightToggle view={view} onChange={setView} />}
+          {alt && <alt.Toggle on={altOn} onChange={setAltOn} />}
           {ir.controls?.map((control, i) => {
             const Control = controlRegistry[control.as];
             return Control ? <Control key={i} control={control} /> : null;

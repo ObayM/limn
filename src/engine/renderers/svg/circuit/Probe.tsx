@@ -1,5 +1,5 @@
 'use client';
-import type { KeyboardEvent } from 'react';
+import { useState, type KeyboardEvent } from 'react';
 import { useScene } from '@/engine/runtime/SceneProvider';
 import { evalBool } from '@/engine/runtime/eval';
 import { isPart, nodeKey } from '@/engine/circuit/parts';
@@ -7,6 +7,8 @@ import { useSceneText } from '@/engine/artex/context';
 import { useT } from '@/components/i18n/LocaleProvider';
 import { LABEL_HALO, READOUT_FONT } from '@/engine/colors';
 import type { CoordSystem } from '@/engine/renderers/svg/types';
+import type { SceneIR } from '@/engine/ir/types';
+import type { Overlay } from '../overlays';
 import { useCircuit } from './useCircuit';
 
 const INK = 'var(--color-neutral-700)';
@@ -24,7 +26,7 @@ function useProbePoints(cx: CoordSystem) {
 
 type Picks = { picks: string[]; setPicks: (p: string[]) => void };
 
-export function ProbeTargets({ cx, picks, setPicks }: { cx: CoordSystem } & Picks) {
+function ProbeTargets({ cx, picks, setPicks }: { cx: CoordSystem } & Picks) {
   const t = useT();
   const points = useProbePoints(cx);
   const live = picks.filter((k) => points.has(k));
@@ -56,7 +58,7 @@ export function ProbeTargets({ cx, picks, setPicks }: { cx: CoordSystem } & Pick
   );
 }
 
-export function ProbeMarks({ cx, picks }: { cx: CoordSystem; picks: string[] }) {
+function ProbeMarks({ cx, picks }: { cx: CoordSystem; picks: string[] }) {
   const circuit = useCircuit();
   const sceneText = useSceneText();
   const t = useT();
@@ -115,4 +117,13 @@ export function ProbeMarks({ cx, picks }: { cx: CoordSystem; picks: string[] }) 
       </text>
     </g>
   );
+}
+
+export function useProbe(ir: SceneIR): (cx: CoordSystem) => Overlay {
+  const [picks, setPicks] = useState<string[]>([]);
+  if (ir.space.type !== 'circuit' || ir.space.probe !== true) return () => ({});
+  return (cx) => ({
+    under: <ProbeTargets cx={cx} picks={picks} setPicks={setPicks} />,
+    over: <ProbeMarks cx={cx} picks={picks} />,
+  });
 }
