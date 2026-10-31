@@ -4,6 +4,7 @@ import { describe, it, expect } from 'vitest';
 import { compile, compileLesson } from '@/engine/lang';
 import { SPEC, SPACES, propsOf, type SpaceType } from '@/engine/lang/spec';
 import { Scene } from '@/engine';
+import SupportPage from '@/app/[lang]/prism/(guide)/support/page';
 
 const SCENE_FAMILIES = ['object', 'object3', 'annotation', 'circuit'];
 
@@ -138,4 +139,11 @@ describe('the support matrix', () => {
       });
     }
   }
+
+  it('shows the matrix on /prism/support', () => {
+    const html = renderToStaticMarkup(<SupportPage />);
+    for (const s of placed) expect(html).toContain(`<code>${s.keyword}</code>`);
+    expect(html).toContain('<code>draw:</code>');
+    expect(html.match(/refused/g)?.length).toBeGreaterThan(20);
+  });
 });
