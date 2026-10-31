@@ -1,0 +1,808 @@
+{
+ "note": "Arabic names the engine produces for book structures, each confirmed by the same name appearing within six lines of that structure in the book (source = lesson dir/file:line). Spaces, hyphens and ي/ى spelling are ignored when comparing.",
+ "entries": [
+  {
+   "smiles": "C1CCCCC1",
+   "ar": "هكسان حلقي",
+   "source": "01-intro-to-organic-chemistry/lesson.md:684"
+  },
+  {
+   "smiles": "CCCCCCC",
+   "ar": "هبتان",
+   "source": "01-intro-to-organic-chemistry/lesson.md:684"
+  },
+  {
+   "smiles": "C1CCCC1",
+   "ar": "بنتان حلقي",
+   "source": "01-intro-to-organic-chemistry/lesson.md:722"
+  },
+  {
+   "smiles": "C",
+   "ar": "ميثان",
+   "source": "01-intro-to-organic-chemistry/lesson.md:739"
+  },
+  {
+   "smiles": "CC",
+   "ar": "إيثان",
+   "source": "01-intro-to-organic-chemistry/lesson.md:742"
+  },
+  {
+   "smiles": "C=C",
+   "ar": "إيثين",
+   "source": "01-intro-to-organic-chemistry/lesson.md:753"
+  },
+  {
+   "smiles": "CC=C",
+   "ar": "بروبين",
+   "source": "01-intro-to-organic-chemistry/lesson.md:756"
+  },
+  {
+   "smiles": "C#C",
+   "ar": "إيثاين",
+   "source": "01-intro-to-organic-chemistry/lesson.md:764"
+  },
+  {
+   "smiles": "CC#C",
+   "ar": "بروباين",
+   "source": "01-intro-to-organic-chemistry/lesson.md:767"
+  },
+  {
+   "smiles": "c1ccccc1",
+   "ar": "بنزين",
+   "source": "01-intro-to-organic-chemistry/lesson.md:777"
+  },
+  {
+   "smiles": "CCC",
+   "ar": "بروبان",
+   "source": "02-alkanes/lesson.md:218"
+  },
+  {
+   "smiles": "CCCCC",
+   "ar": "بنتان",
+   "source": "02-alkanes/lesson.md:219"
+  },
+  {
+   "smiles": "CC(C)C(CC)CCC",
+   "ar": "3- إيثيل -2- ميثيل هكسان",
+   "source": "02-alkanes/lesson.md:476"
+  },
+  {
+   "smiles": "CCC(CC)C(C)(C)C",
+   "ar": "3- إيثيل -2 ، 2- ثنائي ميثيل بنتان",
+   "source": "02-alkanes/lesson.md:517"
+  },
+  {
+   "smiles": "CC(C)CCC",
+   "ar": "2- ميثيل بنتان",
+   "source": "02-alkanes/lesson.md:518"
+  },
+  {
+   "smiles": "CCC(C)CC",
+   "ar": "3- ميثيل بنتان",
+   "source": "02-alkanes/lesson.md:519"
+  },
+  {
+   "smiles": "CC(C)(C)CC(C)C",
+   "ar": "2 ، 2 ، 4- ثلاثي ميثيل بنتان",
+   "source": "02-alkanes/lesson.md:552"
+  },
+  {
+   "smiles": "CC(C)CCC(C)C(C)C",
+   "ar": "2 ، 3 ، 6- ثلاثي ميثيل هبتان",
+   "source": "02-alkanes/lesson.md:584"
+  },
+  {
+   "smiles": "CCCC(Cl)(Cl)Cl",
+   "ar": "1 ، 1 ، 1- ثلاثي كلوروبيوتان",
+   "source": "02-alkanes/lesson.md:734"
+  },
+  {
+   "smiles": "CC(C)CC(Cl)C",
+   "ar": "2- كلورو -4- ميثيل بنتان",
+   "source": "02-alkanes/lesson.md:736"
+  },
+  {
+   "smiles": "CCCCC(C)CI",
+   "ar": "1- يودو -2- ميثيل هكسان",
+   "source": "02-alkanes/lesson.md:751"
+  },
+  {
+   "smiles": "CC(Cl)CC(C)(C)C",
+   "ar": "4- كلورو -2 ، 2- ثنائي ميثيل بنتان",
+   "source": "02-alkanes/lesson.md:752"
+  },
+  {
+   "smiles": "CCCC(C)CC",
+   "ar": "3- ميثيل هكسان",
+   "source": "02-alkanes/lesson.md:777"
+  },
+  {
+   "smiles": "CCCC(CC)C",
+   "ar": "3- ميثيل هكسان",
+   "source": "02-alkanes/lesson.md:777"
+  },
+  {
+   "smiles": "CCC(C)C",
+   "ar": "2- ميثيل بيوتان",
+   "source": "02-alkanes/lesson.md:778"
+  },
+  {
+   "smiles": "CC(C)C(C)(C)C",
+   "ar": "2 ، 2 ، 3- ثلاثي ميثيل بيوتان",
+   "source": "02-alkanes/lesson.md:779"
+  },
+  {
+   "smiles": "ClCCCl",
+   "ar": "1 ، 2- ثنائي كلوروإيثان",
+   "source": "02-alkanes/lesson.md:780"
+  },
+  {
+   "smiles": "CC(C)C(Cl)C",
+   "ar": "2- كلورو -3- ميثيل بيوتان",
+   "source": "02-alkanes/lesson.md:781"
+  },
+  {
+   "smiles": "CCCC(C)C(C)C",
+   "ar": "2 ، 3- ثنائي ميثيل هكسان",
+   "source": "02-alkanes/practice.md:1012"
+  },
+  {
+   "smiles": "CC(C)CC(CC)C",
+   "ar": "2 ، 4- ثنائي ميثيل هكسان",
+   "source": "02-alkanes/practice.md:240"
+  },
+  {
+   "smiles": "CC(C)CC(C)(C)C",
+   "ar": "2 ، 2 ، 4- ثلاثي ميثيل بنتان",
+   "source": "02-alkanes/practice.md:313"
+  },
+  {
+   "smiles": "CCCC",
+   "ar": "بيوتان",
+   "source": "02-alkanes/practice.md:39"
+  },
+  {
+   "smiles": "CCC(C)(Cl)C",
+   "ar": "2- كلورو -2- ميثيل بيوتان",
+   "source": "02-alkanes/practice.md:391"
+  },
+  {
+   "smiles": "CC(C)C(Br)CCC",
+   "ar": "3- برومو -2- ميثيل هكسان",
+   "source": "02-alkanes/practice.md:406"
+  },
+  {
+   "smiles": "CC(F)C(Cl)C",
+   "ar": "2- كلورو -3- فلوروبيوتان",
+   "source": "02-alkanes/practice.md:421"
+  },
+  {
+   "smiles": "CC(Cl)C(C)(Cl)C",
+   "ar": "2 ، 3- ثنائي كلورو -2- ميثيل بيوتان",
+   "source": "02-alkanes/practice.md:434"
+  },
+  {
+   "smiles": "CCC(Cl)C(Cl)C(F)C",
+   "ar": "3 ، 4- ثنائي كلورو -2- فلوروهكسان",
+   "source": "02-alkanes/practice.md:450"
+  },
+  {
+   "smiles": "CC(F)(Br)CBr",
+   "ar": "1 ، 2- ثنائي برومو -2- فلوروبروبان",
+   "source": "02-alkanes/practice.md:468"
+  },
+  {
+   "smiles": "CC(Cl)CCC(C)(C)C",
+   "ar": "5- كلورو -2 ، 2- ثنائي ميثيل هكسان",
+   "source": "02-alkanes/practice.md:478"
+  },
+  {
+   "smiles": "CC(C)C",
+   "ar": "2- ميثيل بروبان",
+   "source": "02-alkanes/practice.md:712"
+  },
+  {
+   "smiles": "CC(C)(C)C",
+   "ar": "2 ، 2- ثنائي ميثيل بروبان",
+   "source": "02-alkanes/practice.md:726"
+  },
+  {
+   "smiles": "CC(C)C(C)C",
+   "ar": "2 ، 3- ثنائي ميثيل بيوتان",
+   "source": "02-alkanes/practice.md:738"
+  },
+  {
+   "smiles": "CCC(C)(C)C",
+   "ar": "2 ، 2- ثنائي ميثيل بيوتان",
+   "source": "02-alkanes/practice.md:739"
+  },
+  {
+   "smiles": "CCC(C)C(C)C",
+   "ar": "2 ، 3- ثنائي ميثيل بنتان",
+   "source": "02-alkanes/practice.md:775"
+  },
+  {
+   "smiles": "CCC(CCC)CC",
+   "ar": "3- إيثيل هكسان",
+   "source": "02-alkanes/practice.md:776"
+  },
+  {
+   "smiles": "CCCCBr",
+   "ar": "1- بروموبيوتان",
+   "source": "02-alkanes/practice.md:840"
+  },
+  {
+   "smiles": "CCCCCC",
+   "ar": "هكسان",
+   "source": "02-alkanes/practice.md:941"
+  },
+  {
+   "smiles": "CCCC(C)C",
+   "ar": "2- ميثيل بنتان",
+   "source": "02-alkanes/practice.md:948"
+  },
+  {
+   "smiles": "ClC(Cl)Cl",
+   "ar": "ثلاثي كلوروميثان",
+   "source": "03-methane/lesson.md:454"
+  },
+  {
+   "smiles": "FC(F)(F)C(Cl)Br",
+   "ar": "2- برومو -2- كلورو -1 ، 1 ، 1- ثلاثي فلوروإيثان",
+   "source": "03-methane/lesson.md:455"
+  },
+  {
+   "smiles": "CC(Cl)(Cl)Cl",
+   "ar": "1 ، 1 ، 1- ثلاثي كلوروإيثان",
+   "source": "03-methane/lesson.md:456"
+  },
+  {
+   "smiles": "FC(F)(F)F",
+   "ar": "رباعي فلوروميثان",
+   "source": "03-methane/lesson.md:457"
+  },
+  {
+   "smiles": "ClC(F)(F)Cl",
+   "ar": "ثنائي كلورو -ثنائي فلوروميثان",
+   "source": "03-methane/lesson.md:458"
+  },
+  {
+   "smiles": "CCC(C)C(=O)O[Na]",
+   "ar": "2- ميثيل بيوتانوات الصوديوم",
+   "source": "03-methane/practice.md:75"
+  },
+  {
+   "smiles": "CCCCl",
+   "ar": "1- كلوروبروبان",
+   "source": "03-methane/practice.md:874"
+  },
+  {
+   "smiles": "CC(Cl)C",
+   "ar": "2- كلوروبروبان",
+   "source": "03-methane/practice.md:876"
+  },
+  {
+   "smiles": "OCCO",
+   "ar": "1 ، 2- ثنائي هيدروكسي إيثان",
+   "source": "04-alkenes/lesson.md:1000"
+  },
+  {
+   "smiles": "CC(Br)Br",
+   "ar": "1 ، 1- ثنائي بروموإيثان",
+   "source": "04-alkenes/lesson.md:1098"
+  },
+  {
+   "smiles": "FC(F)=C(F)F",
+   "ar": "رباعي فلوروإيثين",
+   "source": "04-alkenes/lesson.md:1287"
+  },
+  {
+   "smiles": "C=CCl",
+   "ar": "كلوروإيثين",
+   "source": "04-alkenes/lesson.md:1288"
+  },
+  {
+   "smiles": "C=C(CC)CCC",
+   "ar": "2- إيثيل -1- بنتين",
+   "source": "04-alkenes/lesson.md:144"
+  },
+  {
+   "smiles": "CCC(=C(C)CC)CCC",
+   "ar": "4- إيثيل -3- ميثيل -3- هبتين",
+   "source": "04-alkenes/lesson.md:148"
+  },
+  {
+   "smiles": "C=CC(C)CC",
+   "ar": "3- ميثيل -1- بنتين",
+   "source": "04-alkenes/lesson.md:174"
+  },
+  {
+   "smiles": "C=CC(CC)CCC",
+   "ar": "3- إيثيل -1- هكسين",
+   "source": "04-alkenes/lesson.md:176"
+  },
+  {
+   "smiles": "C=CC(C)CC(Cl)C",
+   "ar": "5- كلورو -3- ميثيل -1- هكسين",
+   "source": "04-alkenes/lesson.md:199"
+  },
+  {
+   "smiles": "C=CCCCC",
+   "ar": "1- هكسين",
+   "source": "04-alkenes/lesson.md:199"
+  },
+  {
+   "smiles": "CCC=CCC",
+   "ar": "3- هكسين",
+   "source": "04-alkenes/lesson.md:218"
+  },
+  {
+   "smiles": "CC=CC(CCC)CCC",
+   "ar": "4- بروبيل -2- هبتين",
+   "source": "04-alkenes/lesson.md:231"
+  },
+  {
+   "smiles": "CC(Br)C=C",
+   "ar": "3- برومو -1- بيوتين",
+   "source": "04-alkenes/lesson.md:261"
+  },
+  {
+   "smiles": "C=C(C)C(Br)CCC",
+   "ar": "3- برومو -2- ميثيل -1- هكسين",
+   "source": "04-alkenes/lesson.md:262"
+  },
+  {
+   "smiles": "CCC=C",
+   "ar": "1- بيوتين",
+   "source": "04-alkenes/lesson.md:287"
+  },
+  {
+   "smiles": "CC=C(CC)CCC",
+   "ar": "3- إيثيل -2- هكسين",
+   "source": "04-alkenes/lesson.md:330"
+  },
+  {
+   "smiles": "CCC(C)C=C",
+   "ar": "3- ميثيل -1- بنتين",
+   "source": "04-alkenes/lesson.md:380"
+  },
+  {
+   "smiles": "CCO",
+   "ar": "إيثانول",
+   "source": "04-alkenes/lesson.md:428"
+  },
+  {
+   "smiles": "C=CC",
+   "ar": "بروبين",
+   "source": "04-alkenes/lesson.md:753"
+  },
+  {
+   "smiles": "ClCC(Cl)C",
+   "ar": "1 ، 2- ثنائي كلوروبروبان",
+   "source": "04-alkenes/lesson.md:760"
+  },
+  {
+   "smiles": "C=CCC",
+   "ar": "1- بيوتين",
+   "source": "04-alkenes/lesson.md:796"
+  },
+  {
+   "smiles": "CC=CC",
+   "ar": "2- بيوتين",
+   "source": "04-alkenes/lesson.md:796"
+  },
+  {
+   "smiles": "CCBr",
+   "ar": "بروموإيثان",
+   "source": "04-alkenes/lesson.md:807"
+  },
+  {
+   "smiles": "CC(Br)C",
+   "ar": "2- بروموبروبان",
+   "source": "04-alkenes/lesson.md:825"
+  },
+  {
+   "smiles": "CCC(=C)C(CC)C",
+   "ar": "2- إيثيل -3- ميثيل -1- بنتين",
+   "source": "04-alkenes/practice.md:1940"
+  },
+  {
+   "smiles": "CCC(=C)C",
+   "ar": "2- ميثيل -1- بيوتين",
+   "source": "04-alkenes/practice.md:196"
+  },
+  {
+   "smiles": "CC(C)=C(Br)C",
+   "ar": "2- برومو -3- ميثيل -2- بيوتين",
+   "source": "04-alkenes/practice.md:231"
+  },
+  {
+   "smiles": "CC=CCC",
+   "ar": "2- بنتين",
+   "source": "04-alkenes/practice.md:267"
+  },
+  {
+   "smiles": "CC(C)(C)C=C",
+   "ar": "3 ، 3- ثنائي ميثيل -1- بيوتين",
+   "source": "04-alkenes/practice.md:342"
+  },
+  {
+   "smiles": "CC=CC(C)CC",
+   "ar": "4- ميثيل -2- هكسين",
+   "source": "04-alkenes/practice.md:368"
+  },
+  {
+   "smiles": "C=CC(CCCBr)CCC",
+   "ar": "6- برومو -3- بروبيل -1- هكسين",
+   "source": "04-alkenes/practice.md:424"
+  },
+  {
+   "smiles": "CCCC(CC)C#C",
+   "ar": "3- إيثيل -1- هكساين",
+   "source": "05-alkynes/lesson.md:100"
+  },
+  {
+   "smiles": "CCCC#CC",
+   "ar": "2- هكساين",
+   "source": "05-alkynes/lesson.md:120"
+  },
+  {
+   "smiles": "CC#CCC",
+   "ar": "2- بنتاين",
+   "source": "05-alkynes/lesson.md:124"
+  },
+  {
+   "smiles": "CC(Br)C#C",
+   "ar": "3- برومو -1- بيوتاين",
+   "source": "05-alkynes/lesson.md:188"
+  },
+  {
+   "smiles": "C#CCC",
+   "ar": "1- بيوتاين",
+   "source": "05-alkynes/lesson.md:216"
+  },
+  {
+   "smiles": "CC(C)C#CC",
+   "ar": "4- ميثيل -2- بنتاين",
+   "source": "05-alkynes/lesson.md:238"
+  },
+  {
+   "smiles": "CCC(C#C)CC",
+   "ar": "3- إيثيل -1- بنتاين",
+   "source": "05-alkynes/lesson.md:252"
+  },
+  {
+   "smiles": "CCCC#CCC",
+   "ar": "3- هبتاين",
+   "source": "05-alkynes/lesson.md:272"
+  },
+  {
+   "smiles": "CC(=O)O",
+   "ar": "حمض الإيثانويك",
+   "source": "05-alkynes/lesson.md:553"
+  },
+  {
+   "smiles": "CCCC(C#C)C",
+   "ar": "3- ميثيل -1- هكساين",
+   "source": "05-alkynes/lesson.md:71"
+  },
+  {
+   "smiles": "CC(Br)C#CCCl",
+   "ar": "4- برومو -1- كلورو -2- بنتاين",
+   "source": "05-alkynes/lesson.md:72"
+  },
+  {
+   "smiles": "CC(C#C)CC",
+   "ar": "3- ميثيل -1- بنتاين",
+   "source": "05-alkynes/lesson.md:99"
+  },
+  {
+   "smiles": "C1=CC=CC=C1",
+   "ar": "بنزين",
+   "source": "06-cyclic-hydrocarbons/lesson.md:267"
+  },
+  {
+   "smiles": "Brc1ccccc1",
+   "ar": "بروموبنزين",
+   "source": "06-cyclic-hydrocarbons/lesson.md:323"
+  },
+  {
+   "smiles": "Clc1ccccc1",
+   "ar": "كلوروبنزين",
+   "source": "06-cyclic-hydrocarbons/lesson.md:323"
+  },
+  {
+   "smiles": "Fc1ccccc1",
+   "ar": "فلوروبنزين",
+   "source": "06-cyclic-hydrocarbons/lesson.md:323"
+  },
+  {
+   "smiles": "Ic1ccccc1",
+   "ar": "يودوبنزين",
+   "source": "06-cyclic-hydrocarbons/lesson.md:323"
+  },
+  {
+   "smiles": "CCCc1ccccc1",
+   "ar": "بروبيل بنزين",
+   "source": "06-cyclic-hydrocarbons/lesson.md:333"
+  },
+  {
+   "smiles": "CCc1ccccc1",
+   "ar": "إيثيل بنزين",
+   "source": "06-cyclic-hydrocarbons/lesson.md:333"
+  },
+  {
+   "smiles": "O=[N+]([O-])c1ccccc1",
+   "ar": "نيتروبنزين",
+   "source": "06-cyclic-hydrocarbons/lesson.md:333"
+  },
+  {
+   "smiles": "c1ccc(cc1)C=Cc1ccccc1",
+   "ar": "1 ، 2- ثنائي فينيل إيثين",
+   "source": "06-cyclic-hydrocarbons/lesson.md:342"
+  },
+  {
+   "smiles": "CC(C)c1ccccc1",
+   "ar": "أيزوبروبيل بنزين",
+   "source": "06-cyclic-hydrocarbons/lesson.md:343"
+  },
+  {
+   "smiles": "Cc1ccccc1",
+   "ar": "ميثيل بنزين",
+   "source": "06-cyclic-hydrocarbons/lesson.md:359"
+  },
+  {
+   "smiles": "O=C(O)c1ccccc1",
+   "ar": "حمض البنزويك",
+   "source": "06-cyclic-hydrocarbons/lesson.md:359"
+  },
+  {
+   "smiles": "Oc1ccccc1",
+   "ar": "فينول",
+   "source": "06-cyclic-hydrocarbons/lesson.md:359"
+  },
+  {
+   "smiles": "Brc1cccc(Br)c1",
+   "ar": "1 ، 3- ثنائي بروموبنزين",
+   "source": "06-cyclic-hydrocarbons/lesson.md:372"
+  },
+  {
+   "smiles": "Clc1cccc(Br)c1",
+   "ar": "1- برومو -3- كلوروبنزين",
+   "source": "06-cyclic-hydrocarbons/lesson.md:372"
+  },
+  {
+   "smiles": "Cc1ccc(Br)cc1",
+   "ar": "1- برومو -4- ميثيل بنزين",
+   "source": "06-cyclic-hydrocarbons/lesson.md:382"
+  },
+  {
+   "smiles": "O=C(O)c1ccc([N+](=O)[O-])cc1[N+](=O)[O-]",
+   "ar": "2 ، 4- ثنائي نيترو حمض البنزويك",
+   "source": "06-cyclic-hydrocarbons/lesson.md:382"
+  },
+  {
+   "smiles": "Oc1ccccc1[N+](=O)[O-]",
+   "ar": "2- نيتروفينول",
+   "source": "06-cyclic-hydrocarbons/lesson.md:382"
+  },
+  {
+   "smiles": "Clc1ccc(Cl)cc1",
+   "ar": "1 ، 4- ثنائي كلوروبنزين",
+   "source": "06-cyclic-hydrocarbons/lesson.md:404"
+  },
+  {
+   "smiles": "Clc1cccc(Cl)c1",
+   "ar": "1 ، 3- ثنائي كلوروبنزين",
+   "source": "06-cyclic-hydrocarbons/lesson.md:404"
+  },
+  {
+   "smiles": "Clc1ccccc1Cl",
+   "ar": "1 ، 2- ثنائي كلوروبنزين",
+   "source": "06-cyclic-hydrocarbons/lesson.md:404"
+  },
+  {
+   "smiles": "Cc1cccc(Br)c1",
+   "ar": "1- برومو -3- ميثيل بنزين",
+   "source": "06-cyclic-hydrocarbons/lesson.md:411"
+  },
+  {
+   "smiles": "Cc1ccccc1Br",
+   "ar": "1- برومو -2- ميثيل بنزين",
+   "source": "06-cyclic-hydrocarbons/lesson.md:411"
+  },
+  {
+   "smiles": "Cc1cc(Br)ccc1[N+](=O)[O-]",
+   "ar": "4- برومو -2- ميثيل -1- نيتروبنزين",
+   "source": "06-cyclic-hydrocarbons/lesson.md:429"
+  },
+  {
+   "smiles": "Cc1cc(C)cc(C)c1",
+   "ar": "1 ، 3 ، 5- ثلاثي ميثيل بنزين",
+   "source": "06-cyclic-hydrocarbons/lesson.md:429"
+  },
+  {
+   "smiles": "Clc1ccc(Br)cc1Cl",
+   "ar": "4- برومو -1 ، 2- ثنائي كلوروبنزين",
+   "source": "06-cyclic-hydrocarbons/lesson.md:429"
+  },
+  {
+   "smiles": "CCCC(=C(C)c1ccccc1)C",
+   "ar": "3- ميثيل -2- فينيل -2- هكسين",
+   "source": "06-cyclic-hydrocarbons/lesson.md:441"
+  },
+  {
+   "smiles": "C1CC1",
+   "ar": "بروبان حلقي",
+   "source": "06-cyclic-hydrocarbons/lesson.md:77"
+  },
+  {
+   "smiles": "C1CCC1",
+   "ar": "بيوتان حلقي",
+   "source": "06-cyclic-hydrocarbons/lesson.md:77"
+  },
+  {
+   "smiles": "O=C([O-])c1ccccc1.[Na+]",
+   "ar": "بنزوات الصوديوم",
+   "source": "07-benzene/lesson.md:230"
+  },
+  {
+   "smiles": "CCCO",
+   "ar": "1- بروبانول",
+   "source": "08-hydrocarbon-derivatives/lesson.md:221"
+  },
+  {
+   "smiles": "CC(O)C",
+   "ar": "2- بروبانول",
+   "source": "08-hydrocarbon-derivatives/lesson.md:222"
+  },
+  {
+   "smiles": "CCCCO",
+   "ar": "1- بيوتانول",
+   "source": "08-hydrocarbon-derivatives/lesson.md:223"
+  },
+  {
+   "smiles": "CCC(C)O",
+   "ar": "2- بيوتانول",
+   "source": "08-hydrocarbon-derivatives/lesson.md:224"
+  },
+  {
+   "smiles": "CCCC(C)CCO",
+   "ar": "3- ميثيل -1- هكسانول",
+   "source": "08-hydrocarbon-derivatives/lesson.md:250"
+  },
+  {
+   "smiles": "CC(O)C(C)(C)C",
+   "ar": "3 ، 3- ثنائي ميثيل -2- بيوتانول",
+   "source": "08-hydrocarbon-derivatives/lesson.md:251"
+  },
+  {
+   "smiles": "CC(O)CCCC(Br)(Br)C",
+   "ar": "6 ، 6- ثنائي برومو -2- هبتانول",
+   "source": "08-hydrocarbon-derivatives/lesson.md:258"
+  },
+  {
+   "smiles": "CC(C)(C)O",
+   "ar": "2- ميثيل -2- بروبانول",
+   "source": "08-hydrocarbon-derivatives/lesson.md:312"
+  },
+  {
+   "smiles": "CC(C)CO",
+   "ar": "2- ميثيل -1- بروبانول",
+   "source": "08-hydrocarbon-derivatives/lesson.md:364"
+  },
+  {
+   "smiles": "CCC(O)C",
+   "ar": "2- بيوتانول",
+   "source": "08-hydrocarbon-derivatives/lesson.md:370"
+  },
+  {
+   "smiles": "CC(O)CO",
+   "ar": "1 ، 2- ثنائي هيدروكسي بروبان",
+   "source": "08-hydrocarbon-derivatives/lesson.md:565"
+  },
+  {
+   "smiles": "CC=C(C)C",
+   "ar": "2- ميثيل -2- بيوتين",
+   "source": "09-ethanol/lesson.md:123"
+  },
+  {
+   "smiles": "CCC(C)(O)C",
+   "ar": "2- ميثيل -2- بيوتانول",
+   "source": "09-ethanol/lesson.md:125"
+  },
+  {
+   "smiles": "CC(C)(O)C",
+   "ar": "2- ميثيل -2- بروبانول",
+   "source": "09-ethanol/lesson.md:195"
+  },
+  {
+   "smiles": "CCCC(C)(O)C",
+   "ar": "2- ميثيل -2- بنتانول",
+   "source": "09-ethanol/lesson.md:213"
+  },
+  {
+   "smiles": "[Na+].[O-]c1ccccc1",
+   "ar": "فينول",
+   "source": "10-phenols/lesson.md:152"
+  },
+  {
+   "smiles": "Oc1cccc(O)c1O",
+   "ar": "1 ، 2 ، 3- ثلاثي هيدروكسي بنزين",
+   "source": "10-phenols/lesson.md:39"
+  },
+  {
+   "smiles": "Oc1ccccc1O",
+   "ar": "1 ، 2- ثنائي هيدروكسي بنزين",
+   "source": "10-phenols/lesson.md:39"
+  },
+  {
+   "smiles": "CCC(C)CC(=O)O",
+   "ar": "3- ميثيل حمض البنتانويك",
+   "source": "11-carboxylic-acids/lesson.md:163"
+  },
+  {
+   "smiles": "O=C(O)CCc1ccccc1",
+   "ar": "3- فينيل حمض البروبانويك",
+   "source": "11-carboxylic-acids/lesson.md:200"
+  },
+  {
+   "smiles": "CC(C)C(=O)O",
+   "ar": "2- ميثيل حمض البروبانويك",
+   "source": "11-carboxylic-acids/lesson.md:219"
+  },
+  {
+   "smiles": "CCCC(=O)O",
+   "ar": "حمض البيوتانويك",
+   "source": "11-carboxylic-acids/lesson.md:219"
+  },
+  {
+   "smiles": "[Na+].[O-]C(=O)c1ccccc1",
+   "ar": "بنزوات الصوديوم",
+   "source": "11-carboxylic-acids/lesson.md:871"
+  },
+  {
+   "smiles": "c1ccccc1C(=O)O",
+   "ar": "حمض البنزويك",
+   "source": "11-carboxylic-acids/lesson.md:871"
+  },
+  {
+   "smiles": "CCOC(=O)c1ccccc1",
+   "ar": "بنزوات الإيثيل",
+   "source": "11-carboxylic-acids/lesson.md:902"
+  },
+  {
+   "smiles": "CCCC(=O)OC",
+   "ar": "بيوتانوات الميثيل",
+   "source": "12-esters/lesson.md:688"
+  },
+  {
+   "smiles": "CO",
+   "ar": "ميثانول",
+   "source": "12-esters/lesson.md:838"
+  }
+ ],
+ "typos": [
+  {
+   "smiles": "CCC(C(C)C)C(C)C",
+   "book": "3- إيثيل -4،2- ثنائي ميثيل بنتان",
+   "fixed": "3- إيثيل -2،4- ثنائي ميثيل بنتان",
+   "source": "02-alkanes/lesson.md:520",
+   "why": "locants run low to high, 2،4 not 4،2"
+  },
+  {
+   "smiles": "CCCCC(C)CI",
+   "book": "1- 1- يودو -2- ميثيل هكسان",
+   "fixed": "1- يودو -2- ميثيل هكسان",
+   "source": "02-alkanes/lesson.md:751",
+   "why": "the item number (1) was merged into the name"
+  },
+  {
+   "smiles": "CC(Cl)CC(C)(C)C",
+   "book": "2- 4- كلورو -2، 2- ثنائي ميثيل بنتان",
+   "fixed": "4- كلورو -2 ، 2- ثنائي ميثيل بنتان",
+   "source": "02-alkanes/lesson.md:752",
+   "why": "the item number (2) was merged into the name"
+  }
+ ]
+}
