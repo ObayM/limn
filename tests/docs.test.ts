@@ -6,14 +6,10 @@ const GRAMMAR_KEYWORDS = [
   '>',
   'onwrong',
   'expect',
-  // scene + state
   // three dimensions
   'space3',
   // circuits
   'circuit',
-  // timeline
-  // logic
-  // videos
 ];
 
 describe('docs completeness', () => {
