@@ -6,6 +6,7 @@ import { OBJECTS3 } from './objects3';
 import { PARTS } from './circuit';
 import { CONTROLS } from './controls';
 import { STATE } from './state';
+import { LOGIC } from './logic';
 
 export type { ConstructSpec, PropSpec, PropType, Family } from './types';
 
@@ -16,6 +17,7 @@ export const SPEC: readonly ConstructSpec[] = [
   ...PARTS,
   ...CONTROLS,
   ...STATE,
+  ...LOGIC,
 ];
 
 const BY_KEYWORD = new Map(SPEC.map((s) => [s.keyword, s]));

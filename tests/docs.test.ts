@@ -37,13 +37,6 @@ const GRAMMAR_KEYWORDS = [
   // timeline
   'step',
   // logic
-  'for',
-  'repeat',
-  'if',
-  'reveal',
-  'morph',
-  'let',
-  'def',
   // videos
   'video',
   'shot',

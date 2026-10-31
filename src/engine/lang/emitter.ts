@@ -1886,6 +1886,7 @@ export function emit(
       }
 
       case 'morph': {
+        known('morph', s.props, s.ln);
         const by = s.props.get('by');
         if (!by || by === true) throw new CompileError('morph needs by: <param from 0 to 1>', s.ln);
         morphs.push({ from: s.from, to: s.to, by: asIR(lowerR(by, cScope, s.ln)), ln: s.ln });
