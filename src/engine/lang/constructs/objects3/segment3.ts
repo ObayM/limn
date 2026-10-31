@@ -11,6 +11,7 @@ export function emitSegment3(
   ctx: EmitCtx
 ): void {
   known('segment3', s.props, s.ln);
+  ctx.fits('segment3', s.props, s.ln);
   const id = evalId(s.id, cScope, s.ln);
   const [x1, y1, z1] = ctx.lowerTripleR(s.from, cScope, s.ln);
   const [x2, y2, z2] = ctx.lowerTripleR(s.to, cScope, s.ln);

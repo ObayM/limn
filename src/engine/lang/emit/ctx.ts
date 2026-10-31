@@ -33,7 +33,7 @@ export interface EmitCtx {
   propLowerR(props: PropMap, key: string, cScope: CompileScope, ln: number): NumExpr | undefined;
   liveText(text: string, cScope: CompileScope, ln: number): string | { parts: (string | ExprIR)[] };
   shownText(text: Expr, cScope: CompileScope, ln: number): string | { parts: (string | ExprIR)[] };
-  flatOnly(what: string, ln: number): void;
+  fits(keyword: string, props: PropMap, ln: number): void;
   bindTo(name: string, what: string, ln: number): string;
   applyCommon(obj: any, props: PropMap, cScope: CompileScope, ln: number): void;
   declare(name: string, def: SceneIR['state'][string], ln: number): void;

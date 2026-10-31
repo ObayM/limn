@@ -7,6 +7,7 @@ import type { ParserCtx } from '../../parse/ctx';
 
 export function emitArc(s: Extract<Stmt, { k: 'arc' }>, cScope: CompileScope, ctx: EmitCtx): void {
   known('arc', s.props, s.ln);
+  ctx.fits('arc', s.props, s.ln);
   const id = evalId(s.id, cScope, s.ln);
   const [x, y] = ctx.lowerPairR(s.center, cScope, s.ln);
   const r = ctx.propLowerR(s.props, 'r', cScope, s.ln);

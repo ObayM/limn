@@ -49,6 +49,7 @@ export const VIDEO: readonly ConstructSpec[] = [
   {
     keyword: 'gas',
     family: 'video',
+    spaces: ['plane'],
     ir: 'gas',
     syntax:
       'gas <id> = (x1, y1) -> (x2, y2) { [props] }  OR  gas <id> along [(x, y), ...] { width: <number>, [props] }',
@@ -76,6 +77,7 @@ export const VIDEO: readonly ConstructSpec[] = [
   {
     keyword: 'cut',
     family: 'video',
+    spaces: ['plane'],
     syntax: 'cut <id> on <gas> at <x> { [show: <bool>], [count: <bool>] }',
     doc: 'A dashed cut across a straight gas with a counter under it: every electron that crosses to the right adds one, every one that crosses back takes one away, so it counts the net. The count starts when `count:` turns true. With nothing pushing, the count stays within a few of zero (each electron has a partner that crosses back a moment after it), and with `drift:` on it climbs.',
     props: [

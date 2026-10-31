@@ -10,6 +10,7 @@ export function emitArea(
   ctx: EmitCtx
 ): void {
   known('area', s.props, s.ln);
+  ctx.fits('area', s.props, s.ln);
   const id = evalId(s.id, cScope, s.ln);
   const obj: any = { id, type: 'area', expr: ctx.lowerR(s.expr, cScope, s.ln, ['x']) };
   const lowerB = s.props.get('lower');

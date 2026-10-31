@@ -11,6 +11,7 @@ export function emitPoint3(
   ctx: EmitCtx
 ): void {
   known('point3', s.props, s.ln);
+  ctx.fits('point3', s.props, s.ln);
   const id = evalId(s.id, cScope, s.ln);
   const [x, y, z] = ctx.lowerTripleR(s.pos, cScope, s.ln);
   const obj: any = { id, type: 'point3', x, y, z };

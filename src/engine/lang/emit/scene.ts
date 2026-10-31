@@ -25,6 +25,7 @@ import {
   isClock,
 } from './helpers';
 import type { EmitCtx } from './ctx';
+import { specOf, propsOf, spaceWords } from '../spec';
 import { EMITTERS } from '../constructs';
 import type { Emitter } from '../constructs';
 import { CIRCUIT_NAME, checkCircuit } from '../constructs/circuit/check';
@@ -75,7 +76,7 @@ export function emit(
     propLowerR,
     liveText,
     shownText,
-    flatOnly,
+    fits,
     bindTo,
     applyCommon,
     declare,
@@ -208,10 +209,21 @@ export function emit(
     return { parts: [lowerShown(text, cScope)] };
   }
 
-  function flatOnly(what: string, ln: number) {
+  function fits(keyword: string, props: PropMap, ln: number) {
     const type = ir.space?.type;
-    if (type === 'numberline' || type === 'space3')
-      throw new CompileError(`${what} needs a plane or a circuit scene, not a ${type}`, ln);
+    if (!type) return;
+    const spec = specOf(keyword);
+    if (spec.spaces && !spec.spaces.includes(type))
+      throw new CompileError(
+        `${keyword} needs ${spaceWords(spec.spaces)} scene, not a ${type}`,
+        ln
+      );
+    for (const p of propsOf(spec))
+      if (p.spaces && props.has(p.name) && !p.spaces.includes(type))
+        throw new CompileError(
+          `${p.name}: isn't supported in a ${type} scene yet, only in ${spaceWords(p.spaces)}`,
+          ln
+        );
   }
 
   function bindTo(name: string, what: string, ln: number): string {

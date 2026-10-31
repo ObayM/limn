@@ -10,7 +10,7 @@ export function emitAngle(
   cScope: CompileScope,
   ctx: EmitCtx
 ): void {
-  ctx.flatOnly('angle', s.ln);
+  ctx.fits('angle', s.props, s.ln);
   if (s.pts.length !== 3)
     throw new CompileError(
       'angle needs three points: [(ax, ay), (vx, vy), (bx, by)], the corner in the middle',

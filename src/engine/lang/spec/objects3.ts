@@ -6,6 +6,7 @@ export const OBJECTS3: readonly ConstructSpec[] = [
   {
     keyword: 'point3',
     family: 'object3',
+    spaces: ['space3'],
     ir: 'point3',
     syntax:
       'point3 <id> = (x, y, z) { [drag: x -> a | xy -> (a, b)], [snap: <n>|(n1,n2)|grid], [props] }',
@@ -31,6 +32,7 @@ export const OBJECTS3: readonly ConstructSpec[] = [
   {
     keyword: 'segment3',
     family: 'object3',
+    spaces: ['space3'],
     ir: 'segment3',
     syntax: 'segment3 <id> = (x1, y1, z1) -> (x2, y2, z2) { [arrow] [props] }',
     doc: 'A straight piece of a line between two points in space. Add `arrow` to make it a vector.',
@@ -45,6 +47,7 @@ export const OBJECTS3: readonly ConstructSpec[] = [
   {
     keyword: 'polygon3',
     family: 'object3',
+    spaces: ['space3'],
     ir: 'polygon3',
     syntax: 'polygon3 <id> = [(x, y, z), (x, y, z), ...] { [props] }',
     doc: 'A flat face through three or more points. Faces are painted back to front by their average depth, so overlapping faces stack in a believable order.',
@@ -59,6 +62,7 @@ export const OBJECTS3: readonly ConstructSpec[] = [
   {
     keyword: 'plane3',
     family: 'object3',
+    spaces: ['space3'],
     ir: 'plane3',
     syntax: 'plane3 <id> { normal: (a, b, c), through: (x, y, z), [size: <n>] }',
     doc: 'A plane, drawn as a square patch of itself centred on `through` and perpendicular to `normal`. A plane is infinite, so `size:` only controls how much of it you draw. The normal cannot be the zero vector.',
@@ -84,6 +88,7 @@ export const OBJECTS3: readonly ConstructSpec[] = [
   {
     keyword: 'label3',
     family: 'object3',
+    spaces: ['space3'],
     ir: 'label3',
     syntax:
       'label3 [<id>] at (x, y, z) = "text" { [props] }  |  label3 [<id>] at (u, v) = "text" { fixed }',
@@ -100,6 +105,7 @@ export const OBJECTS3: readonly ConstructSpec[] = [
   {
     keyword: 'arc3',
     family: 'object3',
+    spaces: ['space3'],
     ir: 'arc3',
     syntax:
       'arc3 <id> = [(ax, ay, az), (vx, vy, vz), (bx, by, bz)] { [r: <n>], [label: "<tex>"], [right] }',

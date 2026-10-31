@@ -11,6 +11,7 @@ export function emitVector(
   ctx: EmitCtx
 ): void {
   known('vector', s.props, s.ln);
+  ctx.fits('vector', s.props, s.ln);
   const id = evalId(s.id, cScope, s.ln);
   const [x1, y1] = ctx.lowerPairR(s.from, cScope, s.ln);
   const [x2, y2] = ctx.lowerPairR(s.to, cScope, s.ln);

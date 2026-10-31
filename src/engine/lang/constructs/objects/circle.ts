@@ -11,6 +11,7 @@ export function emitCircle(
   ctx: EmitCtx
 ): void {
   known('circle', s.props, s.ln);
+  ctx.fits('circle', s.props, s.ln);
   const id = evalId(s.id, cScope, s.ln);
   const [x, y] = ctx.lowerPairR(s.center, cScope, s.ln);
   const r = ctx.propLowerR(s.props, 'r', cScope, s.ln);

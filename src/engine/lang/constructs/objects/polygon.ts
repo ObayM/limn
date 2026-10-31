@@ -11,6 +11,7 @@ export function emitPolygon(
   ctx: EmitCtx
 ): void {
   known('polygon', s.props, s.ln);
+  ctx.fits('polygon', s.props, s.ln);
   const id = evalId(s.id, cScope, s.ln);
   const points = s.pts.map((pt) => {
     if (pt.k !== 'tuple' || pt.items.length < 2)

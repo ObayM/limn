@@ -11,6 +11,7 @@ export function emitPlane3(
   ctx: EmitCtx
 ): void {
   known('plane3', s.props, s.ln);
+  ctx.fits('plane3', s.props, s.ln);
   const id = evalId(s.id, cScope, s.ln);
   const normal = s.props.get('normal');
   const through = s.props.get('through');

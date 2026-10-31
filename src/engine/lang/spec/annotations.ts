@@ -1,4 +1,5 @@
 import type { ConstructSpec, PropSpec } from './types';
+import { FLAT } from './types';
 
 export const NOTE_COMMON: readonly PropSpec[] = [
   { name: 'color', type: 'color' },
@@ -11,6 +12,7 @@ export const ANNOTATIONS: readonly ConstructSpec[] = [
   {
     keyword: 'brace',
     family: 'annotation',
+    spaces: FLAT,
     ir: 'brace',
     syntax: 'brace <id> = (x1,y1) -> (x2,y2) { [label: "<text>"], [flip] }',
     doc: 'A curly brace spanning two points, with its label at the tip. Use it to name an interval or a group. `flip` puts it on the other side.',
@@ -25,6 +27,7 @@ export const ANNOTATIONS: readonly ConstructSpec[] = [
   {
     keyword: 'dimension',
     family: 'annotation',
+    spaces: FLAT,
     ir: 'dimension',
     syntax:
       'dimension <id> = (x1,y1) -> (x2,y2) { [label: "<text>"], [offset: <pixels>], [style: dashed] }',
@@ -41,6 +44,7 @@ export const ANNOTATIONS: readonly ConstructSpec[] = [
   {
     keyword: 'slope',
     family: 'annotation',
+    spaces: FLAT,
     ir: 'slope',
     syntax:
       'slope <id> = (x1,y1) -> (x2,y2) { [run: "<text>"], [rise: "<text>"], [over], [style: solid] }',
@@ -58,6 +62,7 @@ export const ANNOTATIONS: readonly ConstructSpec[] = [
   {
     keyword: 'callout',
     family: 'annotation',
+    spaces: FLAT,
     ir: 'callout',
     syntax: 'callout [id] at (x, y) = "<text>" { to: (tx, ty), [size: <n>] }',
     doc: 'A note at (x, y) with a leader line to the thing it is about, ending in a dot at `to:`. The text turns away from the target by itself, so the line never runs through it.',
@@ -71,6 +76,7 @@ export const ANNOTATIONS: readonly ConstructSpec[] = [
   {
     keyword: 'angle',
     family: 'annotation',
+    spaces: FLAT,
     ir: 'angle',
     syntax:
       'angle <id> = [(ax,ay), (vx,vy), (bx,by)] { [label: "<text>"], [r: <pixels>], [right] }',
@@ -87,6 +93,7 @@ export const ANNOTATIONS: readonly ConstructSpec[] = [
   {
     keyword: 'highlight',
     family: 'annotation',
+    spaces: FLAT,
     ir: 'highlight',
     syntax: 'highlight <id> = (x1,y1) -> (x2,y2) { [pad: <pixels>], [opacity: <n>] }',
     doc: 'A flat tinted box between two corners, to pull the eye to a region. Write it before the objects it sits behind. `pad:` grows it by that many pixels on every side.',

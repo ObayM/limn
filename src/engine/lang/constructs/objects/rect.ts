@@ -11,6 +11,7 @@ export function emitRect(
   ctx: EmitCtx
 ): void {
   known('rect', s.props, s.ln);
+  ctx.fits('rect', s.props, s.ln);
   const id = evalId(s.id, cScope, s.ln);
   const [x, y] = ctx.lowerPairR(s.pos, cScope, s.ln);
   const w = ctx.propLowerR(s.props, 'w', cScope, s.ln);

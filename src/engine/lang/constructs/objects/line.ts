@@ -11,6 +11,7 @@ export function emitLine(
   ctx: EmitCtx
 ): void {
   known('line', s.props, s.ln);
+  ctx.fits('line', s.props, s.ln);
   const id = evalId(s.id, cScope, s.ln);
   const obj: any = { id, type: 'line' };
   if (s.seg) {

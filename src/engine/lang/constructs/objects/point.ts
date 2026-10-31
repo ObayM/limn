@@ -11,6 +11,7 @@ export function emitPoint(
   ctx: EmitCtx
 ): void {
   known('point', s.props, s.ln);
+  ctx.fits('point', s.props, s.ln);
   const id = evalId(s.id, cScope, s.ln);
   const obj: any = { id, type: 'point' };
   if (s.pos) {

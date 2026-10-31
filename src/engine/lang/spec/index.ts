@@ -1,5 +1,5 @@
 import type { DocEntry } from '../docs/types';
-import type { ConstructSpec, PropSpec, PropType } from './types';
+import type { ConstructSpec, PropSpec, PropType, SpaceType } from './types';
 import { OBJECTS } from './objects';
 import { ANNOTATIONS } from './annotations';
 import { OBJECTS3 } from './objects3';
@@ -14,7 +14,8 @@ import { SCENE } from './scene';
 import { BODY } from './body';
 import { EXERCISES } from './exercises';
 
-export type { ConstructSpec, PropSpec, PropType, Family } from './types';
+export type { ConstructSpec, PropSpec, PropType, Family, SpaceType } from './types';
+export { SPACES, FLAT } from './types';
 
 export const SPEC: readonly ConstructSpec[] = [
   ...OBJECTS,
@@ -43,6 +44,15 @@ export function specOf(keyword: string): ConstructSpec {
 export function propsOf(spec: ConstructSpec): readonly PropSpec[] {
   const own = new Set(spec.props.map((p) => p.name));
   return [...spec.props, ...(spec.common ?? []).filter((p) => !own.has(p.name))];
+}
+
+const NAMED: readonly SpaceType[] = ['plane', 'numberline', 'space3', 'circuit'];
+
+export function spaceWords(spaces: readonly SpaceType[]): string {
+  const named = NAMED.filter((t) => spaces.includes(t)).map((t) => `a ${t}`);
+  return named.length > 1
+    ? `${named.slice(0, -1).join(', ')} or ${named[named.length - 1]}`
+    : named[0];
 }
 
 export function propNames(spec: ConstructSpec): string[] {

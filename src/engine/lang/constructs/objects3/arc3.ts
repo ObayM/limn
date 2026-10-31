@@ -20,6 +20,7 @@ export function emitArc3(
     ctx.lowerTripleR(pt, cScope, s.ln)
   );
   known('arc3', s.props, s.ln);
+  ctx.fits('arc3', s.props, s.ln);
   const all = [ax, ay, az, x, y, z, bx, by, bz];
   if (all.every((n): n is number => typeof n === 'number')) {
     const [da, db] = [all.slice(0, 3), all.slice(6)].map((p) => p.map((n, i) => n - all[3 + i]));

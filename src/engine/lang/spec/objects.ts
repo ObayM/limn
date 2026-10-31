@@ -1,4 +1,5 @@
 import type { ConstructSpec, PropSpec } from './types';
+import { FLAT } from './types';
 
 export const OBJECT_COMMON: readonly PropSpec[] = [
   { name: 'color', type: 'color' },
@@ -6,8 +7,8 @@ export const OBJECT_COMMON: readonly PropSpec[] = [
   { name: 'show', type: 'expr', ir: 'visibleIf' },
   { name: 'width', type: 'num', ir: 'strokeWidth' },
   { name: 'alpha', type: 'expr' },
-  { name: 'draw', type: 'expr' },
-  { name: 'ghost', type: 'dict' },
+  { name: 'draw', type: 'expr', spaces: FLAT },
+  { name: 'ghost', type: 'dict', spaces: FLAT },
   { name: 'context', type: 'flag' },
 ];
 
@@ -15,6 +16,7 @@ export const OBJECTS: readonly ConstructSpec[] = [
   {
     keyword: 'curve',
     family: 'object',
+    spaces: FLAT,
     ir: 'curve',
     syntax:
       'curve <id> = <expr> { [props] }  OR  curve <id> = (x(t), y(t)) { t: [start, end], [steps: <n>] }',
@@ -52,6 +54,7 @@ export const OBJECTS: readonly ConstructSpec[] = [
   {
     keyword: 'area',
     family: 'object',
+    spaces: FLAT,
     ir: 'area',
     syntax: 'area <id> = <upper expr> { [from: <n>], [to: <n>], [lower: <expr>], [opacity: <n>] }',
     doc: 'Shades the region under a curve. Fills between y = <upper expr> and y = 0 (or `lower:` for a second curve), clipped to x in `[from, to]` (defaults to the scene domain). `from`/`to` can bind to state, so a slider can sweep the shaded width.',
@@ -68,6 +71,7 @@ export const OBJECTS: readonly ConstructSpec[] = [
   {
     keyword: 'point',
     family: 'object',
+    spaces: [...FLAT, 'numberline'],
     ir: 'point',
     syntax:
       'point <id> = (x, y) { [drag: <axis> -> <bind>], [snap: <n>|(nx,ny)|grid], [r: <number>], [label: "text"], [open], [props] }',
@@ -99,6 +103,7 @@ export const OBJECTS: readonly ConstructSpec[] = [
   {
     keyword: 'line',
     family: 'object',
+    spaces: FLAT,
     ir: 'line',
     syntax:
       'line <id> = (x1,y1) -> (x2,y2) { [props] }  OR  line <id> { through: <obj_id>, slope: <expr>, [props] }',
@@ -114,6 +119,7 @@ export const OBJECTS: readonly ConstructSpec[] = [
   {
     keyword: 'label',
     family: 'object',
+    spaces: [...FLAT, 'numberline'],
     ir: 'label',
     syntax:
       'label [id] at (x, y) = <text> { [size: <number>], [anchor: start|middle|end], [tex], [props] }',
@@ -130,6 +136,7 @@ export const OBJECTS: readonly ConstructSpec[] = [
   {
     keyword: 'rect',
     family: 'object',
+    spaces: FLAT,
     ir: 'rect',
     syntax:
       'rect <id> = (x, y) { w: <expr>, h: <expr>, [rotate: <expr>], [opacity: <number>], [props] }',
@@ -147,6 +154,7 @@ export const OBJECTS: readonly ConstructSpec[] = [
   {
     keyword: 'circle',
     family: 'object',
+    spaces: FLAT,
     ir: 'circle',
     syntax: 'circle <id> = (x, y) { r: <expr>, [opacity: <number>], [props] }',
     doc: 'Circle centered at (x, y) with radius r in scene units.',
@@ -160,6 +168,7 @@ export const OBJECTS: readonly ConstructSpec[] = [
   {
     keyword: 'polygon',
     family: 'object',
+    spaces: FLAT,
     ir: 'polygon',
     syntax: 'polygon <id> = [(x1,y1), (x2,y2), ...] { [rotate: <expr>], [props] }',
     doc: 'Closed polygon. Vertices are a list `[...]` of `(x, y)` tuples. `rotate:` turns the whole shape counter-clockwise by that many degrees about the **first** vertex.',
@@ -174,6 +183,7 @@ export const OBJECTS: readonly ConstructSpec[] = [
   {
     keyword: 'vector',
     family: 'object',
+    spaces: FLAT,
     ir: 'vector',
     syntax: 'vector <id> = (x1,y1) -> (x2,y2) { [props] }',
     doc: 'An arrow from (x1,y1) to (x2,y2). All coords can be expressions.',
@@ -185,6 +195,7 @@ export const OBJECTS: readonly ConstructSpec[] = [
   {
     keyword: 'arc',
     family: 'object',
+    spaces: FLAT,
     ir: 'arc',
     syntax: 'arc <id> = (x, y) { r: <expr>, from: <degrees>, to: <degrees>, [props] }',
     doc: 'An arc centered at (x, y), from `from` degrees to `to` degrees (counter-clockwise). Useful for angle markers.',
@@ -199,6 +210,7 @@ export const OBJECTS: readonly ConstructSpec[] = [
   {
     keyword: 'image',
     family: 'object',
+    spaces: FLAT,
     ir: 'image',
     syntax:
       'image <id> = (x, y) { w: <expr>, h: <expr>, src: "<url>", alt: "<description>", [opacity: <number>] }',

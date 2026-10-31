@@ -12,6 +12,7 @@ export function emitCurve(
   ctx: EmitCtx
 ): void {
   known('curve', s.props, s.ln);
+  ctx.fits('curve', s.props, s.ln);
   const id = evalId(s.id, cScope, s.ln);
   const obj: any = { id, type: 'curve' };
   if (s.expr.k === 'tuple') {

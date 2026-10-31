@@ -18,6 +18,7 @@ export function emitLabel(
   const y = ctx.lowerR(s.at.items[1], cScope, s.ln);
   const text = ctx.shownText(s.text, cScope, s.ln);
   known('label', s.props, s.ln);
+  ctx.fits('label', s.props, s.ln);
   const obj: any = { id, type: 'label', x, y, text };
   const size = propNum(s.props, 'size', s.ln, cScope);
   if (size != null) obj.fontSize = size;

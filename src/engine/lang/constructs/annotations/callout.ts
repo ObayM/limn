@@ -10,7 +10,7 @@ export function emitCallout(
   cScope: CompileScope,
   ctx: EmitCtx
 ): void {
-  ctx.flatOnly('callout', s.ln);
+  ctx.fits('callout', s.props, s.ln);
   const id = s.id ? evalId(s.id, cScope, s.ln) : `__note_${ctx.autoLabelId++}`;
   const [x, y] = ctx.lowerPairR(s.at, cScope, s.ln);
   const to = s.props.get('to');

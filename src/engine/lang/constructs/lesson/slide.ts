@@ -3,6 +3,7 @@ import type { SceneIR, PaneIR } from '@/engine/ir/types';
 import { slideScenes } from '@/engine/ir/lesson';
 import type { BlockIR, SceneBlockIR } from '@/engine/ir/lesson';
 import { CompileError } from '../../errors';
+import { specOf } from '../../spec';
 import { applyRoles, COLOR_TOKENS, STANDARD_ROLES } from '@/engine/roles';
 import type { Roles } from '@/engine/roles';
 import { SLIDE_BEATS } from '../../icons';
@@ -343,12 +344,10 @@ export function emitSlide(
   const stuck = ladder && exercise && emitStuck(ladder, exercise, (t) => tinted(t, ladder.ln));
   const showme = exerciseItem && exerciseShowme(exerciseItem.common, scene);
 
-  if (
-    scene?.space?.type === 'numberline' &&
-    (exercise?.kind === 'hotspot' || exercise?.kind === 'sketch')
-  ) {
+  const hosts = exercise && specOf(exercise.kind).spaces;
+  if (exercise && scene && hosts && !hosts.includes(scene.space.type)) {
     throw new CompileError(
-      `a ${exercise.kind} exercise needs a plane scene; the numberline renderer can't host its input layer`,
+      `a ${exercise.kind} exercise needs a plane scene; the ${scene.space.type} renderer can't host its input layer`,
       s.ln
     );
   }

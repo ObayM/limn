@@ -8,6 +8,7 @@ export const PARTS: readonly ConstructSpec[] = [
   {
     keyword: 'battery',
     family: 'circuit',
+    spaces: ['circuit'],
     ir: 'part',
     syntax: 'battery <id> = (x1, y1) -> (x2, y2) { emf: <expr>, [rin: <expr>] }',
     doc: 'The arrow points at the + terminal, the long plate. `rin:` is the internal resistance; without it the battery is ideal, and a wire straight across it is a short. `signs` writes + and - beside the plates, for a student who has not learned which plate is which. A battery cannot be flipped by a negative `emf:`; draw two batteries the two ways round and pick one with `show:`.',
@@ -24,6 +25,7 @@ export const PARTS: readonly ConstructSpec[] = [
   {
     keyword: 'resistor',
     family: 'circuit',
+    spaces: ['circuit'],
     ir: 'part',
     syntax: 'resistor <id> = (x1, y1) -> (x2, y2) { ohm: <expr> }',
     doc: '`ohm:` can use state, so a slider changes the resistance live.',
@@ -38,6 +40,7 @@ export const PARTS: readonly ConstructSpec[] = [
   {
     keyword: 'lamp',
     family: 'circuit',
+    spaces: ['circuit'],
     ir: 'part',
     syntax: 'lamp <id> = (x1, y1) -> (x2, y2) { ohm: <expr>, [full: <watts>] }',
     doc: 'A lamp is a resistor that shows its power as a fill. By default the brightest lamp at the start is full, so dimming and brightening read as changes from there; `full:` fixes the power that counts as fully lit.',
@@ -53,6 +56,7 @@ export const PARTS: readonly ConstructSpec[] = [
   {
     keyword: 'rheostat',
     family: 'circuit',
+    spaces: ['circuit'],
     ir: 'part',
     syntax: 'rheostat <id> = (x1, y1) -> (x2, y2) { ohm: <expr> }',
     doc: 'A variable resistor, drawn with the arrow. Bind `ohm:` to a param and add a slider.',
@@ -67,6 +71,7 @@ export const PARTS: readonly ConstructSpec[] = [
   {
     keyword: 'switch',
     family: 'circuit',
+    spaces: ['circuit'],
     ir: 'part',
     syntax: 'switch <id> = (x1, y1) -> (x2, y2) { closed: <bool | expr> }',
     doc: 'Give `closed:` a `bool` and the student can tap the switch to flip it. A constant or an expression makes a switch the student cannot touch.',
@@ -87,6 +92,7 @@ export const PARTS: readonly ConstructSpec[] = [
   {
     keyword: 'wire',
     family: 'circuit',
+    spaces: ['circuit'],
     ir: 'part',
     syntax: 'wire [<id> =] (x1, y1) -> (x2, y2) [-> (x3, y3) ...]',
     doc: 'A wire can bend through any number of points. It needs no name; name a straight piece if you want its current, like `I_w`.',
@@ -98,6 +104,7 @@ export const PARTS: readonly ConstructSpec[] = [
   {
     keyword: 'ammeter',
     family: 'circuit',
+    spaces: ['circuit'],
     ir: 'part',
     syntax: 'ammeter <id> = (x1, y1) -> (x2, y2)',
     doc: 'An ideal ammeter: no resistance, and its reading shows beside it.',
@@ -109,6 +116,7 @@ export const PARTS: readonly ConstructSpec[] = [
   {
     keyword: 'voltmeter',
     family: 'circuit',
+    spaces: ['circuit'],
     ir: 'part',
     syntax: 'voltmeter <id> = (x1, y1) -> (x2, y2)',
     doc: 'An ideal voltmeter: it takes no current, so it changes nothing, and reads the voltage between its two ends. Draw it beside the part it measures with its own wires.',
@@ -120,6 +128,7 @@ export const PARTS: readonly ConstructSpec[] = [
   {
     keyword: 'node',
     family: 'circuit',
+    spaces: ['circuit'],
     ir: 'part',
     syntax: 'node <id> = (x, y) { [label: <string>] }',
     doc: 'Names a point where parts meet and draws it with its name, so `V_a` reads its potential.',

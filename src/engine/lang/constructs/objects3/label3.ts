@@ -12,6 +12,7 @@ export function emitLabel3(
   ctx: EmitCtx
 ): void {
   known('label3', s.props, s.ln);
+  ctx.fits('label3', s.props, s.ln);
   const fixed = s.props.has('fixed');
   if (fixed && (s.at.k !== 'tuple' || s.at.items.length !== 2))
     throw new CompileError(

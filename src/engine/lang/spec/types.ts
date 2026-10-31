@@ -12,6 +12,10 @@ export type PropType =
   | 'dict'
   | { enum: readonly string[] };
 
+export const SPACES = ['plane', 'numberline', 'geometry', 'free', 'space3', 'circuit'] as const;
+export type SpaceType = (typeof SPACES)[number];
+export const FLAT: readonly SpaceType[] = ['plane', 'geometry', 'free', 'circuit'];
+
 export interface PropSpec {
   name: string;
   type: PropType;
@@ -21,6 +25,7 @@ export interface PropSpec {
   shows?: string;
   // a row in the docs table; a prop without one is still accepted, its syntax line shows it
   doc?: string;
+  spaces?: readonly SpaceType[];
 }
 
 export type Family =
@@ -40,6 +45,8 @@ export type Family =
 export interface ConstructSpec {
   keyword: string;
   family: Family;
+  // where it draws; anywhere else is a compile error. absent means every space
+  spaces?: readonly SpaceType[];
   ir?: string;
   syntax: string;
   doc: string;

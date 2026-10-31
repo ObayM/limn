@@ -10,7 +10,7 @@ export function emitSpan(
   cScope: CompileScope,
   ctx: EmitCtx
 ): void {
-  ctx.flatOnly(s.kind, s.ln);
+  ctx.fits(s.kind, s.props, s.ln);
   const id = evalId(s.id, cScope, s.ln);
   const [x1, y1] = ctx.lowerPairR(s.from, cScope, s.ln);
   const [x2, y2] = ctx.lowerPairR(s.to, cScope, s.ln);

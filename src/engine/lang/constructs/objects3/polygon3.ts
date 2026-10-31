@@ -11,6 +11,7 @@ export function emitPolygon3(
   ctx: EmitCtx
 ): void {
   known('polygon3', s.props, s.ln);
+  ctx.fits('polygon3', s.props, s.ln);
   const id = evalId(s.id, cScope, s.ln);
   const points = s.pts.map((pt) => ctx.lowerTripleR(pt, cScope, s.ln));
   const obj: any = { id, type: 'polygon3', points };
