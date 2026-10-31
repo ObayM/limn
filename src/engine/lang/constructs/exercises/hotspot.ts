@@ -1,6 +1,8 @@
-import type { Stmt } from '../../ast';
+import type { Stmt, ExerciseCommon, HotspotTarget } from '../../ast';
 import { CompileError } from '../../errors';
 import { cNum } from '../../emit/helpers';
+import type { ParserCtx } from '../../parse/ctx';
+import { parseCommonLine } from './common';
 
 export function emitHotspot(s: Extract<Stmt, { k: 'hotspot' }>) {
   if (!s.common.ask) throw new CompileError('hotspot needs an ask "..."', s.ln);
@@ -43,4 +45,43 @@ export function emitHotspot(s: Extract<Stmt, { k: 'hotspot' }>) {
       },
     }),
   };
+}
+
+export function parseHotspot(p: ParserCtx, ln: number): Stmt {
+  p.eat('IDENT', 'hotspot');
+  p.eat('LC');
+  p.skipNL();
+  let target: HotspotTarget | null = null;
+  let miss: string | null = null;
+  const common: ExerciseCommon = { ask: '', hints: [] };
+  while (!p.check('RC') && !p.check('EOF')) {
+    if (parseCommonLine(p, common)) continue;
+    if (p.at('target')) {
+      p.pos++;
+      if (target) throw new CompileError('hotspot can have only one target', p.peek().line);
+      if (!p.at('rect') && !p.at('circle')) {
+        const t = p.peek();
+        throw new CompileError('target needs a shape — "rect" or "circle"', t.line, t.col);
+      }
+      const kind = p.eatIdent() as 'rect' | 'circle';
+      const shapePos = p.parseExpr();
+      const props = p.parsePropsBlock();
+      target = { kind, pos: shapePos, props };
+      p.endStmt();
+    } else if (p.at('miss')) {
+      p.pos++;
+      miss = p.eatStr();
+      p.endStmt();
+    } else {
+      const t = p.peek();
+      const what = t.type === 'IDENT' ? `"${t.raw}"` : t.type;
+      throw new CompileError(
+        `unexpected ${what} in hotspot — use ask/target/miss/hint/!`,
+        t.line,
+        t.col
+      );
+    }
+  }
+  p.eat('RC');
+  return { k: 'hotspot', target, miss, common, ln };
 }

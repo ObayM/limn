@@ -1,5 +1,7 @@
-import type { Stmt } from '../../ast';
+import type { Stmt, ExerciseCommon } from '../../ast';
 import { CompileError } from '../../errors';
+import type { ParserCtx } from '../../parse/ctx';
+import { parseCommonLine } from './common';
 
 export function emitSort(s: Extract<Stmt, { k: 'sort' }>) {
   if (!s.common.ask) throw new CompileError('sort needs an ask "..."', s.ln);
@@ -34,4 +36,28 @@ export function emitSort(s: Extract<Stmt, { k: 'sort' }>) {
       },
     }),
   };
+}
+
+export function parseSort(p: ParserCtx, ln: number): Stmt {
+  p.eat('IDENT', 'sort');
+  p.eat('LC');
+  p.skipNL();
+  const bins: { label: string; items: string[] }[] = [];
+  const common: ExerciseCommon = { ask: '', hints: [] };
+  while (!p.check('RC') && !p.check('EOF')) {
+    if (parseCommonLine(p, common)) continue;
+    if (p.at('bin')) {
+      p.pos++;
+      const label = p.eatStr();
+      p.eat('COLON');
+      bins.push({ label, items: p.parseStrList() });
+      p.endStmt();
+    } else {
+      const t = p.peek();
+      const what = t.type === 'IDENT' ? `"${t.raw}"` : t.type;
+      throw new CompileError(`unexpected ${what} in sort - use ask/bin/hint/!`, t.line, t.col);
+    }
+  }
+  p.eat('RC');
+  return { k: 'sort', bins, common, ln };
 }

@@ -2,6 +2,7 @@ import type { Stmt } from '../../ast';
 import { known, propNum, propStr } from '../../emit/helpers';
 import type { CompileScope } from '../../emit/helpers';
 import type { EmitCtx } from '../../emit/ctx';
+import type { ParserCtx } from '../../parse/ctx';
 
 export function emitSlider(
   s: Extract<Stmt, { k: 'slider' }>,
@@ -19,4 +20,12 @@ export function emitSlider(
   if (max != null) ctrl.max = max;
   if (step != null) ctrl.step = step;
   ctx.ir.controls.push(ctrl);
+}
+
+export function parseSlider(p: ParserCtx, ln: number): Stmt {
+  p.eat('IDENT', 'slider');
+  const bind = p.eatIdent();
+  const props = p.parsePropsBlock();
+  p.endStmt();
+  return { k: 'slider', bind, props, ln };
 }

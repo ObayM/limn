@@ -2,6 +2,7 @@ import type { Stmt } from '../../ast';
 import { known, propNum, propStr, propDict } from '../../emit/helpers';
 import type { CompileScope } from '../../emit/helpers';
 import type { EmitCtx } from '../../emit/ctx';
+import type { ParserCtx } from '../../parse/ctx';
 
 export function emitButton(
   s: Extract<Stmt, { k: 'button' }>,
@@ -26,4 +27,12 @@ export function emitButton(
   if (dur != null) ctrl.duration = dur;
   if (ease) ctrl.ease = ease;
   ctx.ir.controls.push(ctrl);
+}
+
+export function parseButton(p: ParserCtx, ln: number): Stmt {
+  p.eat('IDENT', 'button');
+  const label = p.eatStr();
+  const props = p.parsePropsBlock();
+  p.endStmt();
+  return { k: 'button', label, props, ln };
 }

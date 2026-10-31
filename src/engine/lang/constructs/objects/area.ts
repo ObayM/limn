@@ -2,6 +2,7 @@ import type { Stmt } from '../../ast';
 import { lower, evalId, known, propNum } from '../../emit/helpers';
 import type { CompileScope } from '../../emit/helpers';
 import type { EmitCtx } from '../../emit/ctx';
+import type { ParserCtx } from '../../parse/ctx';
 
 export function emitArea(
   s: Extract<Stmt, { k: 'area' }>,
@@ -21,4 +22,15 @@ export function emitArea(
   if (opacity != null) obj.opacity = opacity;
   ctx.applyCommon(obj, s.props, cScope, s.ln);
   ctx.ir.objects.push(obj);
+}
+
+// same shape as curve: area <id> = <upper expr> { from, to, lower, opacity, ... }
+export function parseArea(p: ParserCtx, ln: number): Stmt {
+  p.eat('IDENT', 'area');
+  const id = p.parseId();
+  p.eat('ASSIGN');
+  const expr = p.parseExpr();
+  const props = p.parsePropsBlock();
+  p.endStmt();
+  return { k: 'area', id, expr, props, ln };
 }

@@ -11,9 +11,24 @@ import { Macros, suggest, asIR, lower, Attention, pStr, pBool, slug } from '../.
 import { isExercise, emitExercise } from '../exercises';
 import type { ExerciseOut } from '../exercises';
 import { emit, checkAttention } from '../../emit/scene';
-import { validateGoalIds, emitGoal, exerciseShowme } from '../body/goal';
-import { emitStuck, emitWorkedStep } from '../body/worked';
+import { validateGoalIds, emitGoal, exerciseShowme, parseGoal } from '../body/goal';
+import { emitStuck, emitWorkedStep, parseWorked } from '../body/worked';
 import { emitLive } from '../../emit/live';
+import type { ParserCtx } from '../../parse/ctx';
+import { parseScene } from '../body/scene';
+import { parseCallout } from '../body/callout';
+import { parseLaw } from '../body/law';
+import { parseQuiz } from '../exercises/quiz';
+import { parseNumeric } from '../exercises/numeric';
+import { parseBuild } from '../exercises/build';
+import { parseHotspot } from '../exercises/hotspot';
+import { parseSketch } from '../exercises/sketch';
+import { parseMatch } from '../exercises/match';
+import { parseOrder } from '../exercises/order';
+import { parseSort } from '../exercises/sort';
+import { parseMoves } from '../exercises/moves';
+import { parseTable } from '../exercises/table';
+import { parseEssay } from '../exercises/essay';
 
 // --- lesson emission --------------------------------------------------------
 
@@ -394,4 +409,79 @@ export function emitSlide(
     ...(goals.length && { goals }),
     ...(live && { live }),
   };
+}
+
+export const SLIDE_PROPS = new Set(['cat', 'id', 'skill', 'hidden', 'beat', 'then']);
+
+export const CALLOUTS = new Set(['definition', 'trap', 'tip', 'note', 'more']);
+
+export function parseSlide(p: ParserCtx, ln: number): SlideStmt {
+  p.eat('IDENT', 'slide');
+  const title = p.eatStr();
+  p.eat('LC');
+  p.skipNL();
+  const props: PropMap = new Map();
+  const items: Stmt[] = [];
+  while (!p.check('RC') && !p.check('EOF')) {
+    p.skipNL();
+    if (p.check('RC') || p.check('EOF')) break;
+    if (p.check('PROSE')) {
+      items.push(parseProse(p));
+    } else if (p.at('scene')) {
+      items.push(parseScene(p, p.peek().line));
+      p.skipNL();
+    } else if (CALLOUTS.has(p.peek().raw) && p.check('IDENT')) {
+      items.push(parseCallout(p, p.peek().line));
+    } else if (p.at('law')) {
+      items.push(parseLaw(p, p.peek().line));
+    } else if (p.at('worked')) {
+      items.push(parseWorked(p, p.peek().line));
+    } else if (p.at('goal')) {
+      items.push(parseGoal(p, p.peek().line));
+    } else if (p.at('quiz')) {
+      items.push(parseQuiz(p, p.peek().line));
+    } else if (p.at('numeric')) {
+      items.push(parseNumeric(p, p.peek().line));
+    } else if (p.at('build')) {
+      items.push(parseBuild(p, p.peek().line));
+    } else if (p.at('hotspot')) {
+      items.push(parseHotspot(p, p.peek().line));
+    } else if (p.at('sketch')) {
+      items.push(parseSketch(p, p.peek().line));
+    } else if (p.at('match')) {
+      items.push(parseMatch(p, p.peek().line));
+    } else if (p.at('order')) {
+      items.push(parseOrder(p, p.peek().line));
+    } else if (p.at('sort')) {
+      items.push(parseSort(p, p.peek().line));
+    } else if (p.at('moves')) {
+      items.push(parseMoves(p, p.peek().line));
+    } else if (p.at('table')) {
+      items.push(parseTable(p, p.peek().line));
+    } else if (p.at('essay')) {
+      items.push(parseEssay(p, p.peek().line));
+    } else if (p.check('IDENT') && SLIDE_PROPS.has(p.peek().raw)) {
+      const key = p.eatIdent();
+      p.eat('COLON');
+      props.set(key, p.parseExpr());
+      p.endStmt();
+    } else {
+      const t = p.peek();
+      const what = t.type === 'IDENT' ? `"${t.raw}"` : t.type;
+      throw new CompileError(`unexpected ${what} in slide`, t.line, t.col);
+    }
+  }
+  p.eat('RC');
+  return { k: 'slide', title, props, items, ln };
+}
+
+export function parseProse(p: ParserCtx): Stmt {
+  const ln = p.peek().line;
+  const parts: string[] = [];
+  while (p.check('PROSE')) {
+    parts.push(p.peek().raw);
+    p.pos++;
+    p.skipNL();
+  }
+  return { k: 'prose', text: parts.join('\n'), ln };
 }

@@ -4,6 +4,7 @@ import { CompileError } from '../../errors';
 import { cNum, asIR, evalId, known, propNum } from '../../emit/helpers';
 import type { CompileScope } from '../../emit/helpers';
 import type { EmitCtx } from '../../emit/ctx';
+import type { ParserCtx } from '../../parse/ctx';
 
 export function emitCurve(
   s: Extract<Stmt, { k: 'curve' }>,
@@ -45,4 +46,14 @@ export function emitCurve(
   }
   ctx.applyCommon(obj, s.props, cScope, s.ln);
   ctx.ir.objects.push(obj);
+}
+
+export function parseCurve(p: ParserCtx, ln: number): Stmt {
+  p.eat('IDENT', 'curve');
+  const id = p.parseId();
+  p.eat('ASSIGN');
+  const expr = p.parseExpr();
+  const props = p.parsePropsBlock();
+  p.endStmt();
+  return { k: 'curve', id, expr, props, ln };
 }

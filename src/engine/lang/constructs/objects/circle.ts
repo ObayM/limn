@@ -3,6 +3,7 @@ import { CompileError } from '../../errors';
 import { evalId, known, propNum } from '../../emit/helpers';
 import type { CompileScope } from '../../emit/helpers';
 import type { EmitCtx } from '../../emit/ctx';
+import type { ParserCtx } from '../../parse/ctx';
 
 export function emitCircle(
   s: Extract<Stmt, { k: 'circle' }>,
@@ -19,4 +20,14 @@ export function emitCircle(
   if (opacity != null) obj.opacity = opacity;
   ctx.applyCommon(obj, s.props, cScope, s.ln);
   ctx.ir.objects.push(obj);
+}
+
+export function parseCircle(p: ParserCtx, ln: number): Stmt {
+  p.eat('IDENT', 'circle');
+  const id = p.parseId();
+  p.eat('ASSIGN');
+  const center = p.parseExpr();
+  const props = p.parsePropsBlock();
+  p.endStmt();
+  return { k: 'circle', id, center, props, ln };
 }

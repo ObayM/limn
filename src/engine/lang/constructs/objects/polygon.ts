@@ -3,6 +3,7 @@ import { CompileError } from '../../errors';
 import { evalId, known, propNum } from '../../emit/helpers';
 import type { CompileScope } from '../../emit/helpers';
 import type { EmitCtx } from '../../emit/ctx';
+import type { ParserCtx } from '../../parse/ctx';
 
 export function emitPolygon(
   s: Extract<Stmt, { k: 'polygon' }>,
@@ -26,4 +27,15 @@ export function emitPolygon(
   if (opacity != null) obj.opacity = opacity;
   ctx.applyCommon(obj, s.props, cScope, s.ln);
   ctx.ir.objects.push(obj);
+}
+
+export function parsePolygon(p: ParserCtx, ln: number): Stmt {
+  p.eat('IDENT', 'polygon');
+  const id = p.parseId();
+  p.eat('ASSIGN');
+  const listExpr = p.parseExpr();
+  if (listExpr.k !== 'list') throw new CompileError('polygon needs [...] point list', ln);
+  const props = p.parsePropsBlock();
+  p.endStmt();
+  return { k: 'polygon', id, pts: listExpr.items, props, ln };
 }

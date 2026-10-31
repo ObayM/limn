@@ -2,6 +2,7 @@ import type { Stmt } from '../../ast';
 import { known, propNum, propStr } from '../../emit/helpers';
 import type { CompileScope } from '../../emit/helpers';
 import type { EmitCtx } from '../../emit/ctx';
+import type { ParserCtx } from '../../parse/ctx';
 
 export function emitStepper(
   s: Extract<Stmt, { k: 'stepper' }>,
@@ -15,4 +16,12 @@ export function emitStepper(
   if (label) ctrl.label = label;
   if (step != null) ctrl.step = step;
   ctx.ir.controls.push(ctrl);
+}
+
+export function parseStepper(p: ParserCtx, ln: number): Stmt {
+  p.eat('IDENT', 'stepper');
+  const bind = p.eatIdent();
+  const props = p.parsePropsBlock();
+  p.endStmt();
+  return { k: 'stepper', bind, props, ln };
 }

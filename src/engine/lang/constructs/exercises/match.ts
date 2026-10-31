@@ -1,6 +1,8 @@
-import type { Stmt } from '../../ast';
+import type { Stmt, Expr, MatchMiss, ExerciseCommon } from '../../ast';
 import { CompileError } from '../../errors';
 import { suggest, branchIR } from '../../emit/helpers';
+import type { ParserCtx } from '../../parse/ctx';
+import { parseCommonLine } from './common';
 
 export function emitMatch(s: Extract<Stmt, { k: 'match' }>) {
   if (!s.common.ask) throw new CompileError('match needs an ask "..."', s.ln);
@@ -51,4 +53,57 @@ export function emitMatch(s: Extract<Stmt, { k: 'match' }>) {
       },
     }),
   };
+}
+
+export function parseMatch(p: ParserCtx, ln: number): Stmt {
+  p.eat('IDENT', 'match');
+  p.eat('LC');
+  p.skipNL();
+  const pairs: [Expr, Expr][] = [];
+  const decoys: string[] = [];
+  const misses: MatchMiss[] = [];
+  const common: ExerciseCommon = { ask: '', hints: [] };
+  while (!p.check('RC') && !p.check('EOF')) {
+    if (parseCommonLine(p, common)) continue;
+    if (p.at('miss')) {
+      const line = p.peek().line;
+      p.pos++;
+      const e = p.parseExpr();
+      if (e.k !== 'arrow' || e.from.k !== 'str' || e.to.k !== 'str')
+        throw new CompileError('miss must be "left" -> "right" "why"', line);
+      const miss: MatchMiss = { left: e.from.v, right: e.to.v, why: p.eatStr(), ln: line };
+      if (p.check('ARROW')) {
+        p.pos++;
+        const slide = p.eatStr();
+        let retry = false;
+        if (p.at('retry')) {
+          p.pos++;
+          retry = true;
+        }
+        miss.onwrong = { slide, retry };
+      }
+      misses.push(miss);
+      p.endStmt();
+    } else if (p.at('pair')) {
+      p.pos++;
+      const e = p.parseExpr();
+      if (e.k !== 'arrow') throw new CompileError('pair must be "left" -> "right"', ln);
+      pairs.push([e.from, e.to]);
+      p.endStmt();
+    } else if (p.at('decoy')) {
+      p.pos++;
+      decoys.push(p.eatStr());
+      p.endStmt();
+    } else {
+      const t = p.peek();
+      const what = t.type === 'IDENT' ? `"${t.raw}"` : t.type;
+      throw new CompileError(
+        `unexpected ${what} in match — use ask/pair/decoy/miss/hint/!`,
+        t.line,
+        t.col
+      );
+    }
+  }
+  p.eat('RC');
+  return { k: 'match', pairs, decoys, misses, common, ln };
 }

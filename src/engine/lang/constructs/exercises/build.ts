@@ -1,8 +1,10 @@
-import type { Stmt } from '../../ast';
+import type { Stmt, ExerciseCommon } from '../../ast';
 import { CompileError } from '../../errors';
 import { splitTemplate, countSlots } from '../../template';
 import type { TemplateSeg } from '../../template';
 import { suggest } from '../../emit/helpers';
+import type { ParserCtx } from '../../parse/ctx';
+import { parseCommonLine } from './common';
 
 export function emitBuild(s: Extract<Stmt, { k: 'build' }>) {
   if (!s.common.ask) throw new CompileError('build needs an ask "..."', s.ln);
@@ -69,4 +71,61 @@ export function emitBuild(s: Extract<Stmt, { k: 'build' }>) {
       },
     }),
   };
+}
+
+export function parseBuild(p: ParserCtx, ln: number): Stmt {
+  p.eat('IDENT', 'build');
+  p.eat('LC');
+  p.skipNL();
+  const bank: string[] = [];
+  const answers: string[][] = [];
+  let slots: number | null = null;
+  let template: string | null = null;
+  let reusable = false;
+  const misses: { token: string; why: string; ln: number }[] = [];
+  const common: ExerciseCommon = { ask: '', hints: [] };
+  while (!p.check('RC') && !p.check('EOF')) {
+    if (parseCommonLine(p, common)) continue;
+    if (p.at('miss')) {
+      const line = p.peek().line;
+      p.pos++;
+      const token = p.eatStr();
+      misses.push({ token, why: p.eatStr(), ln: line });
+      p.endStmt();
+    } else if (p.at('bank')) {
+      p.pos++;
+      p.eat('COLON');
+      bank.push(...p.parseStrList());
+      p.endStmt();
+    } else if (p.at('answer')) {
+      p.pos++;
+      p.eat('COLON');
+      answers.push(p.parseStrList());
+      p.endStmt();
+    } else if (p.at('slots')) {
+      p.pos++;
+      p.eat('COLON');
+      slots = parseFloat(p.eat('NUM').raw);
+      p.endStmt();
+    } else if (p.at('template')) {
+      p.pos++;
+      p.eat('COLON');
+      template = p.eatStr();
+      p.endStmt();
+    } else if (p.at('reusable')) {
+      p.pos++;
+      reusable = true;
+      p.endStmt();
+    } else {
+      const t = p.peek();
+      const what = t.type === 'IDENT' ? `"${t.raw}"` : t.type;
+      throw new CompileError(
+        `unexpected ${what} in build — use ask/bank/answer/slots/template/reusable/miss/hint/!`,
+        t.line,
+        t.col
+      );
+    }
+  }
+  p.eat('RC');
+  return { k: 'build', bank, answers, slots, template, reusable, misses, common, ln };
 }

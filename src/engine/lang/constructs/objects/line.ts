@@ -1,8 +1,9 @@
-import type { Stmt } from '../../ast';
+import type { Stmt, Expr } from '../../ast';
 import { CompileError } from '../../errors';
 import { suggest, evalId, known, propStr } from '../../emit/helpers';
 import type { CompileScope } from '../../emit/helpers';
 import type { EmitCtx } from '../../emit/ctx';
+import type { ParserCtx } from '../../parse/ctx';
 
 export function emitLine(
   s: Extract<Stmt, { k: 'line' }>,
@@ -38,4 +39,19 @@ export function emitLine(
   }
   ctx.applyCommon(obj, s.props, cScope, s.ln);
   ctx.ir.objects.push(obj);
+}
+
+export function parseLine(p: ParserCtx, ln: number): Stmt {
+  p.eat('IDENT', 'line');
+  const id = p.parseId();
+  let seg: [Expr, Expr] | null = null;
+  if (p.check('ASSIGN')) {
+    p.eat('ASSIGN');
+    const e = p.parseExpr();
+    if (e.k !== 'arrow') throw new CompileError('line segment must be (x1,y1) -> (x2,y2)', ln);
+    seg = [e.from, e.to];
+  }
+  const props = p.parsePropsBlock();
+  p.endStmt();
+  return { k: 'line', id, seg, props, ln };
 }

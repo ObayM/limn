@@ -1,6 +1,8 @@
-import type { Stmt } from '../../ast';
+import type { Stmt, QuizOption, ExerciseCommon } from '../../ast';
 import { CompileError } from '../../errors';
 import { branchIR } from '../../emit/helpers';
+import type { ParserCtx } from '../../parse/ctx';
+import { parseCommonLine } from './common';
 
 export function emitMoves(s: Extract<Stmt, { k: 'moves' }>) {
   if (!s.common.ask) throw new CompileError('moves needs an ask "..."', s.ln);
@@ -34,4 +36,61 @@ export function emitMoves(s: Extract<Stmt, { k: 'moves' }>) {
     ...(s.common.skill && { skill: s.common.skill }),
     ...(s.common.onwrong && { onwrong: branchIR(s.common.onwrong) }),
   };
+}
+
+export function parseMoves(p: ParserCtx, ln: number): Stmt {
+  p.eat('IDENT', 'moves');
+  p.eat('LC');
+  p.skipNL();
+  let start: string | null = null;
+  const steps: { result: string; options: QuizOption[]; ln: number }[] = [];
+  const common: ExerciseCommon = { ask: '', hints: [] };
+  while (!p.check('RC') && !p.check('EOF')) {
+    if (parseCommonLine(p, common)) continue;
+    if (p.at('from')) {
+      p.pos++;
+      start = p.eatStr();
+      p.endStmt();
+    } else if (p.at('move')) {
+      const mln = p.peek().line;
+      p.pos++;
+      const result = p.eatStr();
+      steps.push({ result, options: parseMoveOptions(p), ln: mln });
+      p.skipNL();
+    } else {
+      const t = p.peek();
+      const what = t.type === 'IDENT' ? `"${t.raw}"` : t.type;
+      throw new CompileError(
+        `unexpected ${what} in moves - use ask/from/move/hint/!`,
+        t.line,
+        t.col
+      );
+    }
+  }
+  p.eat('RC');
+  return { k: 'moves', start, steps, common, ln };
+}
+
+export function parseMoveOptions(p: ParserCtx): QuizOption[] {
+  p.eat('LC');
+  p.skipNL();
+  const options: QuizOption[] = [];
+  while (!p.check('RC') && !p.check('EOF')) {
+    if (!p.check('MINUS') && !p.check('STAR')) {
+      const t = p.peek();
+      throw new CompileError('a move lists its choices as * "right" and - "wrong"', t.line, t.col);
+    }
+    const correct = p.check('STAR');
+    p.pos++;
+    const text = p.eatStr();
+    let why: string | undefined;
+    if (p.check('LC')) {
+      const w = p.parsePropsBlock().get('why');
+      if (w && w !== true && w.k === 'str') why = w.v;
+    }
+    options.push({ text, correct, why });
+    p.endStmt();
+  }
+  p.eat('RC');
+  return options;
 }

@@ -1,6 +1,8 @@
-import type { Stmt } from '../../ast';
+import type { Stmt, Expr, WrongAnswer, TableCell, ExerciseCommon } from '../../ast';
 import { CompileError } from '../../errors';
 import { cNum, branchIR } from '../../emit/helpers';
+import type { ParserCtx } from '../../parse/ctx';
+import { parseCommonLine, parseWrong } from './common';
 
 export function emitTable(s: Extract<Stmt, { k: 'table' }>) {
   if (!s.common.ask) throw new CompileError('table needs an ask "..."', s.ln);
@@ -83,4 +85,87 @@ export function emitTable(s: Extract<Stmt, { k: 'table' }>) {
       },
     }),
   };
+}
+
+export function parseTable(p: ParserCtx, ln: number): Stmt {
+  p.eat('IDENT', 'table');
+  p.eat('LC');
+  p.skipNL();
+  let header: string[] | null = null;
+  let rowLabels: string[] | null = null;
+  const rows: TableCell[][] = [];
+  let vector: 'tuple' | 'ijk' | null = null;
+  let tolerance: Expr | null = null;
+  const common: ExerciseCommon = { ask: '', hints: [] };
+  while (!p.check('RC') && !p.check('EOF')) {
+    if (parseCommonLine(p, common)) continue;
+    if (p.at('header')) {
+      p.pos++;
+      p.eat('COLON');
+      header = p.parseStrList();
+      p.endStmt();
+    } else if (p.at('rows')) {
+      p.pos++;
+      p.eat('COLON');
+      rowLabels = p.parseStrList();
+      p.endStmt();
+    } else if (p.at('row') || p.at('vector')) {
+      if (p.at('vector')) {
+        p.pos++;
+        vector = 'tuple';
+        if (p.at('ijk')) {
+          p.pos++;
+          vector = 'ijk';
+        }
+      } else p.pos++;
+      p.eat('COLON');
+      const cells: TableCell[] = [parseTableCell(p)];
+      while (p.check('COMMA')) {
+        p.pos++;
+        cells.push(parseTableCell(p));
+      }
+      rows.push(cells);
+      p.endStmt();
+    } else if (p.at('tolerance')) {
+      p.pos++;
+      p.eat('COLON');
+      tolerance = p.parseExpr();
+      p.endStmt();
+    } else {
+      const t = p.peek();
+      const what = t.type === 'IDENT' ? `"${t.raw}"` : t.type;
+      throw new CompileError(
+        `unexpected ${what} in table — use ask/header/rows/row/vector/tolerance/hint/!`,
+        t.line,
+        t.col
+      );
+    }
+  }
+  p.eat('RC');
+  return { k: 'table', header, rowLabels, rows, vector, tolerance, common, ln };
+}
+
+export function parseTableCell(p: ParserCtx): TableCell {
+  const ln = p.peek().line;
+  const expr = p.parseExpr();
+  const wrong: WrongAnswer[] = [];
+  if (p.check('LC')) {
+    p.pos++;
+    p.skipNL();
+    while (!p.check('RC') && !p.check('EOF')) {
+      if (!p.at('wrong')) {
+        const t = p.peek();
+        const what = t.type === 'IDENT' ? `"${t.raw}"` : t.type;
+        throw new CompileError(
+          `unexpected ${what} after a blank, only wrong lines go in its braces`,
+          t.line,
+          t.col
+        );
+      }
+      wrong.push(parseWrong(p));
+      p.endStmt();
+    }
+    p.eat('RC');
+  }
+  return { expr, wrong, ln };
 }

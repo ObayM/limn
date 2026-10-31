@@ -1,7 +1,9 @@
-import type { Stmt } from '../../ast';
+import type { Stmt, SpanKind } from '../../ast';
 import { evalId, known, propNum, propStr } from '../../emit/helpers';
 import type { CompileScope } from '../../emit/helpers';
 import type { EmitCtx } from '../../emit/ctx';
+import { CompileError } from '../../errors';
+import type { ParserCtx } from '../../parse/ctx';
 
 export function emitSpan(
   s: Extract<Stmt, { k: 'span' }>,
@@ -25,4 +27,15 @@ export function emitSpan(
   }
   ctx.applyCommon(obj, s.props, cScope, s.ln);
   ctx.ir.objects.push(obj);
+}
+
+export function parseSpan(p: ParserCtx, ln: number): Stmt {
+  const kind = p.eatIdent() as SpanKind;
+  const id = p.parseId();
+  p.eat('ASSIGN');
+  const e = p.parseExpr();
+  if (e.k !== 'arrow') throw new CompileError(`${kind} must be (x1,y1) -> (x2,y2)`, ln);
+  const props = p.parsePropsBlock();
+  p.endStmt();
+  return { k: 'span', kind, id, from: e.from, to: e.to, props, ln };
 }

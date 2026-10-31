@@ -1,12 +1,13 @@
-import type { Expr, Stmt } from '../../ast';
+import type { Expr, Stmt, PropMap } from '../../ast';
+import { evalExpr, CONSTS } from '@/engine/expr';
 import type { ExprIR, Value } from '@/engine/expr';
 import { CARRIERS } from '@/engine/ir/schema';
-import { evalExpr, CONSTS } from '@/engine/expr';
 import { CompileError } from '../../errors';
 import { roleColor, isColorToken, COLOR_TOKENS } from '@/engine/roles';
 import { suggest, freeIds, cNum, asIR, cBool } from '../../emit/helpers';
 import type { CompileScope } from '../../emit/helpers';
 import type { EmitCtx } from '../../emit/ctx';
+import type { ParserCtx } from '../../parse/ctx';
 
 export function emitSpace(
   s: Extract<Stmt, { k: 'scene' }>,
@@ -198,4 +199,46 @@ export function emitSpace(
       ctx.lowerR(camRaw.items[1], cScope, s.ln),
     ];
   }
+}
+
+export const SPACE_PROPS = new Set([
+  'x',
+  'y',
+  'z',
+  'camera',
+  'grid',
+  'axes',
+  'aspect',
+  'alt',
+  'probe',
+  'height',
+  'carriers',
+]);
+
+export function parseScene(p: ParserCtx, ln: number): Stmt {
+  p.eat('IDENT', 'scene');
+  const spaceType = p.eatIdent();
+  p.eat('LC');
+  p.skipNL();
+  const props: PropMap = new Map();
+  const children: Stmt[] = [];
+  while (!p.check('RC') && !p.check('EOF')) {
+    if (p.check('IDENT') && SPACE_PROPS.has(p.peek().raw)) {
+      const key = p.eatIdent();
+      if (p.check('COLON')) {
+        p.pos++;
+        props.set(key, p.parseExpr());
+        if ((key === 'x' || key === 'y') && p.check('LC')) props.set(`${key}.axis`, p.parseExpr());
+      } else {
+        props.set(key, true);
+      }
+      p.endStmt();
+    } else {
+      const s = p.parseStmt();
+      if (s) children.push(s);
+      p.skipNL();
+    }
+  }
+  p.eat('RC');
+  return { k: 'scene', spaceType, props, children, ln };
 }

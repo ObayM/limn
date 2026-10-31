@@ -4,6 +4,7 @@ import { propNames, specOf } from '../../spec';
 import { cNum, asIR, evalId, onlyProps, LOOP_ONLY, propNum, propStr } from '../../emit/helpers';
 import type { CompileScope } from '../../emit/helpers';
 import type { EmitCtx } from '../../emit/ctx';
+import type { ParserCtx } from '../../parse/ctx';
 
 export function emitGas(s: Extract<Stmt, { k: 'gas' }>, cScope: CompileScope, ctx: EmitCtx): void {
   if (ctx.circuit || ctx.ir.space?.type !== 'plane')
@@ -78,4 +79,26 @@ export function emitGas(s: Extract<Stmt, { k: 'gas' }>, cScope: CompileScope, ct
   const show = cond('show');
   if (show) obj.visibleIf = show;
   ctx.ir.objects.push(obj);
+}
+
+export function parseGas(p: ParserCtx, ln: number): Stmt {
+  p.eat('IDENT', 'gas');
+  const id = p.parseId();
+  if (p.check('ASSIGN')) {
+    p.eat('ASSIGN');
+    const e = p.parseExpr();
+    if (e.k !== 'arrow') throw new CompileError('gas band must be (x1, y1) -> (x2, y2)', ln);
+    const props = p.parsePropsBlock();
+    p.endStmt();
+    return { k: 'gas', id, kind: 'band', from: e.from, to: e.to, props, ln };
+  }
+  if (p.at('along')) {
+    p.eat('IDENT', 'along');
+    const path = p.parseExpr();
+    const props = p.parsePropsBlock();
+    p.endStmt();
+    return { k: 'gas', id, kind: 'loop', path, props, ln };
+  }
+  const t = p.peek();
+  throw new CompileError(`expected "=" or "along" after gas id, got ${t.type}`, t.line, t.col);
 }

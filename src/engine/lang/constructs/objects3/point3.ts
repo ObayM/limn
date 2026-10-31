@@ -3,6 +3,7 @@ import { CompileError } from '../../errors';
 import { ser, evalId, parseSnap, DRAG3_AXES, known, propNum, propStr } from '../../emit/helpers';
 import type { CompileScope } from '../../emit/helpers';
 import type { EmitCtx } from '../../emit/ctx';
+import type { ParserCtx } from '../../parse/ctx';
 
 export function emitPoint3(
   s: Extract<Stmt, { k: 'point3' }>,
@@ -56,4 +57,14 @@ export function emitPoint3(
   }
   ctx.applyCommon(obj, s.props, cScope, s.ln);
   ctx.ir.objects.push(obj);
+}
+
+export function parsePoint3(p: ParserCtx, ln: number): Stmt {
+  p.eat('IDENT', 'point3');
+  const id = p.parseId();
+  p.eat('ASSIGN');
+  const pos_ = p.parseExpr();
+  const props = p.parsePropsBlock();
+  p.endStmt();
+  return { k: 'point3', id, pos: pos_, props, ln };
 }

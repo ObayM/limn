@@ -2,6 +2,8 @@ import type { Stmt } from '../../ast';
 import { evalId, known } from '../../emit/helpers';
 import type { CompileScope } from '../../emit/helpers';
 import type { EmitCtx } from '../../emit/ctx';
+import { CompileError } from '../../errors';
+import type { ParserCtx } from '../../parse/ctx';
 
 export function emitVector(
   s: Extract<Stmt, { k: 'vector' }>,
@@ -15,4 +17,15 @@ export function emitVector(
   const obj: any = { id, type: 'vector', x1, y1, x2, y2 };
   ctx.applyCommon(obj, s.props, cScope, s.ln);
   ctx.ir.objects.push(obj);
+}
+
+export function parseVector(p: ParserCtx, ln: number): Stmt {
+  p.eat('IDENT', 'vector');
+  const id = p.parseId();
+  p.eat('ASSIGN');
+  const e = p.parseExpr();
+  if (e.k !== 'arrow') throw new CompileError('vector must be (x1,y1) -> (x2,y2)', ln);
+  const props = p.parsePropsBlock();
+  p.endStmt();
+  return { k: 'vector', id, from: e.from, to: e.to, props, ln };
 }

@@ -13,6 +13,7 @@ import {
   pStr,
   pStrList,
 } from '../../emit/helpers';
+import type { ParserCtx } from '../../parse/ctx';
 
 export function validateGoalIds(expr: Expr, allowed: string[], ln: number): void {
   const walk = (e: Expr): void => {
@@ -134,4 +135,12 @@ export function exerciseShowme(common: ExerciseCommon, scene: SceneIR | undefine
       cue.ln
     );
   return showme;
+}
+
+export function parseGoal(p: ParserCtx, ln: number): Stmt {
+  p.eat('IDENT', 'goal');
+  const prompt = p.eatStr();
+  const props = p.parsePropsBlock();
+  p.endStmt();
+  return { k: 'goal', prompt, props, ln };
 }

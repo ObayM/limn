@@ -3,6 +3,7 @@ import { CompileError } from '../../errors';
 import { isPart } from '@/engine/circuit/parts';
 import type { CompileScope } from '../../emit/helpers';
 import type { EmitCtx } from '../../emit/ctx';
+import type { ParserCtx } from '../../parse/ctx';
 
 export function emitReveal(
   s: Extract<Stmt, { k: 'reveal' }>,
@@ -22,4 +23,10 @@ export function emitReveal(
     );
   for (const obj of revealed) obj.phase = 'reveal';
   ctx.ir.objects.push(...revealed);
+}
+
+export function parseReveal(p: ParserCtx, ln: number): Stmt {
+  p.eat('IDENT', 'reveal');
+  const body = p.parseBraceBlock();
+  return { k: 'reveal', body, ln };
 }

@@ -3,6 +3,7 @@ import { CompileError } from '../../errors';
 import { cNum, lower, known, propNum } from '../../emit/helpers';
 import type { CompileScope } from '../../emit/helpers';
 import type { EmitCtx } from '../../emit/ctx';
+import type { ParserCtx } from '../../parse/ctx';
 
 export function emitParam(
   s: Extract<Stmt, { k: 'param' }>,
@@ -51,4 +52,14 @@ export function emitParam(
     }
   }
   ctx.declare(s.name, varDef, s.ln);
+}
+
+export function parseParam(p: ParserCtx, ln: number): Stmt {
+  p.eat('IDENT', 'param');
+  const name = p.eatIdent();
+  p.eat('ASSIGN');
+  const init = p.parseExpr();
+  const props = p.parsePropsBlock();
+  p.endStmt();
+  return { k: 'param', name, init, props, ln };
 }

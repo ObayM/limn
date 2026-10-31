@@ -1,8 +1,9 @@
-import type { Stmt } from '../../ast';
+import type { Stmt, Expr } from '../../ast';
 import { CompileError } from '../../errors';
 import { cNum } from '../../emit/helpers';
 import type { CompileScope } from '../../emit/helpers';
 import type { EmitCtx } from '../../emit/ctx';
+import type { ParserCtx } from '../../parse/ctx';
 
 export function emitFor(
   s: Extract<Stmt, { k: 'for_s' }>,
@@ -19,4 +20,23 @@ export function emitFor(
     const iterScope = { ...cScope, [s.var]: Math.round(v * 1e9) / 1e9 };
     ctx.run(s.body, iterScope);
   }
+}
+
+export function parseFor(p: ParserCtx, ln: number): Stmt {
+  p.eat('IDENT', 'for');
+  const varName = p.eatIdent();
+  p.eat('IDENT', 'in');
+  p.eat('IDENT', 'range');
+  p.eat('LP');
+  const start = p.parseExpr();
+  p.eat('COMMA');
+  const end = p.parseExpr();
+  let step: Expr | null = null;
+  if (p.check('COMMA')) {
+    p.pos++;
+    step = p.parseExpr();
+  }
+  p.eat('RP');
+  const body = p.parseBraceBlock();
+  return { k: 'for_s', var: varName, start, end, step, body, ln };
 }

@@ -3,6 +3,7 @@ import { CompileError } from '../../errors';
 import { known } from '../../emit/helpers';
 import type { CompileScope } from '../../emit/helpers';
 import type { EmitCtx } from '../../emit/ctx';
+import type { ParserCtx } from '../../parse/ctx';
 
 export function emitChoice(
   s: Extract<Stmt, { k: 'choice_d' }>,
@@ -23,4 +24,14 @@ export function emitChoice(
     throw new CompileError(`choice init "${s.init.v}" is not in options`, s.ln);
   }
   ctx.declare(s.name, { type: 'enum', init: s.init.v, options }, s.ln);
+}
+
+export function parseChoice(p: ParserCtx, ln: number): Stmt {
+  p.eat('IDENT', 'choice');
+  const name = p.eatIdent();
+  p.eat('ASSIGN');
+  const init = p.parseExpr();
+  const props = p.parsePropsBlock();
+  p.endStmt();
+  return { k: 'choice_d', name, init, props, ln };
 }

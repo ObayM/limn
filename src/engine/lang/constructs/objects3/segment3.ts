@@ -2,6 +2,8 @@ import type { Stmt } from '../../ast';
 import { evalId, known, propStr } from '../../emit/helpers';
 import type { CompileScope } from '../../emit/helpers';
 import type { EmitCtx } from '../../emit/ctx';
+import { CompileError } from '../../errors';
+import type { ParserCtx } from '../../parse/ctx';
 
 export function emitSegment3(
   s: Extract<Stmt, { k: 'segment3' }>,
@@ -18,4 +20,15 @@ export function emitSegment3(
   if (label) obj.label = ctx.liveText(label, cScope, s.ln);
   ctx.applyCommon(obj, s.props, cScope, s.ln);
   ctx.ir.objects.push(obj);
+}
+
+export function parseSegment3(p: ParserCtx, ln: number): Stmt {
+  p.eat('IDENT', 'segment3');
+  const id = p.parseId();
+  p.eat('ASSIGN');
+  const e = p.parseExpr();
+  if (e.k !== 'arrow') throw new CompileError('segment3 must be (x1,y1,z1) -> (x2,y2,z2)', ln);
+  const props = p.parsePropsBlock();
+  p.endStmt();
+  return { k: 'segment3', id, from: e.from, to: e.to, props, ln };
 }

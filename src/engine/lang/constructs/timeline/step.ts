@@ -3,6 +3,7 @@ import { CompileError } from '../../errors';
 import { asIR, known, propNum, propStr, propDict, clockRead } from '../../emit/helpers';
 import type { CompileScope } from '../../emit/helpers';
 import type { EmitCtx } from '../../emit/ctx';
+import type { ParserCtx } from '../../parse/ctx';
 
 export function emitStep(
   s: Extract<Stmt, { k: 'step' }>,
@@ -49,4 +50,13 @@ export function emitStep(
   if (ease) obj.ease = ease;
   if (hint) obj.hint = hint;
   ctx.ir.timeline.push(obj);
+}
+
+export function parseStep(p: ParserCtx, ln: number): Stmt {
+  p.eat('IDENT', 'step');
+  let narrate: string | null = null;
+  if (p.check('STR') || p.check('FSTR')) narrate = p.eatStr();
+  const props = p.parsePropsBlock();
+  p.endStmt();
+  return { k: 'step', narrate, props, ln };
 }

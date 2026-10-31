@@ -1,4 +1,4 @@
-import type { Expr, Stmt } from '../../ast';
+import type { Expr, Stmt, WrongAnswer, ExerciseCommon } from '../../ast';
 import { evalExpr, ExprError, BUILTINS, CONSTS } from '@/engine/expr';
 import type { ExprIR, Value } from '@/engine/expr';
 import { CompileError } from '../../errors';
@@ -6,6 +6,8 @@ import { withinTolerance } from '@/engine/checks/number';
 import { parseTypedExpr, exprNames } from '@/engine/checks/expression';
 import { variantScope } from '@/engine/runtime/variant';
 import { cNum, lowerTree, asIR, foldIR, branchIR } from '../../emit/helpers';
+import type { ParserCtx } from '../../parse/ctx';
+import { parseCommonLine, parseWrong } from './common';
 
 export const MAX_VARIANTS = 2000;
 
@@ -207,4 +209,64 @@ export function emitNumeric(s: Extract<Stmt, { k: 'numeric' }>) {
       },
     }),
   };
+}
+
+export function parseNumeric(p: ParserCtx, ln: number): Stmt {
+  p.eat('IDENT', 'numeric');
+  p.eat('LC');
+  p.skipNL();
+  const answers: Expr[] = [];
+  let tolerance: Expr | null = null;
+  let relTolerance: number | null = null;
+  let unit: string | null = null;
+  const wrong: WrongAnswer[] = [];
+  const vary: { name: string; values: Expr; ln: number }[] = [];
+  const common: ExerciseCommon = { ask: '', hints: [] };
+  while (!p.check('RC') && !p.check('EOF')) {
+    if (parseCommonLine(p, common)) continue;
+    if (p.at('vary')) {
+      const vln = p.peek().line;
+      p.pos++;
+      const name = p.eatIdent();
+      p.eat('IDENT', 'in');
+      vary.push({ name, values: p.parseExpr(), ln: vln });
+      p.endStmt();
+    } else if (p.at('wrong')) {
+      wrong.push(parseWrong(p));
+      p.endStmt();
+    } else if (p.at('answer')) {
+      p.pos++;
+      p.eat('COLON');
+      answers.push(p.parseExpr()); // any listed value is accepted
+      p.endStmt();
+    } else if (p.at('tolerance')) {
+      p.pos++;
+      p.eat('COLON');
+      const after = p.tokens[p.pos + 2]?.type;
+      if (
+        p.check('NUM') &&
+        p.tokens[p.pos + 1].type === 'PCT' &&
+        (after === 'NL' || after === 'RC')
+      ) {
+        relTolerance = Number(p.eat('NUM').raw) / 100;
+        p.pos++;
+      } else tolerance = p.parseExpr();
+      p.endStmt();
+    } else if (p.at('unit')) {
+      p.pos++;
+      p.eat('COLON');
+      unit = p.eatStr();
+      p.endStmt();
+    } else {
+      const t = p.peek();
+      const what = t.type === 'IDENT' ? `"${t.raw}"` : t.type;
+      throw new CompileError(
+        `unexpected ${what} in numeric - use ask/answer/vary/wrong/tolerance/unit/hint/!`,
+        t.line,
+        t.col
+      );
+    }
+  }
+  p.eat('RC');
+  return { k: 'numeric', answers, tolerance, relTolerance, unit, wrong, vary, common, ln };
 }

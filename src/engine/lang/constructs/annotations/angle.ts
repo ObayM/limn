@@ -3,6 +3,7 @@ import { CompileError } from '../../errors';
 import { evalId, known, propNum, propStr } from '../../emit/helpers';
 import type { CompileScope } from '../../emit/helpers';
 import type { EmitCtx } from '../../emit/ctx';
+import type { ParserCtx } from '../../parse/ctx';
 
 export function emitAngle(
   s: Extract<Stmt, { k: 'angle' }>,
@@ -26,4 +27,14 @@ export function emitAngle(
   if (s.props.has('right')) obj.right = true;
   ctx.applyCommon(obj, s.props, cScope, s.ln);
   ctx.ir.objects.push(obj);
+}
+
+export function parseAngle(p: ParserCtx, ln: number): Stmt {
+  p.eat('IDENT', 'angle');
+  const id = p.parseId();
+  p.eat('ASSIGN');
+  const list = p.parseExpr();
+  const props = p.parsePropsBlock();
+  p.endStmt();
+  return { k: 'angle', id, pts: list.k === 'list' ? list.items : [], props, ln };
 }

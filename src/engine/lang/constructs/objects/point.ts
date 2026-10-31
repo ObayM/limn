@@ -1,8 +1,9 @@
-import type { Stmt } from '../../ast';
+import type { Stmt, Expr } from '../../ast';
 import { CompileError } from '../../errors';
 import { suggest, ser, evalId, parseSnap, known, propNum, propStr } from '../../emit/helpers';
 import type { CompileScope } from '../../emit/helpers';
 import type { EmitCtx } from '../../emit/ctx';
+import type { ParserCtx } from '../../parse/ctx';
 
 export function emitPoint(
   s: Extract<Stmt, { k: 'point' }>,
@@ -87,4 +88,17 @@ export function emitPoint(
   }
   ctx.applyCommon(obj, s.props, cScope, s.ln);
   ctx.ir.objects.push(obj);
+}
+
+export function parsePoint(p: ParserCtx, ln: number): Stmt {
+  p.eat('IDENT', 'point');
+  const id = p.parseId();
+  let pos_: Expr | null = null;
+  if (p.check('ASSIGN')) {
+    p.eat('ASSIGN');
+    pos_ = p.parseExpr();
+  }
+  const props = p.parsePropsBlock();
+  p.endStmt();
+  return { k: 'point', id, pos: pos_, props, ln };
 }

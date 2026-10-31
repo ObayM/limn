@@ -1,8 +1,10 @@
-import type { Expr, Stmt } from '../../ast';
+import type { Expr, Stmt, ExerciseCommon } from '../../ast';
 import { evalExpr, ExprError } from '@/engine/expr';
 import type { ExprIR, Value } from '@/engine/expr';
 import { CompileError } from '../../errors';
 import { cNum, lowerTree, asIR, foldIR } from '../../emit/helpers';
+import type { ParserCtx } from '../../parse/ctx';
+import { parseCommonLine } from './common';
 
 function tuplePair(e: Expr, ln: number, what: string): [number, number] {
   if (e.k !== 'tuple' || e.items.length < 2) throw new CompileError(`${what} needs a (x, y)`, ln);
@@ -107,5 +109,89 @@ export function emitSketch(s: Extract<Stmt, { k: 'sketch' }>) {
         ...(s.common.onwrong.retry && { retry: true }),
       },
     }),
+  };
+}
+
+export function parseSketch(p: ParserCtx, ln: number): Stmt {
+  p.eat('IDENT', 'sketch');
+  if (!p.at('curve') && !p.at('points') && !p.at('line')) {
+    const t = p.peek();
+    throw new CompileError('sketch needs a mode — "curve", "points", or "line"', t.line, t.col);
+  }
+  const mode = p.eatIdent() as 'curve' | 'points' | 'line';
+  p.eat('LC');
+  p.skipNL();
+  const near: Expr[] = [];
+  let through: Expr | null = null;
+  let slope: Expr | null = null;
+  let tol: Expr | null = null;
+  let slopeTol: Expr | null = null;
+  let follows: Expr | null = null;
+  let over: Expr | null = null;
+  let overlay = false;
+  const common: ExerciseCommon = { ask: '', hints: [] };
+  while (!p.check('RC') && !p.check('EOF')) {
+    if (parseCommonLine(p, common)) continue;
+    if (p.at('overlay')) {
+      p.pos++;
+      overlay = true;
+      p.endStmt();
+    } else if (p.at('follows')) {
+      p.pos++;
+      p.eat('COLON');
+      follows = p.parseExpr();
+      p.endStmt();
+    } else if (p.at('over')) {
+      p.pos++;
+      p.eat('COLON');
+      over = p.parseExpr();
+      p.endStmt();
+    } else if (p.at('near')) {
+      p.pos++;
+      near.push(p.parseExpr());
+      p.endStmt();
+    } else if (p.at('through')) {
+      p.pos++;
+      through = p.parseExpr();
+      p.endStmt();
+    } else if (p.at('slope')) {
+      p.pos++;
+      p.eat('COLON');
+      slope = p.parseExpr();
+      p.endStmt();
+    } else if (p.at('tol')) {
+      p.pos++;
+      p.eat('COLON');
+      tol = p.parseExpr();
+      p.endStmt();
+    } else if (p.at('slopeTol')) {
+      p.pos++;
+      p.eat('COLON');
+      slopeTol = p.parseExpr();
+      p.endStmt();
+    } else {
+      const t = p.peek();
+      const what = t.type === 'IDENT' ? `"${t.raw}"` : t.type;
+      throw new CompileError(
+        `unexpected ${what} in sketch - use ask/near/follows/over/overlay/through/slope/tol/hint/!`,
+        t.line,
+        t.col
+      );
+    }
+  }
+  p.eat('RC');
+  return {
+    k: 'sketch',
+    mode,
+    near,
+    through,
+    slope,
+    tol,
+    slopeTol,
+    follows,
+    over,
+    overlay,
+    common,
+    ln,
   };
 }

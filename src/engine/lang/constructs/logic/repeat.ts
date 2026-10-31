@@ -3,6 +3,7 @@ import { CompileError } from '../../errors';
 import { cNum } from '../../emit/helpers';
 import type { CompileScope } from '../../emit/helpers';
 import type { EmitCtx } from '../../emit/ctx';
+import type { ParserCtx } from '../../parse/ctx';
 
 export function emitRepeat(
   s: Extract<Stmt, { k: 'repeat_s' }>,
@@ -35,4 +36,18 @@ export function emitRepeat(
     count,
     body,
   });
+}
+
+export function parseRepeat(p: ParserCtx, ln: number): Stmt {
+  p.eat('IDENT', 'repeat');
+  const varName = p.eatIdent();
+  p.eat('IDENT', 'in');
+  p.eat('IDENT', 'range');
+  p.eat('LP');
+  const start = p.parseExpr();
+  p.eat('COMMA');
+  const count = p.parseExpr();
+  p.eat('RP');
+  const body = p.parseBraceBlock();
+  return { k: 'repeat_s', var: varName, start, count, body, ln };
 }

@@ -3,6 +3,7 @@ import { CompileError } from '../../errors';
 import { known, propStr } from '../../emit/helpers';
 import type { CompileScope } from '../../emit/helpers';
 import type { EmitCtx } from '../../emit/ctx';
+import type { ParserCtx } from '../../parse/ctx';
 
 export function emitPicker(
   s: Extract<Stmt, { k: 'picker' }>,
@@ -32,4 +33,12 @@ export function emitPicker(
     ctrl.labels = texts;
   }
   ctx.ir.controls.push(ctrl);
+}
+
+export function parsePicker(p: ParserCtx, ln: number): Stmt {
+  p.eat('IDENT', 'picker');
+  const bind = p.eatIdent();
+  const props = p.parsePropsBlock();
+  p.endStmt();
+  return { k: 'picker', bind, props, ln };
 }

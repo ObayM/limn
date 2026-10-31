@@ -3,6 +3,7 @@ import { CompileError } from '../../errors';
 import { evalId, known, propNum, propStr } from '../../emit/helpers';
 import type { CompileScope } from '../../emit/helpers';
 import type { EmitCtx } from '../../emit/ctx';
+import type { ParserCtx } from '../../parse/ctx';
 
 export function emitPlane3(
   s: Extract<Stmt, { k: 'plane3' }>,
@@ -37,4 +38,12 @@ export function emitPlane3(
   if (label) obj.label = ctx.liveText(label, cScope, s.ln);
   ctx.applyCommon(obj, s.props, cScope, s.ln);
   ctx.ir.objects.push(obj);
+}
+
+export function parsePlane3(p: ParserCtx, ln: number): Stmt {
+  p.eat('IDENT', 'plane3');
+  const id = p.parseId();
+  const props = p.parsePropsBlock();
+  p.endStmt();
+  return { k: 'plane3', id, props, ln };
 }

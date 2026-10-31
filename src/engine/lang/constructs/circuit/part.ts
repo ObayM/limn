@@ -1,9 +1,11 @@
-import type { Stmt } from '../../ast';
+import type { Stmt, Expr, PartKind } from '../../ast';
 import { CompileError } from '../../errors';
 import { cBool, cNum, evalId, known, propNum, propStr } from '../../emit/helpers';
-import { nodeKey } from '@/engine/circuit/parts';
 import type { CompileScope } from '../../emit/helpers';
+import { nodeKey } from '@/engine/circuit/parts';
 import type { EmitCtx } from '../../emit/ctx';
+import type { ParserCtx } from '../../parse/ctx';
+import { parseOr } from '../../parse/expr';
 
 export function emitPartStmt(
   s: Extract<Stmt, { k: 'part' }>,
@@ -120,4 +122,21 @@ function emitPart(
       ...(text !== undefined && i === 1 && { label: text }),
     });
   }
+}
+
+export function parsePart(p: ParserCtx, ln: number): Stmt {
+  const kind = p.eatIdent() as PartKind;
+  let id: Expr | null = null;
+  if (!p.check('LP')) {
+    id = p.parseId();
+    p.eat('ASSIGN');
+  }
+  const pts = [parseOr(p)];
+  while (p.check('ARROW')) {
+    p.pos++;
+    pts.push(parseOr(p));
+  }
+  const props = p.parsePropsBlock();
+  p.endStmt();
+  return { k: 'part', kind, id, pts, props, ln };
 }
