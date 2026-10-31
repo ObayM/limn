@@ -453,3 +453,10 @@ export function pStrList(props: PropMap, key: string): string[] | undefined {
 }
 
 export const branchIR = (b: Branch) => ({ slide: b.slide, ...(b.retry && { retry: true }) });
+
+export function slug(s: string): string {
+  return s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}

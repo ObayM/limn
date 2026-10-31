@@ -1,0 +1,137 @@
+import type { Expr, Stmt, ExerciseCommon } from '../../ast';
+import type { SceneIR } from '@/engine/ir/types';
+import { BUILTINS, BUILTIN_NAMES, CONSTS } from '@/engine/expr';
+import { CompileError } from '../../errors';
+import {
+  suggest,
+  cNum,
+  asIR,
+  lower,
+  showmeDict,
+  isClock,
+  clockRead,
+  pStr,
+  pStrList,
+} from '../../emit/helpers';
+
+export function validateGoalIds(expr: Expr, allowed: string[], ln: number): void {
+  const walk = (e: Expr): void => {
+    switch (e.k) {
+      case 'id': {
+        if (allowed.includes(e.name) || e.name in CONSTS) return;
+        const cands = [...allowed, ...Object.keys(CONSTS)];
+        throw new CompileError(`"${e.name}" is not defined here${suggest(e.name, cands)}`, ln);
+      }
+      case 'un':
+        return walk(e.e);
+      case 'bin':
+        walk(e.l);
+        walk(e.r);
+        return;
+      case 'call':
+        if (!(e.fn in BUILTINS)) {
+          throw new CompileError(`unknown function "${e.fn}"${suggest(e.fn, BUILTIN_NAMES)}`, ln);
+        }
+        e.args.forEach(walk);
+        return;
+      case 'tuple':
+      case 'list':
+        e.items.forEach(walk);
+        return;
+      case 'dict':
+        e.entries.forEach(([, v]) => walk(v));
+        return;
+      case 'arrow':
+        walk(e.from);
+        walk(e.to);
+        return;
+      default:
+        return;
+    }
+  };
+  walk(expr);
+}
+
+export function emitGoal(
+  s: Extract<Stmt, { k: 'goal' }>,
+  allowedIds: string[],
+  state: NonNullable<SceneIR['state']>
+) {
+  const whenExpr = s.props.get('when');
+  if (!whenExpr || whenExpr === true) throw new CompileError('goal needs a when: condition', s.ln);
+  validateGoalIds(whenExpr, allowedIds, s.ln);
+  const when = asIR(lower(whenExpr, {}));
+  const clock = clockRead(when, state);
+  if (clock)
+    throw new CompileError(
+      `a goal is met by what the student does, and "${clock}" is a clock, so waiting alone would meet it. make the goal read a param the student moves`,
+      s.ln
+    );
+  const hint = pStr(s.props, 'hint');
+  const ladder = pStrList(s.props, 'hints');
+  if (hint && ladder) throw new CompileError('a goal takes hint: or hints: [...], not both', s.ln);
+  if (ladder && (!ladder.length || ladder.some((h) => !h)))
+    throw new CompileError('hints: needs a list of strings', s.ln);
+  const showme = emitShowme(s.props.get('showme'), s.props.get('dur'), state, s.ln);
+  return {
+    prompt: s.prompt,
+    when,
+    ...(hint && { hint }),
+    ...(ladder && { hints: ladder }),
+    ...(showme && { showme }),
+  };
+}
+
+function emitShowme(
+  props: Expr | true | undefined,
+  dur: Expr | true | undefined,
+  state: NonNullable<SceneIR['state']>,
+  ln: number
+) {
+  const showme = showmeDict(props, ln);
+  if (showme) {
+    const settable = Object.keys(state);
+    for (const [k, v] of Object.entries(showme)) {
+      const sv = state[k];
+      if (!sv)
+        throw new CompileError(`showme: "${k}" is not defined here${suggest(k, settable)}`, ln);
+      if (isClock(sv))
+        throw new CompileError(
+          `showme: can't set "${k}": "${k}" is a clock, only time moves it`,
+          ln
+        );
+      if (typeof v === 'string') {
+        if (sv.type !== 'enum')
+          throw new CompileError(`showme: "${k}" is a ${sv.type}, so it takes no text`, ln);
+        if (!sv.options.includes(v))
+          throw new CompileError(
+            `showme: "${k}" has no option "${v}"${suggest(v, sv.options)}`,
+            ln
+          );
+      } else if (sv.type === 'enum') {
+        throw new CompileError(
+          `showme: "${k}" is a choice, so give it one of its options in quotes`,
+          ln
+        );
+      }
+    }
+  }
+  const duration = dur && dur !== true ? cNum(dur, {}, ln) : undefined;
+  if (duration != null && !showme)
+    throw new CompileError('dur: only means something with showme:', ln);
+  return showme && { set: showme, ...(duration != null && { duration }) };
+}
+
+export function exerciseShowme(common: ExerciseCommon, scene: SceneIR | undefined) {
+  const cue = common.showme ?? common.dur;
+  if (!cue) return undefined;
+  if (common.showme && !scene)
+    throw new CompileError("showme: plays on the slide's scene, and this slide has none", cue.ln);
+  const showme = emitShowme(common.showme?.expr, common.dur?.expr, scene?.state ?? {}, cue.ln);
+  if (showme && !common.hints.length)
+    throw new CompileError(
+      'showme: is offered once the hints run out, so give the exercise a hint first',
+      cue.ln
+    );
+  return showme;
+}
