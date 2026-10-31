@@ -230,7 +230,7 @@ function checkAnswerOnScreen(slide: SlideIR, out: Finding[]) {
 type Exercise = NonNullable<SlideIR['exercise']>;
 type LadderStep = NonNullable<Exercise['stuck']>['steps'][number];
 
-const TEX_NOISE = /\\(?:displaystyle|left|right|textcolor\{[a-z]+\}|[,;:!])|\s+/g;
+const TEX_NOISE = /\\(?:displaystyle|left|right|textcolor\{[a-z]+\}|[,;:! ])|\s+/g;
 
 const texForm = (tex: string) =>
   tex
@@ -239,6 +239,10 @@ const texForm = (tex: string) =>
     .replace(/\\frac\{(-?[\d.]+)\}\{([\d.]+)\}/g, '$1/$2')
     .replace(/[{}]/g, '')
     .replace(/[.,،]+$/, '');
+
+const UNIT_TAIL = /(?:\\(?:Omega|mu|text|mathrm)[A-Za-zΩµ/^0-9]*)+$/;
+
+const numberOf = (side: string) => parseNumber(texForm(side).replace(UNIT_TAIL, ''));
 
 function sidesOf(tex: string): string[] {
   let r = splitRelation(tex);
@@ -281,9 +285,7 @@ function hasTopLevelSum(tex: string): boolean {
 function answerSide(ex: Exercise): ((tex: string) => boolean) | null {
   if (ex.kind === 'numeric')
     return (tex) =>
-      sidesOf(tex).some((side) =>
-        ex.answers.some((a) => withinTolerance(parseNumber(texForm(side)), a, ex))
-      );
+      sidesOf(tex).some((side) => ex.answers.some((a) => withinTolerance(numberOf(side), a, ex)));
   if (ex.kind !== 'quiz') return null;
   const only = /^\$([^$]+)\$$/.exec(ex.options[ex.correct].text.trim());
   if (!only) return null;
