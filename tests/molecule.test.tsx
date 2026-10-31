@@ -146,3 +146,56 @@ describe('molecule errors', () => {
     expect(fails(scene('molecule m = "C"\n  molecule m = "O"')).raw).toMatch(/already used/);
   });
 });
+
+describe('molecule groups and readings', () => {
+  const lit = (smiles: string, group: string) =>
+    ir(`molecule m = "${smiles}" { view: full }`).objects.filter((o: any) =>
+      o.group.includes(`m_${group}`)
+    );
+
+  it('lights the hydroxyl: its O, its H and the bond between', () => {
+    const ids = lit('CCO', 'OH').map((o: any) => o.id);
+    expect(ids).toContain('m_O1');
+    expect(ids).toContain('m_O1_H6.1');
+    expect(ids).toHaveLength(3);
+  });
+
+  it('finds the carboxyl, the carbonyl, the ester and the halogen', () => {
+    expect(
+      lit('CC(=O)O', 'COOH')
+        .filter((o: any) => o.type === 'atom')
+        .map((o: any) => o.id)
+    ).toEqual(expect.arrayContaining(['m_C2', 'm_O1', 'm_O2']));
+    expect(lit('CC(=O)C', 'ketone').length).toBeGreaterThan(0);
+    expect(lit('CC=O', 'CHO').length).toBeGreaterThan(0);
+    expect(lit('CC(=O)OC', 'ester').length).toBeGreaterThan(0);
+    expect(lit('CCBr', 'Br').map((o: any) => o.id)).toContain('m_Br1');
+    expect(lit('CC(=O)O', 'ketone')).toHaveLength(0);
+  });
+
+  it('finds the double bond and the benzene ring with its circle', () => {
+    expect(lit('C=C', 'alkene').filter((o: any) => o.type === 'line').length).toBe(6);
+    expect(lit('c1ccccc1', 'benzene').some((o: any) => o.type === 'circle')).toBe(true);
+  });
+
+  it('lets a step point at a group and refuses one the molecule lacks', () => {
+    expect(() => ir('molecule m = "CCO"\n  step "a" { indicate: m_OH }')).not.toThrow();
+    expect(() => ir('molecule m = "CCC"\n  step "a" { indicate: m_OH }')).toThrow(
+      /no object "m_OH"/
+    );
+  });
+
+  it('fills formula and mass into a label', () => {
+    const label = (text: string, props = '') =>
+      ir(`molecule m = "CCO"\n  label at (0, 0) = "${text}"${props}`).objects.find(
+        (o: any) => o.type === 'label'
+      );
+    expect(label('{formula(m)}').text).toBe('C₂H₆O');
+    expect(label('{formula(m)}', ' { tex }').text).toBe('C_{2}H_{6}O');
+    expect(label('M = {mass(m)} g/mol').text).toBe('M = 46 g/mol');
+  });
+
+  it('refuses a reading of a molecule that is not declared', () => {
+    expect(() => ir('label at (0, 0) = "{formula(x)}"')).toThrow(/no molecule "x"/);
+  });
+});

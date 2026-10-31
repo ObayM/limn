@@ -1,4 +1,5 @@
 import { layout2d, type View } from './layout2d';
+import { functionalGroups } from './groups';
 import { parseSmiles, SmilesError, type Molecule } from './smiles';
 
 export const FONT_U = 0.4;
@@ -91,6 +92,7 @@ export interface Drawing {
   height: number;
   atomIds: string[];
   hydrogenIds: string[];
+  groups: Record<string, string[]>;
   molecule: Molecule;
 }
 
@@ -191,10 +193,12 @@ export function drawMolecule(input: string | Molecule, view: View): Drawing {
   });
 
   const rings: DrawnCircle[] = [];
-  layout.rings.forEach((r) => {
-    if (!r.circle) return;
+  const ringIds: (string | null)[] = layout.rings.map((r) => {
+    if (!r.circle) return null;
     const c = at(r);
-    rings.push({ id: `ring${rings.length + 1}`, x: c.x, y: c.y, r: num(r.radius * INNER) });
+    const id = `ring${rings.length + 1}`;
+    rings.push({ id, x: c.x, y: c.y, r: num(r.radius * INNER) });
+    return id;
   });
 
   const atoms: DrawnLabel[] = [];
@@ -209,7 +213,28 @@ export function drawMolecule(input: string | Molecule, view: View): Drawing {
     return { id: hydrogenIds[i], x: p.x, y: p.y, text: 'H' };
   });
 
+  const groups: Record<string, string[]> = {};
+  for (const [name, members] of Object.entries(functionalGroups(mol))) {
+    const set = new Set(members);
+    const parts: string[] = [];
+    members!.forEach((i) => {
+      parts.push(atomIds[i]);
+    });
+    layout.hydrogens.forEach((h, i) => {
+      if (set.has(h.of)) parts.push(hydrogenIds[i], `${atomIds[h.of]}_${hydrogenIds[i]}`);
+    });
+    layout.bonds.forEach((b) => {
+      if (set.has(b.a) && set.has(b.b)) parts.push(`${atomIds[b.a]}_${atomIds[b.b]}`);
+    });
+    if (name === 'benzene')
+      layout.rings.forEach((r, i) => {
+        if (ringIds[i] && r.atoms.every((x) => set.has(x))) parts.push(ringIds[i]!);
+      });
+    groups[name] = parts;
+  }
+
   return {
+    groups,
     atoms,
     hydrogens,
     bonds,

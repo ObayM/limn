@@ -3,6 +3,7 @@ import { CompileError } from '../../errors';
 import { evalId, known, propNum } from '../../emit/helpers';
 import type { CompileScope } from '../../emit/helpers';
 import type { EmitCtx } from '../../emit/ctx';
+import { fillMolecules } from '../chem/molecule';
 import type { ParserCtx } from '../../parse/ctx';
 
 export function emitLabel(
@@ -16,7 +17,11 @@ export function emitLabel(
   }
   const x = ctx.lowerR(s.at.items[0], cScope, s.ln);
   const y = ctx.lowerR(s.at.items[1], cScope, s.ln);
-  const text = ctx.shownText(s.text, cScope, s.ln);
+  const written =
+    s.text.k === 'str' && s.text.v.includes('{')
+      ? { ...s.text, v: fillMolecules(s.text.v, s.props.has('tex'), ctx, s.ln) }
+      : s.text;
+  const text = ctx.shownText(written, cScope, s.ln);
   known('label', s.props, s.ln);
   ctx.fits('label', s.props, s.ln);
   const obj: any = { id, type: 'label', x, y, text };

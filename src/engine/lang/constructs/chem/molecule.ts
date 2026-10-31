@@ -5,6 +5,7 @@ import type { CompileScope } from '../../emit/helpers';
 import type { EmitCtx } from '../../emit/ctx';
 import type { ParserCtx } from '../../parse/ctx';
 import { drawMolecule, SmilesError } from '@/engine/chem/draw';
+import { molarMass, molecularFormula } from '@/engine/chem/formula';
 import { LayoutError } from '@/engine/chem/layout2d';
 import type { View } from '@/engine/chem/layout2d';
 
@@ -72,9 +73,13 @@ export function emitMolecule(
   ctx.applyCommon(common, s.props, cScope, s.ln);
   common.color ??= INK;
   const place = (v: number, origin: number) => Math.round((origin + v * size) * 1e6) / 1e6;
-  const base = (part: string, groups: string[]) => ({
+  const named = (key: string) =>
+    Object.keys(drawing.groups)
+      .filter((g) => drawing.groups[g].includes(key))
+      .map((g) => `${id}_${g}`);
+  const base = (part: string, key: string, groups: string[]) => ({
     ...common,
-    group: [id, ...groups],
+    group: [id, ...groups, ...named(key)],
     id: `${id}_${part}`,
   });
 
@@ -83,7 +88,7 @@ export function emitMolecule(
   for (const b of drawing.bonds)
     for (const l of b.lines)
       out.push({
-        ...base(l.id, [`${id}_${b.id}`]),
+        ...base(l.id, b.id, [`${id}_${b.id}`]),
         type: 'line',
         x1: place(l.x1, ax),
         y1: place(l.y1, ay),
@@ -93,7 +98,7 @@ export function emitMolecule(
       });
   for (const r of drawing.rings)
     out.push({
-      ...base(r.id, []),
+      ...base(r.id, r.id, []),
       type: 'circle',
       x: place(r.x, ax),
       y: place(r.y, ay),
@@ -103,7 +108,7 @@ export function emitMolecule(
     });
   for (const a of [...drawing.atoms, ...drawing.hydrogens])
     out.push({
-      ...base(a.id, []),
+      ...base(a.id, a.id, []),
       type: 'atom',
       x: place(a.x, ax),
       y: place(a.y, ay),
@@ -112,6 +117,8 @@ export function emitMolecule(
     });
 
   for (const b of drawing.bonds) ctx.groups.set(`${id}_${b.id}`, s.ln);
+  for (const g of Object.keys(drawing.groups)) ctx.groups.set(`${id}_${g}`, s.ln);
+  ctx.molecules.set(id, drawing.molecule);
   ctx.ir.objects.push(...out);
 }
 
@@ -124,4 +131,23 @@ export function parseMolecule(p: ParserCtx, ln: number): Stmt {
   const props = p.parsePropsBlock();
   p.endStmt();
   return { k: 'molecule', id, smiles, smilesCol, props, ln };
+}
+
+const SUBSCRIPT = '\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089';
+
+export function fillMolecules(raw: string, tex: boolean, ctx: EmitCtx, ln: number): string {
+  return raw.replace(/\{(formula|mass)\((\w+)\)\}/g, (_, fn: string, id: string) => {
+    const mol = ctx.molecules.get(id);
+    if (!mol) throw new CompileError(`${fn}(${id}): no molecule "${id}" declared above this`, ln);
+    if (fn === 'formula') {
+      const f = molecularFormula(mol);
+      return tex
+        ? f.replace(/(\d+)(?=[A-Z+-]|$)/g, '_{$1}')
+        : f.replace(/\d/g, (d) => SUBSCRIPT[+d]);
+    }
+    const m = molarMass(mol);
+    if (m === null)
+      throw new CompileError(`mass(${id}): an element in "${id}" has no atomic mass here`, ln);
+    return String(m);
+  });
 }

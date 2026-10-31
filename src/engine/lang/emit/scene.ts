@@ -8,6 +8,7 @@ import { parseExprTokens } from '../parse/core';
 import { CompileError } from '../errors';
 import { applyRoles, roleColor, STANDARD_ROLES } from '@/engine/roles';
 import type { Roles } from '@/engine/roles';
+import type { Molecule } from '@/engine/chem/smiles';
 import { isPart } from '@/engine/circuit/parts';
 import {
   CompileScope,
@@ -56,6 +57,7 @@ export function emit(
   const partLines = new Map<object, number>();
   const lines = new WeakMap<object, number>();
   const groups = new Map<string, number>();
+  const molecules = new Map<string, Molecule>();
   const ctx: EmitCtx = {
     ir,
     roles,
@@ -69,6 +71,7 @@ export function emit(
     partLines,
     lines,
     groups,
+    molecules,
     autoLabelId: 0,
     domain: undefined,
     inPart: false,
