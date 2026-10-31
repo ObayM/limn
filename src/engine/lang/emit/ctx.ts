@@ -1,5 +1,5 @@
 import type { Expr, PropMap, Stmt } from '../ast';
-import type { SceneIR } from '@/engine/ir/types';
+import type { SceneIR, SceneObject } from '@/engine/ir/types';
 import type { ExprIR, NumExpr } from '@/engine/expr';
 import type { Roles } from '@/engine/roles';
 import type { Attention, CompileScope, Macros, PaneLink } from './helpers';
@@ -52,5 +52,6 @@ export interface SpaceModule {
   zoom: string;
   close(s: SceneStmt, ctx: EmitCtx): void;
   reading: RegExp;
+  readings(objects: SceneObject[]): string[];
   check(ctx: EmitCtx): void;
 }

@@ -2,6 +2,7 @@ import { CARRIERS } from '@/engine/ir/schema';
 import { CompileError } from '../../errors';
 import { cBool, suggest } from '../../emit/helpers';
 import type { SpaceModule } from '../../emit/ctx';
+import { circuitNames } from '@/engine/circuit/parts';
 import { CIRCUIT_NAME, checkCircuit } from './check';
 
 export const circuitSpace: SpaceModule = {
@@ -50,5 +51,6 @@ export const circuitSpace: SpaceModule = {
     }
   },
   reading: CIRCUIT_NAME,
+  readings: circuitNames,
   check: (ctx) => checkCircuit(ctx.ir, ctx.derivedRefs, ctx.partLines),
 };

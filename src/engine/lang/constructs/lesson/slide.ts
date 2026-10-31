@@ -7,7 +7,7 @@ import { specOf } from '../../spec';
 import { applyRoles, COLOR_TOKENS, STANDARD_ROLES } from '@/engine/roles';
 import type { Roles } from '@/engine/roles';
 import { SLIDE_BEATS } from '../../icons';
-import { domainOf } from '@/engine/domains';
+import { spaceModule } from '../../emit/space';
 import { Macros, suggest, asIR, lower, Attention, pStr, pBool, slug } from '../../emit/helpers';
 import { isExercise, emitExercise, exerciseParser } from '../exercises';
 import type { ExerciseOut } from '../exercises';
@@ -47,10 +47,10 @@ function emitScenes(
   const flat = groups.flat();
   if (!flat.length) return {};
   if (flat.length === 1) return { scene: emit(flat, macros, roles) };
-  const late = flat.slice(1).find((item) => domainOf(item.spaceType));
+  const late = flat.slice(1).find((item) => spaceModule(item.spaceType));
   if (late)
     throw new CompileError(
-      domainOf(flat[0].spaceType)
+      spaceModule(flat[0].spaceType)
         ? 'a slide can have one circuit'
         : 'put the circuit first; the scenes after it can read its currents, not the other way round',
       late.ln
@@ -72,7 +72,7 @@ function emitScenes(
       attention,
       derived,
     });
-    if (i === 0) derived = domainOf(sc.space.type)?.readings(sc.objects);
+    if (i === 0) derived = spaceModule(sc.space.type)?.readings(sc.objects);
     before = { ...before, ...sc.state };
     emitted.push(sc);
   });
@@ -279,7 +279,7 @@ export function emitSlide(
 
   const { scene, pane, scenes } = emitScenes(sceneGroups, lessonMacros, roles);
   const stateIds = scene ? Object.keys(scene.state ?? {}) : [];
-  const domain = domainOf(scene?.space.type);
+  const domain = scene && spaceModule(scene.space.type);
   const allowedIds = [
     ...stateIds,
     ...(domain?.readings(slideScenes({ scene, pane, scenes }).flatMap((sc) => sc.objects)) ?? []),
