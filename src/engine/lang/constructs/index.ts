@@ -27,6 +27,7 @@ import { parsePointer } from './annotations/callout';
 import { parseAngle } from './annotations/angle';
 import { parseImage } from './objects/image';
 import { parseMolecule } from './chem/molecule';
+import { parseReaction } from './chem/reaction';
 import { parseGas } from './video/gas';
 import { parseCut } from './video/cut';
 import { parsePoint3 } from './objects3/point3';
@@ -76,6 +77,7 @@ import { emitCallout } from './annotations/callout';
 import { emitAngle } from './annotations/angle';
 import { emitImage } from './objects/image';
 import { emitMolecule } from './chem/molecule';
+import { emitReaction } from './chem/reaction';
 import { emitGas } from './video/gas';
 import { emitCut } from './video/cut';
 import { emitPartStmt } from './circuit/part';
@@ -127,6 +129,7 @@ export const EMITTERS: { [K in Stmt['k']]?: Emitter<K> } = {
   angle: emitAngle,
   image: emitImage,
   molecule: emitMolecule,
+  reaction: emitReaction,
   gas: emitGas,
   cut: emitCut,
   part: emitPartStmt,
@@ -168,6 +171,7 @@ export const PARSERS = new Map<string, (p: ParserCtx, ln: number) => Stmt>([
   ['angle', parseAngle],
   ['image', parseImage],
   ['molecule', parseMolecule],
+  ['reaction', parseReaction],
   ['gas', parseGas],
   ['cut', parseCut],
   ['point3', parsePoint3],

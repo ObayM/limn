@@ -45,6 +45,22 @@ export const PRISM_ERRORS: DocError[] = [
     good: 'scene plane {\n  x: [-4, 4]\n  y: [-3, 3]\n  aspect: equal\n  molecule m = "CC(C)O"\n}',
   },
   {
+    code: 'E_REACTION_ATOMS',
+    title: 'A reaction does not balance',
+    explanation:
+      'A reaction keeps every atom, so each element (hydrogens included, the ones a bracket atom carries too) and the total charge must be the same on both sides of `>>`. The message lists the elements that differ and their counts. Usually a product or a reactant is missing, or a bracket atom has the wrong hydrogen count (`[CH2:1]` has two, `[C:1]` none).',
+    bad: 'scene plane {\n  x: [-6, 6]\n  y: [-3, 3]\n  aspect: equal\n  param p = 0 { range: [0, 1] }\n  reaction r = "[CH2:1]=[CH2:2].BrBr>>Br[CH2:1][CH2:2]" { by: p }\n}',
+    good: 'scene plane {\n  x: [-6, 6]\n  y: [-3, 3]\n  aspect: equal\n  param p = 0 { range: [0, 1] }\n  reaction r = "[CH2:1]=[CH2:2].BrBr>>Br[CH2:1][CH2:2]Br" { by: p }\n}',
+  },
+  {
+    code: 'E_REACTION_MAP',
+    title: 'The atom maps of a reaction do not match up',
+    explanation:
+      'A number after the colon in a bracket atom says which atom it becomes, so a map is used once on the reactants and once on the products, on atoms of the same element. A map on one side only, a map used twice on a side, and a mapped atom that changes element are all errors. A mapped hydrogen needs a mapped atom to leave or join (`[H:4][Br:5]`). An atom with no map is fine: it fades out among the reactants and in among the products.',
+    bad: 'scene plane {\n  x: [-6, 6]\n  y: [-3, 3]\n  aspect: equal\n  param p = 0 { range: [0, 1] }\n  reaction r = "[CH3:1][CH3:2]>>[CH3:1][CH3]" { by: p }\n}',
+    good: 'scene plane {\n  x: [-6, 6]\n  y: [-3, 3]\n  aspect: equal\n  param p = 0 { range: [0, 1] }\n  reaction r = "[CH3:1][CH3:2]>>[CH3:1][CH3:2]" { by: p }\n}',
+  },
+  {
     code: 'E_DOT',
     title: 'Member access ("a.b") is unsupported',
     explanation:

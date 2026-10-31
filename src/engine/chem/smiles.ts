@@ -5,6 +5,7 @@ export interface Atom {
   aromatic: boolean;
   bracket: boolean;
   col: number;
+  map?: number;
 }
 
 export interface Bond {
@@ -263,8 +264,16 @@ function parseBracket(body: string, col: number): Atom {
     charge = sign * (signs[2] ? parseInt(signs[2], 10) : signs[1].length);
     k += signs[0].length;
   }
+  let map: number | undefined;
+  if (body[k] === ':') {
+    const digits = /^\d+/.exec(body.slice(k + 1));
+    if (!digits) throw new SmilesError('An atom map needs a number after the colon.', at(k));
+    map = parseInt(digits[0], 10);
+    if (map < 1) throw new SmilesError('An atom map starts at 1.', at(k + 1));
+    k += 1 + digits[0].length;
+  }
   if (k !== body.length) throw new SmilesError(`Unexpected "${body[k]}" in [${body}].`, at(k));
-  return { el: sym, charge, h, aromatic, bracket: true, col };
+  return { el: sym, charge, h, aromatic, bracket: true, col, ...(map !== undefined && { map }) };
 }
 
 function markAromatic(atoms: Atom[], bonds: Bond[], explicit: (string | null)[]) {

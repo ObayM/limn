@@ -71,9 +71,12 @@ export interface DrawnLine {
   y2: number;
 }
 
+export type NodeRef = ['a' | 'h', number];
+
 export interface DrawnBondGroup {
   id: string;
   lines: DrawnLine[];
+  ends: [NodeRef, NodeRef];
 }
 
 export interface DrawnCircle {
@@ -81,6 +84,7 @@ export interface DrawnCircle {
   x: number;
   y: number;
   r: number;
+  atoms: number[];
 }
 
 export interface Drawing {
@@ -92,6 +96,7 @@ export interface Drawing {
   height: number;
   atomIds: string[];
   hydrogenIds: string[];
+  hydrogenOf: number[];
   groups: Record<string, string[]>;
   molecule: Molecule;
 }
@@ -152,6 +157,7 @@ export function drawMolecule(input: string | Molecule, view: View): Drawing {
 
   const strands = (
     id: string,
+    ends: [NodeRef, NodeRef],
     p: Pt,
     q: Pt,
     boxP: LabelBox | null,
@@ -166,7 +172,7 @@ export function drawMolecule(input: string | Molecule, view: View): Drawing {
       const b = at({ x: t.b.x + t.nx * o, y: t.b.y + t.ny * o });
       return { id: `${id}.${k + 1}`, x1: a.x, y1: a.y, x2: b.x, y2: b.y };
     });
-    return { id, lines };
+    return { id, lines, ends };
   };
 
   const bonds: DrawnBondGroup[] = [];
@@ -178,6 +184,10 @@ export function drawMolecule(input: string | Molecule, view: View): Drawing {
     bonds.push(
       strands(
         `${atomIds[b.a]}_${atomIds[b.b]}`,
+        [
+          ['a', b.a],
+          ['a', b.b],
+        ],
         layout.atoms[b.a],
         layout.atoms[b.b],
         boxes[b.a],
@@ -188,7 +198,18 @@ export function drawMolecule(input: string | Molecule, view: View): Drawing {
   });
   layout.hydrogens.forEach((h, i) => {
     bonds.push(
-      strands(`${atomIds[h.of]}_${hydrogenIds[i]}`, layout.atoms[h.of], h, boxes[h.of], hBox, 1)
+      strands(
+        `${atomIds[h.of]}_${hydrogenIds[i]}`,
+        [
+          ['a', h.of],
+          ['h', i],
+        ],
+        layout.atoms[h.of],
+        h,
+        boxes[h.of],
+        hBox,
+        1
+      )
     );
   });
 
@@ -197,7 +218,7 @@ export function drawMolecule(input: string | Molecule, view: View): Drawing {
     if (!r.circle) return null;
     const c = at(r);
     const id = `ring${rings.length + 1}`;
-    rings.push({ id, x: c.x, y: c.y, r: num(r.radius * INNER) });
+    rings.push({ id, x: c.x, y: c.y, r: num(r.radius * INNER), atoms: r.atoms });
     return id;
   });
 
@@ -243,6 +264,7 @@ export function drawMolecule(input: string | Molecule, view: View): Drawing {
     height: num(layout.height),
     atomIds,
     hydrogenIds,
+    hydrogenOf: layout.hydrogens.map((h) => h.of),
     molecule: mol,
   };
 }

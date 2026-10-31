@@ -7,6 +7,6 @@ export const chemSection: DocSection = {
   tier: 'chem',
   title: 'Chemistry',
   description:
-    'A `molecule` is drawn from a SMILES string in a `scene plane` that says `aspect: equal`. SMILES writes a structure as text: `C` is carbon, `=` and `#` are double and triple bonds, a branch goes in parentheses, a ring is a digit that opens and closes, and lowercase letters are aromatic (`c1ccccc1` is benzene). Hydrogens are filled in from the valences, so `CCO` is ethanol. Elements outside C, N, O, S, P, F, Cl, Br, I need square brackets (`[Na+]`). The compiler does the drawing, so a molecule is plain objects the rest of the scene can point at.',
+    'A `molecule` is drawn from a SMILES string in a `scene plane` that says `aspect: equal`. SMILES writes a structure as text: `C` is carbon, `=` and `#` are double and triple bonds, a branch goes in parentheses, a ring is a digit that opens and closes, and lowercase letters are aromatic (`c1ccccc1` is benzene). Hydrogens are filled in from the valences, so `CCO` is ethanol. Elements outside C, N, O, S, P, F, Cl, Br, I need square brackets (`[Na+]`). The compiler does the drawing, so a molecule is plain objects the rest of the scene can point at. A `reaction` is a reaction SMILES (`reactants>>products`) with atom maps that says which atom becomes which, and morphs the one picture into the other as `by` goes from 0 to 1.',
   entries: CHEM.map(docEntry),
 };

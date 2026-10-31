@@ -37,6 +37,39 @@ export const CHEM: readonly ConstructSpec[] = [
       'scene plane {\n  x: [-6, 6]\n  y: [-2, 2]\n  aspect: equal\n  molecule alcohol = "CC(C)O" { view: condensed, at: (-3, 0), size: 1.2 }\n  molecule ring = "c1ccccc1" { view: skeletal, at: (3, 0) }\n  label at (-3, -1.6) = "{formula(alcohol)}, M = {mass(alcohol)}" { anchor: middle }\n  step "The OH group makes it an alcohol." { indicate: alcohol_OH }\n  step "Benzene, with its circle." { focus: ring }\n}',
   },
   {
+    keyword: 'reaction',
+    family: 'object',
+    spaces: ['plane'],
+    tier: 'chem',
+    syntax:
+      'reaction <id> = "<reactants>>><products>" { by: <expr from 0 to 1>, [at: (x, y)], [size: <n>], [props] }',
+    doc: "A reaction drawn as a morph: at `by: 0` the reactants stand side by side, at `by: 1` the products do, and in between every atom is on its way. It is written as a reaction SMILES, reactants and products either side of `>>`, with a number after a colon in a bracket atom saying which atom becomes which (`[CH2:1]=[CH2:2].[Br:3][Br:4]>>[Br:3][CH2:1][CH2:2][Br:4]` is bromine adding across ethene). A mapped atom travels from its place among the reactants to its place among the products. A bond on both sides stays and follows its atoms. A bond only among the reactants fades out over the first half of `by` (a double bond that becomes single fades just its second line, the pi bond), and one only among the products fades in over the second half. An atom with no map fades out (reactants) or in (products), so map everything that should travel. Hydrogens are drawn as in the `full` view of a `molecule` and need no map: a mapped atom keeps its hydrogens, and one hydrogen lost where another is gained (the H of HBr landing on a carbon) is paired by distance and travels. A mapped hydrogen needs a mapped atom to sit on (`[H:4][Br:5]`). The compiler checks the chemistry: every element, hydrogens included, and the charge are conserved, a map is used once on each side, and a mapped atom keeps its element. `by` takes any expression, so a slider, a timeline step or a button drives it. The scene needs `aspect: equal`. The drawing is centred on `at` (default (0, 0)), `size` is the scene length of one bond. Write each molecule's atoms in the same order on both sides, or its drawing turns around on the way. Parts: `<id>_broken` and `<id>_formed` (the bonds that break and form), `<id>_m1` (the atom with map 1 and its bonds), `<id>_C1` (the first carbon among the reactants, the products' new atoms count on from there), `<id>_C1_C2` (a bond), `<id>_H1`. Put an arrow and conditions beside it with a `vector` and a `label`.",
+    props: [
+      {
+        name: 'by',
+        type: 'expr',
+        required: true,
+        ir: false,
+        doc: 'how far the reaction has gone, 0 (reactants) to 1 (products)',
+      },
+      {
+        name: 'at',
+        type: 'pair',
+        ir: false,
+        doc: 'where the middle of the drawing sits (default (0, 0))',
+      },
+      {
+        name: 'size',
+        type: 'num',
+        ir: false,
+        doc: 'scene units per drawn bond, text scales with it (default 1)',
+      },
+    ],
+    common: OBJECT_COMMON.filter((p) => ['color', 'show', 'width', 'context'].includes(p.name)),
+    example:
+      'scene plane {\n  x: [-6, 6]\n  y: [-3, 3]\n  aspect: equal\n  param p = 0 { range: [0, 1] }\n  reaction r = "[CH2:1]=[CH2:2].BrBr>>Br[CH2:1][CH2:2]Br" { by: p, size: 1.1 }\n  slider p\n  step "The pi bond breaks and the Br-Br bond breaks." { indicate: r_broken }\n  step "Two C-Br bonds form." { indicate: r_formed }\n}',
+  },
+  {
     keyword: 'name',
     family: 'exercise',
     tier: 'chem',
