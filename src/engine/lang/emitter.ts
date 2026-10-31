@@ -1800,7 +1800,7 @@ export function emit(
       }
 
       case 'slider': {
-        onlyProps(s.props, ['label', 'min', 'max', 'step'], 'slider', s.ln);
+        known('slider', s.props, s.ln);
         const ctrl: any = { as: 'slider', bind: bindTo(s.bind, 'slider', s.ln) };
         const label = propStr(s.props, 'label', cScope);
         if (label) ctrl.label = label;
@@ -1815,7 +1815,7 @@ export function emit(
       }
 
       case 'toggle': {
-        onlyProps(s.props, ['label'], 'toggle', s.ln);
+        known('toggle', s.props, s.ln);
         const ctrl: any = { as: 'toggle', bind: bindTo(s.bind, 'toggle', s.ln) };
         const label = propStr(s.props, 'label', cScope);
         if (label) ctrl.label = label;
@@ -1824,7 +1824,7 @@ export function emit(
       }
 
       case 'stepper': {
-        onlyProps(s.props, ['label', 'step'], 'stepper', s.ln);
+        known('stepper', s.props, s.ln);
         const ctrl: any = { as: 'stepper', bind: bindTo(s.bind, 'stepper', s.ln) };
         const label = propStr(s.props, 'label', cScope);
         const step = propNum(s.props, 'step', s.ln, cScope);
@@ -1835,7 +1835,7 @@ export function emit(
       }
 
       case 'picker': {
-        onlyProps(s.props, ['label', 'labels'], 'picker', s.ln);
+        known('picker', s.props, s.ln);
         const bind = bindTo(s.bind, 'picker', s.ln);
         const choice = ir.state[bind];
         if (choice.type !== 'enum') {
@@ -1862,7 +1862,7 @@ export function emit(
       }
 
       case 'button': {
-        onlyProps(s.props, ['set', 'step', 'animate', 'toggle', 'dur', 'ease'], 'button', s.ln);
+        known('button', s.props, s.ln);
         const ctrl: any = { as: 'button', label: s.label };
         const set = propDict(s.props, 'set', s.ln);
         const step = propDict(s.props, 'step', s.ln);

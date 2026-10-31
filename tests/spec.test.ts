@@ -5,11 +5,12 @@ import { PRISM_DOCS } from '@/engine/lang/docs';
 import { sceneSchema } from '@/engine/ir/schema';
 import { compileAny } from '@/components/prism/compileAny';
 
-const irObjects = new Map(
-  (sceneSchema.shape.objects.element.options as z.ZodObject[]).map((o) => [
-    (o.shape.type as z.ZodLiteral<string>).value,
-    Object.keys(o.shape),
-  ])
+const fieldsBy = (options: z.ZodObject[], key: string) =>
+  new Map(options.map((o) => [(o.shape[key] as z.ZodLiteral<string>).value, Object.keys(o.shape)]));
+const irObjects = fieldsBy(sceneSchema.shape.objects.element.options as z.ZodObject[], 'type');
+const irControls = fieldsBy(
+  sceneSchema.shape.controls.unwrap().element.options as z.ZodObject[],
+  'as'
 );
 
 function withProp(example: string, keyword: string, prop: string): string {
@@ -37,7 +38,7 @@ describe('the spec', () => {
 
       if (spec.ir) {
         it('lands every prop in a field the IR schema has', () => {
-          const fields = irObjects.get(spec.ir!);
+          const fields = (spec.family === 'control' ? irControls : irObjects).get(spec.ir!);
           expect(fields, `no ${spec.ir} object in the IR schema`).toBeDefined();
           for (const p of propsOf(spec)) {
             if (p.ir === false) continue;

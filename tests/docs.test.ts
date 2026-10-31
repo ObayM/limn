@@ -37,12 +37,6 @@ const GRAMMAR_KEYWORDS = [
   'space3',
   // circuits
   'circuit',
-  // controls
-  'slider',
-  'toggle',
-  'stepper',
-  'picker',
-  'button',
   // timeline
   'step',
   // logic
