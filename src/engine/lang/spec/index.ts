@@ -8,6 +8,7 @@ import { CONTROLS } from './controls';
 import { STATE } from './state';
 import { LOGIC } from './logic';
 import { TIMELINE } from './timeline';
+import { EXERCISES } from './exercises';
 
 export type { ConstructSpec, PropSpec, PropType, Family } from './types';
 
@@ -20,6 +21,7 @@ export const SPEC: readonly ConstructSpec[] = [
   ...STATE,
   ...LOGIC,
   ...TIMELINE,
+  ...EXERCISES,
 ];
 
 const BY_KEYWORD = new Map(SPEC.map((s) => [s.keyword, s]));

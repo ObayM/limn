@@ -15,6 +15,9 @@ const irControls = fieldsBy(
   'as'
 );
 
+// these families' fields are checked by the parser, each with its own message
+const PARSER_CHECKED = new Set(['exercise', 'body', 'lesson', 'video']);
+
 function withProp(example: string, keyword: string, prop: string): string {
   const lines = example.split('\n');
   const i = lines.findIndex((l) => new RegExp(`^\\s*${keyword}\\b`).test(l));
@@ -60,7 +63,7 @@ describe('the spec', () => {
       if (spec.example) {
         it('refuses a prop it does not have', () => {
           const { error } = compileAny(withProp(spec.example!, spec.keyword, 'zzz: 1'));
-          if (propsOf(spec).length)
+          if (propsOf(spec).length && !PARSER_CHECKED.has(spec.family))
             expect(error).toContain(`${spec.keyword} has no "zzz" property`);
           else expect(error).toBeTruthy();
         });

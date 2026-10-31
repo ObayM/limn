@@ -17,17 +17,6 @@ const GRAMMAR_KEYWORDS = [
   'goal',
   'onwrong',
   'expect',
-  'quiz',
-  'numeric',
-  'build',
-  'hotspot',
-  'sketch',
-  'match',
-  'order',
-  'sort',
-  'table',
-  'moves',
-  'essay',
   // scene + state
   'scene',
   // three dimensions
