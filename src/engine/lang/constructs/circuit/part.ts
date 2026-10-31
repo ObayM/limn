@@ -12,7 +12,8 @@ export function emitPartStmt(
   cScope: CompileScope,
   ctx: EmitCtx
 ): void {
-  if (!ctx.circuit) throw new CompileError(`${s.kind} only works inside a scene circuit`, s.ln);
+  if (ctx.domain?.space !== 'circuit')
+    throw new CompileError(`${s.kind} only works inside a scene circuit`, s.ln);
   known(s.kind, s.props, s.ln);
   if (ctx.repeatVars.length)
     throw new CompileError(

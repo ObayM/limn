@@ -6,7 +6,7 @@ import type { EmitCtx } from '../../emit/ctx';
 import type { ParserCtx } from '../../parse/ctx';
 
 export function emitCut(s: Extract<Stmt, { k: 'cut' }>, cScope: CompileScope, ctx: EmitCtx): void {
-  if (ctx.circuit || ctx.ir.space?.type !== 'plane')
+  if (ctx.ir.space?.type !== 'plane')
     throw new CompileError('a cut only works inside a scene plane', s.ln);
   known('cut', s.props, s.ln);
   const show = s.props.get('show');

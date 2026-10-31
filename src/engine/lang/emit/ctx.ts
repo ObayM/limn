@@ -23,7 +23,7 @@ export interface EmitCtx {
   derivedRefs: { name: string; ln: number }[];
   partLines: Map<object, number>;
   autoLabelId: number;
-  circuit: boolean;
+  domain: SpaceModule | undefined;
   inPart: boolean;
   repeatVars: string[];
   checkRuntime(expr: Expr, cScope: CompileScope, ln: number, extra?: string[]): void;
@@ -39,4 +39,18 @@ export interface EmitCtx {
   declare(name: string, def: SceneIR['state'][string], ln: number): void;
   run(stmts: Stmt[], cScope: CompileScope): void;
   emitStmt(s: Stmt, cScope: CompileScope): void;
+}
+
+type SceneStmt = Extract<Stmt, { k: 'scene' }>;
+
+// what a domain's scene type adds to the compiler: its own scene props, the names it reads off
+// its objects at runtime, and a check over the whole scene once it is built
+export interface SpaceModule {
+  space: string;
+  props: readonly string[];
+  open(s: SceneStmt, cScope: CompileScope): Record<string, unknown>;
+  zoom: string;
+  close(s: SceneStmt, ctx: EmitCtx): void;
+  reading: RegExp;
+  check(ctx: EmitCtx): void;
 }

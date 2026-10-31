@@ -1,5 +1,5 @@
 import type { SceneIR, SceneObject, Scope } from '@/engine/ir/types';
-import type { Domain } from '@/engine/domains';
+import type { Domain } from '@/engine/domains/types';
 import { circuitNames } from './parts';
 import { circuitReference, solveScene, type CircuitReference, type CircuitSolution } from './scene';
 

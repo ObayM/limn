@@ -1,12 +1,12 @@
 import type { Expr, Stmt, PropMap } from '../../ast';
 import { evalExpr, CONSTS } from '@/engine/expr';
 import type { ExprIR, Value } from '@/engine/expr';
-import { CARRIERS } from '@/engine/ir/schema';
 import { CompileError } from '../../errors';
 import { roleColor, isColorToken, COLOR_TOKENS } from '@/engine/roles';
 import { suggest, freeIds, cNum, asIR, cBool } from '../../emit/helpers';
 import type { CompileScope } from '../../emit/helpers';
 import type { EmitCtx } from '../../emit/ctx';
+import { SPACE_MODULES, spaceModule } from '../../emit/space';
 import type { ParserCtx } from '../../parse/ctx';
 
 export function emitSpace(
@@ -23,27 +23,12 @@ export function emitSpace(
   if (!xV || xV === true || xV.k !== 'list')
     throw new CompileError('scene needs x: [min, max]', s.ln);
   const isNumberline = s.spaceType === 'numberline';
-  ctx.circuit = s.spaceType === 'circuit';
-  const probeV = s.props.get('probe');
-  if (probeV !== undefined && !ctx.circuit)
-    throw new CompileError('probe: only means something in a scene circuit', s.ln);
-  const probe = probeV === true || (probeV !== undefined && cBool(probeV, cScope, s.ln));
-  const heightV = s.props.get('height');
-  if (heightV !== undefined && !ctx.circuit)
-    throw new CompileError('height: only means something in a scene circuit', s.ln);
-  const carriersV = s.props.get('carriers');
-  if (carriersV !== undefined && !ctx.circuit)
-    throw new CompileError('carriers: only means something in a scene circuit', s.ln);
-  if (carriersV !== undefined && (carriersV === true || carriersV.k !== 'id'))
-    throw new CompileError(
-      `carriers: is ${CARRIERS.join(', ')}, or the name of a choice between them`,
-      s.ln
-    );
-  if (ctx.circuit) {
-    for (const key of ['grid', 'axes', 'aspect'])
-      if (s.props.has(key))
-        throw new CompileError(`a circuit scene has no ${key}: it is drawn to scale`, s.ln);
-  }
+  ctx.domain = spaceModule(s.spaceType);
+  for (const m of SPACE_MODULES)
+    for (const key of m.props)
+      if (s.props.has(key) && m !== ctx.domain)
+        throw new CompileError(`${key}: only means something in a scene ${m.space}`, s.ln);
+  const own = ctx.domain?.open(s, cScope);
   if (!isNumberline && (!yV || yV === true || yV.k !== 'list'))
     throw new CompileError('scene needs y: [min, max]', s.ln);
   const live = (e: Expr) => freeIds(e).some((n) => !(n in cScope) && !(n in CONSTS));
@@ -51,8 +36,7 @@ export function emitSpace(
   const yLive = yV && yV !== true && yV.k === 'list' && yV.items.some(live);
   if ((xLive || yLive) && isNumberline)
     throw new CompileError('a numberline cannot zoom; its x: must be constant', s.ln);
-  if ((xLive || yLive) && ctx.circuit)
-    throw new CompileError('a circuit cannot zoom; its x: and y: must be constant', s.ln);
+  if ((xLive || yLive) && ctx.domain) throw new CompileError(ctx.domain.zoom, s.ln);
   const xD = xLive
     ? ([0, 1] as [number, number])
     : (xV.items.map((e) => cNum(e, cScope, s.ln)) as [number, number]);
@@ -92,9 +76,7 @@ export function emitSpace(
     ...(s.props.has('grid') && { grid: true }),
     ...(s.props.has('axes') && { axes: axesV !== false }),
     ...(aspectV !== undefined && { aspect: 'equal' }),
-    ...(ctx.circuit && { axes: false, aspect: 'equal' }),
-    ...(probe && { probe: true }),
-    ...(heightV === true && { height: true }),
+    ...own,
   };
   const altV = s.props.get('alt');
   if (altV !== undefined) {
@@ -143,26 +125,7 @@ export function emitSpace(
     ctx.ir.space[`${axis}Axis`] = title;
   }
   ctx.run(s.children, cScope);
-  if (carriersV) {
-    const name = carriersV.name;
-    const fixed = CARRIERS.find((c) => c === name);
-    const bound = ctx.ir.state[name];
-    if (fixed) ctx.ir.space.carriers = fixed;
-    else if (bound?.type !== 'enum')
-      throw new CompileError(
-        `carriers: "${name}" is not ${CARRIERS.join(', ')} or a choice declared here${suggest(name, CARRIERS)}`,
-        s.ln
-      );
-    else {
-      const odd = bound.options.find((o: string) => !CARRIERS.some((c) => c === o));
-      if (odd !== undefined)
-        throw new CompileError(
-          `carriers: choice "${name}" offers "${odd}", but carriers are only ${CARRIERS.join(', ')}`,
-          s.ln
-        );
-      ctx.ir.space.carriers = { bind: name };
-    }
-  }
+  ctx.domain?.close(s, ctx);
   const viewOf = (list: Extract<Expr, { k: 'list' }>, axis: string) => {
     if (list.items.length !== 2) throw new CompileError(`${axis}: needs [min, max]`, s.ln);
     const view = list.items.map((e) => asIR(ctx.lowerR(e, cScope, s.ln))) as [ExprIR, ExprIR];

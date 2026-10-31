@@ -29,7 +29,6 @@ import type { EmitCtx } from './ctx';
 import { specOf, propsOf, spaceWords } from '../spec';
 import { EMITTERS } from '../constructs';
 import type { Emitter } from '../constructs';
-import { CIRCUIT_NAME, checkCircuit } from '../constructs/circuit/check';
 
 export function emit(
   stmts: Stmt[],
@@ -65,7 +64,7 @@ export function emit(
     derivedRefs,
     partLines,
     autoLabelId: 0,
-    circuit: false,
+    domain: undefined,
     inPart: false,
     // vars bound by an enclosing `repeat` — valid runtime ids inside its body,
     // resolved by the renderer at expand time, not here
@@ -95,7 +94,7 @@ export function emit(
         case 'id': {
           const ok =
             e.name in cScope || e.name in ir.state || e.name in CONSTS || allowed.includes(e.name);
-          if (!ok && ctx.circuit && CIRCUIT_NAME.test(e.name)) {
+          if (!ok && ctx.domain?.reading.test(e.name)) {
             if (ctx.inPart)
               throw new CompileError(
                 `"${e.name}" is read off the circuit, so it can't set up a part; use state`,
@@ -305,7 +304,7 @@ export function emit(
 
   run(stmts, {});
   if (link.stateOnly) return ir;
-  if (ctx.circuit) checkCircuit(ir, derivedRefs, partLines);
+  ctx.domain?.check(ctx);
 
   if (!link.attention) checkAttention(attention, ir.objects);
 

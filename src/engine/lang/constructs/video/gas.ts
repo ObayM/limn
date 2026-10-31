@@ -7,7 +7,7 @@ import type { EmitCtx } from '../../emit/ctx';
 import type { ParserCtx } from '../../parse/ctx';
 
 export function emitGas(s: Extract<Stmt, { k: 'gas' }>, cScope: CompileScope, ctx: EmitCtx): void {
-  if (ctx.circuit || ctx.ir.space?.type !== 'plane')
+  if (ctx.ir.space?.type !== 'plane')
     throw new CompileError('a gas only works inside a scene plane', s.ln);
   const loop = s.kind === 'loop';
   const gasProps = propNames(specOf('gas'));
