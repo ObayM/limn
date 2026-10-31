@@ -235,6 +235,7 @@ const TEX_NOISE = /\\(?:displaystyle|left|right|textcolor\{[a-z]+\}|[,;:! ])|\s+
 const texForm = (tex: string) =>
   tex
     .replace(/\\[dt]frac/g, '\\frac')
+    .replace(/\\(?:times|cdot)(?![A-Za-z])/g, '×')
     .replace(TEX_NOISE, '')
     .replace(/\\frac\{(-?[\d.]+)\}\{([\d.]+)\}/g, '$1/$2')
     .replace(/[{}]/g, '')
@@ -295,9 +296,8 @@ function answerSide(ex: Exercise): ((tex: string) => boolean) | null {
     return (tex) => tailsOf(tex).some((t) => texForm(t) === whole);
   }
   const want = texForm(sidesOf(only[1]).at(-1)!);
-  const n = parseNumber(want);
-  return (tex) =>
-    sidesOf(tex).some((side) => texForm(side) === want || parseNumber(texForm(side)) === n);
+  const n = parseNumber(want.replace(UNIT_TAIL, ''));
+  return (tex) => sidesOf(tex).some((side) => texForm(side) === want || numberOf(side) === n);
 }
 
 function checkLadder(slide: SlideIR, out: Finding[]) {

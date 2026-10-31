@@ -143,6 +143,28 @@ describe('verify reads the ladder', () => {
     expect(codes(numeric(steps('a', "y' = 3x^2", 'y = 12x')))).toContain('V_STUCK_NO_ANSWER');
   });
 
+  it('reads a power of ten, and a quiz option that ends in a unit', () => {
+    const rate = (end: string) => `    numeric {
+      ask "How many electrons a second?"
+      answer: 2e16
+      worked {
+${steps('a', 'b', end)}
+      }
+    }`;
+    expect(codes(rate('N = 2 \\\\times 10^{16}'))).not.toContain('V_STUCK_NO_ANSWER');
+    expect(codes(rate('N = 3 \\\\times 10^{16}'))).toContain('V_STUCK_NO_ANSWER');
+    const count = (end: string) => `    quiz {
+      ask "How many electrons?"
+      * "$2.5 \\\\times 10^{20}\\\\ \\\\text{electrons}$"
+      - "$1.25 \\\\times 10^{20}\\\\ \\\\text{electrons}$"
+      worked {
+${steps('a', 'b', end)}
+      }
+    }`;
+    expect(codes(count('N = 2.5 \\\\times 10^{20}'))).not.toContain('V_STUCK_NO_ANSWER');
+    expect(codes(count('N = 1.25 \\\\times 10^{20}'))).toContain('V_STUCK_NO_ANSWER');
+  });
+
   it('counts the closing lines as the end of the climb', () => {
     const ladder = `${steps('a', "y' = 3x^2", "y'' = 6x")}\n        > So $y''(2) = 12$.`;
     expect(codes(numeric(ladder))).not.toContain('V_STUCK_NO_ANSWER');
