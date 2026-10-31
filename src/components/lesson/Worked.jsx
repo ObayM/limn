@@ -4,7 +4,8 @@ import { ChevronDown } from 'lucide-react';
 import { useMathNotation } from '@/engine/artex/context';
 import { splitRelation } from '@/engine/worked';
 import { workedShown } from '@/engine/runtime/beats';
-import { useT } from '@/components/i18n/LocaleProvider';
+import { useLocale, useT } from '@/components/i18n/LocaleProvider';
+import { isRtl } from '@/lib/locale';
 import Button from '@/components/ui/Button';
 import RichText from './RichText';
 import { appear, cued } from './reveal';
@@ -39,17 +40,21 @@ const detailClass = 'mt-3 border-s border-neutral-200 ps-4';
 
 function Step({ step, dir, className, open: driven = undefined }) {
   const t = useT();
+  const textDir = isRtl(useLocale()) ? 'rtl' : 'ltr';
   const [open, setOpen] = useState(false);
   return (
     <li className={`col-span-full grid grid-cols-subgrid items-baseline gap-y-1 ${className}`}>
       <Line tex={step.tex} dir={dir} />
       {step.why && (
-        <RichText className="read-sm col-span-full block text-neutral-500 @2xl:col-span-1 @2xl:ps-8">
-          {step.why}
-        </RichText>
+        <div
+          dir={textDir}
+          className="read-sm col-span-full block text-neutral-500 @2xl:col-span-1 @2xl:ps-8"
+        >
+          <RichText>{step.why}</RichText>
+        </div>
       )}
       {step.detail && (
-        <div className="col-span-full">
+        <div dir={textDir} className="col-span-full">
           {driven === undefined ? (
             <>
               <button
@@ -89,6 +94,7 @@ const stepCue = (shown, i) => {
 function Steps({ steps, dir, className = '', shown = undefined }) {
   return (
     <ol
+      dir={dir}
       aria-live="polite"
       className={`grid grid-cols-[auto_auto_minmax(0,1fr)] gap-y-3 @2xl:grid-cols-[auto_auto_auto_minmax(0,1fr)] ${className}`}
     >

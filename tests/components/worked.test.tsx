@@ -103,4 +103,19 @@ describe('a worked solution on a slide', () => {
     expect(container.querySelector('figure div[dir="rtl"] math.artex')).not.toBeNull();
     expect(screen.getByRole('button', { name: 'الخطوة التالية' })).toBeTruthy();
   });
+
+  it('keeps latin math left to right on an arabic page, and its notes right to left', () => {
+    const { container } = render(
+      <LocaleProvider lang="ar">
+        <LessonNotation lang="ar" subject="physics">
+          {view(SOLVE)}
+        </LessonNotation>
+      </LocaleProvider>
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'اعرض كل الخطوات' }));
+    expect(container.querySelector('figure ol')!.getAttribute('dir')).toBe('ltr');
+    expect(screen.getByText('Take 3 from both sides').closest('[dir]')!.getAttribute('dir')).toBe(
+      'rtl'
+    );
+  });
 });
