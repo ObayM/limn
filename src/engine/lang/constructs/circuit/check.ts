@@ -1,0 +1,92 @@
+import type { SceneIR, SceneObject } from '@/engine/ir/types';
+import { evalExpr } from '@/engine/expr';
+import { CompileError } from '../../errors';
+import { circuitNames, isAutoId, isPart, nodeKey } from '@/engine/circuit/parts';
+import type { PartIR } from '@/engine/circuit/parts';
+import { suggest, irNames } from '../../emit/helpers';
+
+export const CIRCUIT_NAME = /^([IVP]_\w+|Req|short)$/;
+
+function describePart(p: PartIR): string {
+  if (!isAutoId(p.id)) return `${p.kind} ${p.id}`;
+  return `the ${p.kind} from (${p.from.join(', ')}) to (${p.to.join(', ')})`;
+}
+
+function strictlyInside(pt: number[], a: number[], b: number[]): boolean {
+  const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+  const [px, py] = [pt[0] - a[0], pt[1] - a[1]];
+  const len2 = dx * dx + dy * dy;
+  if (Math.abs(dx * py - dy * px) > 1e-9 * Math.sqrt(len2)) return false;
+  const t = (px * dx + py * dy) / len2;
+  return t > 1e-9 && t < 1 - 1e-9;
+}
+
+function neverTogether(p: PartIR, q: PartIR, state: SceneIR['state']): boolean {
+  const [a, b] = [p.visibleIf, q.visibleIf];
+  if (!a || !b || typeof a === 'string' || typeof b === 'string') return false;
+  const names = [...new Set([...irNames(a), ...irNames(b)])];
+  if (names.length > 8 || names.some((n) => state[n]?.type !== 'boolean')) return false;
+  for (let mask = 0; mask < 1 << names.length; mask++) {
+    const scope = Object.fromEntries(names.map((n, i) => [n, Boolean(mask & (1 << i))]));
+    try {
+      if (evalExpr(a, scope as never) && evalExpr(b, scope as never)) return false;
+    } catch {
+      return false;
+    }
+  }
+  return true;
+}
+
+export function checkCircuit(
+  ir: { state: SceneIR['state']; objects: SceneObject[] },
+  refs: { name: string; ln: number }[],
+  lines: Map<object, number>
+) {
+  const parts = ir.objects.filter(isPart);
+  const ln = (p: PartIR) => lines.get(p);
+  if (!parts.some((p) => p.kind === 'battery'))
+    throw new CompileError('a circuit needs a battery', parts.length ? ln(parts[0]) : undefined);
+  const seen = new Set<string>();
+  for (const p of parts) {
+    if (isAutoId(p.id)) continue;
+    if (seen.has(p.id)) throw new CompileError(`two parts are called "${p.id}"`, ln(p));
+    seen.add(p.id);
+  }
+  const names = circuitNames(ir.objects);
+  for (const n of names)
+    if (n in ir.state)
+      throw new CompileError(`"${n}" is worked out from the circuit, so it can't also be state`);
+  for (const r of refs)
+    if (!names.includes(r.name))
+      throw new CompileError(
+        `"${r.name}" is not defined here${suggest(r.name, [...names, ...Object.keys(ir.state)])}`,
+        r.ln
+      );
+
+  const segs = parts.filter((p) => p.kind !== 'node');
+  const ends = new Map<string, number>();
+  for (const p of segs)
+    for (const pt of [p.from, p.to]) ends.set(nodeKey(pt), (ends.get(nodeKey(pt)) ?? 0) + 1);
+  for (const p of parts) {
+    if (p.kind === 'node') {
+      if (!ends.has(nodeKey(p.from)))
+        throw new CompileError(
+          `node ${p.id} at (${p.from.join(', ')}) is not where any parts meet`,
+          ln(p)
+        );
+      continue;
+    }
+    for (const pt of [p.from, p.to]) {
+      const through = segs.find(
+        (q) => q !== p && !neverTogether(p, q, ir.state) && strictlyInside(pt, q.from, q.to)
+      );
+      if (through)
+        throw new CompileError(
+          `${describePart(p)} ends at (${pt.join(', ')}), in the middle of ${describePart(through)}; split that at (${pt.join(', ')}) so they join`,
+          ln(p)
+        );
+      if (ends.get(nodeKey(pt)) === 1)
+        throw new CompileError(`${describePart(p)} has a loose end at (${pt.join(', ')})`, ln(p));
+    }
+  }
+}
