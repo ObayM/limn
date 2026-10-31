@@ -81,6 +81,7 @@ describe('topicsFor', () => {
     expect(topicsFor('scene space3 {\n  point3 P = (1, 1, 1)\n}')).toContain('space3');
     expect(topicsFor('a battery and two lamps in series')).toContain('circuit');
     expect(topicsFor('hotspot { ask "tap the vertex" }')).toContain('exercises-advanced');
+    expect(topicsFor('group man { point head = (0, 2) } { at: (d, 0) }')).toContain('composition');
   });
 
   it('picks a topic from a plain word for it', () => {

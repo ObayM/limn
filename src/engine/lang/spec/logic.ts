@@ -1,4 +1,5 @@
 import type { ConstructSpec } from './types';
+import { FLAT } from './types';
 
 export const LOGIC: readonly ConstructSpec[] = [
   {
@@ -36,6 +37,37 @@ export const LOGIC: readonly ConstructSpec[] = [
     props: [],
     example:
       'curve guess = 0 { color: neutral, style: dashed }\nreveal {\n  curve f = (x-1)^2 - 3 { color: primary, width: 3 }\n}',
+  },
+  {
+    keyword: 'group',
+    family: 'logic',
+    spaces: [...FLAT.filter((t) => t !== 'circuit'), 'space3'],
+    tier: 'composition',
+    syntax:
+      'group <id> {\n  ...objects...\n} [{ at: (x, y), rotate: <degrees>, scale: <k>, origin: (x, y), alpha: <expr>, show: <expr>, context }]',
+    doc: "Moves, turns and scales a set of objects as one thing. Write the children in the group's own coordinates and the compiler rewrites each one's points, so `at`, `rotate` and `scale` can read a param and the whole set follows a slider. A child point p lands at `at + origin + scale * R(rotate) * (p - origin)`: `at` moves the group, `rotate` turns it (degrees counter-clockwise), `scale` grows it, and `origin` is the pivot the turn and the growth happen about, in the children's coordinates (default (0, 0)). In a space3 scene `at` and `origin` are (x, y, z) and `rotate` is (rx, ry, rz) in degrees, applied about x, then y, then z. Marker sizes, stroke widths and text sizes are pixels and never scale. `alpha`, `show` and `context` go to every child. The group's id works in a step's `indicate`, `focus` and `surround`, and in `morph`, where it crossfades and nothing moves. Groups nest (the inner one applies first) and may hold a `repeat`, and a `repeat` may hold a group. Declare params, controls, steps and morphs outside it. A group that moves refuses what can't be rewritten exactly: a draggable point, an `area`, a `gas`, a curve with `where:`, a line given by `through:`, and a rotated `image`, `highlight` or `slope`.",
+    props: [
+      { name: 'at', type: 'point', ir: false, doc: 'where the group sits, (x, y) or (x, y, z)' },
+      {
+        name: 'rotate',
+        type: 'expr',
+        ir: false,
+        shows: 'degrees | (rx, ry, rz)',
+        doc: 'turn, counter-clockwise degrees (three angles in space3)',
+      },
+      { name: 'scale', type: 'expr', ir: false, doc: 'grow or shrink about origin' },
+      {
+        name: 'origin',
+        type: 'point',
+        ir: false,
+        doc: "the pivot for rotate and scale, in the children's coordinates (default (0, 0))",
+      },
+      { name: 'alpha', type: 'expr', ir: false, doc: 'fades every child, multiplied into its own' },
+      { name: 'show', type: 'expr', ir: false, doc: 'every child shows only while this holds' },
+      { name: 'context', type: 'flag', ir: false, doc: 'every child becomes backdrop' },
+    ],
+    example:
+      'param d = 2 { range: [0, 4], step: 0.5 }\nparam turn = 20 { range: [0, 90] }\ngroup flag { circle knob = (0, 0) { r: 0.4, color: accent } } { at: (d, 4) }\ngroup arm {\n  line bar = (0, 0) -> (3, 0) { color: primary, width: 4 }\n  point tip = (3, 0) { color: accent }\n} { at: (-4, -3), rotate: turn }\nslider d { label: "slide the flag" }\nslider turn { label: "turn the arm" }\nstep "The arm swings as one piece." { indicate: arm }',
   },
   {
     keyword: 'morph',

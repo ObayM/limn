@@ -341,6 +341,8 @@ function fitsType(type: PropSpec['type'], v: Expr): boolean {
     case 'pair':
     case 'triple':
       return v.k === 'tuple' && v.items.length === (type === 'pair' ? 2 : 3);
+    case 'point':
+      return v.k === 'tuple' && (v.items.length === 2 || v.items.length === 3);
     case 'list':
       return v.k === 'list';
     case 'dict':

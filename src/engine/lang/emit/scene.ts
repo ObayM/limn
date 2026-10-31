@@ -1,5 +1,5 @@
 import type { Expr, PropMap, Stmt } from '../ast';
-import type { SceneIR } from '@/engine/ir/types';
+import type { SceneIR, SceneObject } from '@/engine/ir/types';
 import { BUILTINS, BUILTIN_NAMES, CONSTS } from '@/engine/expr';
 import type { ExprIR, NumExpr } from '@/engine/expr';
 import { sceneSchema } from '@/engine/ir/schema';
@@ -26,6 +26,8 @@ import {
   isClock,
 } from './helpers';
 import type { EmitCtx } from './ctx';
+import { groupIds, leaves } from './groups';
+import type { Leaf } from './groups';
 import { specOf, propsOf, spaceWords } from '../spec';
 import { EMITTERS } from '../constructs';
 import type { Emitter } from '../constructs';
@@ -52,6 +54,8 @@ export function emit(
   const attention: Attention[] = link.attention ?? [];
   const derivedRefs: { name: string; ln: number }[] = [];
   const partLines = new Map<object, number>();
+  const lines = new WeakMap<object, number>();
+  const groups = new Map<string, number>();
   const ctx: EmitCtx = {
     ir,
     roles,
@@ -63,6 +67,8 @@ export function emit(
     attention,
     derivedRefs,
     partLines,
+    lines,
+    groups,
     autoLabelId: 0,
     domain: undefined,
     inPart: false,
@@ -299,30 +305,50 @@ export function emit(
 
   function emitStmt(s: Stmt, cScope: CompileScope) {
     if (link.stateOnly && !DECLARING.has(s.k)) return;
+    const placed = ir.objects;
+    const had = placed.length;
     (EMITTERS[s.k] as Emitter<Stmt['k']> | undefined)?.(s, cScope, ctx);
+    if (ir.objects === placed)
+      for (const o of placed.slice(had)) if (!lines.has(o)) lines.set(o, s.ln);
   }
 
   run(stmts, {});
   if (link.stateOnly) return ir;
   ctx.domain?.check(ctx);
 
+  for (const o of leaves(ir.objects))
+    if (groups.has(o.id))
+      throw new CompileError(
+        `"${o.id}" is already used by another object or group`,
+        groups.get(o.id)!
+      );
+
   if (!link.attention) checkAttention(attention, ir.objects);
 
   for (const m of morphs) {
-    const a = ir.objects.find((o: any) => o.id === m.from);
-    const b = ir.objects.find((o: any) => o.id === m.to);
-    const ids = ir.objects.map((o: any) => o.id);
-    if (!a) throw new CompileError(`morph: no object "${m.from}"${suggest(m.from, ids)}`, m.ln);
-    if (!b) throw new CompileError(`morph: no object "${m.to}"${suggest(m.to, ids)}`, m.ln);
-    if (a === b) throw new CompileError('morph needs two different objects', m.ln);
-    if (isPart(a) || isPart(b))
+    const own = (id: string): Leaf | undefined => ir.objects.find((o: any) => o.id === id);
+    const named = (id: string): Leaf[] => {
+      const one = own(id);
+      return one ? [one] : leaves(ir.objects).filter((o) => o.group?.includes(id));
+    };
+    const [from, to] = [named(m.from), named(m.to)];
+    const ids = [...ir.objects.map((o: any) => o.id), ...groupIds(ir.objects)];
+    if (!from.length)
+      throw new CompileError(`morph: no object "${m.from}"${suggest(m.from, ids)}`, m.ln);
+    if (!to.length) throw new CompileError(`morph: no object "${m.to}"${suggest(m.to, ids)}`, m.ln);
+    if (m.from === m.to) throw new CompileError('morph needs two different objects', m.ln);
+    if ([...from, ...to].some((o) => isPart(o as SceneObject)))
       throw new CompileError(
         'morph fades objects; a circuit part is either in or out, use show:',
         m.ln
       );
     const out = { k: 'bin', op: '-', l: { k: 'num', v: 1 }, r: m.by } as ExprIR;
-    a.alpha = a.alpha == null ? out : { k: 'bin', op: '*', l: asIR(a.alpha), r: out };
-    b.alpha = b.alpha == null ? m.by : { k: 'bin', op: '*', l: asIR(b.alpha), r: m.by };
+    for (const a of from)
+      a.alpha = a.alpha == null ? out : { k: 'bin', op: '*', l: asIR(a.alpha), r: out };
+    for (const b of to)
+      b.alpha = b.alpha == null ? m.by : { k: 'bin', op: '*', l: asIR(b.alpha), r: m.by };
+    const [a, b] = [own(m.from), own(m.to)];
+    if (!a || !b) continue;
     for (const axis of ['x', 'y', 'z']) {
       if (a[axis] === undefined || b[axis] === undefined) continue;
       const [p, q] = [asIR(a[axis]), asIR(b[axis])];
@@ -386,7 +412,7 @@ export function emit(
 }
 
 export function checkAttention(attention: Attention[], objects: { id: string }[]) {
-  const objectIds = objects.map((o) => o.id);
+  const objectIds = [...objects.map((o) => o.id), ...groupIds(objects as Leaf[])];
   for (const a of attention) {
     for (const id of a.ids) {
       if (!objectIds.includes(id))

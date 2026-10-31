@@ -58,15 +58,22 @@ const SNIPPETS: Record<string, [string, string]> = {
   node: ['node n = (3, 4)\n  resistor R = (3, 4) -> (6, 4) { ohm: 3 }', 'n'],
   gas: ['gas g = (-4, -1) -> (4, 1)', 'g'],
   cut: ['gas g = (-4, -1) -> (4, 1)\n  cut c on g at 0', 'g'],
+  group: ['group G { point P = (1, 0) }', 'P'],
 };
 
 const PROP_VALUES: Record<string, string> = { draw: '0.5', ghost: '{ k: [1, 2] }' };
 
-const scenic = SPEC.filter((s) => SCENE_FAMILIES.includes(s.family) || s.family === 'video');
+const scenic = SPEC.filter(
+  (s) => SCENE_FAMILIES.includes(s.family) || s.family === 'video' || s.keyword === 'group'
+);
 const placed = scenic.filter((s) => s.family !== 'video' || s.spaces);
 const REFUSED = /needs .* scene|only works inside a scene/;
 
-function source(keyword: string, space: SpaceType, stmt = SNIPPETS[keyword][0]): string {
+function source(keyword: string, space: SpaceType, snippet = SNIPPETS[keyword][0]): string {
+  const stmt =
+    keyword === 'group' && space === 'space3'
+      ? snippet.replace('point P = (1, 0)', 'point3 P = (1, 0, 0)')
+      : snippet;
   const parts = SPEC.find((s) => s.keyword === keyword)?.family === 'circuit';
   const slot = space === 'circuit' && !parts ? SLOT : '';
   return `${header(space)}${slot}  ${stmt}\n}`;

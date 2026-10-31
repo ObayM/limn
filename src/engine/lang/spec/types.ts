@@ -9,6 +9,7 @@ export type PropType =
   | 'flag'
   | 'color'
   | 'pair'
+  | 'point'
   | 'triple'
   | 'list'
   | 'dict'

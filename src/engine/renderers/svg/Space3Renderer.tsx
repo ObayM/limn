@@ -6,7 +6,7 @@ import { expandObjects } from '@/engine/runtime/expand';
 import { applyDrag3, worldDelta3, type Drag3 } from '@/engine/runtime/drag';
 import { space3Primitives } from './registry3';
 import { contextual } from './context';
-import { useHoveredRole, attentionOf, Surround } from './attention';
+import { useHoveredRole, attentionOf, groupAttr, Surround } from './attention';
 import { arcFrame } from './primitives3/Arc3';
 import {
   AXIS_LINE,
@@ -184,6 +184,7 @@ export default function Space3Renderer({ ir, revealed }: { ir: SceneIR; revealed
               key={keys[i]}
               className="scene-obj"
               data-obj={o.id}
+              data-group={groupAttr(o)}
               data-attention={attentionOf(o, attention, hoveredRole)}
               opacity={alpha === null || alpha > 0.99 ? undefined : alpha}
               pointerEvents={o.draggable ? undefined : 'none'}

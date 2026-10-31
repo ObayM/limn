@@ -29,6 +29,19 @@ const NUM_FIELDS = [
   'opacity',
   'rotate',
   'visibleIf',
+  'alpha',
+  'tx',
+  'ty',
+  'ax',
+  'ay',
+  'bx',
+  'by',
+  'z',
+  'z1',
+  'z2',
+  'nx',
+  'ny',
+  'nz',
 ] as const;
 
 function isExprIR(v: unknown): v is ExprIR {
@@ -77,9 +90,10 @@ function instantiate(obj: Record<string, unknown>, varName: string, k: number): 
   if ('text' in out) out.text = substText(out.text, varName, k);
   if (Array.isArray(out.points)) {
     out.points = out.points.map((pt) =>
-      Array.isArray(pt) ? [subst(pt[0], varName, k), subst(pt[1], varName, k)] : pt
+      Array.isArray(pt) ? pt.map((c) => subst(c, varName, k)) : pt
     );
   }
+  if (Array.isArray(out.through)) out.through = out.through.map((c) => subst(c, varName, k));
   if (out.type === 'repeat') {
     out.count = subst(out.count, varName, k);
     const body = out.body as Record<string, unknown>[];

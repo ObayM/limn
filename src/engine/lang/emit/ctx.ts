@@ -22,6 +22,8 @@ export interface EmitCtx {
   attention: Attention[];
   derivedRefs: { name: string; ln: number }[];
   partLines: Map<object, number>;
+  lines: WeakMap<object, number>;
+  groups: Map<string, number>;
   autoLabelId: number;
   domain: SpaceModule | undefined;
   inPart: boolean;

@@ -18,15 +18,18 @@ export function useHoveredRole(svgRef: React.RefObject<SVGSVGElement | null>) {
 
 const baseId = (id: string | undefined) => (id ?? '').split('#')[0];
 
+export const groupAttr = (obj: { group?: string[] }) => obj.group?.join(' ');
+
 export function attentionOf(
-  obj: { id?: string; role?: string },
+  obj: { id?: string; role?: string; group?: string[] },
   attention: Attention,
   hoveredRole: string | null
 ): 'indicate' | 'dim' | undefined {
-  const id = baseId(obj.id);
+  const names = [baseId(obj.id), ...(obj.group ?? [])];
+  const named = (list: string[]) => list.some((n) => names.includes(n));
   if (hoveredRole && obj.role === hoveredRole) return 'indicate';
-  if (attention.indicate?.includes(id)) return 'indicate';
-  if (attention.focus?.length && !attention.focus.includes(id)) return 'dim';
+  if (attention.indicate && named(attention.indicate)) return 'indicate';
+  if (attention.focus?.length && !named(attention.focus)) return 'dim';
   return undefined;
 }
 
@@ -42,16 +45,21 @@ export function Surround({
   const ref = useRef<SVGRectElement>(null);
   useLayoutEffect(() => {
     const rect = ref.current;
-    const target = svgRef.current?.querySelector<SVGGraphicsElement>(
-      `[data-obj="${CSS.escape(id)}"]`
+    const found = svgRef.current?.querySelectorAll<SVGGraphicsElement>(
+      `[data-obj="${CSS.escape(id)}"], [data-group~="${CSS.escape(id)}"]`
     );
-    if (!rect || !target || typeof target.getBBox !== 'function') return;
-    const b = target.getBBox();
+    const targets = [...(found ?? [])].filter((t) => typeof t.getBBox === 'function');
+    if (!rect || !targets.length) return;
+    const boxes = targets.map((t) => t.getBBox());
+    const left = Math.min(...boxes.map((b) => b.x));
+    const top = Math.min(...boxes.map((b) => b.y));
+    const right = Math.max(...boxes.map((b) => b.x + b.width));
+    const bottom = Math.max(...boxes.map((b) => b.y + b.height));
     const pad = 8;
-    rect.setAttribute('x', String(b.x - pad));
-    rect.setAttribute('y', String(b.y - pad));
-    rect.setAttribute('width', String(b.width + 2 * pad));
-    rect.setAttribute('height', String(b.height + 2 * pad));
+    rect.setAttribute('x', String(left - pad));
+    rect.setAttribute('y', String(top - pad));
+    rect.setAttribute('width', String(right - left + 2 * pad));
+    rect.setAttribute('height', String(bottom - top + 2 * pad));
   }, [id, svgRef, scope]);
   return (
     <rect

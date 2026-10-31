@@ -68,6 +68,7 @@ const SHOWN: Record<Exclude<PropType, { enum: readonly string[] }>, string> = {
   flag: 'flag',
   color: 'color',
   pair: '(x, y)',
+  point: '(x, y) or (x, y, z)',
   triple: '(x, y, z)',
   list: 'list',
   dict: 'dict',

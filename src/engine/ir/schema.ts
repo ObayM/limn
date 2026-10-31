@@ -81,6 +81,7 @@ const objBase = {
   ghost: z.object({ param: z.string(), values: z.array(z.number()) }).optional(),
   strokeWidth: z.number().optional(),
   context: z.boolean().optional(),
+  group: z.array(z.string()).optional(),
   style: z.enum(['solid', 'dashed', 'dotted']).optional(),
   visibleIf: z.union([z.string(), exprIRSchema]).optional(),
 

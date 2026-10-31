@@ -5,7 +5,7 @@ import { evalNumber, evalBool, alphaOf, drawOf } from '@/engine/runtime/eval';
 import { applyDrag, type Draggable } from '@/engine/runtime/drag';
 import { expandObjects } from '@/engine/runtime/expand';
 import { svgPrimitives } from './registry';
-import { useHoveredRole, attentionOf, Surround } from './attention';
+import { useHoveredRole, attentionOf, groupAttr, Surround } from './attention';
 import { contextual } from './context';
 import { objectKeys } from './keys';
 import { layoutLabels } from './labelLayout';
@@ -425,6 +425,7 @@ export default function SvgRenderer({
               key={keys[i]}
               className="scene-obj"
               data-obj={obj.id}
+              data-group={groupAttr(obj)}
               data-attention={attentionOf(obj, attention, hoveredRole)}
               opacity={alpha === null || alpha > 0.99 ? undefined : alpha}
             >

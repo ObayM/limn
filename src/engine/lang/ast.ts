@@ -33,6 +33,7 @@ export type Stmt =
   | { k: 'repeat_s'; var: string; start: Expr; count: Expr; body: Stmt[]; ln: number }
   | { k: 'if_s'; cases: IfCase[]; elseBody: Stmt[] | null; ln: number }
   | { k: 'reveal'; body: Stmt[]; ln: number }
+  | { k: 'group'; id: Expr; body: Stmt[]; props: PropMap; ln: number }
   | { k: 'call_s'; fn: string; args: Expr[]; ln: number }
   | { k: 'curve'; id: Expr; expr: Expr; props: PropMap; ln: number }
   | { k: 'area'; id: Expr; expr: Expr; props: PropMap; ln: number }

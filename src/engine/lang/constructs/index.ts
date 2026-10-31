@@ -11,6 +11,7 @@ import { parseFor } from './logic/for';
 import { parseRepeat } from './logic/repeat';
 import { parseIf } from './logic/if';
 import { parseReveal } from './logic/reveal';
+import { parseGroup } from './logic/group';
 import { parseCurve } from './objects/curve';
 import { parseArea } from './objects/area';
 import { parsePoint } from './objects/point';
@@ -47,6 +48,7 @@ import { emitFor } from './logic/for';
 import { emitRepeat } from './logic/repeat';
 import { emitIf } from './logic/if';
 import { emitReveal } from './logic/reveal';
+import { emitGroup } from './logic/group';
 import { emitCall } from './logic/call';
 import { emitSpace } from './body/scene';
 import { emitParam } from './state/param';
@@ -96,6 +98,7 @@ export const EMITTERS: { [K in Stmt['k']]?: Emitter<K> } = {
   repeat_s: emitRepeat,
   if_s: emitIf,
   reveal: emitReveal,
+  group: emitGroup,
   call_s: emitCall,
   scene: emitSpace,
   param: emitParam,
@@ -143,6 +146,7 @@ export const PARSERS = new Map<string, (p: ParserCtx, ln: number) => Stmt>([
   ['repeat', parseRepeat],
   ['if', parseIf],
   ['reveal', parseReveal],
+  ['group', parseGroup],
   ['curve', parseCurve],
   ['area', parseArea],
   ['point', parsePoint],
