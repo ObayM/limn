@@ -300,20 +300,32 @@ function markAromatic(atoms: Atom[], bonds: Bond[], explicit: (string | null)[])
   });
 }
 
+function bondSum(atoms: Atom[], bonds: Bond[], index: number): number {
+  let sum = 0;
+  for (const b of bonds) if (b.a === index || b.b === index) sum += b.aromatic ? 1 : b.order;
+  if (atoms[index].aromatic && (atoms[index].el === 'C' || atoms[index].el === 'N')) sum += 1;
+  return sum;
+}
+
+export function implicitHydrogens(mol: Molecule, index: number): number | null {
+  const atom = mol.atoms[index];
+  const valences = VALENCES[atom.el];
+  if (!valences) return null;
+  const sum = bondSum(mol.atoms, mol.bonds, index);
+  const allowed = valences.find((v) => v >= sum);
+  return allowed === undefined ? null : allowed - sum;
+}
+
 function fillHydrogens(atoms: Atom[], bonds: Bond[]) {
   atoms.forEach((atom, index) => {
     if (atom.h >= 0) return;
-    let sum = 0;
-    for (const b of bonds) if (b.a === index || b.b === index) sum += b.aromatic ? 1 : b.order;
-    if (atom.aromatic && (atom.el === 'C' || atom.el === 'N')) sum += 1;
-    const valences = VALENCES[atom.el];
-    const allowed = valences.find((v) => v >= sum);
-    if (allowed === undefined)
+    const h = implicitHydrogens({ atoms, bonds }, index);
+    if (h === null)
       throw new SmilesError(
-        `${atom.el} would have more than ${valences[valences.length - 1]} bonds.`,
+        `${atom.el} would have more than ${VALENCES[atom.el].slice(-1)[0]} bonds.`,
         atom.col
       );
-    atom.h = allowed - sum;
+    atom.h = h;
   });
 }
 
