@@ -7,6 +7,7 @@ import { objectsSection } from './sections/objects';
 import { annotationsSection } from './sections/annotations';
 import { space3Section } from './sections/space3';
 import { circuitSection } from './sections/circuit';
+import { chemSection } from './sections/chem';
 import { controlsSection } from './sections/controls';
 import { timelineSection } from './sections/timeline';
 import { logicSection } from './sections/logic';
@@ -37,6 +38,7 @@ Block structure is brace-delimited. Object/control properties go in a trailing
     annotationsSection,
     space3Section,
     circuitSection,
+    chemSection,
     controlsSection,
     timelineSection,
     logicSection,
@@ -166,6 +168,7 @@ const EXTRA_SIGNS: Partial<Record<AiTopic, RegExp>> = {
   space3: /\b3d\b|three[- ]dimension|ثلاثي|فراغ/i,
   circuit: /\b(current|voltage|resistance|ohm|electric\w*)\b|دائر|تيار|جهد|مقاوم/i,
   'lesson-extras': /\{term:|\$\{|\bglossary\b/i,
+  chem: /\b(molecules?|smiles|organic|alkane|alkene|alkyl|ethanol|benzene|isomers?)\b|كيمياء|عضو/i,
   errors: /\bline \d+(:\d+)?:|\berror\b/i,
 };
 

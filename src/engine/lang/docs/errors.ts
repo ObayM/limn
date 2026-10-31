@@ -37,6 +37,14 @@ export const PRISM_ERRORS: DocError[] = [
     good: 'bool showF = true\ncurve f = x^2 { show: showF }',
   },
   {
+    code: 'E_SMILES',
+    title: "A molecule's SMILES does not parse",
+    explanation:
+      'The message names the problem and the column in the SMILES string, and the caret in the source points at it. Common causes: a branch `(` that is never closed, a ring digit opened and never closed, an atom with more bonds than its valence allows, or an element outside C N O S P F Cl Br I written without square brackets.',
+    bad: 'scene plane {\n  x: [-4, 4]\n  y: [-3, 3]\n  aspect: equal\n  molecule m = "CC(C"\n}',
+    good: 'scene plane {\n  x: [-4, 4]\n  y: [-3, 3]\n  aspect: equal\n  molecule m = "CC(C)O"\n}',
+  },
+  {
     code: 'E_DOT',
     title: 'Member access ("a.b") is unsupported',
     explanation:

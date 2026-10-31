@@ -1,0 +1,12 @@
+import type { DocSection } from '../types';
+import { CHEM } from '../../spec/chem';
+import { docEntry } from '../../spec';
+
+export const chemSection: DocSection = {
+  id: 'chem',
+  tier: 'chem',
+  title: 'Chemistry',
+  description:
+    'A `molecule` is drawn from a SMILES string in a `scene plane` that says `aspect: equal`. SMILES writes a structure as text: `C` is carbon, `=` and `#` are double and triple bonds, a branch goes in parentheses, a ring is a digit that opens and closes, and lowercase letters are aromatic (`c1ccccc1` is benzene). Hydrogens are filled in from the valences, so `CCO` is ethanol. Elements outside C, N, O, S, P, F, Cl, Br, I need square brackets (`[Na+]`). The compiler does the drawing, so a molecule is plain objects the rest of the scene can point at.',
+  entries: CHEM.map(docEntry),
+};

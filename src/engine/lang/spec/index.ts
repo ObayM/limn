@@ -1,6 +1,7 @@
 import type { DocEntry } from '../docs/types';
 import type { ConstructSpec, PropSpec, PropType, SpaceType } from './types';
 import { OBJECTS } from './objects';
+import { CHEM } from './chem';
 import { ANNOTATIONS } from './annotations';
 import { OBJECTS3 } from './objects3';
 import { PARTS } from './circuit';
@@ -19,6 +20,7 @@ export { SPACES, FLAT } from './types';
 
 export const SPEC: readonly ConstructSpec[] = [
   ...OBJECTS,
+  ...CHEM,
   ...ANNOTATIONS,
   ...OBJECTS3,
   ...PARTS,

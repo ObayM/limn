@@ -49,6 +49,7 @@ export type Stmt =
   | { k: 'pointer'; id: Expr | null; at: Expr; text: Expr; props: PropMap; ln: number }
   | { k: 'angle'; id: Expr; pts: Expr[]; props: PropMap; ln: number }
   | { k: 'image'; id: Expr; pos: Expr; props: PropMap; ln: number }
+  | { k: 'molecule'; id: Expr; smiles: Expr; smilesCol: number; props: PropMap; ln: number }
   | {
       k: 'gas';
       id: Expr;

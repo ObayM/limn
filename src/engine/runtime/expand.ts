@@ -25,6 +25,7 @@ const NUM_FIELDS = [
   'y2',
   'start',
   'end',
+  'unit',
   'where',
   'opacity',
   'rotate',

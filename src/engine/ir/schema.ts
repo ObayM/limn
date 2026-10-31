@@ -443,6 +443,17 @@ const partObj = z.object({
   ...objBase,
 });
 
+// one atom of a drawn molecule: its text sits at (x, y), and its size follows `unit`, the scene
+// length of one drawn bond, so the letters grow and shrink with the molecule
+const atomObj = z.object({
+  type: z.literal('atom'),
+  x: expr,
+  y: expr,
+  text: z.string().min(1),
+  unit: expr,
+  ...objBase,
+});
+
 const sceneObject = z.discriminatedUnion('type', [
   curveObj,
   areaObj,
@@ -461,6 +472,7 @@ const sceneObject = z.discriminatedUnion('type', [
   calloutObj,
   angleObj,
   imageObj,
+  atomObj,
   gasObj,
   point3Obj,
   segment3Obj,
