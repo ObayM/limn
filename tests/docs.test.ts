@@ -14,14 +14,6 @@ const GRAMMAR_KEYWORDS = [
   // timeline
   // logic
   // videos
-  'video',
-  'shot',
-  'screen',
-  'set',
-  'animate',
-  'pause',
-  'gas',
-  'cut',
 ];
 
 describe('docs completeness', () => {

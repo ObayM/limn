@@ -345,20 +345,7 @@ function known(keyword: string, props: PropMap, ln: number): void {
   onlyProps(props, propNames(specOf(keyword)), keyword, ln);
 }
 
-const GAS_PROPS = [
-  'count',
-  'seed',
-  'speed',
-  'free',
-  'r',
-  'lattice',
-  'push',
-  'electrons',
-  'run',
-  'drift',
-  'mark',
-  'show',
-];
+const LOOP_ONLY = ['width', 'gap', 'open'];
 
 function propNum(
   props: PropMap,
@@ -1693,7 +1680,13 @@ export function emit(
         if (circuit || ir.space?.type !== 'plane')
           throw new CompileError('a gas only works inside a scene plane', s.ln);
         const loop = s.kind === 'loop';
-        onlyProps(s.props, loop ? [...GAS_PROPS, 'width', 'gap', 'open'] : GAS_PROPS, 'gas', s.ln);
+        const gasProps = propNames(specOf('gas'));
+        onlyProps(
+          s.props,
+          loop ? gasProps : gasProps.filter((k) => !LOOP_ONLY.includes(k)),
+          'gas',
+          s.ln
+        );
         const num = (key: string, fallback: number) =>
           propNum(s.props, key, s.ln, cScope) ?? fallback;
         const cond = (key: string) => {
@@ -1768,7 +1761,7 @@ export function emit(
       case 'cut': {
         if (circuit || ir.space?.type !== 'plane')
           throw new CompileError('a cut only works inside a scene plane', s.ln);
-        onlyProps(s.props, ['show', 'count'], 'cut', s.ln);
+        known('cut', s.props, s.ln);
         const show = s.props.get('show');
         const count = s.props.get('count');
         cuts.push({

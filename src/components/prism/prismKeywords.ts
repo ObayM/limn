@@ -16,8 +16,6 @@ export const KEYWORDS = new Set([
   'aspect',
   'anchor',
   'tex',
-  'set',
-  'animate',
   'ease',
   'dur',
   'opacity',
