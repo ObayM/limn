@@ -2,6 +2,7 @@ import type { Expr, PropMap, Stmt } from '../ast';
 import type { SceneIR, SceneObject } from '@/engine/ir/types';
 import type { ExprIR, NumExpr } from '@/engine/expr';
 import type { Molecule } from '@/engine/chem/smiles';
+import type { Species } from '@/engine/chem/orbitals';
 import type { Roles } from '@/engine/roles';
 import type { Attention, CompileScope, Macros, PaneLink } from './helpers';
 
@@ -26,6 +27,7 @@ export interface EmitCtx {
   lines: WeakMap<object, number>;
   groups: Map<string, number>;
   molecules: Map<string, Molecule>;
+  orbitals: Map<string, Species>;
   atoms3: Map<string, [number, number, number]>;
   autoLabelId: number;
   domain: SpaceModule | undefined;

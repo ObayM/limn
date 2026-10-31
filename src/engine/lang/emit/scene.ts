@@ -9,6 +9,7 @@ import { CompileError } from '../errors';
 import { applyRoles, roleColor, STANDARD_ROLES } from '@/engine/roles';
 import type { Roles } from '@/engine/roles';
 import type { Molecule } from '@/engine/chem/smiles';
+import type { Species } from '@/engine/chem/orbitals';
 import { isPart } from '@/engine/circuit/parts';
 import {
   CompileScope,
@@ -58,6 +59,7 @@ export function emit(
   const lines = new WeakMap<object, number>();
   const groups = new Map<string, number>();
   const molecules = new Map<string, Molecule>();
+  const orbitals = new Map<string, Species>();
   const atoms3 = new Map<string, [number, number, number]>();
   const ctx: EmitCtx = {
     ir,
@@ -73,6 +75,7 @@ export function emit(
     lines,
     groups,
     molecules,
+    orbitals,
     atoms3,
     autoLabelId: 0,
     domain: undefined,

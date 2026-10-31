@@ -4,6 +4,7 @@ import { evalId, known, propNum } from '../../emit/helpers';
 import type { CompileScope } from '../../emit/helpers';
 import type { EmitCtx } from '../../emit/ctx';
 import { fillMolecules } from '../chem/molecule';
+import { fillOrbitals } from '../chem/orbitals';
 import type { ParserCtx } from '../../parse/ctx';
 
 export function emitLabel(
@@ -19,7 +20,15 @@ export function emitLabel(
   const y = ctx.lowerR(s.at.items[1], cScope, s.ln);
   const written =
     s.text.k === 'str' && s.text.v.includes('{')
-      ? { ...s.text, v: fillMolecules(s.text.v, s.props.has('tex'), ctx, s.ln) }
+      ? {
+          ...s.text,
+          v: fillOrbitals(
+            fillMolecules(s.text.v, s.props.has('tex'), ctx, s.ln),
+            s.props.has('tex'),
+            ctx,
+            s.ln
+          ),
+        }
       : s.text;
   const text = ctx.shownText(written, cScope, s.ln);
   known('label', s.props, s.ln);

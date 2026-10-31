@@ -53,6 +53,22 @@ export const PRISM_ERRORS: DocError[] = [
     good: 'scene space3 {\n  x: [-2, 2]\n  y: [-2, 2]\n  z: [-2, 2]\n  molecule m = "C" { view: ball }\n}',
   },
   {
+    code: 'E_ORBITALS_SPECIES',
+    title: 'An orbitals species that does not exist',
+    explanation:
+      'The species is an element symbol and an optional charge, `"Fe"`, `"Fe3+"`, `"O2-"`, for the elements H to Kr. An unknown symbol, an element past Kr, a charge of zero, or a positive charge that takes more electrons than the atom has is an error that points at the column in the string.',
+    bad: 'scene plane {\n  x: [-4, 4]\n  y: [-3, 3]\n  aspect: equal\n  orbitals m = "H2+"\n}',
+    good: 'scene plane {\n  x: [-4, 4]\n  y: [-3, 3]\n  aspect: equal\n  orbitals m = "Li+"\n}',
+  },
+  {
+    code: 'E_ORBITALS_BOXES',
+    title: 'A boxes pattern that does not fit its subshell',
+    explanation:
+      '`boxes` writes one subshell as `name:` and one character per box: `0` empty, `1` an up arrow, `2` a pair, `d` a down arrow. An s subshell has 1 box, a p subshell 3 and a d subshell 5, so `3d:2200` is a box short. Every subshell in `boxes` must also be in `shells` when `shells` is given, and `boxes` cannot be combined with `fill` or `remove`.',
+    bad: 'scene plane {\n  x: [-4, 4]\n  y: [-3, 3]\n  aspect: equal\n  orbitals m = "Fe" { boxes: "4s:2 3d:2200" }\n}',
+    good: 'scene plane {\n  x: [-4, 4]\n  y: [-3, 3]\n  aspect: equal\n  orbitals m = "Fe" { boxes: "4s:2 3d:22000" }\n}',
+  },
+  {
     code: 'E_REACTION_ATOMS',
     title: 'A reaction does not balance',
     explanation:

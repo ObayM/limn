@@ -44,6 +44,68 @@ export const CHEM: readonly ConstructSpec[] = [
       'scene plane {\n  x: [-6, 6]\n  y: [-2, 2]\n  aspect: equal\n  molecule alcohol = "CC(C)O" { view: condensed, at: (-3, 0), size: 1.2 }\n  molecule ring = "c1ccccc1" { view: skeletal, at: (3, 0) }\n  label at (-3, -1.6) = "{formula(alcohol)}, M = {mass(alcohol)}" { anchor: middle }\n  step "The OH group makes it an alcohol." { indicate: alcohol_OH }\n  step "Benzene, with its circle." { focus: ring }\n}',
   },
   {
+    keyword: 'orbitals',
+    family: 'object',
+    spaces: ['plane'],
+    tier: 'chem',
+    syntax:
+      'orbitals <id> = "<species>" { [at: (x, y)], [size: <n>], [shells: "4s 3d"], [boxes: "<pattern>"], [fill: <expr>], [remove: <expr>], [core], [labels], [props] }',
+    doc: 'The orbital box diagram the way the book draws it: one square per orbital, an arrow per electron. `<species>` is an element symbol with an optional charge (`"Fe"`, `"Fe3+"`, `"Mn7+"`, `"Cu+"`, `"O2-"`), from H to Kr. The compiler fills the boxes by the aufbau order with the two exceptions in that range, Cr (4s1 3d5) and Cu (4s1 3d10), Hund inside a subshell (a single up arrow in every box from the left, then the pairs from the left), and a cation loses its outermost shell first, so 4s goes before 3d (Fe3+ is 3d5, Cu+ is 3d10, Mn7+ is empty). An unknown symbol, a charge that takes more electrons than there are, or an element past Kr is a compile error at the column. `shells` lists the subshells drawn, left to right in filling order (default `4s 3d` for K to Kr, plus `4p` when it holds electrons, and the outer shell below that, like `2s 2p`); a subshell in `shells` is drawn even when empty. `core` (on by default, `core: false` turns it off) writes the noble gas core before the boxes (`[Ar]`) when the shells under the drawn ones are full, and `labels` (on by default, `labels: false` turns it off) writes each subshell and its count under its boxes (`4s^2`, `3d^6`). `boxes: "4s:2 3d:22000"` draws a pattern you give instead of the ground state, one character per box (`0` empty, `1` an up arrow, `2` a pair, `d` a down arrow), so a lesson can show a Hund violation on purpose; the count must match the subshell (s 1, p 3, d 5). `fill` is how many of the drawn electrons are shown, counted in filling order, and `remove` how many are taken away, in ionization order (the outer shell first, and the last electron to go in a subshell goes first); both take any expression, so a slider, a stepper or a timeline step builds an atom or turns Fe into Fe2+ and Fe3+ one electron at a time. They cannot be used with `boxes`, and with either of them the subshell labels drop their count. The common `show: <expr>` reveals or hides the whole diagram. The scene must say `aspect: equal`. `at` is the middle of the drawing (default (0, 0)), `size` the side of one box in scene units (default 1). The drawing is ordinary objects: `<id>` names the whole diagram in `indicate`, `focus`, `surround` and `morph`, `<id>_3d` and `<id>_4s` a subshell, `<id>_3d_1` to `<id>_3d_5` one box (the s box is `<id>_4s_1`), `<id>_unpaired` every box holding a single electron in the species, and `<id>_core` the core. Labels read the species, filled in at compile time from an `orbitals` declared above: `{config(<id>)}` is the configuration in the book\'s form (`[Ar] 4s² 3d⁶`, and `\\mathrm{[Ar],\\ 4s^2,\\ 3d^6}` in a `tex` label), `{unpaired(<id>)}` the number of unpaired electrons and `{moment(<id>)}` the magnetic moment \\sqrt{n(n+2)} in BM to two decimals. They read the whole species, whatever `shells`, `fill` and `remove` say.',
+    props: [
+      {
+        name: 'at',
+        type: 'pair',
+        ir: false,
+        doc: 'where the middle of the drawing sits (default (0, 0))',
+      },
+      {
+        name: 'size',
+        type: 'num',
+        ir: false,
+        doc: 'scene units per box side (default 1)',
+      },
+      {
+        name: 'shells',
+        type: 'str',
+        ir: false,
+        doc: 'the subshells drawn, like "4s 3d" (default the valence ones)',
+      },
+      {
+        name: 'boxes',
+        type: 'str',
+        ir: false,
+        doc: 'a pattern instead of the ground state, like "4s:2 3d:22000"',
+      },
+      {
+        name: 'fill',
+        type: 'expr',
+        ir: false,
+        doc: 'how many electrons are drawn, in filling order',
+      },
+      {
+        name: 'remove',
+        type: 'expr',
+        ir: false,
+        doc: 'how many electrons are taken away, in ionization order',
+      },
+      {
+        name: 'core',
+        type: 'flag',
+        ir: false,
+        doc: 'the noble gas core as text before the boxes (default on)',
+      },
+      {
+        name: 'labels',
+        type: 'flag',
+        ir: false,
+        doc: 'the subshell name and count under each group (default on)',
+      },
+    ],
+    common: OBJECT_COMMON.filter((p) => ['color', 'show', 'width', 'context'].includes(p.name)),
+    example:
+      'scene plane {\n  x: [-5, 5]\n  y: [-3, 3]\n  aspect: equal\n  param lost = 0 { range: [0, 3], step: 1 }\n  orbitals fe = "Fe" { at: (0, 1), remove: lost }\n  orbitals mn = "Mn7+" { at: (0, -1.6), size: 0.8 }\n  slider lost\n  label at (0, -2.6) = "Fe: {config(fe)}, {unpaired(fe)} unpaired, {moment(fe)} BM" { anchor: middle }\n  step "Every 3d box holds one arrow, then the sixth electron pairs up." { indicate: fe_3d }\n  step "Mn7+ has lost all of them, 4s first." { focus: mn }\n}',
+  },
+  {
     keyword: 'reaction',
     family: 'object',
     spaces: ['plane'],
