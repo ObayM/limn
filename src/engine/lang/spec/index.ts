@@ -8,6 +8,7 @@ import { CONTROLS } from './controls';
 import { STATE } from './state';
 import { LOGIC } from './logic';
 import { TIMELINE } from './timeline';
+import { LESSON } from './lesson';
 import { SCENE } from './scene';
 import { BODY } from './body';
 import { EXERCISES } from './exercises';
@@ -23,6 +24,7 @@ export const SPEC: readonly ConstructSpec[] = [
   ...STATE,
   ...LOGIC,
   ...TIMELINE,
+  ...LESSON,
   ...SCENE,
   ...BODY,
   ...EXERCISES,

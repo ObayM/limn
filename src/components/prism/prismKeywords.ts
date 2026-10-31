@@ -2,8 +2,6 @@ import { highlightWords } from '@/engine/lang/spec';
 
 export const KEYWORDS = new Set([
   ...highlightWords(),
-  'lesson',
-  'slide',
   'space3',
   'circuit',
   'in',
@@ -78,7 +76,6 @@ export const KEYWORDS = new Set([
   'keep',
   'clock',
   'wrap',
-  'role',
   'indicate',
   'focus',
   'surround',
@@ -92,7 +89,6 @@ export const KEYWORDS = new Set([
   'alpha',
   'by',
   'detail',
-  'term',
   'source',
 ]);
 

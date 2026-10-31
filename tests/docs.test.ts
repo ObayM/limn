@@ -3,10 +3,7 @@ import { PRISM_DOCS, toAIContext } from '@/engine/lang/docs';
 
 const GRAMMAR_KEYWORDS = [
   // lesson level
-  'lesson',
-  'slide',
   '>',
-  'term',
   'onwrong',
   'expect',
   // scene + state
