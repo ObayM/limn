@@ -1,0 +1,4036 @@
+{
+ "about": "every structure printed in the organic chemistry book (lessons 01-12: lesson, practice, questions, answers), as the book writes its condensed form and SMILES. Placeholders are left out. An entry with typo carries the book text and what it should be.",
+ "entries": [
+  {
+   "smiles": "c1ccncc1",
+   "condensed": "$\\mathrm{C_5H_5N}$",
+   "sources": [
+    "01-intro-to-organic-chemistry/answers.md:90",
+    "01-intro-to-organic-chemistry/practice.md:549"
+   ]
+  },
+  {
+   "smiles": "C1CCNCC1",
+   "condensed": "$\\mathrm{C_5H_{11}N}$",
+   "sources": [
+    "01-intro-to-organic-chemistry/answers.md:90",
+    "01-intro-to-organic-chemistry/practice.md:549"
+   ]
+  },
+  {
+   "smiles": "C1=NCCCC1",
+   "condensed": "$\\mathrm{C_5H_9N}$",
+   "sources": [
+    "01-intro-to-organic-chemistry/answers.md:90",
+    "01-intro-to-organic-chemistry/practice.md:549"
+   ]
+  },
+  {
+   "smiles": "N1=CCCC=C1",
+   "condensed": "$\\mathrm{C_5H_7N}$",
+   "sources": [
+    "01-intro-to-organic-chemistry/answers.md:90",
+    "01-intro-to-organic-chemistry/practice.md:549"
+   ]
+  },
+  {
+   "smiles": "NC(O)N",
+   "condensed": "$\\mathrm{H_2N-CH(OH)-NH_2}$",
+   "sources": [
+    "01-intro-to-organic-chemistry/answers.md:113",
+    "01-intro-to-organic-chemistry/practice.md:655"
+   ]
+  },
+  {
+   "smiles": "CCC",
+   "condensed": "$\\mathrm{CH_3-CH_2-CH_3}$",
+   "sources": [
+    "01-intro-to-organic-chemistry/answers.md:125",
+    "01-intro-to-organic-chemistry/practice.md:685"
+   ]
+  },
+  {
+   "smiles": "C1CC1",
+   "condensed": "$\\mathrm{C_3H_6}$",
+   "sources": [
+    "01-intro-to-organic-chemistry/answers.md:126",
+    "01-intro-to-organic-chemistry/practice.md:686"
+   ]
+  },
+  {
+   "smiles": "CCC#C",
+   "condensed": "$\\mathrm{CH_3-CH_2-C\\equiv CH}$",
+   "sources": [
+    "01-intro-to-organic-chemistry/answers.md:139",
+    "01-intro-to-organic-chemistry/practice.md:720"
+   ]
+  },
+  {
+   "smiles": "CCCCC",
+   "condensed": "$\\mathrm{CH_3-CH_2-CH_2-CH_2-CH_3}$",
+   "sources": [
+    "01-intro-to-organic-chemistry/answers.md:150",
+    "01-intro-to-organic-chemistry/practice.md:741"
+   ]
+  },
+  {
+   "smiles": "CCC(C)C",
+   "condensed": "$\\mathrm{CH_3-CH_2-CH(CH_3)-CH_3}$",
+   "sources": [
+    "01-intro-to-organic-chemistry/answers.md:150",
+    "01-intro-to-organic-chemistry/practice.md:741"
+   ]
+  },
+  {
+   "smiles": "CC(C)(C)C",
+   "condensed": "$\\mathrm{C(CH_3)_4}$",
+   "sources": [
+    "01-intro-to-organic-chemistry/answers.md:151",
+    "01-intro-to-organic-chemistry/practice.md:742",
+    "04-alkenes/answers.md:401",
+    "04-alkenes/practice.md:1968"
+   ]
+  },
+  {
+   "smiles": "CC=C",
+   "condensed": "CH3-CH=CH2",
+   "sources": [
+    "01-intro-to-organic-chemistry/answers.md:196",
+    "01-intro-to-organic-chemistry/answers.md:206",
+    "01-intro-to-organic-chemistry/lesson.md:754",
+    "01-intro-to-organic-chemistry/practice.md:959",
+    "01-intro-to-organic-chemistry/practice.md:976",
+    "04-alkenes/lesson.md:795"
+   ]
+  },
+  {
+   "smiles": "C1CCC1",
+   "condensed": "cyclo-C4H8",
+   "sources": [
+    "01-intro-to-organic-chemistry/answers.md:198",
+    "01-intro-to-organic-chemistry/lesson.md:571",
+    "01-intro-to-organic-chemistry/practice.md:961"
+   ]
+  },
+  {
+   "smiles": "CC",
+   "condensed": "CH3-CH3",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:156",
+    "01-intro-to-organic-chemistry/lesson.md:308",
+    "01-intro-to-organic-chemistry/lesson.md:740",
+    "05-alkynes/lesson.md:433"
+   ]
+  },
+  {
+   "smiles": "C=O",
+   "condensed": "H2C=O",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:158"
+   ]
+  },
+  {
+   "smiles": "C#C",
+   "condensed": "HC#CH",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:160"
+   ]
+  },
+  {
+   "smiles": "CCC",
+   "condensed": "CH3-CH2-CH3",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:170",
+    "01-intro-to-organic-chemistry/lesson.md:295",
+    "02-alkanes/lesson.md:218"
+   ]
+  },
+  {
+   "smiles": "CC(C)C",
+   "condensed": "CH3-CH(CH3)-CH3",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:172",
+    "01-intro-to-organic-chemistry/practice.md:260",
+    "01-intro-to-organic-chemistry/practice.md:800",
+    "01-intro-to-organic-chemistry/questions.md:168",
+    "01-intro-to-organic-chemistry/questions.md:484",
+    "02-alkanes/practice.md:41",
+    "02-alkanes/questions.md:36"
+   ]
+  },
+  {
+   "smiles": "C1CCCCC1",
+   "condensed": "cyclo-C6H12 (حلقة سداسية من ذرات الكربون)",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:177"
+   ]
+  },
+  {
+   "smiles": "C1CCNCC1",
+   "condensed": "cyclo-C5H10NH (حلقة سداسية بها ذرة نيتروجين)",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:179"
+   ]
+  },
+  {
+   "smiles": "C",
+   "condensed": "CH4",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:307",
+    "01-intro-to-organic-chemistry/lesson.md:737",
+    "02-alkanes/lesson.md:217"
+   ]
+  },
+  {
+   "smiles": "C=C",
+   "condensed": "CH2=CH2",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:309",
+    "01-intro-to-organic-chemistry/lesson.md:751",
+    "04-alkenes/lesson.md:795",
+    "04-alkenes/lesson.md:811",
+    "04-alkenes/lesson.md:869",
+    "04-alkenes/lesson.md:887",
+    "04-alkenes/lesson.md:1002",
+    "05-alkynes/lesson.md:430"
+   ]
+  },
+  {
+   "smiles": "C#C",
+   "condensed": "CH#CH",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:310",
+    "01-intro-to-organic-chemistry/lesson.md:762"
+   ]
+  },
+  {
+   "smiles": "COC",
+   "condensed": "CH3-O-CH3",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:311"
+   ]
+  },
+  {
+   "smiles": "CC(=O)C",
+   "condensed": "CH3-C(=O)-CH3",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:312",
+    "01-intro-to-organic-chemistry/lesson.md:491",
+    "01-intro-to-organic-chemistry/practice.md:248",
+    "01-intro-to-organic-chemistry/questions.md:161",
+    "08-hydrocarbon-derivatives/lesson.md:474"
+   ]
+  },
+  {
+   "smiles": "CN",
+   "condensed": "CH3-NH2",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:313"
+   ]
+  },
+  {
+   "smiles": "c1ccncc1",
+   "condensed": "C5H5N",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:314"
+   ]
+  },
+  {
+   "smiles": "CC#N",
+   "condensed": "CH3-C#N",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:315"
+   ]
+  },
+  {
+   "smiles": "CCl",
+   "condensed": "CH3-Cl",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:316"
+   ]
+  },
+  {
+   "smiles": "CCCC",
+   "condensed": "H-C(H)(H)-C(H)(H)-C(H)(H)-C(H)(H)-H",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:336"
+   ]
+  },
+  {
+   "smiles": "CCCl",
+   "condensed": "H-C(H)(H)-C(H)(H)-Cl",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:363"
+   ]
+  },
+  {
+   "smiles": "CC=C",
+   "condensed": "H-C(H)(H)-C(H)=C(H)-H",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:363"
+   ]
+  },
+  {
+   "smiles": "CC#C",
+   "condensed": "H-C(H)(H)-C#C-H",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:363"
+   ]
+  },
+  {
+   "smiles": "CO",
+   "condensed": "H-C(H)(H)-O-H",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:363"
+   ]
+  },
+  {
+   "smiles": "CCCC(C)(C)C",
+   "condensed": "CH3-CH2-CH2-C(CH3)2-CH3",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:384"
+   ]
+  },
+  {
+   "smiles": "CC(=O)C=C",
+   "condensed": "CH3-C(=O)-CH=CH2",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:387"
+   ]
+  },
+  {
+   "smiles": "CC(Cl)(Cl)C",
+   "condensed": "CH3-CCl2-CH3 مع إظهار روابط C-H و C-Cl",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:407"
+   ]
+  },
+  {
+   "smiles": "CCCC=C",
+   "condensed": "CH3-CH2-CH2-CH=CH2 مع إظهار روابط C-H و C=C",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:410"
+   ]
+  },
+  {
+   "smiles": "CCC(C)(C)CC",
+   "condensed": "C(CH3)2(CH2CH3)2 مع إظهار كافة الروابط C-H و C-C",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:413"
+   ]
+  },
+  {
+   "smiles": "C",
+   "condensed": "H-C(H)(H)-H",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:450"
+   ]
+  },
+  {
+   "smiles": "C1CC1",
+   "condensed": "cyclo-C3H6 (حلقة ثلاثية: CH2-CH2-CH2)",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:453"
+   ]
+  },
+  {
+   "smiles": "CCO",
+   "condensed": "H-C(H)(H)-C(H)(H)-O-H",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:477"
+   ]
+  },
+  {
+   "smiles": "COC",
+   "condensed": "H-C(H)(H)-O-C(H)(H)-H",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:477"
+   ]
+  },
+  {
+   "smiles": "CC(=O)C",
+   "condensed": "H-C(H)(H)-C(=O)-C(H)(H)-H",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:491"
+   ]
+  },
+  {
+   "smiles": "CCC=O",
+   "condensed": "H-C(H)(H)-C(H)(H)-C(=O)-H",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:491"
+   ]
+  },
+  {
+   "smiles": "CCC=O",
+   "condensed": "CH3-CH2-C(=O)-H",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:491"
+   ]
+  },
+  {
+   "smiles": "CCCCC",
+   "condensed": "CH3-CH2-CH2-CH2-CH3",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:506",
+    "01-intro-to-organic-chemistry/practice.md:848",
+    "01-intro-to-organic-chemistry/questions.md:512",
+    "02-alkanes/answers.md:106",
+    "02-alkanes/lesson.md:219",
+    "02-alkanes/practice.md:724"
+   ]
+  },
+  {
+   "smiles": "CC(C)CC",
+   "condensed": "CH3-CH(CH3)-CH2-CH3",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:508"
+   ]
+  },
+  {
+   "smiles": "CC(C)(C)C",
+   "condensed": "C(CH3)4",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:510",
+    "02-alkanes/answers.md:108",
+    "02-alkanes/answers.md:149",
+    "02-alkanes/practice.md:726",
+    "02-alkanes/practice.md:827",
+    "02-alkanes/practice.md:886",
+    "02-alkanes/questions.md:537"
+   ],
+   "condensedStyle": "every methyl written as a group on one carbon, no chain"
+  },
+  {
+   "smiles": "C=CCCC",
+   "condensed": "CH2=CH-CH2-CH2-CH3",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:525"
+   ]
+  },
+  {
+   "smiles": "CCC=CC",
+   "condensed": "CH3-CH2-CH=CH-CH3",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:528",
+    "01-intro-to-organic-chemistry/practice.md:847",
+    "01-intro-to-organic-chemistry/questions.md:511"
+   ]
+  },
+  {
+   "smiles": "C1CCCC1",
+   "condensed": "cyclo-C5H10",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:531"
+   ]
+  },
+  {
+   "smiles": "CC=C(C)C",
+   "condensed": "CH3-CH=C(CH3)-CH3",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:534",
+    "04-alkenes/practice.md:1955",
+    "04-alkenes/questions.md:1175"
+   ]
+  },
+  {
+   "smiles": "C=CC(C)C",
+   "condensed": "CH2=CH-CH(CH3)-CH3",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:537"
+   ]
+  },
+  {
+   "smiles": "CCCC",
+   "condensed": "CH3-CH2-CH2-CH3 (مرسومة على شكل حرف U)",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:569"
+   ]
+  },
+  {
+   "smiles": "CC(C)C",
+   "condensed": "CH(CH3)3",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:569",
+    "02-alkanes/answers.md:102",
+    "02-alkanes/answers.md:142",
+    "02-alkanes/practice.md:712",
+    "02-alkanes/practice.md:811"
+   ],
+   "condensedStyle": "every methyl written as a group on one carbon, no chain"
+  },
+  {
+   "smiles": "CCC(C)C",
+   "condensed": "CH3-CH(CH3)-CH2-CH3",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:571",
+    "01-intro-to-organic-chemistry/practice.md:263",
+    "01-intro-to-organic-chemistry/questions.md:171"
+   ]
+  },
+  {
+   "smiles": "CCCCCCC",
+   "condensed": "CH3-(CH2)5-CH3",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:685"
+   ]
+  },
+  {
+   "smiles": "CCC(CC)C",
+   "condensed": "CH3-CH2-CH(CH2-CH3)-CH3",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:685"
+   ],
+   "condensedStyle": "the drawn main chain is shorter than the longest one"
+  },
+  {
+   "smiles": "C1CCCCC1",
+   "condensed": "cyclo-(CH2)6",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:685",
+    "06-cyclic-hydrocarbons/lesson.md:80"
+   ]
+  },
+  {
+   "smiles": "CCCCCCC",
+   "condensed": "CH3-CH2-CH2-CH2-CH2-CH2-CH3",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:693"
+   ]
+  },
+  {
+   "smiles": "CCC(C)CCC(C)CC",
+   "condensed": "CH3-CH(CH2-CH3)-CH2-CH2-CH(CH3)-CH2-CH3",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:699"
+   ],
+   "condensedStyle": "the drawn main chain is shorter than the longest one"
+  },
+  {
+   "smiles": "C1CCCC1",
+   "condensed": "cyclopentane",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:720"
+   ]
+  },
+  {
+   "smiles": "C1CCCCC1",
+   "condensed": "cyclohexane",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:723",
+    "06-cyclic-hydrocarbons/lesson.md:145"
+   ]
+  },
+  {
+   "smiles": "CC#C",
+   "condensed": "CH#C-CH3",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:765"
+   ]
+  },
+  {
+   "smiles": "c1ccccc1",
+   "condensed": "benzene",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:775"
+   ]
+  },
+  {
+   "smiles": "c1ccc2ccccc2c1",
+   "condensed": "naphthalene",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:778"
+   ]
+  },
+  {
+   "smiles": "CC(C)C",
+   "condensed": "H3C-CH(CH3)-CH3",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:803"
+   ]
+  },
+  {
+   "smiles": "C1=CC=C1",
+   "condensed": "سيكلوبوتاديين",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:842"
+   ]
+  },
+  {
+   "smiles": "c1ccc2ccccc2c1",
+   "condensed": "نفثالين",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:842",
+    "06-cyclic-hydrocarbons/lesson.md:257",
+    "06-cyclic-hydrocarbons/lesson.md:304"
+   ]
+  },
+  {
+   "smiles": "c1ccc2c(c1)ccc1ccccc21",
+   "condensed": "فينانثرين",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:842"
+   ]
+  },
+  {
+   "smiles": "c1ccccc1",
+   "condensed": "بنزين",
+   "sources": [
+    "01-intro-to-organic-chemistry/lesson.md:842",
+    "06-cyclic-hydrocarbons/lesson.md:257",
+    "06-cyclic-hydrocarbons/lesson.md:292"
+   ]
+  },
+  {
+   "smiles": "C1CNC1",
+   "condensed": "حلقة رباعية أحادية الروابط N-C-C-C غير موضح بها ذرات الهيدروجين",
+   "sources": [
+    "01-intro-to-organic-chemistry/practice.md:213",
+    "01-intro-to-organic-chemistry/questions.md:136"
+   ]
+  },
+  {
+   "smiles": "CCCO",
+   "condensed": "CH3-CH2-CH2-OH",
+   "sources": [
+    "01-intro-to-organic-chemistry/practice.md:246",
+    "01-intro-to-organic-chemistry/questions.md:159",
+    "02-alkanes/practice.md:984",
+    "02-alkanes/questions.md:588",
+    "08-hydrocarbon-derivatives/lesson.md:553"
+   ]
+  },
+  {
+   "smiles": "CCOC",
+   "condensed": "CH3-O-CH2-CH3",
+   "sources": [
+    "01-intro-to-organic-chemistry/practice.md:247",
+    "01-intro-to-organic-chemistry/questions.md:160"
+   ]
+  },
+  {
+   "smiles": "CC(O)C",
+   "condensed": "CH3-CH(OH)-CH3",
+   "sources": [
+    "01-intro-to-organic-chemistry/practice.md:249",
+    "01-intro-to-organic-chemistry/questions.md:162",
+    "08-hydrocarbon-derivatives/lesson.md:222",
+    "08-hydrocarbon-derivatives/lesson.md:243",
+    "08-hydrocarbon-derivatives/lesson.md:311",
+    "08-hydrocarbon-derivatives/lesson.md:390",
+    "08-hydrocarbon-derivatives/lesson.md:550",
+    "09-ethanol/lesson.md:120"
+   ]
+  },
+  {
+   "smiles": "CCCC",
+   "condensed": "CH3-CH2-CH2-CH3 (السلسلة مرسومة منحنية: CH3 أعلى اليمين، ثم CH2 ، ثم CH2 إلى اليسار، ثم CH3 لأسفل)",
+   "sources": [
+    "01-intro-to-organic-chemistry/practice.md:261",
+    "01-intro-to-organic-chemistry/questions.md:169"
+   ]
+  },
+  {
+   "smiles": "C1CCC1",
+   "condensed": "(CH2)4 (حلقة رباعية: مربع من أربع ذرات كربون)",
+   "sources": [
+    "01-intro-to-organic-chemistry/practice.md:262",
+    "01-intro-to-organic-chemistry/questions.md:170"
+   ]
+  },
+  {
+   "smiles": "CCC=C",
+   "condensed": "CH2=CH-CH2-CH3",
+   "sources": [
+    "01-intro-to-organic-chemistry/practice.md:281",
+    "01-intro-to-organic-chemistry/questions.md:184"
+   ]
+  },
+  {
+   "smiles": "CC=CC",
+   "condensed": "CH3-CH=CH-CH3",
+   "sources": [
+    "01-intro-to-organic-chemistry/practice.md:282",
+    "01-intro-to-organic-chemistry/questions.md:185",
+    "04-alkenes/lesson.md:120",
+    "04-alkenes/lesson.md:796",
+    "04-alkenes/lesson.md:934",
+    "04-alkenes/practice.md:850",
+    "04-alkenes/questions.md:536"
+   ]
+  },
+  {
+   "smiles": "C1CCC1",
+   "condensed": "(CH2)4 (حلقي)",
+   "sources": [
+    "01-intro-to-organic-chemistry/practice.md:283",
+    "01-intro-to-organic-chemistry/questions.md:186"
+   ]
+  },
+  {
+   "smiles": "C1=CC=C1",
+   "condensed": "C4H4 (حلقي به رابطتان مزدوجتان)",
+   "sources": [
+    "01-intro-to-organic-chemistry/practice.md:284",
+    "01-intro-to-organic-chemistry/questions.md:187"
+   ]
+  },
+  {
+   "smiles": "CCC",
+   "condensed": "CH3-CH2-CH3 (صيغة بنائية مفصلة)",
+   "sources": [
+    "01-intro-to-organic-chemistry/practice.md:299",
+    "01-intro-to-organic-chemistry/questions.md:197"
+   ]
+  },
+  {
+   "smiles": "CCCC",
+   "condensed": "CH3-CH2-CH2-CH3 (صيغة بنائية مفصلة)",
+   "sources": [
+    "01-intro-to-organic-chemistry/practice.md:299",
+    "01-intro-to-organic-chemistry/questions.md:197"
+   ]
+  },
+  {
+   "smiles": "CC=CC",
+   "condensed": "CH3-CH=CH-CH3 (صيغة بنائية مفصلة)",
+   "sources": [
+    "01-intro-to-organic-chemistry/practice.md:301",
+    "01-intro-to-organic-chemistry/questions.md:199"
+   ]
+  },
+  {
+   "smiles": "CC(C)C",
+   "condensed": "CH3-CH(CH3)-CH3 (صيغة بنائية مفصلة، مجموعة CH3 في الأعلى)",
+   "sources": [
+    "01-intro-to-organic-chemistry/practice.md:301",
+    "01-intro-to-organic-chemistry/questions.md:199"
+   ]
+  },
+  {
+   "smiles": "c1ccc2nc3ccccc3nc2c1",
+   "condensed": "ثلاث حلقات سداسية مندمجة (رسم هيكلى)، الحلقة الوسطى بها ذرتا N متقابلتان",
+   "sources": [
+    "01-intro-to-organic-chemistry/practice.md:317",
+    "01-intro-to-organic-chemistry/questions.md:210"
+   ]
+  },
+  {
+   "smiles": "CC1CCCCC1C",
+   "condensed": "حلقة سداسية (رسم هيكلى) تتصل بها مجموعتا CH3 على ذرتين متجاورتين",
+   "sources": [
+    "01-intro-to-organic-chemistry/practice.md:333",
+    "01-intro-to-organic-chemistry/questions.md:221"
+   ]
+  },
+  {
+   "smiles": "c1ccncc1",
+   "condensed": "C5H5N (بيريدين)",
+   "sources": [
+    "01-intro-to-organic-chemistry/practice.md:519",
+    "01-intro-to-organic-chemistry/questions.md:342"
+   ]
+  },
+  {
+   "smiles": "CC(C)CC(C)C",
+   "condensed": "CH3-CH(CH3)-CH2-CH(CH3)-CH3 (صيغة بنائية مفصلة مرسومة متعرجة)",
+   "sources": [
+    "01-intro-to-organic-chemistry/practice.md:520",
+    "01-intro-to-organic-chemistry/questions.md:343"
+   ]
+  },
+  {
+   "smiles": "C1CCCCC1",
+   "condensed": "C6H12 (هكسان حلقي بصيغة بنائية مفصلة)",
+   "sources": [
+    "01-intro-to-organic-chemistry/practice.md:521",
+    "01-intro-to-organic-chemistry/questions.md:344"
+   ]
+  },
+  {
+   "smiles": "CCCCC",
+   "condensed": "CH3-CH2-CH2-CH2-CH3 (بنتان بصيغة بنائية مفصلة)",
+   "sources": [
+    "01-intro-to-organic-chemistry/practice.md:522",
+    "01-intro-to-organic-chemistry/questions.md:345"
+   ]
+  },
+  {
+   "smiles": "C1CCCCC1",
+   "condensed": "شكل سداسى هيكلى بروابط أحادية فقط",
+   "sources": [
+    "01-intro-to-organic-chemistry/practice.md:602",
+    "01-intro-to-organic-chemistry/questions.md:385"
+   ]
+  },
+  {
+   "smiles": "c1ccccc1",
+   "condensed": "شكل سداسى هيكلى بداخله ثلاث روابط مزدوجة متبادلة",
+   "sources": [
+    "01-intro-to-organic-chemistry/practice.md:603",
+    "01-intro-to-organic-chemistry/questions.md:386"
+   ]
+  },
+  {
+   "smiles": "CC(C)C",
+   "condensed": "CH3-CH(CH3)-CH3 (المركب (X))",
+   "sources": [
+    "01-intro-to-organic-chemistry/practice.md:793",
+    "01-intro-to-organic-chemistry/questions.md:477"
+   ]
+  },
+  {
+   "smiles": "C=CCC",
+   "condensed": "CH2=CH-CH2-CH3",
+   "sources": [
+    "01-intro-to-organic-chemistry/practice.md:797",
+    "01-intro-to-organic-chemistry/questions.md:481",
+    "04-alkenes/lesson.md:796",
+    "04-alkenes/lesson.md:962"
+   ]
+  },
+  {
+   "smiles": "C#CCC",
+   "condensed": "CH≡C-CH2-CH3",
+   "sources": [
+    "01-intro-to-organic-chemistry/practice.md:798",
+    "01-intro-to-organic-chemistry/questions.md:482"
+   ]
+  },
+  {
+   "smiles": "CCCC",
+   "condensed": "CH3-CH2-CH2-CH3",
+   "sources": [
+    "01-intro-to-organic-chemistry/practice.md:799",
+    "01-intro-to-organic-chemistry/questions.md:483",
+    "02-alkanes/answers.md:101",
+    "02-alkanes/practice.md:42",
+    "02-alkanes/practice.md:711",
+    "02-alkanes/questions.md:37",
+    "03-methane/answers.md:87",
+    "03-methane/practice.md:77"
+   ]
+  },
+  {
+   "smiles": "C=CC(C)C",
+   "condensed": "CH2=CH-CH(CH3)-CH3 (مجموعة CH3 مرسومة أعلى ذرة الكربون الثالثة)",
+   "sources": [
+    "01-intro-to-organic-chemistry/practice.md:849",
+    "01-intro-to-organic-chemistry/questions.md:513"
+   ]
+  },
+  {
+   "smiles": "C1CCCC1",
+   "condensed": "(CH2)5 (حلقة خماسية)",
+   "sources": [
+    "01-intro-to-organic-chemistry/practice.md:850",
+    "01-intro-to-organic-chemistry/questions.md:514"
+   ]
+  },
+  {
+   "smiles": "C1CCCCC1",
+   "condensed": "C6H12 (هكسان حلقي بصيغة بنائية مفصلة توضح جميع ذرات الكربون والهيدروجين والروابط الأحادية)",
+   "sources": [
+    "01-intro-to-organic-chemistry/practice.md:879",
+    "01-intro-to-organic-chemistry/questions.md:533"
+   ]
+  },
+  {
+   "smiles": "c1ccccc1",
+   "condensed": "C6H6 (بنزين عطري بصيغة بنائية مفصلة توضح جميع ذرات الكربون والهيدروجين والروابط الأحادية والثنائية المتبادلة)",
+   "sources": [
+    "01-intro-to-organic-chemistry/practice.md:881",
+    "01-intro-to-organic-chemistry/questions.md:535"
+   ]
+  },
+  {
+   "smiles": "Cc1cc2ccccc2cc1C",
+   "condensed": "حلقتان سداسيتان مندمجتان (هيكل النفثالين) تتصل بإحداهما مجموعتا CH3 على ذرتين متجاورتين",
+   "sources": [
+    "01-intro-to-organic-chemistry/practice.md:936",
+    "01-intro-to-organic-chemistry/questions.md:570"
+   ]
+  },
+  {
+   "smiles": "CCCCCl",
+   "condensed": "CH3-CH2-CH2-CH2-Cl",
+   "sources": [
+    "02-alkanes/answers.md:80",
+    "02-alkanes/practice.md:665"
+   ]
+  },
+  {
+   "smiles": "CCC(Cl)C",
+   "condensed": "CH3-CH2-CH(Cl)-CH3",
+   "sources": [
+    "02-alkanes/answers.md:81",
+    "02-alkanes/practice.md:666"
+   ]
+  },
+  {
+   "smiles": "CC(C)CCl",
+   "condensed": "(CH3)2CH-CH2-Cl",
+   "sources": [
+    "02-alkanes/answers.md:82",
+    "02-alkanes/practice.md:667"
+   ]
+  },
+  {
+   "smiles": "CC(C)(Cl)C",
+   "condensed": "(CH3)3C-Cl",
+   "sources": [
+    "02-alkanes/answers.md:83",
+    "02-alkanes/practice.md:668"
+   ]
+  },
+  {
+   "smiles": "CCC(C)C",
+   "condensed": "CH3-CH2-CH(CH3)2",
+   "sources": [
+    "02-alkanes/answers.md:107",
+    "02-alkanes/practice.md:725",
+    "03-methane/answers.md:79",
+    "03-methane/practice.md:69"
+   ]
+  },
+  {
+   "smiles": "CC(C)C(C)C",
+   "condensed": "(CH3)2CH-CH(CH3)2",
+   "sources": [
+    "02-alkanes/answers.md:112",
+    "02-alkanes/practice.md:738"
+   ]
+  },
+  {
+   "smiles": "CCC(C)(C)C",
+   "condensed": "CH3-CH2-C(CH3)3",
+   "sources": [
+    "02-alkanes/answers.md:113",
+    "02-alkanes/practice.md:739"
+   ]
+  },
+  {
+   "smiles": "CCCC",
+   "condensed": "CH3(CH2)2CH3",
+   "sources": [
+    "02-alkanes/answers.md:139",
+    "02-alkanes/practice.md:808"
+   ]
+  },
+  {
+   "smiles": "CCC(Cl)C(C)C",
+   "condensed": "CH3CH2CH(Cl)CH(CH3)CH3",
+   "sources": [
+    "02-alkanes/answers.md:148",
+    "02-alkanes/practice.md:826"
+   ]
+  },
+  {
+   "smiles": "CCCCBr",
+   "condensed": "CH3(CH2)3Br",
+   "sources": [
+    "02-alkanes/answers.md:154",
+    "02-alkanes/practice.md:841"
+   ]
+  },
+  {
+   "smiles": "CCC(C)C",
+   "condensed": "CH3CH(CH3)CH2CH3",
+   "sources": [
+    "02-alkanes/answers.md:157",
+    "02-alkanes/practice.md:844"
+   ]
+  },
+  {
+   "smiles": "CCCCCC",
+   "condensed": "CH3(CH2)4CH3",
+   "sources": [
+    "02-alkanes/answers.md:178",
+    "02-alkanes/practice.md:939"
+   ]
+  },
+  {
+   "smiles": "CCCC(C)C",
+   "condensed": "(CH3)2CH(CH2)2CH3",
+   "sources": [
+    "02-alkanes/answers.md:185",
+    "02-alkanes/practice.md:946"
+   ]
+  },
+  {
+   "smiles": "CC(Cl)C",
+   "condensed": "CH3CH(Cl)CH3",
+   "sources": [
+    "02-alkanes/answers.md:198",
+    "02-alkanes/practice.md:970"
+   ]
+  },
+  {
+   "smiles": "CCCCl",
+   "condensed": "CH3CH2CH2Cl",
+   "sources": [
+    "02-alkanes/answers.md:198",
+    "02-alkanes/practice.md:970"
+   ]
+  },
+  {
+   "smiles": "ClCCCl",
+   "condensed": "CH2Cl-CH2Cl",
+   "sources": [
+    "02-alkanes/answers.md:219",
+    "02-alkanes/practice.md:1064"
+   ]
+  },
+  {
+   "smiles": "CCCC(CC)C",
+   "condensed": "CH3-CH2-CH2-CH(C2H5)-CH3",
+   "sources": [
+    "02-alkanes/answers.md:222",
+    "02-alkanes/practice.md:1067"
+   ]
+  },
+  {
+   "smiles": "CCCCCCCC",
+   "condensed": "CH3-(CH2)5-CH2-CH3",
+   "sources": [
+    "02-alkanes/lesson.md:148"
+   ]
+  },
+  {
+   "smiles": "CC",
+   "condensed": "H3C-CH3",
+   "sources": [
+    "02-alkanes/lesson.md:191",
+    "02-alkanes/lesson.md:202"
+   ]
+  },
+  {
+   "smiles": "CCCCC(C)C",
+   "condensed": "$\\mathrm{CH_3-CH(CH_3)-CH_2-CH_2-CH_2-CH_3}$ (تحديد سلسلة من 6 ذرات كربون بشكل منحني)",
+   "sources": [
+    "02-alkanes/lesson.md:323"
+   ]
+  },
+  {
+   "smiles": "CCCCC(C)C",
+   "condensed": "$\\mathrm{CH_3-CH(CH_3)-CH_2-CH_2-CH_2-CH_3}$ (تحديد سلسلة من 5 ذرات كربون)",
+   "sources": [
+    "02-alkanes/lesson.md:323"
+   ]
+  },
+  {
+   "smiles": "CCCCC(C)C",
+   "condensed": "$\\mathrm{CH_3-CH(CH_3)-CH_2-CH_2-CH_2-CH_3}$ (تحديد سلسلة أفقية من 4 ذرات كربون في السلسلة السفلية)",
+   "sources": [
+    "02-alkanes/lesson.md:323"
+   ]
+  },
+  {
+   "smiles": "CC(C)CCCC",
+   "condensed": "$\\mathrm{\\overset{1}{C}H_3-\\overset{\\textcircled{2}}{C}H(CH_3)-\\overset{3}{C}H_2-\\overset{4}{C}H_2-\\overset{5}{C}H_2-\\overset{6}{C}H_3}$ مع تفرع $\\mathrm{-CH_3}$ عند الذرة 2",
+   "sources": [
+    "02-alkanes/lesson.md:341"
+   ]
+  },
+  {
+   "smiles": "CCCCC(C)C",
+   "condensed": "$\\mathrm{\\overset{6}{C}H_3-\\overset{\\textcircled{5}}{C}H(CH_3)-\\overset{4}{C}H_2-\\overset{3}{C}H_2-\\overset{2}{C}H_2-\\overset{1}{C}H_3}$ مع تفرع $\\mathrm{-CH_3}$ محدد بدائرة عليها إشارة تفرع",
+   "sources": [
+    "02-alkanes/lesson.md:341"
+   ]
+  },
+  {
+   "smiles": "CCC(C)C(CC)CCC",
+   "condensed": "$\\mathrm{CH_3-CH_2-CH(CH_3)-CH(CH_2CH_3)-CH_2-CH_2-CH_3}$ مرقمة كالتالي: $\\mathrm{\\overset{2}{C}H_2-\\overset{1}{C}H_3}$ ثم $\\mathrm{\\overset{\\textcircled{3}}{C}H(CH_3)-\\overset{\\textcircled{4}}{C}H(CH_2CH_3)-\\overset{5}{C}H_2-\\overset{6}{C}H_2-\\overset{7}{C}H_3}$ والتفرعان المحاطان بدائرتين: $\\mathrm{-CH_3}$ و $\\mathrm{-CH_2CH_3}$",
+   "sources": [
+    "02-alkanes/lesson.md:352"
+   ]
+  },
+  {
+   "smiles": "CCCC(CC)C(C)CC",
+   "condensed": "$\\mathrm{CH_3-CH_2-CH(CH_3)-CH(CH_2CH_3)-CH_2-CH_2-CH_3}$ مرقمة كالتالي: $\\mathrm{\\overset{6}{C}H_2-\\overset{7}{C}H_3}$ ثم $\\mathrm{\\overset{\\textcircled{5}}{C}H(CH_3)-\\overset{\\textcircled{4}}{C}H(CH_2CH_3)-\\overset{3}{C}H_2-\\overset{2}{C}H_2-\\overset{1}{C}H_3}$ والتفرعان المحاطان بدائرتين: $\\mathrm{-CH_3}$ و $\\mathrm{-CH_2CH_3}$",
+   "sources": [
+    "02-alkanes/lesson.md:352"
+   ]
+  },
+  {
+   "smiles": "CCC(CC)C(C)CCC(C)CC",
+   "condensed": "CH3(9)-CH2(8)-CH(CH3)(7)-CH2(6)-CH2(5)-CH(CH3)(4)-CH(CH2-CH3)(3)-CH2(2)-CH3(1)",
+   "sources": [
+    "02-alkanes/lesson.md:370"
+   ]
+  },
+  {
+   "smiles": "CCC(CC)C(C)CCC(C)CC",
+   "condensed": "CH3(1)-CH2(2)-CH(CH3)(3)-CH2(4)-CH2(5)-CH(CH3)(6)-CH(CH2-CH3)(7)-CH2(8)-CH3(9)",
+   "sources": [
+    "02-alkanes/lesson.md:370"
+   ]
+  },
+  {
+   "smiles": "CCC(CC)C(C)C",
+   "condensed": "CH3(1)-CH(CH3)(2)-CH(CH2-CH3)(3)-CH2(4)-CH3(5)",
+   "sources": [
+    "02-alkanes/lesson.md:387"
+   ]
+  },
+  {
+   "smiles": "CCC(CC)C(C)C",
+   "condensed": "CH3-CH(CH3)-CH(CH2(2)-CH3(1))(3)-CH2(4)-CH3(5)",
+   "sources": [
+    "02-alkanes/lesson.md:387"
+   ]
+  },
+  {
+   "smiles": "CCC(C)C",
+   "condensed": "CH3(1)-CH(CH3)(2)-CH2(3)-CH3(4)",
+   "sources": [
+    "02-alkanes/lesson.md:398"
+   ]
+  },
+  {
+   "smiles": "CC(C)C(C)CC",
+   "condensed": "CH3-CH2-CH(CH3)-CH(CH3)-CH3",
+   "sources": [
+    "02-alkanes/lesson.md:422"
+   ]
+  },
+  {
+   "smiles": "CCCC(CC)C(C)C",
+   "condensed": "CH3-CH(CH3)-CH(CH2-CH3)-CH2-CH2-CH3",
+   "sources": [
+    "02-alkanes/lesson.md:433"
+   ]
+  },
+  {
+   "smiles": "CC(C)CC(Br)C",
+   "condensed": "CH3-CH(CH3)-CH2-CH(Br)-CH3",
+   "sources": [
+    "02-alkanes/lesson.md:447"
+   ]
+  },
+  {
+   "smiles": "CC(Br)CC(C)C",
+   "condensed": "CH3-CH(Br)-CH2-CH(CH3)-CH3",
+   "sources": [
+    "02-alkanes/lesson.md:447"
+   ]
+  },
+  {
+   "smiles": "CC(C)C(CC)CCC",
+   "condensed": "CH3(1)-CH(2)(CH3)-CH(3)(C2H5)-CH2(4)-CH2(5)-CH3(6)",
+   "sources": [
+    "02-alkanes/lesson.md:470"
+   ]
+  },
+  {
+   "smiles": "CC(C)(C)CCC",
+   "condensed": "CH3-C(CH3)2-(CH2)2-CH3",
+   "sources": [
+    "02-alkanes/lesson.md:484"
+   ]
+  },
+  {
+   "smiles": "CC(C)(C)CCC",
+   "condensed": "CH3-C(CH3)2-CH2-CH2-CH3",
+   "sources": [
+    "02-alkanes/lesson.md:490"
+   ]
+  },
+  {
+   "smiles": "CC(C)(C)CCC",
+   "condensed": "CH3(1)-C(2)(CH3)2-CH2(3)-CH2(4)-CH3(5)",
+   "sources": [
+    "02-alkanes/lesson.md:491"
+   ]
+  },
+  {
+   "smiles": "CCC(CC)C(C)(C)C",
+   "condensed": "$\\mathrm{CH_3-C(CH_3)_2-CH(CH_2-CH_3)-CH_2-CH_3}$",
+   "sources": [
+    "02-alkanes/lesson.md:507"
+   ]
+  },
+  {
+   "smiles": "CC(C)CCC",
+   "condensed": "$\\mathrm{CH_3-CH(CH_3)-CH_2-CH_2(CH_3)}$",
+   "sources": [
+    "02-alkanes/lesson.md:507"
+   ]
+  },
+  {
+   "smiles": "CCC(C(C)C)C(C)C",
+   "condensed": "$\\mathrm{CH_3-CH(CH_3)-CH(CH(CH_3)_2)-CH_2-CH_3}$",
+   "sources": [
+    "02-alkanes/lesson.md:509"
+   ]
+  },
+  {
+   "smiles": "CCC(CC)C(C)(C)C",
+   "condensed": "سلسلة رئيسية مرقمة من 1 إلى 5: $\\mathrm{\\overset{1}{C}H_3-\\overset{2}{C}(CH_3)_2-\\overset{3}{C}H(CH_2-CH_3)-\\overset{4}{C}H_2-\\overset{5}{C}H_3}$ مع تفرعات $\\mathrm{CH_3}$ محاطة بدوائر وتفرع $\\mathrm{CH_2-CH_3}$ محاط بدائرة",
+   "sources": [
+    "02-alkanes/lesson.md:517"
+   ]
+  },
+  {
+   "smiles": "CC(C)CCC",
+   "condensed": "سلسلة رئيسية مرقمة من 1 إلى 5: $\\mathrm{\\overset{1}{C}H_3-\\overset{2}{C}H(CH_3)-\\overset{3}{C}H_2-\\overset{4}{C}H_2-\\overset{5}{C}H_3}$ مع تفرع $\\mathrm{CH_3}$ عند ذرة الكربون رقم 2 محاط بدائرة",
+   "sources": [
+    "02-alkanes/lesson.md:518"
+   ]
+  },
+  {
+   "smiles": "CCC(C)CC",
+   "condensed": "سلسلة رئيسية مرقمة من 1 إلى 5: $\\mathrm{\\overset{1}{C}H_3-\\overset{2}{C}H_2-\\overset{3}{C}H(CH_3)-\\overset{4}{C}H_2-\\overset{5}{C}H_3}$ مع تفرع $\\mathrm{CH_3}$ عند ذرة الكربون رقم 3 محاط بدائرة",
+   "sources": [
+    "02-alkanes/lesson.md:519"
+   ]
+  },
+  {
+   "smiles": "CCC(C(C)C)C(C)C",
+   "condensed": "سلسلة رئيسية مرقمة من 1 إلى 5: $\\mathrm{\\overset{1}{C}H_3-\\overset{2}{C}H(CH_3)-\\overset{3}{C}H(C_2H_5)-\\overset{4}{C}H(CH_3)-\\overset{5}{C}H_3}$ مع تفرعات $\\mathrm{CH_3}$ و $\\mathrm{C_2H_5}$ محاطة بدوائر",
+   "sources": [
+    "02-alkanes/lesson.md:520"
+   ]
+  },
+  {
+   "smiles": "CCCCCC",
+   "condensed": "C(1)-C(2)-C(3)-C(4)-C(5)-C(6)",
+   "sources": [
+    "02-alkanes/lesson.md:545"
+   ]
+  },
+  {
+   "smiles": "CC(C)CCCC",
+   "condensed": "C(1)-C(2)(CH3)-C(3)-C(4)-C(5)-C(6)",
+   "sources": [
+    "02-alkanes/lesson.md:546"
+   ]
+  },
+  {
+   "smiles": "CC(C)CCCC",
+   "condensed": "CH3-CH(CH3)-CH2-CH2-CH2-CH3",
+   "sources": [
+    "02-alkanes/lesson.md:547"
+   ]
+  },
+  {
+   "smiles": "CC(C)(C)CC(C)C",
+   "condensed": "CH3-C(CH3)2-CH2-CH(CH3)-CH3",
+   "sources": [
+    "02-alkanes/lesson.md:558"
+   ]
+  },
+  {
+   "smiles": "CC(C)CCC(C)C(C)C",
+   "condensed": "CH3-CH(CH3)-CH(CH3)-CH2CH2-CH(CH3)-CH3",
+   "sources": [
+    "02-alkanes/lesson.md:580"
+   ]
+  },
+  {
+   "smiles": "CCC(C)CC",
+   "condensed": "CH3-CH2-CH(CH2-CH3)-CH3 (مرسومة بترقيمين: حسب الاسم الخطأ 1-4، وحسب أطول سلسلة 1-5)",
+   "sources": [
+    "02-alkanes/lesson.md:619"
+   ]
+  },
+  {
+   "smiles": "CCC(C)C(C)C",
+   "condensed": "H3C-CH(C2H5)-CH(CH3)-CH3",
+   "sources": [
+    "02-alkanes/lesson.md:657"
+   ]
+  },
+  {
+   "smiles": "CCC(C)C(C)(C)C(C)CCC",
+   "condensed": "H3C-CH2-CH(CH3)-C(CH3)2-CH(CH3)-CH2-CH2-CH3",
+   "sources": [
+    "02-alkanes/lesson.md:660"
+   ]
+  },
+  {
+   "smiles": "FC(F)(F)C(Cl)Br",
+   "condensed": "$\\mathrm{CH(Cl)(Br)-CF_3}$",
+   "sources": [
+    "02-alkanes/lesson.md:728"
+   ]
+  },
+  {
+   "smiles": "CCCC(Cl)(Cl)Cl",
+   "condensed": "$\\mathrm{H_3C-CH_2-CH_2-CCl_3}$",
+   "sources": [
+    "02-alkanes/lesson.md:728"
+   ]
+  },
+  {
+   "smiles": "CCC(C)C(Cl)C(C)(C)Cl",
+   "condensed": "$\\mathrm{Cl-C(CH_3)_2-CH(Cl)-CH(CH_3)-CH_2-CH_3}$",
+   "sources": [
+    "02-alkanes/lesson.md:730"
+   ]
+  },
+  {
+   "smiles": "CC(C)CC(Cl)C",
+   "condensed": "$\\mathrm{H_3C-CH(Cl)-CH_2-CH(CH_3)-CH_3}$",
+   "sources": [
+    "02-alkanes/lesson.md:730"
+   ]
+  },
+  {
+   "smiles": "CCCCC(C)CI",
+   "condensed": "$\\mathrm{I-CH_2-CH(CH_3)-CH_2-CH_2-CH_2-CH_3}$",
+   "sources": [
+    "02-alkanes/lesson.md:751"
+   ]
+  },
+  {
+   "smiles": "CC(Cl)CC(C)(C)C",
+   "condensed": "$\\mathrm{H_3C-C(CH_3)_2-CH_2-CH(Cl)-CH_3}$",
+   "sources": [
+    "02-alkanes/lesson.md:752"
+   ]
+  },
+  {
+   "smiles": "CCCC(C)CC",
+   "condensed": "H3C(1)-CH2(2)-CH(CH2(4)-CH2(5)-CH3(6))(3)-CH3",
+   "sources": [
+    "02-alkanes/lesson.md:777"
+   ]
+  },
+  {
+   "smiles": "CCCC(CC)C",
+   "condensed": "H3C(5)-CH2(4)-CH2(3)-CH(C2H5)(2)-CH3(1)",
+   "sources": [
+    "02-alkanes/lesson.md:777"
+   ]
+  },
+  {
+   "smiles": "CCC(C)C",
+   "condensed": "H3C(4)-CH2(3)-CH(CH3)(2)-CH3(1)",
+   "sources": [
+    "02-alkanes/lesson.md:778"
+   ]
+  },
+  {
+   "smiles": "CCC(C)C",
+   "condensed": "H3C(1)-CH2(2)-CH(CH3)(3)-CH3(4)",
+   "sources": [
+    "02-alkanes/lesson.md:778"
+   ]
+  },
+  {
+   "smiles": "CC(C)C(C)(C)C",
+   "condensed": "H3C(4)-CH(CH3)(3)-C(CH3)2(2)-CH3(1)",
+   "sources": [
+    "02-alkanes/lesson.md:779"
+   ]
+  },
+  {
+   "smiles": "CC(C)C(C)(C)C",
+   "condensed": "H3C(1)-CH(CH3)(2)-C(CH3)2(3)-CH3(4)",
+   "sources": [
+    "02-alkanes/lesson.md:779"
+   ]
+  },
+  {
+   "smiles": "ClCCCl",
+   "condensed": "Cl-CH2(2)-CH2(1)-Cl",
+   "sources": [
+    "02-alkanes/lesson.md:780"
+   ]
+  },
+  {
+   "smiles": "CC(C)C(Cl)C",
+   "condensed": "H3C(4)-CH(CH3)(3)-CH(Cl)(2)-CH3(1)",
+   "sources": [
+    "02-alkanes/lesson.md:781"
+   ]
+  },
+  {
+   "smiles": "CC(C)C(Cl)C",
+   "condensed": "H3C(1)-CH(CH3)(2)-CH(Cl)(3)-CH3(4)",
+   "sources": [
+    "02-alkanes/lesson.md:781"
+   ]
+  },
+  {
+   "smiles": "CC(Cl)C(Br)CCI",
+   "condensed": "CH2I-CH2-CHBr-CHCl-CH3 مع ترقيم ذرات الكربون من اليمين (1 إلى 5) ومن اليسار (1 إلى 5)",
+   "sources": [
+    "02-alkanes/lesson.md:808"
+   ]
+  },
+  {
+   "smiles": "CCC(Cl)Cl",
+   "condensed": "CH3-CH2-CHCl2",
+   "sources": [
+    "02-alkanes/lesson.md:823",
+    "03-methane/answers.md:225",
+    "03-methane/practice.md:971"
+   ]
+  },
+  {
+   "smiles": "CC(Cl)CCl",
+   "condensed": "CH3-CHCl-CH2Cl",
+   "sources": [
+    "02-alkanes/lesson.md:825",
+    "03-methane/answers.md:226",
+    "03-methane/practice.md:972"
+   ]
+  },
+  {
+   "smiles": "ClCCCCl",
+   "condensed": "CH2Cl-CH2-CH2Cl",
+   "sources": [
+    "02-alkanes/lesson.md:827"
+   ]
+  },
+  {
+   "smiles": "CC(Cl)(Cl)C",
+   "condensed": "CH3-CCl2-CH3",
+   "sources": [
+    "02-alkanes/lesson.md:829",
+    "03-methane/answers.md:228",
+    "03-methane/practice.md:974"
+   ]
+  },
+  {
+   "smiles": "CCCCC",
+   "condensed": "CH3-CH2-CH2-CH2-CH3 (السلسلة مرسومة بحرف L: أربع مجموعات أفقية ومجموعة CH3 متصلة لأسفل الكربون الرابع)",
+   "sources": [
+    "02-alkanes/practice.md:24",
+    "02-alkanes/questions.md:24"
+   ]
+  },
+  {
+   "smiles": "CCCC",
+   "condensed": "CH3-CH2-CH2-CH3 (السلسلة مرسومة بشكل متعرج: ذرة كربون بالأعلى متصلة بذرة ثانية، ثم ثالثة لليمين، ثم رابعة للأسفل)",
+   "sources": [
+    "02-alkanes/practice.md:43",
+    "02-alkanes/questions.md:38"
+   ]
+  },
+  {
+   "smiles": "CCC(C)C",
+   "condensed": "CH3-CH2-CH(CH3)-CH3",
+   "sources": [
+    "02-alkanes/practice.md:205",
+    "02-alkanes/questions.md:136"
+   ]
+  },
+  {
+   "smiles": "CC(CC)C(C)C(CC)CC(C)C",
+   "condensed": "C-C(C-C)-C(C)-C(C-C)-C-C(C)-C",
+   "sources": [
+    "02-alkanes/practice.md:222",
+    "02-alkanes/questions.md:148"
+   ]
+  },
+  {
+   "smiles": "CC(C)CC(CC)C",
+   "condensed": "H3C-CH(CH3)-CH2-CH(C2H5)-CH3",
+   "sources": [
+    "02-alkanes/practice.md:238",
+    "02-alkanes/questions.md:159"
+   ]
+  },
+  {
+   "smiles": "CC(C)CCC(C)C",
+   "condensed": "H-C(CH3)2-CH2-CH2-CH(CH3)-CH3",
+   "sources": [
+    "02-alkanes/practice.md:308",
+    "02-alkanes/questions.md:209"
+   ]
+  },
+  {
+   "smiles": "CC(C)(C)CC(C)C",
+   "condensed": "H3C-C(CH3)2-CH2-CH(CH3)-CH3",
+   "sources": [
+    "02-alkanes/practice.md:309",
+    "02-alkanes/questions.md:210"
+   ]
+  },
+  {
+   "smiles": "CC(C)CC(C)(C)C",
+   "condensed": "H3C-CH(CH3)-CH2-C(CH3)2-CH3",
+   "sources": [
+    "02-alkanes/practice.md:310",
+    "02-alkanes/questions.md:211"
+   ]
+  },
+  {
+   "smiles": "CC(C)CC(C)C",
+   "condensed": "H3C-CH(CH3)-CH2-C(CH3)2-H",
+   "sources": [
+    "02-alkanes/practice.md:311",
+    "02-alkanes/questions.md:212"
+   ]
+  },
+  {
+   "smiles": "CCC(C)(Cl)C",
+   "condensed": "CH3-CH2-C(Cl)(CH3)-CH3",
+   "sources": [
+    "02-alkanes/practice.md:389",
+    "02-alkanes/questions.md:265"
+   ]
+  },
+  {
+   "smiles": "CC(C)C(Br)CCC",
+   "condensed": "CH3-CH(CH3)-CH(Br)-(CH2)2CH3",
+   "sources": [
+    "02-alkanes/practice.md:403",
+    "02-alkanes/questions.md:274"
+   ]
+  },
+  {
+   "smiles": "CC(F)C(Cl)C",
+   "condensed": "CH3-CH(F)-CH(Cl)-CH3",
+   "sources": [
+    "02-alkanes/practice.md:417",
+    "02-alkanes/questions.md:283"
+   ]
+  },
+  {
+   "smiles": "CC(Cl)C(C)(Cl)C",
+   "condensed": "CH3-CH(Cl)-C(Cl)(CH3)-CH3",
+   "sources": [
+    "02-alkanes/practice.md:431",
+    "02-alkanes/questions.md:292"
+   ]
+  },
+  {
+   "smiles": "CCC(Cl)C(Cl)C(F)C",
+   "condensed": "CH3-CH2-CH(Cl)-CH(Cl)-CH(F)-CH3",
+   "sources": [
+    "02-alkanes/practice.md:448",
+    "02-alkanes/questions.md:304"
+   ]
+  },
+  {
+   "smiles": "CC(F)(Br)CBr",
+   "condensed": "CH3-CF(Br)-CH2Br",
+   "sources": [
+    "02-alkanes/practice.md:464",
+    "02-alkanes/questions.md:315"
+   ]
+  },
+  {
+   "smiles": "CC(Cl)CC(C)C",
+   "condensed": "CH3-CH(Cl)-CH2-CH(CH3)2",
+   "sources": [
+    "02-alkanes/practice.md:480",
+    "02-alkanes/questions.md:326"
+   ]
+  },
+  {
+   "smiles": "CC(Cl)CCC(C)(C)C",
+   "condensed": "CH3-CH(Cl)-CH2-CH2-C(CH3)3",
+   "sources": [
+    "02-alkanes/practice.md:481",
+    "02-alkanes/questions.md:327"
+   ]
+  },
+  {
+   "smiles": "ClC(Cl)CCCC(C)(C)C",
+   "condensed": "CHCl2-CH2-CH2-CH2-C(CH3)3",
+   "sources": [
+    "02-alkanes/practice.md:482",
+    "02-alkanes/questions.md:328"
+   ]
+  },
+  {
+   "smiles": "CC(C)(Cl)CCC(C)(Cl)C",
+   "condensed": "CH3-CCl(CH3)-CH2-CH2-CCl(CH3)-CH3",
+   "sources": [
+    "02-alkanes/practice.md:483",
+    "02-alkanes/questions.md:329"
+   ]
+  },
+  {
+   "smiles": "CCC(C)C(C)C",
+   "condensed": "CH3-CH(CH3)-CH(CH3)-CH2-CH3",
+   "sources": [
+    "02-alkanes/practice.md:769",
+    "02-alkanes/questions.md:482"
+   ]
+  },
+  {
+   "smiles": "CCC(CCC)CC",
+   "condensed": "CH3-CH2-CH(CH2-CH2-CH3)-CH2-CH3 (السلسلة الرئيسية مرسومة أفقية ويعلو ذرة الكربون الثالثة تفرع بروبيل CH2-CH2-CH3)",
+   "sources": [
+    "02-alkanes/practice.md:770",
+    "02-alkanes/questions.md:483"
+   ]
+  },
+  {
+   "smiles": "CC(C)(C)C",
+   "condensed": "C(CH3)4 (هيكل على شكل حرف K من 5 نقاط: نقطة مركزية على الخط الرأسى متصلة بنقطتين أعلى وأسفل الخط الرأسى ونقطتين عند طرفى الخطين المائلين)",
+   "sources": [
+    "02-alkanes/practice.md:784",
+    "02-alkanes/questions.md:489"
+   ]
+  },
+  {
+   "smiles": "CCC(C)CC",
+   "condensed": "CH3-CH2-CH(CH3)-CH2-CH3 (هيكل على شكل حرف E من 6 نقاط: ثلاث نقاط على الخط الرأسى، وتخرج من كل منها نقطة إلى اليمين)",
+   "sources": [
+    "02-alkanes/practice.md:785",
+    "02-alkanes/questions.md:490"
+   ]
+  },
+  {
+   "smiles": "CCCCC",
+   "condensed": "CH3-CH2-CH2-CH2-CH3 (مرسومة بصيغة بنائية مفصلة توضح جميع الروابط C-H و C-C)",
+   "sources": [
+    "02-alkanes/practice.md:888",
+    "02-alkanes/questions.md:539"
+   ]
+  },
+  {
+   "smiles": "CCC(=O)O",
+   "condensed": "CH3-CH2-COOH",
+   "sources": [
+    "02-alkanes/practice.md:984",
+    "02-alkanes/questions.md:588"
+   ]
+  },
+  {
+   "smiles": "CCCCO",
+   "condensed": "CH3-CH2-CH2-CH2-OH",
+   "sources": [
+    "02-alkanes/practice.md:985",
+    "02-alkanes/questions.md:589",
+    "08-hydrocarbon-derivatives/lesson.md:223"
+   ]
+  },
+  {
+   "smiles": "CCC=C",
+   "condensed": "CH3-CH2-CH=CH2",
+   "sources": [
+    "02-alkanes/practice.md:985",
+    "02-alkanes/questions.md:589",
+    "04-alkenes/lesson.md:123",
+    "04-alkenes/lesson.md:291"
+   ]
+  },
+  {
+   "smiles": "CCCC(C)C(C)C",
+   "condensed": "CH3-CH(CH(CH3)2)-CH2-CH2-CH3 (السلسلة الأفقية CH3-CH-CH2CH2CH3 متصلة من الكربون الثاني بمجموعة CH(CH3)2 لأسفل)",
+   "sources": [
+    "02-alkanes/practice.md:1009",
+    "02-alkanes/questions.md:601"
+   ]
+  },
+  {
+   "smiles": "CCCCCC",
+   "condensed": "CH3-CH2-CH2-CH2-CH2-CH3 (هيكل كربوني مرسوم على شكل حرف G)",
+   "sources": [
+    "02-alkanes/practice.md:1040",
+    "02-alkanes/questions.md:622"
+   ]
+  },
+  {
+   "smiles": "CC(C)C(C)C",
+   "condensed": "CH3-CH(CH3)-CH(CH3)-CH3 (هيكل كربوني مرسوم على شكل حرف H)",
+   "sources": [
+    "02-alkanes/practice.md:1041",
+    "02-alkanes/questions.md:623"
+   ]
+  },
+  {
+   "smiles": "CCC(C)C(=O)O[Na]",
+   "condensed": "CH3-CH2-CH(CH3)-COONa",
+   "sources": [
+    "03-methane/answers.md:87",
+    "03-methane/practice.md:77"
+   ]
+  },
+  {
+   "smiles": "CCC(Br)Br",
+   "condensed": "CHBr2-CH2-CH3",
+   "sources": [
+    "03-methane/answers.md:132",
+    "03-methane/practice.md:516"
+   ]
+  },
+  {
+   "smiles": "CC(C)(Br)Br",
+   "condensed": "CH3-CBr2-CH3",
+   "sources": [
+    "03-methane/answers.md:133",
+    "03-methane/practice.md:517"
+   ]
+  },
+  {
+   "smiles": "CC(Br)CBr",
+   "condensed": "CH2Br-CHBr-CH3",
+   "sources": [
+    "03-methane/answers.md:134",
+    "03-methane/practice.md:518"
+   ]
+  },
+  {
+   "smiles": "BrCCCBr",
+   "condensed": "CH2Br-CH2-CH2Br",
+   "sources": [
+    "03-methane/answers.md:135",
+    "03-methane/practice.md:519"
+   ]
+  },
+  {
+   "smiles": "CC",
+   "condensed": "$\\mathrm{CH_3-CH_3}$",
+   "sources": [
+    "03-methane/answers.md:172",
+    "03-methane/practice.md:784"
+   ]
+  },
+  {
+   "smiles": "CC(Cl)(Cl)Cl",
+   "condensed": "$\\mathrm{CH_3-CCl_3}$",
+   "sources": [
+    "03-methane/answers.md:172",
+    "03-methane/practice.md:784"
+   ]
+  },
+  {
+   "smiles": "CCCCl",
+   "condensed": "$\\mathrm{CH_3-CH_2-CH_2-Cl}$",
+   "sources": [
+    "03-methane/answers.md:183",
+    "03-methane/practice.md:873"
+   ]
+  },
+  {
+   "smiles": "CC(Cl)C",
+   "condensed": "$\\mathrm{CH_3-CH(Cl)-CH_3}$",
+   "sources": [
+    "03-methane/answers.md:185",
+    "03-methane/practice.md:875"
+   ]
+  },
+  {
+   "smiles": "ClCCCCl",
+   "condensed": "Cl-CH2-CH2-CH2-Cl",
+   "sources": [
+    "03-methane/answers.md:227",
+    "03-methane/practice.md:973"
+   ]
+  },
+  {
+   "smiles": "ClCCl",
+   "condensed": "CH2Cl2",
+   "sources": [
+    "03-methane/answers.md:295",
+    "03-methane/practice.md:1182"
+   ]
+  },
+  {
+   "smiles": "FC(F)(Cl)Cl",
+   "condensed": "CCl2F2",
+   "sources": [
+    "03-methane/answers.md:295",
+    "03-methane/practice.md:1182"
+   ]
+  },
+  {
+   "smiles": "CCCCCC",
+   "condensed": "H-C(H)2-C(H)2-C(H)2-C(H)2-C(H)2-CH3",
+   "sources": [
+    "03-methane/lesson.md:226"
+   ]
+  },
+  {
+   "smiles": "CCCCC",
+   "condensed": "H-C(H)2-C(H)2-C(H)2-C(H)2-CH3",
+   "sources": [
+    "03-methane/lesson.md:227"
+   ]
+  },
+  {
+   "smiles": "CC",
+   "condensed": "H-C(H)2-CH3",
+   "sources": [
+    "03-methane/lesson.md:228"
+   ]
+  },
+  {
+   "smiles": "ClC(Cl)Cl",
+   "condensed": "H-C(Cl)(Cl)-Cl",
+   "sources": [
+    "03-methane/lesson.md:454"
+   ]
+  },
+  {
+   "smiles": "FC(F)(F)C(Cl)Br",
+   "condensed": "H-C(Br)(Cl)-C(F)(F)-F",
+   "sources": [
+    "03-methane/lesson.md:455"
+   ]
+  },
+  {
+   "smiles": "CC(Cl)(Cl)Cl",
+   "condensed": "H-C(H)(H)-C(Cl)(Cl)-Cl",
+   "sources": [
+    "03-methane/lesson.md:456"
+   ]
+  },
+  {
+   "smiles": "FC(F)(F)F",
+   "condensed": "F-C(F)(F)-F",
+   "sources": [
+    "03-methane/lesson.md:457"
+   ]
+  },
+  {
+   "smiles": "ClC(F)(F)Cl",
+   "condensed": "Cl-C(F)(F)-Cl",
+   "sources": [
+    "03-methane/lesson.md:458"
+   ]
+  },
+  {
+   "smiles": "CCC(=C)C",
+   "condensed": "CH2=C(CH3)CH2CH3",
+   "sources": [
+    "04-alkenes/answers.md:131",
+    "04-alkenes/practice.md:197"
+   ]
+  },
+  {
+   "smiles": "CC=CCC",
+   "condensed": "CH3-CH=CH-CH2-CH3",
+   "sources": [
+    "04-alkenes/answers.md:139",
+    "04-alkenes/practice.md:265"
+   ]
+  },
+  {
+   "smiles": "C=C(Br)Br",
+   "condensed": "CH2=CBr2",
+   "sources": [
+    "04-alkenes/answers.md:154",
+    "04-alkenes/practice.md:484"
+   ]
+  },
+  {
+   "smiles": "Br/C=C\\Br",
+   "condensed": "cis-CHBr=CHBr",
+   "sources": [
+    "04-alkenes/answers.md:154",
+    "04-alkenes/practice.md:484"
+   ]
+  },
+  {
+   "smiles": "C=CC=CC=C",
+   "condensed": "CH2=CH-CH=CH-CH=CH2",
+   "sources": [
+    "04-alkenes/answers.md:220",
+    "04-alkenes/practice.md:925"
+   ]
+  },
+  {
+   "smiles": "BrCC(Br)C(Br)C(Br)C(Br)CBr",
+   "condensed": "CH2Br-CHBr-CHBr-CHBr-CHBr-CH2Br",
+   "sources": [
+    "04-alkenes/answers.md:224",
+    "04-alkenes/practice.md:929"
+   ]
+  },
+  {
+   "smiles": "C1CCCCC1",
+   "condensed": "C6H12",
+   "sources": [
+    "04-alkenes/answers.md:264",
+    "04-alkenes/practice.md:1296",
+    "07-benzene/lesson.md:344"
+   ]
+  },
+  {
+   "smiles": "C=C",
+   "condensed": "$\\mathrm{CH_2=CH_2}$",
+   "sources": [
+    "04-alkenes/answers.md:320",
+    "04-alkenes/answers.md:365",
+    "04-alkenes/practice.md:1753",
+    "04-alkenes/practice.md:1866"
+   ]
+  },
+  {
+   "smiles": "OCCO",
+   "condensed": "$\\mathrm{CH_2(OH)-CH_2OH}$",
+   "sources": [
+    "04-alkenes/answers.md:320",
+    "04-alkenes/practice.md:1753"
+   ]
+  },
+  {
+   "smiles": "CCCC=CC",
+   "condensed": "$\\mathrm{CH_3-CH_2-CH_2-CH=CH-CH_3}$",
+   "sources": [
+    "04-alkenes/answers.md:343",
+    "04-alkenes/practice.md:1815"
+   ]
+  },
+  {
+   "smiles": "ClCCC=C",
+   "condensed": "$\\mathrm{Cl-CH_2-CH_2-CH=CH_2}$",
+   "sources": [
+    "04-alkenes/answers.md:347",
+    "04-alkenes/practice.md:1819"
+   ]
+  },
+  {
+   "smiles": "CC(C)CC(C)C=CC(C)C",
+   "condensed": "CH3-CH(CH3)-CH2-CH(CH3)-CH=CH-CH(CH3)-CH3 (2، 5، 7- ثلاثى ميثيل -3- أوكتين)",
+   "sources": [
+    "04-alkenes/answers.md:352",
+    "04-alkenes/practice.md:1837"
+   ]
+  },
+  {
+   "smiles": "BrCCBr",
+   "condensed": "$\\mathrm{CH_2Br-CH_2Br}$",
+   "sources": [
+    "04-alkenes/answers.md:365",
+    "04-alkenes/practice.md:1866"
+   ]
+  },
+  {
+   "smiles": "CC=C(C)C",
+   "condensed": "$\\mathrm{H_3C-CH=C(CH_3)-CH_3}$",
+   "sources": [
+    "04-alkenes/answers.md:370",
+    "04-alkenes/practice.md:1878"
+   ]
+  },
+  {
+   "smiles": "CCC(C)(Cl)C",
+   "condensed": "$\\mathrm{H_3C-CH_2-C(Cl)(CH_3)-CH_3}$",
+   "sources": [
+    "04-alkenes/answers.md:370",
+    "04-alkenes/practice.md:1878"
+   ]
+  },
+  {
+   "smiles": "C=C",
+   "condensed": "$\\mathrm{H_2C=CH_2}$",
+   "sources": [
+    "04-alkenes/answers.md:441",
+    "04-alkenes/practice.md:2115"
+   ]
+  },
+  {
+   "smiles": "OCCO",
+   "condensed": "$\\mathrm{HOCH_2CH_2OH}$",
+   "sources": [
+    "04-alkenes/answers.md:441",
+    "04-alkenes/practice.md:2115"
+   ]
+  },
+  {
+   "smiles": "C=C",
+   "condensed": "H2C=CH2",
+   "sources": [
+    "04-alkenes/lesson.md:67",
+    "04-alkenes/lesson.md:1189",
+    "04-alkenes/lesson.md:1290"
+   ]
+  },
+  {
+   "smiles": "CC(=C)C",
+   "condensed": "CH2=C(CH3)2",
+   "sources": [
+    "04-alkenes/lesson.md:117"
+   ]
+  },
+  {
+   "smiles": "C=C(CC)CCC",
+   "condensed": "CH3-CH2-C(=CH2)-CH2-CH2-CH3",
+   "sources": [
+    "04-alkenes/lesson.md:141"
+   ]
+  },
+  {
+   "smiles": "CCC(=C(C)CC)CCC",
+   "condensed": "CH3-CH2-CH2-C(C2H5)=C(CH3)-CH2-CH3",
+   "sources": [
+    "04-alkenes/lesson.md:148"
+   ]
+  },
+  {
+   "smiles": "C=CC(CC)C",
+   "condensed": "$\\mathrm{CH_2=CH-CH(C_2H_5)-CH_3}$",
+   "sources": [
+    "04-alkenes/lesson.md:162"
+   ]
+  },
+  {
+   "smiles": "C=CC(CCC)CC",
+   "condensed": "$\\mathrm{CH_2=CH-CH(CH_2-CH_2-CH_3)-CH_2-CH_3}$",
+   "sources": [
+    "04-alkenes/lesson.md:162"
+   ]
+  },
+  {
+   "smiles": "CC(=CC)C",
+   "condensed": "$\\mathrm{(H_3C)_2C=CH(CH_3)}$",
+   "sources": [
+    "04-alkenes/lesson.md:162"
+   ]
+  },
+  {
+   "smiles": "C=CC(C)CC",
+   "condensed": "$\\mathrm{CH_2=CH-CH(CH_3)-CH_2-CH_3}$ ترقيم السلسلة من 1 إلى 5 ومجموعة ميثيل متفرعة عند ذرة الكربون رقم 3",
+   "sources": [
+    "04-alkenes/lesson.md:170"
+   ]
+  },
+  {
+   "smiles": "C=CC(CC)CCC",
+   "condensed": "$\\mathrm{CH_2=CH-CH(C_2H_5)-CH_2-CH_2-CH_3}$ ترقيم السلسلة من 1 إلى 6 ومجموعة إيثيل متفرعة عند ذرة الكربون رقم 3",
+   "sources": [
+    "04-alkenes/lesson.md:170"
+   ]
+  },
+  {
+   "smiles": "CC(C)=CC",
+   "condensed": "$\\mathrm{CH_3-C(CH_3)=CH-CH_3}$ ترقيم السلسلة من 1 إلى 4 ومجموعة ميثيل متفرعة عند ذرة الكربون رقم 2",
+   "sources": [
+    "04-alkenes/lesson.md:170"
+   ]
+  },
+  {
+   "smiles": "C=CCCCC",
+   "condensed": "$\\mathrm{H_2C=CH-CH_2-CH_2-CH_2-CH_3}$ مع ترقيم السلسلة من 1 إلى 6 وإظهار ذرات الهيدروجين",
+   "sources": [
+    "04-alkenes/lesson.md:198"
+   ]
+  },
+  {
+   "smiles": "C=CC(C)CC(Cl)C",
+   "condensed": "$\\mathrm{H_2C=CH-CH(CH_3)-CH_2-CH(Cl)-CH_3}$ مع ترقيم السلسلة من 1 إلى 6 وإظهار التفرعات",
+   "sources": [
+    "04-alkenes/lesson.md:198"
+   ]
+  },
+  {
+   "smiles": "CCCCCC",
+   "condensed": "C-C-C-C-C-C",
+   "sources": [
+    "04-alkenes/lesson.md:223"
+   ]
+  },
+  {
+   "smiles": "CCC=CCC",
+   "condensed": "C-C-C=C-C-C",
+   "sources": [
+    "04-alkenes/lesson.md:224"
+   ]
+  },
+  {
+   "smiles": "CC(C)C=CCC",
+   "condensed": "C-C(CH3)-C=C-C-C",
+   "sources": [
+    "04-alkenes/lesson.md:225"
+   ],
+   "condensedStyle": "skeleton shorthand, C for CH3 and CH2"
+  },
+  {
+   "smiles": "CC(C)C=CCC",
+   "condensed": "CH3-CH(CH3)-CH=CH-CH2-CH3",
+   "sources": [
+    "04-alkenes/lesson.md:226"
+   ]
+  },
+  {
+   "smiles": "CC=CC(CCC)CCC",
+   "condensed": "CH3-CH=CH-CH(C3H7)-CH2-CH2-CH3",
+   "sources": [
+    "04-alkenes/lesson.md:235"
+   ]
+  },
+  {
+   "smiles": "CC(Br)C=C",
+   "condensed": "CH3-CH(Br)-CH=CH2",
+   "sources": [
+    "04-alkenes/lesson.md:261"
+   ]
+  },
+  {
+   "smiles": "C=C(C)C(Br)CCC",
+   "condensed": "CH2=C(CH3)-CH(Br)-CH2-CH2-CH3",
+   "sources": [
+    "04-alkenes/lesson.md:262"
+   ]
+  },
+  {
+   "smiles": "CC=C(CC)CCC",
+   "condensed": "CH3-CH=C(CH2-CH3)-CH2-CH2-CH3",
+   "sources": [
+    "04-alkenes/lesson.md:328"
+   ]
+  },
+  {
+   "smiles": "C=CC(C)CC",
+   "condensed": "CH3-CH(C2H5)-C2H3",
+   "sources": [
+    "04-alkenes/lesson.md:364"
+   ]
+  },
+  {
+   "smiles": "CCC(C)C=C",
+   "condensed": "H-C(H)(H)-C(H)(H)-C(H)(CH3)-C(H)=C(H)(H)",
+   "sources": [
+    "04-alkenes/lesson.md:376"
+   ]
+  },
+  {
+   "smiles": "OS(=O)(=O)O",
+   "condensed": "H-O-S(=O)(=O)-OH",
+   "sources": [
+    "04-alkenes/lesson.md:432"
+   ]
+  },
+  {
+   "smiles": "CCO",
+   "condensed": "CH3-CH2-OH",
+   "sources": [
+    "04-alkenes/lesson.md:434",
+    "04-alkenes/lesson.md:878",
+    "04-alkenes/lesson.md:887",
+    "05-alkynes/lesson.md:568",
+    "08-hydrocarbon-derivatives/lesson.md:311"
+   ]
+  },
+  {
+   "smiles": "OS(=O)(=O)O",
+   "condensed": "H-O-SO3H",
+   "sources": [
+    "04-alkenes/lesson.md:437"
+   ]
+  },
+  {
+   "smiles": "CCOS(=O)(=O)O",
+   "condensed": "CH3-CH2-O-SO3H",
+   "sources": [
+    "04-alkenes/lesson.md:440"
+   ]
+  },
+  {
+   "smiles": "CCOS(=O)(=O)O",
+   "condensed": "CH3-CH2-O-SO3H (كبريتات إيثيل هيدروجينية $\\mathrm{C_2H_5HSO_4}$)",
+   "sources": [
+    "04-alkenes/lesson.md:471"
+   ]
+  },
+  {
+   "smiles": "CC(=C)C=C",
+   "condensed": "H2C=C(CH3)-CH=CH2",
+   "sources": [
+    "04-alkenes/lesson.md:664"
+   ]
+  },
+  {
+   "smiles": "C=CC=C",
+   "condensed": "CH2=CH-CH=CH2",
+   "sources": [
+    "04-alkenes/lesson.md:684",
+    "04-alkenes/practice.md:851",
+    "04-alkenes/questions.md:537"
+   ]
+  },
+  {
+   "smiles": "C=CC",
+   "condensed": "CH2=CH-CH3",
+   "sources": [
+    "04-alkenes/lesson.md:757"
+   ]
+  },
+  {
+   "smiles": "ClCC(Cl)C",
+   "condensed": "CH2Cl-CHCl-CH3",
+   "sources": [
+    "04-alkenes/lesson.md:757"
+   ]
+  },
+  {
+   "smiles": "CCBr",
+   "condensed": "CH3-CH2Br",
+   "sources": [
+    "04-alkenes/lesson.md:811"
+   ]
+  },
+  {
+   "smiles": "CC=C",
+   "condensed": "H3C-CH=CH2",
+   "sources": [
+    "04-alkenes/lesson.md:827"
+   ]
+  },
+  {
+   "smiles": "CC(Br)C",
+   "condensed": "H3C-CH(Br)-CH3",
+   "sources": [
+    "04-alkenes/lesson.md:828"
+   ]
+  },
+  {
+   "smiles": "CCO[S](=O)(=O)O",
+   "condensed": "CH3-CH2-O-SO3H",
+   "sources": [
+    "04-alkenes/lesson.md:869"
+   ]
+  },
+  {
+   "smiles": "CCO[S](=O)(=O)O",
+   "condensed": "CH3-CH2-OSO3H",
+   "sources": [
+    "04-alkenes/lesson.md:878"
+   ]
+  },
+  {
+   "smiles": "CCC(O)C",
+   "condensed": "CH3-CH2-CH(OH)-CH3",
+   "sources": [
+    "04-alkenes/lesson.md:935",
+    "08-hydrocarbon-derivatives/lesson.md:368"
+   ]
+  },
+  {
+   "smiles": "CCC(O)C",
+   "condensed": "CH3-CH(OH)-CH2-CH3",
+   "sources": [
+    "04-alkenes/lesson.md:963"
+   ]
+  },
+  {
+   "smiles": "OCCO",
+   "condensed": "HO-CH2-CH2-OH",
+   "sources": [
+    "04-alkenes/lesson.md:1003",
+    "12-esters/lesson.md:774"
+   ]
+  },
+  {
+   "smiles": "C=CBr",
+   "condensed": "CH2=CHBr",
+   "sources": [
+    "04-alkenes/lesson.md:1097"
+   ]
+  },
+  {
+   "smiles": "CC(Br)Br",
+   "condensed": "CH3-CHBr2",
+   "sources": [
+    "04-alkenes/lesson.md:1097"
+   ]
+  },
+  {
+   "smiles": "CCC=C(C)C",
+   "condensed": "CH3-C(CH3)=CH-CH2-CH3",
+   "sources": [
+    "04-alkenes/lesson.md:1163"
+   ]
+  },
+  {
+   "smiles": "CC(=C)C",
+   "condensed": "(CH3)2C=CH2",
+   "sources": [
+    "04-alkenes/lesson.md:1189"
+   ]
+  },
+  {
+   "smiles": "C/C=C/C",
+   "condensed": "trans-CH3-CH=CH-CH3 (مجموعتا الميثيل في جهتين متقابلتين)",
+   "sources": [
+    "04-alkenes/lesson.md:1189"
+   ]
+  },
+  {
+   "smiles": "C/C=C\\C",
+   "condensed": "cis-CH3-CH=CH-CH3 (مجموعتا الميثيل في نفس الجهة)",
+   "sources": [
+    "04-alkenes/lesson.md:1189"
+   ]
+  },
+  {
+   "smiles": "C=C.C=C",
+   "condensed": "H2C=CH2 + H2C=CH2",
+   "sources": [
+    "04-alkenes/lesson.md:1241"
+   ]
+  },
+  {
+   "smiles": "[CH2]CC[CH2]",
+   "condensed": "•CH2-CH2• + •CH2-CH2•",
+   "sources": [
+    "04-alkenes/lesson.md:1243"
+   ]
+  },
+  {
+   "smiles": "*CCCC*",
+   "condensed": "-[-CH2-CH2-CH2-CH2-]-_n",
+   "sources": [
+    "04-alkenes/lesson.md:1245"
+   ]
+  },
+  {
+   "smiles": "*CC(C)CC(C)CC(C)*",
+   "condensed": "-[CH2-CH(CH3)]-[CH2-CH(CH3)]-[CH2-CH(CH3)]- (ثلاث وحدات متكررة من البولي بروبيلين)",
+   "sources": [
+    "04-alkenes/lesson.md:1267"
+   ]
+  },
+  {
+   "smiles": "FC(F)=C(F)F",
+   "condensed": "F2C=CF2",
+   "sources": [
+    "04-alkenes/lesson.md:1287"
+   ]
+  },
+  {
+   "smiles": "*C(F)(F)C(F)(F)*",
+   "condensed": "-[CF2-CF2]-n",
+   "sources": [
+    "04-alkenes/lesson.md:1287"
+   ]
+  },
+  {
+   "smiles": "C=CCl",
+   "condensed": "H2C=CH-Cl",
+   "sources": [
+    "04-alkenes/lesson.md:1288"
+   ]
+  },
+  {
+   "smiles": "*CC(Cl)*",
+   "condensed": "-[CH2-CHCl]-n",
+   "sources": [
+    "04-alkenes/lesson.md:1288"
+   ]
+  },
+  {
+   "smiles": "C=CC",
+   "condensed": "H2C=CH-CH3",
+   "sources": [
+    "04-alkenes/lesson.md:1289"
+   ]
+  },
+  {
+   "smiles": "*CC(C)*",
+   "condensed": "-[CH2-CH(CH3)]-n",
+   "sources": [
+    "04-alkenes/lesson.md:1289"
+   ]
+  },
+  {
+   "smiles": "*CC*",
+   "condensed": "-[CH2-CH2]-n",
+   "sources": [
+    "04-alkenes/lesson.md:1290"
+   ]
+  },
+  {
+   "smiles": "C=C*",
+   "condensed": "H2C=CH- (مجموعة الفاينيل)",
+   "sources": [
+    "04-alkenes/lesson.md:1304"
+   ]
+  },
+  {
+   "smiles": "CCC(=C)C",
+   "condensed": "CH2=C(C2H5)-CH3 (مجموعة C2H5 متصلة برابطة لأسفل بذرة الكربون C)",
+   "sources": [
+    "04-alkenes/practice.md:209",
+    "04-alkenes/questions.md:140"
+   ]
+  },
+  {
+   "smiles": "CC(C)=C(Br)C",
+   "condensed": "CH3-C(CH3)=C(Br)-CH3",
+   "sources": [
+    "04-alkenes/practice.md:227",
+    "04-alkenes/questions.md:153"
+   ]
+  },
+  {
+   "smiles": "CC(C)(C)C=C",
+   "condensed": "(CH3)3C-CH=CH2",
+   "sources": [
+    "04-alkenes/practice.md:339",
+    "04-alkenes/questions.md:224"
+   ]
+  },
+  {
+   "smiles": "CC=CC(C)CC",
+   "condensed": "CH3-CH2-CH(CH3)-CH=CH-CH3",
+   "sources": [
+    "04-alkenes/practice.md:367",
+    "04-alkenes/questions.md:242"
+   ]
+  },
+  {
+   "smiles": "C=CC(CCCBr)CCC",
+   "condensed": "BrCH2-CH2-CH2-CH(CH=CH2)-CH2-CH2-CH3",
+   "sources": [
+    "04-alkenes/practice.md:420",
+    "04-alkenes/questions.md:275"
+   ]
+  },
+  {
+   "smiles": "C=CC(C)=C",
+   "condensed": "CH2=CH-C(CH3)=CH2",
+   "sources": [
+    "04-alkenes/practice.md:587",
+    "04-alkenes/questions.md:380"
+   ]
+  },
+  {
+   "smiles": "c1ccccc1",
+   "condensed": "C6H6 (حلقة سداسية بها ثلاث روابط مزدوجة متبادلة، وتتصل كل ذرة كربون بذرة هيدروجين)",
+   "sources": [
+    "04-alkenes/practice.md:739",
+    "04-alkenes/questions.md:468"
+   ]
+  },
+  {
+   "smiles": "BrCC(Br)C(Br)CBr",
+   "condensed": "CH2Br-CHBr-CHBr-CH2Br",
+   "sources": [
+    "04-alkenes/practice.md:844",
+    "04-alkenes/questions.md:530"
+   ]
+  },
+  {
+   "smiles": "BrC=CC=CBr",
+   "condensed": "Br-CH=CH-CH=CH-Br",
+   "sources": [
+    "04-alkenes/practice.md:848",
+    "04-alkenes/questions.md:534"
+   ]
+  },
+  {
+   "smiles": "C=C=C=C",
+   "condensed": "CH2=C=C=CH2",
+   "sources": [
+    "04-alkenes/practice.md:849",
+    "04-alkenes/questions.md:535"
+   ]
+  },
+  {
+   "smiles": "C1CCCCC1",
+   "condensed": "الهكسان الحلقي",
+   "sources": [
+    "04-alkenes/practice.md:1283",
+    "04-alkenes/questions.md:795"
+   ]
+  },
+  {
+   "smiles": "CCC(Cl)=CC",
+   "condensed": "CH3-CH2-C(Cl)=CH-CH3",
+   "sources": [
+    "04-alkenes/practice.md:1327",
+    "04-alkenes/questions.md:813"
+   ]
+  },
+  {
+   "smiles": "*C(F)(F)C(F)(Cl)*",
+   "condensed": "-[-CF2-CFCl-]_n- وحدة متكررة لبوليمر، الكربون الأيسر متصل بـ F لأعلى و F لأسفل، والأيمن متصل بـ F لأعلى و Cl لأسفل",
+   "sources": [
+    "04-alkenes/practice.md:1451",
+    "04-alkenes/questions.md:897"
+   ]
+  },
+  {
+   "smiles": "*C(*)C(*)*",
+   "condensed": "-[-C-C-]_n- كربونان بينهما رابطة أحادية، وكل كربون متصل برابطتين رأسيتين لأعلى ولأسفل دون ذرات محددة",
+   "sources": [
+    "04-alkenes/practice.md:1466",
+    "04-alkenes/questions.md:907"
+   ]
+  },
+  {
+   "smiles": "*C=C*",
+   "condensed": "-[-C=C-]_n- كربونان بينهما رابطة ثنائية، وكل كربون متصل برابطتين رأسيتين لأعلى ولأسفل دون ذرات محددة",
+   "sources": [
+    "04-alkenes/practice.md:1467",
+    "04-alkenes/questions.md:908"
+   ]
+  },
+  {
+   "smiles": "*CC(C)*",
+   "condensed": "-[-C-C(CH3)-]_n- كربونان بينهما رابطة أحادية، الأيسر برابطتين رأسيتين لأعلى ولأسفل، والأيمن برابطة رأسية لأعلى ومجموعة CH3 لأسفل",
+   "sources": [
+    "04-alkenes/practice.md:1468",
+    "04-alkenes/questions.md:909"
+   ]
+  },
+  {
+   "smiles": "*C=C(C)*",
+   "condensed": "-[-C(H)=C(CH3)-]_n- كربونان بينهما رابطة ثنائية، الأيسر برابطة رأسية لأعلى و H لأسفل، والأيمن برابطة رأسية لأعلى و CH3 لأسفل",
+   "sources": [
+    "04-alkenes/practice.md:1469",
+    "04-alkenes/questions.md:910"
+   ]
+  },
+  {
+   "smiles": "*CC(C(=O)O)CC(C(=O)O)*",
+   "condensed": "[-CH2-CH(COOH)-CH2-CH(COOH)-]_n",
+   "sources": [
+    "04-alkenes/practice.md:1517",
+    "04-alkenes/questions.md:937"
+   ]
+  },
+  {
+   "smiles": "*C(c1ccccc1)CC(c2ccccc2)CC(c3ccccc3)C*",
+   "condensed": "-CH(C6H5)-CH2-CH(C6H5)-CH2-CH(C6H5)-CH2-",
+   "sources": [
+    "04-alkenes/practice.md:1534",
+    "04-alkenes/questions.md:949"
+   ]
+  },
+  {
+   "smiles": "*CC*",
+   "condensed": "[-CH2-CH2-]_n",
+   "sources": [
+    "04-alkenes/practice.md:1551",
+    "04-alkenes/questions.md:961"
+   ]
+  },
+  {
+   "smiles": "*CC(Cl)C(Cl)CCC(Cl)C(Cl)CCC(Cl)CC(Cl)*",
+   "condensed": "-CH2-CH(Cl)-CH(Cl)-CH2-CH2-CH(Cl)-CH(Cl)-CH2-CH2-CH(Cl)-CH2-CH(Cl)-",
+   "sources": [
+    "04-alkenes/practice.md:1595",
+    "04-alkenes/questions.md:990"
+   ]
+  },
+  {
+   "smiles": "*C(Cl)C(C)C(Cl)C(C)C(Cl)C(C)*",
+   "condensed": "[-CH(Cl)-CH(CH3)-]_3",
+   "sources": [
+    "04-alkenes/practice.md:1614",
+    "04-alkenes/questions.md:1004"
+   ]
+  },
+  {
+   "smiles": "*CC(CCC)CC(CCC)CC(CCC)*",
+   "condensed": "[-CH2-CH(C3H7)-]_3",
+   "sources": [
+    "04-alkenes/practice.md:1630",
+    "04-alkenes/questions.md:1015"
+   ]
+  },
+  {
+   "smiles": "*CC(*)*",
+   "condensed": "[-CH2-CH(R)-]_n",
+   "sources": [
+    "04-alkenes/practice.md:1668",
+    "04-alkenes/questions.md:1043"
+   ]
+  },
+  {
+   "smiles": "*C(*)C(*)*",
+   "condensed": "[-CH(R)-CH(R)-]_n",
+   "sources": [
+    "04-alkenes/practice.md:1672",
+    "04-alkenes/questions.md:1047"
+   ]
+  },
+  {
+   "smiles": "CCC(=C)C(CC)C",
+   "condensed": "C2H5-C(=CH2)-CH(C2H5)-CH3",
+   "sources": [
+    "04-alkenes/practice.md:1936",
+    "04-alkenes/questions.md:1161"
+   ]
+  },
+  {
+   "smiles": "CC(C)=C(C)C",
+   "condensed": "CH3-C(CH3)=C(CH3)-CH3",
+   "sources": [
+    "04-alkenes/practice.md:1956",
+    "04-alkenes/questions.md:1176"
+   ]
+  },
+  {
+   "smiles": "C=C(C)C",
+   "condensed": "CH2=C(CH3)2",
+   "sources": [
+    "04-alkenes/practice.md:2076",
+    "04-alkenes/questions.md:1238"
+   ]
+  },
+  {
+   "smiles": "*C(C)C(C)C(C)C(C)C(C)C(C)*",
+   "condensed": "[-CH(CH3)-CH(CH3)-CH(CH3)-CH(CH3)-CH(CH3)-CH(CH3)-]n",
+   "sources": [
+    "04-alkenes/practice.md:2081",
+    "04-alkenes/questions.md:1243"
+   ]
+  },
+  {
+   "smiles": "*CC(C)(C)C(C)(C)C(C)(C)CC*",
+   "condensed": "[-CH2-CH2-C(CH3)2-C(CH3)2-C(CH3)2-CH2-]n",
+   "sources": [
+    "04-alkenes/practice.md:2082",
+    "04-alkenes/questions.md:1244"
+   ]
+  },
+  {
+   "smiles": "*CC(C)(C)CC(C)(C)CC(C)(C)*",
+   "condensed": "[-CH2-C(CH3)2-CH2-C(CH3)2-CH2-C(CH3)2-]n",
+   "sources": [
+    "04-alkenes/practice.md:2083",
+    "04-alkenes/questions.md:1245"
+   ]
+  },
+  {
+   "smiles": "CCCC(C#C)C",
+   "condensed": "CH3-CH(C#CH)-CH2-CH2-CH3",
+   "sources": [
+    "05-alkynes/lesson.md:68"
+   ]
+  },
+  {
+   "smiles": "CC(Br)C#CCCl",
+   "condensed": "CH3-CH(Br)-C#C-CH2(Cl)",
+   "sources": [
+    "05-alkynes/lesson.md:72"
+   ],
+   "condensedStyle": "a halogen on the end carbon is written in parentheses"
+  },
+  {
+   "smiles": "CCC(C)C#C",
+   "condensed": "CH#C-CH(C2H5)-CH3",
+   "sources": [
+    "05-alkynes/lesson.md:84"
+   ]
+  },
+  {
+   "smiles": "CCCC(CC)C#C",
+   "condensed": "CH#C-CH(CH2-CH3)-CH2-CH2-CH3",
+   "sources": [
+    "05-alkynes/lesson.md:87"
+   ]
+  },
+  {
+   "smiles": "CC(C#C)CC",
+   "condensed": "CH#C-CH(CH3)-CH2-CH3 مع ترقيم السلسلة من 1 إلى 5 ومجموعة ميثيل محاطة بدائرة",
+   "sources": [
+    "05-alkynes/lesson.md:93"
+   ]
+  },
+  {
+   "smiles": "CCCC(CC)C#C",
+   "condensed": "CH#C-CH(C2H5)-CH2-CH2-CH3 مع ترقيم السلسلة من 1 إلى 6 ومجموعة إيثيل محاطة بدائرة",
+   "sources": [
+    "05-alkynes/lesson.md:96"
+   ]
+  },
+  {
+   "smiles": "CCCC#CC",
+   "condensed": "H-C(H)(H)-C(H)(H)-C(H)(H)-C#C-C(H)(H)-H مع ترقيم السلسلة من 1 إلى 6 من اليمين لليسار",
+   "sources": [
+    "05-alkynes/lesson.md:119"
+   ]
+  },
+  {
+   "smiles": "CC#CCC",
+   "condensed": "H-C(H)(H)-C#C-C(H)(H)-C(H)(H)-H مع ترقيم السلسلة من 1 إلى 5 من اليسار لليمين",
+   "sources": [
+    "05-alkynes/lesson.md:123"
+   ]
+  },
+  {
+   "smiles": "CC(C)(C#CCC)C",
+   "condensed": "CH3-C(CH3)2-C#C-CH2-CH3 (هيكل غير مكتمل الهيدروجين)",
+   "sources": [
+    "05-alkynes/lesson.md:152"
+   ]
+  },
+  {
+   "smiles": "CC(C)(C)C#CCC",
+   "condensed": "CH3-C(CH3)2-C#C-CH2-CH3",
+   "sources": [
+    "05-alkynes/lesson.md:153"
+   ]
+  },
+  {
+   "smiles": "C#CC(CC)C(CC)CCC",
+   "condensed": "HC#C-CH(C2H5)-CH(C2H5)-CH2-CH2-CH3",
+   "sources": [
+    "05-alkynes/lesson.md:164"
+   ]
+  },
+  {
+   "smiles": "CC(Br)C#C",
+   "condensed": "H-C(1)(H)(H)-C(2)(Br)(H)-C(3)#C(4)-H",
+   "sources": [
+    "05-alkynes/lesson.md:188"
+   ]
+  },
+  {
+   "smiles": "C#CCC",
+   "condensed": "H-C#C-C(H)(H)-C(H)(H)-H",
+   "sources": [
+    "05-alkynes/lesson.md:212"
+   ]
+  },
+  {
+   "smiles": "CC(C)C#CC",
+   "condensed": "CH3(1)-C(2)≡C(3)-CH(4)(CH3(5))-CH3",
+   "sources": [
+    "05-alkynes/lesson.md:242"
+   ]
+  },
+  {
+   "smiles": "CCC(C#C)CC",
+   "condensed": "CH3-CH2-CH(C2H)-CH2-CH3",
+   "sources": [
+    "05-alkynes/lesson.md:248"
+   ]
+  },
+  {
+   "smiles": "CCCC#CCC",
+   "condensed": "H-C(H)2-C(H)2-C(H)2-C≡C-C(H)2-C(H)2-H",
+   "sources": [
+    "05-alkynes/lesson.md:268"
+   ]
+  },
+  {
+   "smiles": "C#C",
+   "condensed": "H-C#C-H",
+   "sources": [
+    "05-alkynes/lesson.md:427",
+    "05-alkynes/lesson.md:521"
+   ]
+  },
+  {
+   "smiles": "C#CCC#CC",
+   "condensed": "H-C#C-CH2-C#C-CH3",
+   "sources": [
+    "05-alkynes/lesson.md:448"
+   ]
+  },
+  {
+   "smiles": "C=CO",
+   "condensed": "CH2=CH-OH",
+   "sources": [
+    "05-alkynes/lesson.md:524"
+   ]
+  },
+  {
+   "smiles": "CC=O",
+   "condensed": "CH3-CHO",
+   "sources": [
+    "05-alkynes/lesson.md:528",
+    "05-alkynes/lesson.md:548",
+    "05-alkynes/lesson.md:564"
+   ]
+  },
+  {
+   "smiles": "CC(=O)O",
+   "condensed": "CH3-COOH",
+   "sources": [
+    "05-alkynes/lesson.md:552",
+    "11-carboxylic-acids/lesson.md:72"
+   ]
+  },
+  {
+   "smiles": "CC=CC#C",
+   "condensed": "H-C(H)(H)-C(H)=C(H)-C#C-H",
+   "sources": [
+    "05-alkynes/lesson.md:600"
+   ]
+  },
+  {
+   "smiles": "C1CC1",
+   "condensed": "cyclo-(CH2)3",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:80"
+   ]
+  },
+  {
+   "smiles": "C1CCC1",
+   "condensed": "cyclo-(CH2)4",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:80"
+   ]
+  },
+  {
+   "smiles": "C1CCCC1",
+   "condensed": "cyclo-(CH2)5",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:80"
+   ]
+  },
+  {
+   "smiles": "C1=CCCC1",
+   "condensed": "cyclopentene",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:139"
+   ]
+  },
+  {
+   "smiles": "C1CC1",
+   "condensed": "cyclopropane",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:142"
+   ]
+  },
+  {
+   "smiles": "C1CCC1",
+   "condensed": "cyclobutane",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:148"
+   ]
+  },
+  {
+   "smiles": "ClC1CCCCC1",
+   "condensed": "chlorocyclohexane",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:159"
+   ]
+  },
+  {
+   "smiles": "CC1(C)CC1",
+   "condensed": "1,1-dimethylcyclopropane",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:162"
+   ]
+  },
+  {
+   "smiles": "CC1CCC1Br",
+   "condensed": "1-bromo-2-methylcyclobutane",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:165"
+   ]
+  },
+  {
+   "smiles": "CCC1CCCC(C)1",
+   "condensed": "1-ethyl-3-methylcyclopentane",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:168"
+   ],
+   "typo": {
+    "book": "CCC1CCCC(C)1",
+    "fixed": "CCC1CCC(C)C1",
+    "why": "the ring digit sits after a branch, and as written the methyl is on the carbon next to the ethyl one (1,2), but the book names it 1-ethyl-3-methylcyclopentane"
+   }
+  },
+  {
+   "smiles": "*CC(C)CC(C)CC(C)*",
+   "condensed": "-[-CH(H)-CH(CH3)-CH(H)-CH(CH3)-CH(H)-CH(CH3)-]-_n",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:218"
+   ]
+  },
+  {
+   "smiles": "C1=CCC1",
+   "condensed": "سيكلوبوتين",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:237"
+   ]
+  },
+  {
+   "smiles": "C1=CCCCC1",
+   "condensed": "سيكلوهكسين",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:238"
+   ]
+  },
+  {
+   "smiles": "c1ccc2cc3ccccc3cc2c1",
+   "condensed": "أنثراسين",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:257"
+   ]
+  },
+  {
+   "smiles": "C1=CC=CC=C1",
+   "condensed": "بنزين (روابط مزدوجة متبادلة)",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:272"
+   ]
+  },
+  {
+   "smiles": "C1=CC=CC=C1",
+   "condensed": "بنزين (روابط مزدوجة متبادلة بتمثيل كيكولي الآخر)",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:274"
+   ]
+  },
+  {
+   "smiles": "c1ccccc1",
+   "condensed": "بنزين (دائرة تمثل عدم التمركز الإلكتروني)",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:276"
+   ]
+  },
+  {
+   "smiles": "*c1ccccc1",
+   "condensed": "شق فينيل C6H5-",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:292"
+   ]
+  },
+  {
+   "smiles": "c1ccc(cc1)-c2ccccc2",
+   "condensed": "ثنائي الفينيل",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:304"
+   ]
+  },
+  {
+   "smiles": "Fc1ccccc1",
+   "condensed": "C6H5F",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:321"
+   ]
+  },
+  {
+   "smiles": "Clc1ccccc1",
+   "condensed": "C6H5Cl",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:321",
+    "07-benzene/lesson.md:431",
+    "10-phenols/lesson.md:81"
+   ]
+  },
+  {
+   "smiles": "Brc1ccccc1",
+   "condensed": "C6H5Br",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:321"
+   ]
+  },
+  {
+   "smiles": "Ic1ccccc1",
+   "condensed": "C6H5I",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:321"
+   ]
+  },
+  {
+   "smiles": "O=[N+]([O-])c1ccccc1",
+   "condensed": "C6H5NO2",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:331",
+    "07-benzene/lesson.md:509",
+    "07-benzene/lesson.md:527"
+   ]
+  },
+  {
+   "smiles": "CCc1ccccc1",
+   "condensed": "C6H5CH2CH3",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:331"
+   ]
+  },
+  {
+   "smiles": "CCCc1ccccc1",
+   "condensed": "C6H5CH2CH2CH3",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:331"
+   ]
+  },
+  {
+   "smiles": "CC(C)c1ccccc1",
+   "condensed": "C6H5CH(CH3)2",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:340"
+   ]
+  },
+  {
+   "smiles": "c1ccc(cc1)C=Cc1ccccc1",
+   "condensed": "C6H5-CH=CH-C6H5",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:340"
+   ]
+  },
+  {
+   "smiles": "Oc1ccccc1",
+   "condensed": "C6H5-OH",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:358"
+   ]
+  },
+  {
+   "smiles": "Cc1ccccc1",
+   "condensed": "C6H5-CH3",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:358",
+    "07-benzene/lesson.md:267",
+    "07-benzene/lesson.md:643",
+    "11-carboxylic-acids/lesson.md:758"
+   ]
+  },
+  {
+   "smiles": "O=C(O)c1ccccc1",
+   "condensed": "C6H5-COOH",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:358",
+    "11-carboxylic-acids/lesson.md:72",
+    "11-carboxylic-acids/lesson.md:94",
+    "11-carboxylic-acids/lesson.md:758"
+   ]
+  },
+  {
+   "smiles": "Clc1cccc(Br)c1",
+   "condensed": "1-bromo-3-chlorobenzene",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:370"
+   ]
+  },
+  {
+   "smiles": "Brc1cccc(Br)c1",
+   "condensed": "1,3-dibromobenzene",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:370"
+   ]
+  },
+  {
+   "smiles": "Oc1ccccc1[N+](=O)[O-]",
+   "condensed": "2-nitrophenol",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:380"
+   ]
+  },
+  {
+   "smiles": "Cc1ccc(Br)cc1",
+   "condensed": "4-bromotoluene",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:380"
+   ]
+  },
+  {
+   "smiles": "O=C(O)c1ccc([N+](=O)[O-])cc1[N+](=O)[O-]",
+   "condensed": "2,4-dinitrobenzoic acid",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:380"
+   ]
+  },
+  {
+   "smiles": "Clc1ccccc1Cl",
+   "condensed": "1,2-Dichlorobenzene",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:402"
+   ]
+  },
+  {
+   "smiles": "Clc1cccc(Cl)c1",
+   "condensed": "1,3-Dichlorobenzene",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:402"
+   ]
+  },
+  {
+   "smiles": "Clc1ccc(Cl)cc1",
+   "condensed": "1,4-Dichlorobenzene",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:402"
+   ]
+  },
+  {
+   "smiles": "Cc1ccccc1Br",
+   "condensed": "2-Bromotoluene",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:409"
+   ]
+  },
+  {
+   "smiles": "Cc1cccc(Br)c1",
+   "condensed": "3-Bromotoluene",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:409"
+   ]
+  },
+  {
+   "smiles": "Cc1ccc(Br)cc1",
+   "condensed": "4-Bromotoluene",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:409"
+   ]
+  },
+  {
+   "smiles": "Clc1ccc(Br)cc1Cl",
+   "condensed": "4-bromo-1,2-dichlorobenzene",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:427"
+   ]
+  },
+  {
+   "smiles": "Cc1cc(C)cc(C)c1",
+   "condensed": "1,3,5-Trimethylbenzene",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:427"
+   ]
+  },
+  {
+   "smiles": "Cc1cc(Br)ccc1[N+](=O)[O-]",
+   "condensed": "4-Bromo-2-methyl-1-nitrobenzene",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:427"
+   ]
+  },
+  {
+   "smiles": "CCCC(=C(C)c1ccccc1)C",
+   "condensed": "CH3-C(C6H5)=C(CH3)-C3H7",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:437"
+   ]
+  },
+  {
+   "smiles": "CCC(C)c1ccccc1",
+   "condensed": "CH3-CH(C6H5)-CH2-CH3",
+   "sources": [
+    "06-cyclic-hydrocarbons/lesson.md:457"
+   ]
+  },
+  {
+   "smiles": "c1ccccc1",
+   "condensed": "C6H6",
+   "sources": [
+    "07-benzene/lesson.md:56",
+    "07-benzene/lesson.md:203",
+    "07-benzene/lesson.md:223",
+    "07-benzene/lesson.md:234",
+    "07-benzene/lesson.md:261",
+    "07-benzene/lesson.md:343",
+    "07-benzene/lesson.md:392",
+    "07-benzene/lesson.md:431",
+    "07-benzene/lesson.md:459",
+    "07-benzene/lesson.md:475",
+    "07-benzene/lesson.md:527",
+    "07-benzene/lesson.md:583"
+   ]
+  },
+  {
+   "smiles": "c1ccccc1",
+   "condensed": "C6H6 حلقة بنزين تتبادل فيها الروابط الأحادية والثنائية مع ذرات الهيدروجين",
+   "sources": [
+    "07-benzene/lesson.md:87"
+   ]
+  },
+  {
+   "smiles": "CCCCCC",
+   "condensed": "الهكسان العادي CH3-(CH2)4-CH3 مرسوم على شكل حلقة مفتوحة",
+   "sources": [
+    "07-benzene/lesson.md:164"
+   ]
+  },
+  {
+   "smiles": "c1ccccc1",
+   "condensed": "حلقة بنزين",
+   "sources": [
+    "07-benzene/lesson.md:171"
+   ]
+  },
+  {
+   "smiles": "CCCCCCC",
+   "condensed": "الهبتان العادي CH3-(CH2)5-CH3 مرسوم على شكل حلقة مفتوحة",
+   "sources": [
+    "07-benzene/lesson.md:177"
+   ]
+  },
+  {
+   "smiles": "Cc1ccccc1",
+   "condensed": "حلقة بنزين متصلة بمجموعة CH3",
+   "sources": [
+    "07-benzene/lesson.md:184"
+   ]
+  },
+  {
+   "smiles": "C1=CC=CC=C1",
+   "condensed": "C6H6 (صيغة كيكولي الحلقية)",
+   "sources": [
+    "07-benzene/lesson.md:206"
+   ]
+  },
+  {
+   "smiles": "Oc1ccccc1",
+   "condensed": "C6H5OH",
+   "sources": [
+    "07-benzene/lesson.md:223",
+    "08-hydrocarbon-derivatives/lesson.md:171",
+    "10-phenols/lesson.md:38",
+    "10-phenols/lesson.md:81",
+    "10-phenols/lesson.md:151",
+    "10-phenols/lesson.md:156",
+    "10-phenols/lesson.md:171",
+    "10-phenols/lesson.md:200",
+    "10-phenols/lesson.md:205",
+    "10-phenols/lesson.md:217"
+   ]
+  },
+  {
+   "smiles": "O=C([O-])c1ccccc1.[Na+]",
+   "condensed": "C6H5COONa",
+   "sources": [
+    "07-benzene/lesson.md:234"
+   ]
+  },
+  {
+   "smiles": "CCc1ccccc1",
+   "condensed": "C6H5-C2H5",
+   "sources": [
+    "07-benzene/lesson.md:271",
+    "07-benzene/lesson.md:682"
+   ]
+  },
+  {
+   "smiles": "C=Cc1ccccc1",
+   "condensed": "C6H5-CH=CH2",
+   "sources": [
+    "07-benzene/lesson.md:358"
+   ]
+  },
+  {
+   "smiles": "C1(C(C(C(C(C1Cl)Cl)Cl)Cl)Cl)Cl",
+   "condensed": "C6H6Cl6",
+   "sources": [
+    "07-benzene/lesson.md:392"
+   ]
+  },
+  {
+   "smiles": "*c1ccccc1",
+   "condensed": "C6H5R",
+   "sources": [
+    "07-benzene/lesson.md:459"
+   ]
+  },
+  {
+   "smiles": "Cc1ccccc1",
+   "condensed": "C6H5CH3",
+   "sources": [
+    "07-benzene/lesson.md:475",
+    "07-benzene/lesson.md:498",
+    "07-benzene/lesson.md:537"
+   ]
+  },
+  {
+   "smiles": "Cc1ccccc1Cl",
+   "condensed": "C6H4(CH3)(Cl)",
+   "sources": [
+    "07-benzene/lesson.md:498"
+   ]
+  },
+  {
+   "smiles": "Cc1ccc(Cl)cc1",
+   "condensed": "C6H4(CH3)(Cl)",
+   "sources": [
+    "07-benzene/lesson.md:498"
+   ]
+  },
+  {
+   "smiles": "O=[N+]([O-])c1cccc(Cl)c1",
+   "condensed": "C6H4(NO2)(Cl)",
+   "sources": [
+    "07-benzene/lesson.md:509"
+   ]
+  },
+  {
+   "smiles": "Cc1c([N+](=O)[O-])cc([N+](=O)[O-])cc1[N+](=O)[O-]",
+   "condensed": "C6H2(CH3)(NO2)3",
+   "sources": [
+    "07-benzene/lesson.md:537",
+    "07-benzene/lesson.md:546"
+   ]
+  },
+  {
+   "smiles": "O=S(=O)(O)c1ccccc1",
+   "condensed": "C6H5-SO3H",
+   "sources": [
+    "07-benzene/lesson.md:585"
+   ]
+  },
+  {
+   "smiles": "[Na+].[O-]S(=O)(=O)c1ccc(*)cc1",
+   "condensed": "R-C6H4-SO3^- Na^+",
+   "sources": [
+    "07-benzene/lesson.md:591",
+    "07-benzene/lesson.md:663"
+   ]
+  },
+  {
+   "smiles": "OS(=O)(=O)c1ccc(*)cc1",
+   "condensed": "R-C6H4-SO3H (ألكيل حمض بنزين السلفونيك)",
+   "sources": [
+    "07-benzene/lesson.md:595"
+   ]
+  },
+  {
+   "smiles": "[Na+].[O-]S(=O)(=O)c1ccc(*)cc1",
+   "condensed": "R-C6H4-SO3- Na+ (الملح الصوديومى - المنظف الصناعى)",
+   "sources": [
+    "07-benzene/lesson.md:595"
+   ]
+  },
+  {
+   "smiles": "Cc1ccccc1Cl",
+   "condensed": "o-Cl-C6H4-CH3",
+   "sources": [
+    "07-benzene/lesson.md:643"
+   ]
+  },
+  {
+   "smiles": "Cc1ccc(Cl)cc1",
+   "condensed": "p-Cl-C6H4-CH3",
+   "sources": [
+    "07-benzene/lesson.md:643"
+   ]
+  },
+  {
+   "smiles": "CC(C)CC(C)(C)C",
+   "condensed": "CH3(1°)-CH(3°)(CH3(1°))-CH2(2°)-C(4°)(CH3(1°))2-CH3(1°)",
+   "sources": [
+    "08-hydrocarbon-derivatives/lesson.md:44"
+   ]
+  },
+  {
+   "smiles": "CCC(C)*",
+   "condensed": "H-C(H)(H)-C(H)(H)-C*(H)-C(H)(H)(H)",
+   "sources": [
+    "08-hydrocarbon-derivatives/lesson.md:106"
+   ]
+  },
+  {
+   "smiles": "CCCC*",
+   "condensed": "H-C(H)(H)-C(H)(H)-C(H)(H)-C*(H)(H)",
+   "sources": [
+    "08-hydrocarbon-derivatives/lesson.md:115"
+   ]
+  },
+  {
+   "smiles": "CC(C)(C)*",
+   "condensed": "(CH3)3C*",
+   "sources": [
+    "08-hydrocarbon-derivatives/lesson.md:133"
+   ]
+  },
+  {
+   "smiles": "CC(C)C*",
+   "condensed": "(CH3)2CH-CH2*",
+   "sources": [
+    "08-hydrocarbon-derivatives/lesson.md:142"
+   ]
+  },
+  {
+   "smiles": "CCCO",
+   "condensed": "H-C(H)(H)-C(H)(H)-C(H)(H)-OH",
+   "sources": [
+    "08-hydrocarbon-derivatives/lesson.md:221"
+   ]
+  },
+  {
+   "smiles": "CC(C)[*]",
+   "condensed": "CH3-CH(-)-CH3",
+   "sources": [
+    "08-hydrocarbon-derivatives/lesson.md:222"
+   ]
+  },
+  {
+   "smiles": "CCC(C)[*]",
+   "condensed": "CH3-CH(-)-CH2-CH3",
+   "sources": [
+    "08-hydrocarbon-derivatives/lesson.md:224"
+   ]
+  },
+  {
+   "smiles": "CCC(C)O",
+   "condensed": "CH3-CH(OH)-CH2-CH3",
+   "sources": [
+    "08-hydrocarbon-derivatives/lesson.md:224"
+   ]
+  },
+  {
+   "smiles": "CC(C)C[*]",
+   "condensed": "(CH3)2CH-CH2-",
+   "sources": [
+    "08-hydrocarbon-derivatives/lesson.md:225"
+   ]
+  },
+  {
+   "smiles": "CC(C)CO",
+   "condensed": "(CH3)2CH-CH2-OH",
+   "sources": [
+    "08-hydrocarbon-derivatives/lesson.md:225"
+   ]
+  },
+  {
+   "smiles": "CC(C)(C)[*]",
+   "condensed": "(CH3)3C-",
+   "sources": [
+    "08-hydrocarbon-derivatives/lesson.md:226"
+   ]
+  },
+  {
+   "smiles": "CC(C)(C)O",
+   "condensed": "(CH3)3C-OH",
+   "sources": [
+    "08-hydrocarbon-derivatives/lesson.md:226",
+    "08-hydrocarbon-derivatives/lesson.md:311"
+   ]
+  },
+  {
+   "smiles": "CC(O)C(C)(C)C",
+   "condensed": "CH3-C(CH3)2-CH(OH)-CH3",
+   "sources": [
+    "08-hydrocarbon-derivatives/lesson.md:245"
+   ]
+  },
+  {
+   "smiles": "CCCC(C)CCO",
+   "condensed": "HO-CH2-CH2-CH(CH3)-CH2-CH2-CH3",
+   "sources": [
+    "08-hydrocarbon-derivatives/lesson.md:245"
+   ]
+  },
+  {
+   "smiles": "CC(O)CCCC(Br)(Br)C",
+   "condensed": "CH3-CH(OH)-CH2CH2CH2-C(Br)2-CH3",
+   "sources": [
+    "08-hydrocarbon-derivatives/lesson.md:256"
+   ]
+  },
+  {
+   "smiles": "CCO",
+   "condensed": "C2H5OH",
+   "sources": [
+    "08-hydrocarbon-derivatives/lesson.md:296"
+   ]
+  },
+  {
+   "smiles": "OCCO",
+   "condensed": "CH2OH-CH2OH",
+   "sources": [
+    "08-hydrocarbon-derivatives/lesson.md:296"
+   ]
+  },
+  {
+   "smiles": "OCC(O)CO",
+   "condensed": "CH2OH-CH(OH)-CH2OH",
+   "sources": [
+    "08-hydrocarbon-derivatives/lesson.md:296"
+   ]
+  },
+  {
+   "smiles": "OCC(O)C(O)C(O)C(O)CO",
+   "condensed": "CH2OH-(CHOH)4-CH2OH",
+   "sources": [
+    "08-hydrocarbon-derivatives/lesson.md:296"
+   ]
+  },
+  {
+   "smiles": "CC(C)C*",
+   "condensed": "(CH3)2CH-CH2- (مجموعة أيزوبيوتيل)",
+   "sources": [
+    "08-hydrocarbon-derivatives/lesson.md:335"
+   ]
+  },
+  {
+   "smiles": "CCC(C)*",
+   "condensed": "CH3-CH2-CH(CH3)- (مجموعة بيوتيل ثانوية)",
+   "sources": [
+    "08-hydrocarbon-derivatives/lesson.md:339"
+   ]
+  },
+  {
+   "smiles": "CC(O)C",
+   "condensed": "H3C-CH(OH)-CH3",
+   "sources": [
+    "08-hydrocarbon-derivatives/lesson.md:354"
+   ]
+  },
+  {
+   "smiles": "CC(C)CO",
+   "condensed": "(CH3)2CH-CH2OH",
+   "sources": [
+    "08-hydrocarbon-derivatives/lesson.md:362"
+   ]
+  },
+  {
+   "smiles": "CCCO",
+   "condensed": "H3C-CH2-CH2-OH",
+   "sources": [
+    "08-hydrocarbon-derivatives/lesson.md:388"
+   ]
+  },
+  {
+   "smiles": "CCC(C)(O)CC",
+   "condensed": "CH3-CH2-C(CH3)(OH)-CH2CH3",
+   "sources": [
+    "08-hydrocarbon-derivatives/lesson.md:388"
+   ]
+  },
+  {
+   "smiles": "CCCC(C)CC(C)CO",
+   "condensed": "CH3-CH2-CH2-CH(CH3)-CH2-CH(CH3)-CH2-OH (مرسومة على شكل سلسلة متعرجة)",
+   "sources": [
+    "08-hydrocarbon-derivatives/lesson.md:390"
+   ]
+  },
+  {
+   "smiles": "CC(C)CCO",
+   "condensed": "H-C(H)2-C(H)(CH3)-C(H)2-C(H)2-OH",
+   "sources": [
+    "08-hydrocarbon-derivatives/lesson.md:414"
+   ]
+  },
+  {
+   "smiles": "CCCC(O)C",
+   "condensed": "H-C(H)2-C(H)2-C(H)2-C(H)(OH)-C(H)3",
+   "sources": [
+    "08-hydrocarbon-derivatives/lesson.md:414"
+   ]
+  },
+  {
+   "smiles": "CCC(C)(C)CO",
+   "condensed": "H-C(H)2-C(H)2-C(CH3)2-C(H)2-OH",
+   "sources": [
+    "08-hydrocarbon-derivatives/lesson.md:416"
+   ]
+  },
+  {
+   "smiles": "C1CCC(O)CC1",
+   "condensed": "C6H11-OH",
+   "sources": [
+    "08-hydrocarbon-derivatives/lesson.md:416"
+   ]
+  },
+  {
+   "smiles": "NC(=O)N",
+   "condensed": "(H2N)2C=O",
+   "sources": [
+    "08-hydrocarbon-derivatives/lesson.md:471"
+   ]
+  },
+  {
+   "smiles": "OCC(O)CO",
+   "condensed": "CH2(OH)-CH(OH)-CH2(OH)",
+   "sources": [
+    "08-hydrocarbon-derivatives/lesson.md:507",
+    "08-hydrocarbon-derivatives/lesson.md:556",
+    "09-ethanol/lesson.md:987",
+    "12-esters/lesson.md:740"
+   ],
+   "condensedStyle": "a hydroxyl on an end carbon is written in parentheses"
+  },
+  {
+   "smiles": "CC(O)CO",
+   "condensed": "CH3-CH(OH)-CH2(OH)",
+   "sources": [
+    "08-hydrocarbon-derivatives/lesson.md:559"
+   ],
+   "condensedStyle": "a hydroxyl on an end carbon is written in parentheses"
+  },
+  {
+   "smiles": "CC=C(C)C",
+   "condensed": "CH3-C(CH3)=CH-CH3",
+   "sources": [
+    "09-ethanol/lesson.md:127"
+   ]
+  },
+  {
+   "smiles": "CCC(C)(O)C",
+   "condensed": "CH3-C(CH3)(OH)-CH2-CH3",
+   "sources": [
+    "09-ethanol/lesson.md:130"
+   ]
+  },
+  {
+   "smiles": "CC(Br)C",
+   "condensed": "CH3-CH(Br)-CH3 (2- بروموبروبان)",
+   "sources": [
+    "09-ethanol/lesson.md:191"
+   ]
+  },
+  {
+   "smiles": "CC(O)C",
+   "condensed": "CH3-CH(OH)-CH3 (2- بروبانول)",
+   "sources": [
+    "09-ethanol/lesson.md:191"
+   ]
+  },
+  {
+   "smiles": "CC(C)(Cl)C",
+   "condensed": "CH3-C(Cl)(CH3)-CH3 (2- كلورو -2- ميثيل بروبان)",
+   "sources": [
+    "09-ethanol/lesson.md:199"
+   ]
+  },
+  {
+   "smiles": "CC(C)(O)C",
+   "condensed": "CH3-C(OH)(CH3)-CH3 (2- ميثيل -2- بروبانول)",
+   "sources": [
+    "09-ethanol/lesson.md:199"
+   ]
+  },
+  {
+   "smiles": "CCCC(C)(Br)C",
+   "condensed": "CH3-C(Br)(CH3)-C3H7 (2- برومو -2- ميثيل بنتان)",
+   "sources": [
+    "09-ethanol/lesson.md:217"
+   ]
+  },
+  {
+   "smiles": "CCCC(C)(O)C",
+   "condensed": "CH3-C(OH)(CH3)-C3H7 (2- ميثيل -2- بنتانول)",
+   "sources": [
+    "09-ethanol/lesson.md:217"
+   ]
+  },
+  {
+   "smiles": "O=[N+]([O-])OCC(CO[N+](=O)[O-])O[N+](=O)[O-]",
+   "condensed": "CH2(ONO2)-CH(ONO2)-CH2(ONO2)",
+   "sources": [
+    "09-ethanol/lesson.md:988"
+   ]
+  },
+  {
+   "smiles": "Oc1ccccc1O",
+   "condensed": "C6H4(OH)2",
+   "sources": [
+    "10-phenols/lesson.md:38",
+    "10-phenols/lesson.md:433"
+   ]
+  },
+  {
+   "smiles": "Oc1cccc(O)c1O",
+   "condensed": "C6H3(OH)3",
+   "sources": [
+    "10-phenols/lesson.md:38"
+   ]
+  },
+  {
+   "smiles": "[Na+].[O-]c1ccccc1",
+   "condensed": "C6H5ONa",
+   "sources": [
+    "10-phenols/lesson.md:156",
+    "10-phenols/lesson.md:158",
+    "10-phenols/lesson.md:171"
+   ]
+  },
+  {
+   "smiles": "Oc1c(cc(cc1[N+](=O)[O-])[N+](=O)[O-])[N+](=O)[O-]",
+   "condensed": "C6H2(NO2)3OH",
+   "sources": [
+    "10-phenols/lesson.md:217"
+   ]
+  },
+  {
+   "smiles": "[Na+].[O-]c1ccccc1[O-].[Na+]",
+   "condensed": "C6H4(ONa)2",
+   "sources": [
+    "10-phenols/lesson.md:421",
+    "10-phenols/lesson.md:428"
+   ]
+  },
+  {
+   "smiles": "[Na+].[O-]c1ccccc1O",
+   "condensed": "C6H4(ONa)(OH)",
+   "sources": [
+    "10-phenols/lesson.md:440"
+   ]
+  },
+  {
+   "smiles": "O=CO",
+   "condensed": "H-COOH",
+   "sources": [
+    "11-carboxylic-acids/lesson.md:73"
+   ]
+  },
+  {
+   "smiles": "O=C(O)c1ccccc1C(=O)O",
+   "condensed": "C6H4(COOH)2 (أرثو)",
+   "sources": [
+    "11-carboxylic-acids/lesson.md:94"
+   ]
+  },
+  {
+   "smiles": "O=C(O)c1ccc(cc1)C(=O)O",
+   "condensed": "C6H4(COOH)2 (بارا)",
+   "sources": [
+    "11-carboxylic-acids/lesson.md:95"
+   ]
+  },
+  {
+   "smiles": "O=C(O)c1ccccc1O",
+   "condensed": "C6H4(OH)(COOH) (أرثو)",
+   "sources": [
+    "11-carboxylic-acids/lesson.md:107"
+   ]
+  },
+  {
+   "smiles": "CCCC(=O)O",
+   "condensed": "CH3-CH2-CH2-C(=O)OH",
+   "sources": [
+    "11-carboxylic-acids/lesson.md:154"
+   ]
+  },
+  {
+   "smiles": "CCC(C)CC(=O)O",
+   "condensed": "HO-C(=O)-CH2-CH(CH3)-CH2-CH3",
+   "sources": [
+    "11-carboxylic-acids/lesson.md:157"
+   ],
+   "condensedStyle": "the carboxyl is written out as C(=O)OH, not COOH"
+  },
+  {
+   "smiles": "CC(O)CCCC(=O)O",
+   "condensed": "HO-C(=O)-CH2-CH2-CH2-CH(OH)-CH3",
+   "sources": [
+    "11-carboxylic-acids/lesson.md:191"
+   ],
+   "condensedStyle": "the carboxyl is written out as C(=O)OH, not COOH"
+  },
+  {
+   "smiles": "O=C(O)CCc1ccccc1",
+   "condensed": "C6H5-CH2-CH2-C(=O)OH",
+   "sources": [
+    "11-carboxylic-acids/lesson.md:206"
+   ]
+  },
+  {
+   "smiles": "CC(C)CC(=O)O",
+   "condensed": "CH3-CH(CH3)-CH2-C(=O)OH",
+   "sources": [
+    "11-carboxylic-acids/lesson.md:206"
+   ]
+  },
+  {
+   "smiles": "OC(=O)CCl",
+   "condensed": "Cl-CH2-C(=O)OH",
+   "sources": [
+    "11-carboxylic-acids/lesson.md:206"
+   ]
+  },
+  {
+   "smiles": "CCCC(=O)O",
+   "condensed": "H-C(H)(H)-C(H)(H)-C(H)(H)-C(=O)-OH",
+   "sources": [
+    "11-carboxylic-acids/lesson.md:219"
+   ]
+  },
+  {
+   "smiles": "CC(C)C(=O)O",
+   "condensed": "H-C(H)(H)-C(CH3)(H)-C(=O)-OH",
+   "sources": [
+    "11-carboxylic-acids/lesson.md:219"
+   ]
+  },
+  {
+   "smiles": "OC(=O)CC(CC(=O)O)(CC(=O)O)C(=O)O",
+   "condensed": "HOOCH2C-C(COOH)(CH2COOH)-CH2COOH",
+   "sources": [
+    "11-carboxylic-acids/lesson.md:665"
+   ]
+  },
+  {
+   "smiles": "c1ccccc1C(=O)O",
+   "condensed": "C6H5-COOH",
+   "sources": [
+    "11-carboxylic-acids/lesson.md:877",
+    "11-carboxylic-acids/lesson.md:904"
+   ]
+  },
+  {
+   "smiles": "[Na+].[O-]C(=O)c1ccccc1",
+   "condensed": "C6H5-COONa",
+   "sources": [
+    "11-carboxylic-acids/lesson.md:877"
+   ]
+  },
+  {
+   "smiles": "CCOC(=O)c1ccccc1",
+   "condensed": "C6H5-COOC2H5",
+   "sources": [
+    "11-carboxylic-acids/lesson.md:908"
+   ]
+  },
+  {
+   "smiles": "OC(CC(=O)O)(CC(=O)O)C(=O)O",
+   "condensed": "CH2(COOH)-C(OH)(COOH)-CH2(COOH)",
+   "sources": [
+    "11-carboxylic-acids/lesson.md:1034"
+   ]
+  },
+  {
+   "smiles": "OC(CC(=O)O)(CC(=O)O)C(=O)O",
+   "condensed": "HOOC-CH2-C(OH)(COOH)-CH2-COOH",
+   "sources": [
+    "11-carboxylic-acids/lesson.md:1053"
+   ]
+  },
+  {
+   "smiles": "CC(O)C(=O)O",
+   "condensed": "CH3-CH(OH)-COOH",
+   "sources": [
+    "11-carboxylic-acids/lesson.md:1063"
+   ]
+  },
+  {
+   "smiles": "O=C(O)c1ccccc1O",
+   "condensed": "C6H4(OH)(COOH) (حمض السلسليك)",
+   "sources": [
+    "11-carboxylic-acids/lesson.md:1104"
+   ]
+  },
+  {
+   "smiles": "CC(=O)O",
+   "condensed": "CH3-COOH (حمض الأسيتيك)",
+   "sources": [
+    "11-carboxylic-acids/lesson.md:1122"
+   ]
+  },
+  {
+   "smiles": "NCC(=O)O",
+   "condensed": "H2N-CH2-COOH (الجلايسين)",
+   "sources": [
+    "11-carboxylic-acids/lesson.md:1125"
+   ]
+  },
+  {
+   "smiles": "*c1ccccc1",
+   "condensed": "C6H5- (مجموعة الفينيل)",
+   "sources": [
+    "12-esters/lesson.md:150"
+   ]
+  },
+  {
+   "smiles": "CC(=O)Oc1ccccc1",
+   "condensed": "CH3-COO-C6H5",
+   "sources": [
+    "12-esters/lesson.md:150"
+   ]
+  },
+  {
+   "smiles": "CCC(=O)OC",
+   "condensed": "C2H5-C(=O)-O-CH3",
+   "sources": [
+    "12-esters/lesson.md:194"
+   ]
+  },
+  {
+   "smiles": "CCOC=O",
+   "condensed": "H-COOCH2CH3",
+   "sources": [
+    "12-esters/lesson.md:194"
+   ]
+  },
+  {
+   "smiles": "CCCC(=O)OCC",
+   "condensed": "CH3-CH2-CH2-C(=O)-O-C2H5",
+   "sources": [
+    "12-esters/lesson.md:196"
+   ]
+  },
+  {
+   "smiles": "CCOC(=O)c1ccccc1",
+   "condensed": "c1ccccc1-C(=O)-O-C2H5",
+   "sources": [
+    "12-esters/lesson.md:196"
+   ]
+  },
+  {
+   "smiles": "CCCCOC(=O)C",
+   "condensed": "CH3-COO-C4H9",
+   "sources": [
+    "12-esters/lesson.md:240"
+   ]
+  },
+  {
+   "smiles": "CCCCC(=O)OC",
+   "condensed": "C4H9-COO-CH3",
+   "sources": [
+    "12-esters/lesson.md:258"
+   ]
+  },
+  {
+   "smiles": "CCCCCCCOC=O",
+   "condensed": "H-COO-C7H15",
+   "sources": [
+    "12-esters/lesson.md:276"
+   ]
+  },
+  {
+   "smiles": "CCOC(=O)C",
+   "condensed": "CH3-COO-CH2-CH3",
+   "sources": [
+    "12-esters/lesson.md:307"
+   ]
+  },
+  {
+   "smiles": "CCCOC=O",
+   "condensed": "H-COO-CH2-CH2-CH3",
+   "sources": [
+    "12-esters/lesson.md:307"
+   ]
+  },
+  {
+   "smiles": "CCC(=O)OC",
+   "condensed": "CH3-CH2-COO-CH3",
+   "sources": [
+    "12-esters/lesson.md:309"
+   ]
+  },
+  {
+   "smiles": "CC(C)OC=O",
+   "condensed": "H-COO-CH(CH3)2",
+   "sources": [
+    "12-esters/lesson.md:309"
+   ]
+  },
+  {
+   "smiles": "CCCOC=O",
+   "condensed": "H-CO-O-C3H7",
+   "sources": [
+    "12-esters/lesson.md:662"
+   ]
+  },
+  {
+   "smiles": "CC(C)COC=O",
+   "condensed": "H-CO-O-CH2-CH(CH3)-CH3",
+   "sources": [
+    "12-esters/lesson.md:667"
+   ]
+  },
+  {
+   "smiles": "O=COCc1ccccc1",
+   "condensed": "H-CO-O-CH2-C6H5",
+   "sources": [
+    "12-esters/lesson.md:672"
+   ]
+  },
+  {
+   "smiles": "CCCOC(=O)C",
+   "condensed": "CH3-CO-O-C3H7",
+   "sources": [
+    "12-esters/lesson.md:677"
+   ]
+  },
+  {
+   "smiles": "CCCCCOC(=O)C",
+   "condensed": "CH3-CO-O-C5H11",
+   "sources": [
+    "12-esters/lesson.md:682"
+   ]
+  },
+  {
+   "smiles": "CCCC(=O)OC",
+   "condensed": "C3H7-CO-O-CH3",
+   "sources": [
+    "12-esters/lesson.md:687"
+   ]
+  },
+  {
+   "smiles": "*C(=O)O",
+   "condensed": "R-COOH",
+   "sources": [
+    "12-esters/lesson.md:743"
+   ]
+  },
+  {
+   "smiles": "C(OC(=O)*)C(OC(=O)*)COC(=O)*",
+   "condensed": "CH2(OCOR1)-CH(OCOR2)-CH2(OCOR3)",
+   "sources": [
+    "12-esters/lesson.md:746"
+   ]
+  },
+  {
+   "smiles": "O=C(O)c1ccc(C(=O)O)cc1",
+   "condensed": "HOOC-(C6H4)-COOH",
+   "sources": [
+    "12-esters/lesson.md:771"
+   ]
+  },
+  {
+   "smiles": "O=C(O)c1ccc(C(=O)OCCO)cc1",
+   "condensed": "HOOC-C6H4-COO-CH2-CH2-OH",
+   "sources": [
+    "12-esters/lesson.md:781"
+   ]
+  },
+  {
+   "smiles": "O=C(O)c1ccccc1O",
+   "condensed": "C6H4(OH)(COOH) (حمض السلسليك، مستنتجة من النموذج المجسم)",
+   "sources": [
+    "12-esters/lesson.md:827"
+   ]
+  },
+  {
+   "smiles": "OC(=O)c1ccccc1O",
+   "condensed": "2-(HO)C6H4-COOH",
+   "sources": [
+    "12-esters/lesson.md:840",
+    "12-esters/lesson.md:862"
+   ]
+  },
+  {
+   "smiles": "CO",
+   "condensed": "CH3OH",
+   "sources": [
+    "12-esters/lesson.md:841"
+   ]
+  },
+  {
+   "smiles": "COC(=O)c1ccccc1O",
+   "condensed": "2-(HO)C6H4-COOCH3",
+   "sources": [
+    "12-esters/lesson.md:842"
+   ]
+  },
+  {
+   "smiles": "CC(=O)O",
+   "condensed": "CH3COOH",
+   "sources": [
+    "12-esters/lesson.md:863"
+   ]
+  },
+  {
+   "smiles": "CC(=O)Oc1ccccc1C(=O)O",
+   "condensed": "2-(CH3COO)C6H4-COOH",
+   "sources": [
+    "12-esters/lesson.md:864"
+   ]
+  },
+  {
+   "smiles": "CC(=O)Oc1ccccc1C(=O)O",
+   "condensed": "C6H4(COOH)(OCOCH3)",
+   "sources": [
+    "12-esters/lesson.md:892"
+   ]
+  },
+  {
+   "smiles": "O=C(O)c1ccccc1O",
+   "condensed": "C6H4(OH)(COOH)",
+   "sources": [
+    "12-esters/lesson.md:892"
+   ]
+  },
+  {
+   "smiles": "O=C(O)c1ccc(C(=O)O)cc1",
+   "condensed": "HOOC-C6H4-COOH",
+   "sources": [
+    "12-esters/lesson.md:1008"
+   ]
+  },
+  {
+   "smiles": "O=C(O)c1ccc(C(=O)OCCO)cc1",
+   "condensed": "HOOC-C6H4-COOCH2CH2OH",
+   "sources": [
+    "12-esters/lesson.md:1008"
+   ]
+  },
+  {
+   "smiles": "OCc1ccccc1O",
+   "condensed": "C6H4(OH)(CH2OH)",
+   "sources": [
+    "12-esters/lesson.md:1030"
+   ]
+  }
+ ]
+}
