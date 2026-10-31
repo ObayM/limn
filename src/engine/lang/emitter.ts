@@ -63,13 +63,16 @@ import {
   LOOP_ONLY,
   propNum,
   propStr,
-  propDict,
   showmeDict,
   Attention,
   PaneLink,
   DECLARING,
+  isClock,
+  clockRead,
+  irNames,
 } from './emit/helpers';
 import type { EmitCtx } from './emit/ctx';
+import { emitStep } from './constructs/timeline/step';
 import { emitLet } from './constructs/logic/let';
 import { emitDef } from './constructs/logic/def';
 import { emitFor } from './constructs/logic/for';
@@ -853,46 +856,7 @@ export function emit(
       }
 
       case 'step': {
-        known('step', s.props, s.ln);
-        const obj: any = {};
-        if (s.narrate) obj.narrate = s.narrate;
-        const set = propDict(s.props, 'set', s.ln);
-        const animate = propDict(s.props, 'animate', s.ln);
-        for (const d of [set, animate]) {
-          if (d) Object.keys(d).forEach((k) => bindTo(k, 'step', s.ln));
-        }
-        const dur = propNum(s.props, 'dur', s.ln, cScope);
-        const ease = propStr(s.props, 'ease', cScope);
-        const hint = propStr(s.props, 'hint', cScope);
-        const wait = s.props.get('wait');
-        if (wait && wait !== true) {
-          obj.wait = asIR(lowerR(wait, cScope, s.ln));
-          const clock = clockRead(obj.wait, ir.state);
-          if (clock)
-            throw new CompileError(
-              `wait: holds the step until the student does something, and "${clock}" is a clock, so time alone would pass it. wait on a param the student moves`,
-              s.ln
-            );
-        }
-        for (const key of ['indicate', 'focus', 'surround'] as const) {
-          const v = s.props.get(key);
-          if (v === undefined) continue;
-          const ids = v !== true && v.k === 'list' ? v.items : v !== true ? [v] : [];
-          const names = ids.map((e) => {
-            if (e.k === 'id') return e.name;
-            if (e.k === 'str') return e.v;
-            throw new CompileError(`${key}: takes object ids`, s.ln);
-          });
-          if (!names.length) throw new CompileError(`${key}: takes object ids`, s.ln);
-          obj[key] = names;
-          attention.push({ ids: names, key, ln: s.ln });
-        }
-        if (set) obj.set = set;
-        if (animate) obj.animate = animate;
-        if (dur != null) obj.duration = dur;
-        if (ease) obj.ease = ease;
-        if (hint) obj.hint = hint;
-        ir.timeline.push(obj);
+        emitStep(s, cScope, ctx);
         break;
       }
     }
@@ -984,14 +948,6 @@ export function emit(
 
 const CIRCUIT_NAME = /^([IVP]_\w+|Req|short)$/;
 
-function isClock(def: SceneIR['state'][string] | undefined): boolean {
-  return def?.type === 'number' && def.clock !== undefined;
-}
-
-function clockRead(e: ExprIR, state: SceneIR['state']): string | undefined {
-  return irNames(e).find((name) => isClock(state[name]));
-}
-
 function describePart(p: PartIR): string {
   if (!isAutoId(p.id)) return `${p.kind} ${p.id}`;
   return `the ${p.kind} from (${p.from.join(', ')}) to (${p.to.join(', ')})`;
@@ -1004,14 +960,6 @@ function strictlyInside(pt: number[], a: number[], b: number[]): boolean {
   if (Math.abs(dx * py - dy * px) > 1e-9 * Math.sqrt(len2)) return false;
   const t = (px * dx + py * dy) / len2;
   return t > 1e-9 && t < 1 - 1e-9;
-}
-
-function irNames(e: ExprIR): string[] {
-  if (e.k === 'id') return [e.name];
-  if (e.k === 'un') return irNames(e.e);
-  if (e.k === 'bin') return [...irNames(e.l), ...irNames(e.r)];
-  if (e.k === 'call') return e.args.flatMap(irNames);
-  return [];
 }
 
 function neverTogether(p: PartIR, q: PartIR, state: SceneIR['state']): boolean {

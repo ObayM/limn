@@ -389,3 +389,19 @@ export const DECLARING = new Set([
   'bool_d',
   'choice_d',
 ]);
+
+export function isClock(def: SceneIR['state'][string] | undefined): boolean {
+  return def?.type === 'number' && def.clock !== undefined;
+}
+
+export function clockRead(e: ExprIR, state: SceneIR['state']): string | undefined {
+  return irNames(e).find((name) => isClock(state[name]));
+}
+
+export function irNames(e: ExprIR): string[] {
+  if (e.k === 'id') return [e.name];
+  if (e.k === 'un') return irNames(e.e);
+  if (e.k === 'bin') return [...irNames(e.l), ...irNames(e.r)];
+  if (e.k === 'call') return e.args.flatMap(irNames);
+  return [];
+}
