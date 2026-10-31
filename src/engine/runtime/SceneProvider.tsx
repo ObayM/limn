@@ -12,14 +12,7 @@ import type { SceneIR, Scope } from '@/engine/ir/types';
 import { evalNumber } from './eval';
 import { onFrame, prefersReducedMotion } from './frames';
 import { clockNames, onlyClocksMoved, stepClocks } from './clock';
-import {
-  circuitReference,
-  solveScene,
-  type CircuitReference,
-  type CircuitSolution,
-} from '@/engine/circuit/scene';
-
-export type CircuitView = CircuitSolution & CircuitReference;
+import { domainOf } from '@/engine/domains';
 
 type SceneCtx = {
   scope: Scope;
@@ -30,7 +23,8 @@ type SceneCtx = {
   attention: Attention;
   setAttention: (a: Attention) => void;
   traces: Record<string, [number, number][]>;
-  circuit: CircuitView | null;
+  // what the scene's domain worked out (a circuit's currents and potentials), for its renderers
+  solved: unknown;
   watch?: (el: Element) => () => void;
 };
 
@@ -119,16 +113,10 @@ export function SceneProvider({
     setScope(initScope(ir));
   }
 
-  const reference = useMemo(
-    () => (ir.space.type === 'circuit' ? circuitReference(ir) : null),
-    [ir]
-  );
+  const domain = domainOf(ir.space.type);
   const base = useMemo(() => (values ? { ...scope, ...values } : scope), [scope, values]);
-  const circuit = useMemo(
-    () => (reference ? { ...solveScene(ir.objects, base), ...reference } : null),
-    [ir, base, reference]
-  );
-  const view = useMemo(() => (circuit ? { ...base, ...circuit.scope } : base), [base, circuit]);
+  const solved = useMemo(() => domain?.solve(ir, base) ?? null, [domain, ir, base]);
+  const view = useMemo(() => (solved ? { ...base, ...solved.scope } : base), [base, solved]);
   const viewRef = useRef(view);
   const sentRef = useRef<Scope | null>(null);
   const clocks = useMemo(() => clockNames(ir.state), [ir]);
@@ -160,8 +148,8 @@ export function SceneProvider({
         (o) => o.type === 'point' && (o as { trace?: boolean }).trace
       ) as unknown as { id: string; x: never; y: never }[];
       if (!traced.length) return;
-      const at =
-        ir.space.type === 'circuit' ? { ...next, ...solveScene(ir.objects, next).scope } : next;
+      const ruled = domainOf(ir.space.type);
+      const at = ruled ? { ...next, ...ruled.scope(ir.objects, next) } : next;
       setTraces((prev) => {
         const out = { ...prev };
         for (const o of traced) {
@@ -293,7 +281,7 @@ export function SceneProvider({
         attention,
         setAttention,
         traces,
-        circuit,
+        solved,
         ...(clocked && { watch }),
       }}
     >

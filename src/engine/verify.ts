@@ -1,7 +1,7 @@
 import { slideScenes, type LessonIR, type SlideIR } from '@/engine/ir/lesson';
 import type { SceneIR } from '@/engine/ir/types';
 import { evalNum } from '@/engine/expr';
-import { solveScene } from '@/engine/circuit/scene';
+import { domainOf } from '@/engine/domains';
 import { withinTolerance } from '@/engine/checks/number';
 import { checkStandard } from './standard';
 import { exerciseBranches } from './lang/emitter';
@@ -130,7 +130,7 @@ function checkCircuit(slide: SlideIR, out: Finding[]) {
   let reading: number;
   try {
     const objects = slideScenes(slide).flatMap((sc) => sc.objects);
-    const scope = { ...state, ...solveScene(objects, state).scope };
+    const scope = { ...state, ...domainOf(slide.scene?.space.type)?.scope(objects, state) };
     reading = evalNum(ex.reading as never, scope as never);
   } catch {
     return fail('reading: could not be worked out from the circuit at its starting state');

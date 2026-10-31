@@ -7,6 +7,7 @@ import { useSceneText } from '@/engine/artex/context';
 import { useT } from '@/components/i18n/LocaleProvider';
 import { LABEL_HALO, READOUT_FONT } from '@/engine/colors';
 import type { CoordSystem } from '@/engine/renderers/svg/types';
+import { useCircuit } from './useCircuit';
 
 const INK = 'var(--color-neutral-700)';
 
@@ -56,7 +57,7 @@ export function ProbeTargets({ cx, picks, setPicks }: { cx: CoordSystem } & Pick
 }
 
 export function ProbeMarks({ cx, picks }: { cx: CoordSystem; picks: string[] }) {
-  const { circuit } = useScene();
+  const circuit = useCircuit();
   const sceneText = useSceneText();
   const t = useT();
   const points = useProbePoints(cx);

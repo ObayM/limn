@@ -9,7 +9,7 @@ import type { SceneIR } from '@/engine/ir/types';
 import type { ExprIR } from '@/engine/expr';
 import { evalExpr, evalText } from '@/engine/expr';
 import type { Finding } from './verify';
-import { solveScene } from '@/engine/circuit/scene';
+import { domainOf } from '@/engine/domains';
 import { parseNumber, withinTolerance } from '@/engine/checks/number';
 import { splitRelation } from '@/engine/worked';
 
@@ -40,9 +40,10 @@ function initialScope(scene: SceneIR | undefined): Scope {
 }
 
 function withReadings(slide: SlideIR, scope: Scope): Scope {
-  if (slide.scene?.space.type !== 'circuit') return scope;
+  const domain = domainOf(slide.scene?.space.type);
+  if (!domain) return scope;
   const objects = slideScenes(slide).flatMap((sc) => sc.objects);
-  return { ...scope, ...solveScene(objects, scope).scope };
+  return { ...scope, ...domain.scope(objects, scope) };
 }
 
 function isInteractive(scene: SceneIR | undefined): boolean {

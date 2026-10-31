@@ -5,12 +5,14 @@ import { heightScene } from '@/engine/circuit/height';
 import { useT } from '@/components/i18n/LocaleProvider';
 import type { SceneIR } from '@/engine/ir/types';
 import Space3Renderer from '../Space3Renderer';
+import { useCircuit } from './useCircuit';
 
 const START: [number, number] = [-62, 24];
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
 export default function HeightView({ ir }: { ir: SceneIR }) {
-  const { circuit, scope } = useScene();
+  const { scope } = useScene();
+  const circuit = useCircuit();
   const t = useT();
   const [camera, setCamera] = useState<[number, number]>(START);
 

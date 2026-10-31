@@ -1,6 +1,7 @@
 import { useEffect, useState, type KeyboardEvent } from 'react';
 import { evalBool, interpolate } from '@/engine/runtime/eval';
-import { useScene, type CircuitView } from '@/engine/runtime/SceneProvider';
+import { useScene } from '@/engine/runtime/SceneProvider';
+import type { CircuitView } from '@/engine/circuit/domain';
 import { useSceneText } from '@/engine/artex/context';
 import { isClosed, partPower } from '@/engine/circuit/scene';
 import { isAutoId, isPart, nodeKey, type PartIR } from '@/engine/circuit/parts';
@@ -13,6 +14,7 @@ import type { SceneIR } from '@/engine/ir/types';
 import { CARRIERS, type Carriers } from '@/engine/ir/schema';
 import Beads, { evenGap } from '@/engine/renderers/svg/circuit/Beads';
 import { useT } from '@/components/i18n/LocaleProvider';
+import { useCircuit } from '@/engine/renderers/svg/circuit/useCircuit';
 
 const INK = 'var(--color-neutral-700)';
 const WIRE = 3.5;
@@ -57,7 +59,8 @@ function useTrend(value: number): number {
 }
 
 export default function Part({ obj, scope, cx }: PrimProps) {
-  const { circuit, set, ir } = useScene();
+  const { set, ir } = useScene();
+  const circuit = useCircuit();
   const sceneText = useSceneText();
   const t = useT();
   const part = obj as PartIR;

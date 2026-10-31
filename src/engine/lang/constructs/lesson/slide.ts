@@ -7,7 +7,7 @@ import { specOf } from '../../spec';
 import { applyRoles, COLOR_TOKENS, STANDARD_ROLES } from '@/engine/roles';
 import type { Roles } from '@/engine/roles';
 import { SLIDE_BEATS } from '../../icons';
-import { circuitNames } from '@/engine/circuit/parts';
+import { domainOf } from '@/engine/domains';
 import { Macros, suggest, asIR, lower, Attention, pStr, pBool, slug } from '../../emit/helpers';
 import { isExercise, emitExercise, exerciseParser } from '../exercises';
 import type { ExerciseOut } from '../exercises';
@@ -47,10 +47,10 @@ function emitScenes(
   const flat = groups.flat();
   if (!flat.length) return {};
   if (flat.length === 1) return { scene: emit(flat, macros, roles) };
-  const late = flat.slice(1).find((item) => item.spaceType === 'circuit');
+  const late = flat.slice(1).find((item) => domainOf(item.spaceType));
   if (late)
     throw new CompileError(
-      flat[0].spaceType === 'circuit'
+      domainOf(flat[0].spaceType)
         ? 'a slide can have one circuit'
         : 'put the circuit first; the scenes after it can read its currents, not the other way round',
       late.ln
@@ -72,7 +72,7 @@ function emitScenes(
       attention,
       derived,
     });
-    if (i === 0 && sc.space.type === 'circuit') derived = circuitNames(sc.objects);
+    if (i === 0) derived = domainOf(sc.space.type)?.readings(sc.objects);
     before = { ...before, ...sc.state };
     emitted.push(sc);
   });
@@ -279,19 +279,17 @@ export function emitSlide(
 
   const { scene, pane, scenes } = emitScenes(sceneGroups, lessonMacros, roles);
   const stateIds = scene ? Object.keys(scene.state ?? {}) : [];
-  const allowedIds =
-    scene?.space.type === 'circuit'
-      ? [
-          ...stateIds,
-          ...circuitNames(slideScenes({ scene, pane, scenes }).flatMap((sc) => sc.objects)),
-        ]
-      : stateIds;
+  const domain = domainOf(scene?.space.type);
+  const allowedIds = [
+    ...stateIds,
+    ...(domain?.readings(slideScenes({ scene, pane, scenes }).flatMap((sc) => sc.objects)) ?? []),
+  ];
   const reading = s.items.flatMap((it) => ('common' in it && it.common.reading) || [])[0];
   const quizItem = s.items.find((it) => it.k === 'quiz') as
     | Extract<Stmt, { k: 'quiz' }>
     | undefined;
   if (exercise && reading) {
-    if (scene?.space.type !== 'circuit')
+    if (!domain)
       throw new CompileError(
         'reading: needs a scene circuit on the slide to read from',
         reading.ln
