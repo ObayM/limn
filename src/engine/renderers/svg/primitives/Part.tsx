@@ -6,6 +6,7 @@ import { isClosed, partPower } from '@/engine/circuit/scene';
 import { isAutoId, isPart, nodeKey, type PartIR } from '@/engine/circuit/parts';
 import { LABEL_HALO, READOUT_FONT } from '@/engine/colors';
 import { meterReading } from '@/engine/format';
+import { DEAD, potentialColor as potentialColorOf } from '@/engine/circuit/colors';
 import type { PrimProps } from '@/engine/renderers/svg/types';
 import { px } from '@/engine/renderers/svg/coords';
 import type { SceneIR } from '@/engine/ir/types';
@@ -14,7 +15,6 @@ import Beads, { evenGap } from '@/engine/renderers/svg/circuit/Beads';
 import { useT } from '@/components/i18n/LocaleProvider';
 
 const INK = 'var(--color-neutral-700)';
-const DEAD = 'var(--color-neutral-300)';
 const WIRE = 3.5;
 const BODY = 2;
 
@@ -22,9 +22,7 @@ type V2 = [number, number];
 const add = (a: V2, b: V2, k = 1): V2 => [a[0] + b[0] * k, a[1] + b[1] * k];
 
 function potentialColor(v: number | undefined, circuit: CircuitView): string {
-  if (v === undefined || !Number.isFinite(v) || circuit.short) return DEAD;
-  const t = Math.round(Math.max(0, Math.min(1, v / circuit.vmax)) * 100);
-  return `color-mix(in oklch, var(--scene-danger) ${t}%, var(--scene-primary))`;
+  return potentialColorOf(v, circuit.vmax, circuit.short);
 }
 
 // with both streams on, the conventional beads run along the outside of the

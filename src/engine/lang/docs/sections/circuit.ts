@@ -25,6 +25,12 @@ export const circuitSection: DocSection = {
       props: [
         { name: 'probe', type: 'flag', description: 'a two-point voltmeter the student taps' },
         {
+          name: 'height',
+          type: 'flag',
+          description:
+            'adds a flat | height toggle: the same circuit with potential as height, the battery lifting charge and each resistor dropping it. Drag to turn it',
+        },
+        {
           name: 'carriers',
           type: 'conventional | electrons | both, or a choice',
           description: 'what the beads stand for, see `carriers`',

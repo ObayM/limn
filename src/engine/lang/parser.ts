@@ -33,6 +33,7 @@ const SPACE_PROPS = new Set([
   'aspect',
   'alt',
   'probe',
+  'height',
   'carriers',
 ]);
 

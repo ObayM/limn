@@ -58,6 +58,7 @@ const space = z
     axes: z.boolean().optional(),
     aspect: z.literal('equal').optional(),
     probe: z.boolean().optional(),
+    height: z.boolean().optional(),
     carriers: z.union([z.enum(CARRIERS), z.object({ bind: z.string() })]).optional(),
     alt: z.string().optional(),
   })

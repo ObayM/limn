@@ -882,6 +882,9 @@ export function emit(
         if (probeV !== undefined && !circuit)
           throw new CompileError('probe: only means something in a scene circuit', s.ln);
         const probe = probeV === true || (probeV !== undefined && cBool(probeV, cScope, s.ln));
+        const heightV = s.props.get('height');
+        if (heightV !== undefined && !circuit)
+          throw new CompileError('height: only means something in a scene circuit', s.ln);
         const carriersV = s.props.get('carriers');
         if (carriersV !== undefined && !circuit)
           throw new CompileError('carriers: only means something in a scene circuit', s.ln);
@@ -947,6 +950,7 @@ export function emit(
           ...(aspectV !== undefined && { aspect: 'equal' }),
           ...(circuit && { axes: false, aspect: 'equal' }),
           ...(probe && { probe: true }),
+          ...(heightV === true && { height: true }),
         };
         const altV = s.props.get('alt');
         if (altV !== undefined) {

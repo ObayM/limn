@@ -1,10 +1,12 @@
 'use client';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { SceneProvider, useOptionalScene, useScene } from './SceneProvider';
 import Timeline from './Timeline';
 import SvgRenderer from '@/engine/renderers/svg/SvgRenderer';
 import NumberlineRenderer from '@/engine/renderers/svg/NumberlineRenderer';
 import Space3Renderer from '@/engine/renderers/svg/Space3Renderer';
+import HeightView from '@/engine/renderers/svg/circuit/HeightView';
+import HeightToggle, { type CircuitView } from '@/engine/controls/HeightToggle';
 import { controlRegistry } from '@/engine/controls/registry';
 import type { InputLayerConfig } from '@/engine/renderers/svg/InputLayer';
 import type { SceneIR, PaneIR, Scope } from '@/engine/ir/types';
@@ -85,16 +87,21 @@ export function SceneView({
   useEffect(() => {
     if (watch && figure.current) return watch(figure.current);
   }, [watch]);
-  const main = (
-    <Diagram
-      ir={ir}
-      onTap={onTap}
-      marker={marker}
-      revealed={revealed}
-      inputLayer={inputLayer}
-      tapLabel={tapLabel}
-    />
-  );
+  const heightable = ir.space.type === 'circuit' && ir.space.height === true;
+  const [view, setView] = useState<CircuitView>('flat');
+  const main =
+    heightable && view === 'height' ? (
+      <HeightView ir={ir} />
+    ) : (
+      <Diagram
+        ir={ir}
+        onTap={onTap}
+        marker={marker}
+        revealed={revealed}
+        inputLayer={inputLayer}
+        tapLabel={tapLabel}
+      />
+    );
   return (
     <figure ref={figure} className="overflow-hidden rounded-xl border border-neutral-200 bg-paper">
       <div className="[--color-card:var(--color-paper)]">
@@ -114,9 +121,10 @@ export function SceneView({
       {ir.timeline && ir.timeline.length > 0 && (
         <Timeline ir={ir} onStepChange={onStepChange} step={step} />
       )}
-      {ir.controls && ir.controls.length > 0 && (
+      {(heightable || (ir.controls && ir.controls.length > 0)) && (
         <div className="flex flex-wrap gap-2 border-t border-neutral-200 p-2.5">
-          {ir.controls.map((control, i) => {
+          {heightable && <HeightToggle view={view} onChange={setView} />}
+          {ir.controls?.map((control, i) => {
             const Control = controlRegistry[control.as];
             return Control ? <Control key={i} control={control} /> : null;
           })}
