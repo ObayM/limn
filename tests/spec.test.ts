@@ -14,7 +14,7 @@ const irObjects = new Map(
 
 function withProp(example: string, keyword: string, prop: string): string {
   const lines = example.split('\n');
-  const i = lines.findIndex((l) => new RegExp(`^${keyword}\\b`).test(l));
+  const i = lines.findIndex((l) => new RegExp(`^\\s*${keyword}\\b`).test(l));
   const line = lines[i];
   lines[i] = line.trimEnd().endsWith('}')
     ? line.replace(/\s*}\s*$/, `, ${prop} }`)

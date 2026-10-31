@@ -359,7 +359,6 @@ const GAS_PROPS = [
   'mark',
   'show',
 ];
-const NOTE_PROPS = ['color', 'show', 'width', 'alpha'];
 
 function propNum(
   props: PropMap,
@@ -1385,6 +1384,7 @@ export function emit(
       }
 
       case 'point3': {
+        known('point3', s.props, s.ln);
         const id = evalId(s.id, cScope, s.ln);
         const [x, y, z] = lowerTripleR(s.pos, cScope, s.ln);
         const obj: any = { id, type: 'point3', x, y, z };
@@ -1435,6 +1435,7 @@ export function emit(
       }
 
       case 'segment3': {
+        known('segment3', s.props, s.ln);
         const id = evalId(s.id, cScope, s.ln);
         const [x1, y1, z1] = lowerTripleR(s.from, cScope, s.ln);
         const [x2, y2, z2] = lowerTripleR(s.to, cScope, s.ln);
@@ -1448,6 +1449,7 @@ export function emit(
       }
 
       case 'polygon3': {
+        known('polygon3', s.props, s.ln);
         const id = evalId(s.id, cScope, s.ln);
         const points = s.pts.map((pt) => lowerTripleR(pt, cScope, s.ln));
         const obj: any = { id, type: 'polygon3', points };
@@ -1461,6 +1463,7 @@ export function emit(
       }
 
       case 'plane3': {
+        known('plane3', s.props, s.ln);
         const id = evalId(s.id, cScope, s.ln);
         const normal = s.props.get('normal');
         const through = s.props.get('through');
@@ -1493,6 +1496,7 @@ export function emit(
       }
 
       case 'label3': {
+        known('label3', s.props, s.ln);
         const fixed = s.props.has('fixed');
         if (fixed && (s.at.k !== 'tuple' || s.at.items.length !== 2))
           throw new CompileError(
@@ -1535,7 +1539,7 @@ export function emit(
         const [[ax, ay, az], [x, y, z], [bx, by, bz]] = s.pts.map((pt) =>
           lowerTripleR(pt, cScope, s.ln)
         );
-        onlyProps(s.props, ['label', 'r', 'right', ...NOTE_PROPS], 'arc3', s.ln);
+        known('arc3', s.props, s.ln);
         const all = [ax, ay, az, x, y, z, bx, by, bz];
         if (all.every((n): n is number => typeof n === 'number')) {
           const [da, db] = [all.slice(0, 3), all.slice(6)].map((p) =>

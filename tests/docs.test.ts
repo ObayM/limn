@@ -35,12 +35,6 @@ const GRAMMAR_KEYWORDS = [
   'choice',
   // three dimensions
   'space3',
-  'point3',
-  'segment3',
-  'polygon3',
-  'plane3',
-  'label3',
-  'arc3',
   // circuits
   'circuit',
   'battery',
