@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useId, useRef, useState } from 'react';
+import Link from 'next/link';
 import { createPortal } from 'react-dom';
 import katex from 'katex';
 import { texColors, themeTex } from '@/engine/colors';
@@ -36,6 +37,11 @@ const announceRole = (el, role) =>
   el.dispatchEvent(new CustomEvent(ROLE_EVENT, { detail: role, bubbles: true }));
 
 const INLINE = String.raw`\$\$([^$]+)\$\$|\$([^$]+)\$|\*\*([^*]+)\*\*|\*([^*]+)\*|\[([^\]\n]+)\]\{(${COLOR_TOKENS.join('|')})(?::([\w-]+))?\}|\[([^\]\n]+)\]\(lesson:([a-z0-9-]+)\)|\[([^\]\n]+)\]\{term:([a-z][a-z0-9_]*)\}|\[([^\]\n]+)\]\{drag:([A-Za-z_]\w*)\}`;
+
+const LINK_INLINE = `${INLINE}|\\[([^\\]\\n]+)\\]\\(([^)\\s]*)\\)`;
+
+const internalHref = (href) =>
+  /^\/courses\/[\w\-./?=&%]*$/.test(href) && !href.includes('..') && !href.includes('//');
 
 const POPOVER_WIDTH = 320;
 const EDGE = 8;
@@ -168,7 +174,7 @@ function Drag({ param, name, children }) {
 }
 
 function renderInline(text, math) {
-  const re = new RegExp(INLINE, 'g');
+  const re = new RegExp(math.links ? LINK_INLINE : INLINE, 'g');
   const parts = [];
   let last = 0;
   let key = 0;
@@ -240,6 +246,20 @@ function renderInline(text, math) {
         <Drag key={key++} name={m[13]} param={math.live?.param(m[13]) ?? null}>
           {renderInline(m[12], math)}
         </Drag>
+      );
+    } else if (m[14] != null) {
+      parts.push(
+        internalHref(m[15]) ? (
+          <Link
+            key={key++}
+            href={m[15]}
+            className="font-semibold text-primary-600 underline decoration-2 underline-offset-4"
+          >
+            {renderInline(m[14], math)}
+          </Link>
+        ) : (
+          <span key={key++}>{renderInline(m[14], math)}</span>
+        )
       );
     }
     last = re.lastIndex;
@@ -360,12 +380,14 @@ function Rich({
   blocks = false,
   reveal = undefined,
   fullFractions = false,
+  links = false,
 }) {
   const notation = useMathNotation() === 'ar' ? ARABIC : LATIN;
   const sized = fullFractions
     ? { ...notation, html: (src, display) => notation.html(displayFractions(src), display, true) }
     : notation;
-  const math = live ? { ...sized, live } : sized;
+  const withLive = live ? { ...sized, live } : sized;
+  const math = links ? { ...withLive, links } : withLive;
   const base = fullFractions ? 'rich-text full-fractions' : 'rich-text';
   const cls = className ? `${base} ${className}` : base;
 
