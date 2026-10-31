@@ -37,7 +37,6 @@ export interface EmitCtx {
   bindTo(name: string, what: string, ln: number): string;
   applyCommon(obj: any, props: PropMap, cScope: CompileScope, ln: number): void;
   declare(name: string, def: SceneIR['state'][string], ln: number): void;
-  emitPart(s: Extract<Stmt, { k: 'part' }>, cScope: CompileScope, text: unknown): void;
   run(stmts: Stmt[], cScope: CompileScope): void;
   emitStmt(s: Stmt, cScope: CompileScope): void;
 }

@@ -71,6 +71,12 @@ import {
   DECLARING,
 } from './emit/helpers';
 import type { EmitCtx } from './emit/ctx';
+import { emitSlider } from './constructs/controls/slider';
+import { emitToggle } from './constructs/controls/toggle';
+import { emitStepper } from './constructs/controls/stepper';
+import { emitPicker } from './constructs/controls/picker';
+import { emitButton } from './constructs/controls/button';
+import { emitPartStmt } from './constructs/circuit/part';
 import { emitPoint3 } from './constructs/objects3/point3';
 import { emitSegment3 } from './constructs/objects3/segment3';
 import { emitPolygon3 } from './constructs/objects3/polygon3';
@@ -142,7 +148,6 @@ export function emit(
     bindTo,
     applyCommon,
     declare,
-    emitPart,
     run,
     emitStmt,
   };
@@ -347,96 +352,6 @@ export function emit(
         ln
       );
     ir.state[name] = def;
-  }
-
-  function emitPart(s: Extract<Stmt, { k: 'part' }>, cScope: CompileScope, text: unknown) {
-    const pts = s.pts.map((p) => {
-      if (p.k !== 'tuple' || p.items.length !== 2)
-        throw new CompileError(`${s.kind} points are (x, y) pairs`, s.ln);
-      return [cNum(p.items[0], cScope, s.ln), cNum(p.items[1], cScope, s.ln)] as [number, number];
-    });
-    const named = s.id ? evalId(s.id, cScope, s.ln) : null;
-    const push = (obj: any) => {
-      applyCommon(obj, s.props, cScope, s.ln);
-      if (obj.alpha !== undefined || obj.draw !== undefined || obj.ghost !== undefined)
-        throw new CompileError(
-          `a ${s.kind} is either in the circuit or not; use show: instead of alpha:, draw: or ghost:`,
-          s.ln
-        );
-      partLines.set(obj, s.ln);
-      ir.objects.push(obj);
-    };
-    if (s.kind === 'node') {
-      if (!named) throw new CompileError('a node needs a name, like node a = (0, 4)', s.ln);
-      if (pts.length !== 1) throw new CompileError('a node is one point, like (0, 4)', s.ln);
-      push({
-        id: named,
-        type: 'part',
-        kind: 'node',
-        from: pts[0],
-        to: pts[0],
-        ...(text !== undefined && { label: text }),
-      });
-      return;
-    }
-    if (pts.length < 2)
-      throw new CompileError(`${s.kind} needs two ends, like (0, 0) -> (0, 4)`, s.ln);
-    if (s.kind !== 'wire' && pts.length > 2)
-      throw new CompileError(`only a wire can bend; ${s.kind} goes between two points`, s.ln);
-    if (named && pts.length > 2)
-      throw new CompileError(
-        'a bent wire has no single current, so it cannot be named; name one straight piece',
-        s.ln
-      );
-    for (let i = 1; i < pts.length; i++) {
-      if (nodeKey(pts[i - 1]) === nodeKey(pts[i]))
-        throw new CompileError(`${s.kind} starts and ends at the same point`, s.ln);
-    }
-    const need = (key: string) => {
-      const v = propLowerR(s.props, key, cScope, s.ln);
-      if (v == null) throw new CompileError(`${s.kind} needs ${key}:`, s.ln);
-      return v;
-    };
-    const extra: any = {};
-    const signs = s.props.get('signs');
-    if (signs !== undefined && s.kind !== 'battery')
-      throw new CompileError('signs: only a battery has + and - terminals to mark', s.ln);
-    if (s.kind === 'battery') {
-      extra.emf = need('emf');
-      const rin = propLowerR(s.props, 'rin', cScope, s.ln);
-      if (rin != null) extra.rin = rin;
-      if (signs === true || (signs !== undefined && cBool(signs, cScope, s.ln))) extra.signs = true;
-    }
-    if (s.kind === 'resistor' || s.kind === 'lamp' || s.kind === 'rheostat')
-      extra.ohm = need('ohm');
-    if (s.kind === 'lamp') {
-      const full = propNum(s.props, 'full', s.ln, cScope);
-      if (full != null) {
-        if (!(full > 0)) throw new CompileError('full: is a power in watts, above 0', s.ln);
-        extra.full = full;
-      }
-    }
-    if (s.kind === 'switch') {
-      const closed = s.props.get('closed');
-      if (closed === undefined || closed === true)
-        throw new CompileError(
-          'switch needs closed: a bool to flip it by tapping, or true/false',
-          s.ln
-        );
-      if (closed.k === 'id' && ir.state[closed.name]?.type === 'boolean') extra.bind = closed.name;
-      else extra.closed = lowerR(closed, cScope, s.ln);
-    }
-    for (let i = 1; i < pts.length; i++) {
-      push({
-        id: named ?? `__part_${ctx.autoLabelId++}`,
-        type: 'part',
-        kind: s.kind,
-        from: pts[i - 1],
-        to: pts[i],
-        ...extra,
-        ...(text !== undefined && i === 1 && { label: text }),
-      });
-    }
   }
 
   function run(stmts: Stmt[], cScope: CompileScope) {
@@ -1013,106 +928,32 @@ export function emit(
       }
 
       case 'part': {
-        if (!ctx.circuit)
-          throw new CompileError(`${s.kind} only works inside a scene circuit`, s.ln);
-        known(s.kind, s.props, s.ln);
-        if (ctx.repeatVars.length)
-          throw new CompileError(
-            `a ${s.kind} can't go inside repeat; use for, which builds the parts once`,
-            s.ln
-          );
-        const label = propStr(s.props, 'label', cScope);
-        const text = label ? liveText(label, cScope, s.ln) : undefined;
-        ctx.inPart = true;
-        try {
-          emitPart(s, cScope, text);
-        } finally {
-          ctx.inPart = false;
-        }
+        emitPartStmt(s, cScope, ctx);
         break;
       }
 
       case 'slider': {
-        known('slider', s.props, s.ln);
-        const ctrl: any = { as: 'slider', bind: bindTo(s.bind, 'slider', s.ln) };
-        const label = propStr(s.props, 'label', cScope);
-        if (label) ctrl.label = label;
-        const min = propNum(s.props, 'min', s.ln, cScope);
-        const max = propNum(s.props, 'max', s.ln, cScope);
-        const step = propNum(s.props, 'step', s.ln, cScope);
-        if (min != null) ctrl.min = min;
-        if (max != null) ctrl.max = max;
-        if (step != null) ctrl.step = step;
-        ir.controls.push(ctrl);
+        emitSlider(s, cScope, ctx);
         break;
       }
 
       case 'toggle': {
-        known('toggle', s.props, s.ln);
-        const ctrl: any = { as: 'toggle', bind: bindTo(s.bind, 'toggle', s.ln) };
-        const label = propStr(s.props, 'label', cScope);
-        if (label) ctrl.label = label;
-        ir.controls.push(ctrl);
+        emitToggle(s, cScope, ctx);
         break;
       }
 
       case 'stepper': {
-        known('stepper', s.props, s.ln);
-        const ctrl: any = { as: 'stepper', bind: bindTo(s.bind, 'stepper', s.ln) };
-        const label = propStr(s.props, 'label', cScope);
-        const step = propNum(s.props, 'step', s.ln, cScope);
-        if (label) ctrl.label = label;
-        if (step != null) ctrl.step = step;
-        ir.controls.push(ctrl);
+        emitStepper(s, cScope, ctx);
         break;
       }
 
       case 'picker': {
-        known('picker', s.props, s.ln);
-        const bind = bindTo(s.bind, 'picker', s.ln);
-        const choice = ir.state[bind];
-        if (choice.type !== 'enum') {
-          throw new CompileError(`picker binds "${bind}" but it isn't a choice state`, s.ln);
-        }
-        const ctrl: any = { as: 'picker', bind };
-        const label = propStr(s.props, 'label', cScope);
-        if (label) ctrl.label = label;
-        const labels = s.props.get('labels');
-        if (labels !== undefined) {
-          const texts =
-            labels !== true && labels.k === 'list'
-              ? labels.items.map((e) => (e.k === 'str' && e.v.trim() ? e.v : null))
-              : [];
-          if (texts.length !== choice.options.length || texts.includes(null))
-            throw new CompileError(
-              `labels: needs one string for each of the ${choice.options.length} options of "${bind}", in order`,
-              s.ln
-            );
-          ctrl.labels = texts;
-        }
-        ir.controls.push(ctrl);
+        emitPicker(s, cScope, ctx);
         break;
       }
 
       case 'button': {
-        known('button', s.props, s.ln);
-        const ctrl: any = { as: 'button', label: s.label };
-        const set = propDict(s.props, 'set', s.ln);
-        const step = propDict(s.props, 'step', s.ln);
-        const animate = propDict(s.props, 'animate', s.ln);
-        const toggle = propStr(s.props, 'toggle', cScope);
-        const dur = propNum(s.props, 'dur', s.ln, cScope);
-        const ease = propStr(s.props, 'ease', cScope);
-        for (const d of [set, step, animate]) {
-          if (d) Object.keys(d).forEach((k) => bindTo(k, 'button', s.ln));
-        }
-        if (set) ctrl.set = set;
-        if (step) ctrl.step = step;
-        if (animate) ctrl.animate = animate;
-        if (toggle) ctrl.toggle = bindTo(toggle, 'button toggle', s.ln);
-        if (dur != null) ctrl.duration = dur;
-        if (ease) ctrl.ease = ease;
-        ir.controls.push(ctrl);
+        emitButton(s, cScope, ctx);
         break;
       }
 
