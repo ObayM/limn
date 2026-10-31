@@ -14,6 +14,7 @@ import {
 import { evalNum } from '@/engine/expr';
 import { sameAnswer, parseNumber, isNumberAnswer, withinTolerance } from './answers';
 import { leftoverExpr, wrongHit } from '@/engine/checks/expression';
+import { isName, wrongNameHit } from '@/engine/checks/name';
 import { blankHit } from '@/engine/checks/table';
 
 const sameSequence = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
@@ -89,6 +90,16 @@ export const exercises = {
     solution: (slide) => String(slide.exercise.answers[0]),
     trace: (slide, v) => {
       const hit = (slide.exercise.wrong ?? []).findIndex(wrongHit(slide.exercise, v));
+      return hit < 0 ? {} : { wrong: hit };
+    },
+  },
+  name: {
+    initial: () => '',
+    isComplete: (_slide, v) => typeof v === 'string' && v.trim() !== '',
+    check: (slide, v) => isName(slide.exercise, v),
+    solution: (slide) => slide.exercise.answers[0],
+    trace: (slide, v) => {
+      const hit = (slide.exercise.wrong ?? []).findIndex(wrongNameHit(slide.exercise, v));
       return hit < 0 ? {} : { wrong: hit };
     },
   },

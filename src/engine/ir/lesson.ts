@@ -74,6 +74,24 @@ const numericExercise = z.object({
   ...exerciseBase,
 });
 
+const nameExercise = z.object({
+  kind: z.literal('name'),
+  molecule: z.string(),
+  view: z.enum(['full', 'condensed', 'skeletal']),
+  lang: z.enum(['en', 'ar']),
+  answers: z.array(z.string()).min(1),
+  wrong: z
+    .array(
+      z.object({
+        name: z.string(),
+        why: z.string().optional(),
+        onwrong: branch.optional(),
+      })
+    )
+    .optional(),
+  ...exerciseBase,
+});
+
 const buildToken = z.object({
   id: z.string(),
   label: z.string(),
@@ -191,6 +209,7 @@ export const essayExercise = z.object({
 const exercise = z.discriminatedUnion('kind', [
   quizExercise,
   numericExercise,
+  nameExercise,
   buildExercise,
   hotspotExercise,
   sketchExercise,

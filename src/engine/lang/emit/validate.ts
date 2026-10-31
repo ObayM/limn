@@ -73,6 +73,8 @@ export function exerciseBranches(
     for (const o of exercise.options) if (o.onwrong) out.push(o.onwrong);
   if (exercise.kind === 'numeric')
     for (const w of exercise.wrong ?? []) if (w.onwrong) out.push(w.onwrong);
+  if (exercise.kind === 'name')
+    for (const w of exercise.wrong ?? []) if (w.onwrong) out.push(w.onwrong);
   if (exercise.kind === 'match')
     for (const m of exercise.misses ?? []) if (m.onwrong) out.push(m.onwrong);
   if (exercise.kind === 'table')

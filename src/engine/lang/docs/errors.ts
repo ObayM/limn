@@ -155,4 +155,28 @@ export const PRISM_ERRORS: DocError[] = [
     bad: 'lesson "L" {\n  slide "Q" {\n    id: "q"\n    quiz {\n      ask "How much current flows?"\n      reading: I_L\n      * "2 A" { value: 2 }\n      - "3 A" { value: 3 }\n    }\n  }\n}',
     good: 'lesson "L" {\n  slide "Q" {\n    id: "q"\n    scene circuit {\n      x: [-1, 9]\n      y: [-1, 5]\n      battery B = (0, 0) -> (0, 4) { emf: 12 }\n      lamp L = (0, 4) -> (0, 0) { ohm: 6 }\n    }\n    quiz {\n      ask "How much current flows?"\n      reading: I_L\n      * "2 A" { value: 2 }\n      - "3 A" { value: 3 }\n    }\n  }\n}',
   },
+  {
+    code: 'E_NAME_MISMATCH',
+    title: "A name exercise's answer disagrees with the structure",
+    explanation:
+      'The compiler works the IUPAC name out from the `molecule` SMILES, the way `expect:` checks a number, and refuses an `answer:` that folds to something else. The usual cause is the wrong SMILES (a branch in the wrong place) or a name written with the wrong numbering. Delete the `answer:` line to use the worked-out name, or list a different spelling the book allows in `accept:`.',
+    bad: 'name {\n  ask "Name this."\n  molecule: "CC(C)CC"\n  answer: "pentane"\n}',
+    good: 'name {\n  ask "Name this."\n  molecule: "CC(C)CC"\n  accept: ["isopentane"]\n}',
+  },
+  {
+    code: 'E_NAME_NO_ANSWER',
+    title: 'A name exercise needs an answer the compiler cannot work out',
+    explanation:
+      'The naming code covers chains, rings, halogens, alcohols, acids, esters, ketones and the like in C, H, O, N and the halogens. For a structure outside that (sulfur here) it returns nothing, and the exercise has no answer to check against until you write one.',
+    bad: 'name {\n  ask "Name this."\n  molecule: "CS"\n}',
+    good: 'name {\n  ask "Name this."\n  molecule: "CS"\n  answer: "methanethiol"\n}',
+  },
+  {
+    code: 'E_NAME_WRONG_IS_RIGHT',
+    title: 'A wrong name is also a right one',
+    explanation:
+      'Names are compared after folding capitals, spaces, hyphens and commas, so `2-Methylbutane` and `2 methyl butane` are the same name. A `wrong` line that folds to the right answer (or to an `accept:`) would mark a correct student wrong.',
+    bad: 'name {\n  ask "Name this."\n  molecule: "CC(C)CC"\n  wrong "2 methyl butane" "Close."\n}',
+    good: 'name {\n  ask "Name this."\n  molecule: "CC(C)CC"\n  wrong "3-methylbutane" "Number from the end that gives the smaller number."\n}',
+  },
 ];

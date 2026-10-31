@@ -111,6 +111,18 @@ export type Stmt =
       ln: number;
     }
   | {
+      k: 'name';
+      molecule: string;
+      smilesCol: number;
+      view: string | null;
+      lang: string | null;
+      answer: string | null;
+      accept: string[];
+      wrong: WrongAnswer[];
+      common: ExerciseCommon;
+      ln: number;
+    }
+  | {
       k: 'build';
       bank: string[];
       answers: string[][];

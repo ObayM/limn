@@ -27,11 +27,13 @@ import SortExercise from './exercises/SortExercise';
 import TableExercise from './exercises/TableExercise';
 import MovesExercise from './exercises/MovesExercise';
 import EssayExercise from './exercises/EssayExercise';
+import NameExercise from './exercises/NameExercise';
 import { useT } from '@/components/i18n/LocaleProvider';
 
 const exerciseRegistry = {
   quiz: QuizExercise,
   numeric: NumericExercise,
+  name: NameExercise,
   build: BuildExercise,
   hotspot: HotspotExercise,
   sketch: SketchExercise,

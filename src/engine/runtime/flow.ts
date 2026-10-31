@@ -1,6 +1,7 @@
 import type { SlideIR } from '@/engine/ir/lesson';
 import { wrongHit } from '@/engine/checks/expression';
 import { blankHit, tableBlanks } from '@/engine/checks/table';
+import { wrongNameHit } from '@/engine/checks/name';
 
 export interface Detour {
   slideId: string;
@@ -50,6 +51,10 @@ export function wrongBranch(slide: SlideIR, answer: unknown): Detour | null {
   if (ex.kind === 'quiz' && typeof answer === 'number') specific = ex.options[answer]?.onwrong;
   if (ex.kind === 'numeric') {
     const hit = wrongHit(ex, answer);
+    specific = ex.wrong?.find((w) => w.onwrong && hit(w))?.onwrong;
+  }
+  if (ex.kind === 'name') {
+    const hit = wrongNameHit(ex, answer);
     specific = ex.wrong?.find((w) => w.onwrong && hit(w))?.onwrong;
   }
   if (ex.kind === 'match' && Array.isArray(answer)) {
