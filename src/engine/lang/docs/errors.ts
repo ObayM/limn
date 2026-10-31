@@ -69,6 +69,14 @@ export const PRISM_ERRORS: DocError[] = [
     good: 'scene plane {\n  x: [-4, 4]\n  y: [-3, 3]\n  aspect: equal\n  orbitals m = "Fe" { boxes: "4s:2 3d:22000" }\n}',
   },
   {
+    code: 'E_CONFIGURATION_WRONG',
+    title: 'A wrong pattern in a configuration exercise that cannot be wrong',
+    explanation:
+      'A `wrong` line in a `configuration` exercise is a pattern a student might really give, written like `boxes:` on `orbitals` (`3d:11100`, one character per box, `0` empty, `1` up, `2` a pair, `d` down). It is an error when the pattern is the right answer (the compiler works that out from the species), when it is written twice, when its box count does not fit the subshell, or when it names a subshell that is not drawn.',
+    bad: 'lesson "L" {\n  slide "Fe3+" {\n    id: "fe3"\n    configuration {\n      ask "Fill the boxes."\n      species: "Fe3+"\n      wrong "4s:0 3d:11111" "Not quite."\n    }\n  }\n}',
+    good: 'lesson "L" {\n  slide "Fe3+" {\n    id: "fe3"\n    configuration {\n      ask "Fill the boxes."\n      species: "Fe3+"\n      wrong "4s:2 3d:11100" "The 4s electrons leave first."\n    }\n  }\n}',
+  },
+  {
     code: 'E_REACTION_ATOMS',
     title: 'A reaction does not balance',
     explanation:

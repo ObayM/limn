@@ -92,6 +92,24 @@ const nameExercise = z.object({
   ...exerciseBase,
 });
 
+const configurationExercise = z.object({
+  kind: z.literal('configuration'),
+  species: z.string(),
+  shells: z.array(z.string()).min(1),
+  core: z.string().optional(),
+  answer: z.array(z.string()).min(1),
+  wrong: z
+    .array(
+      z.object({
+        cells: z.array(z.string()),
+        why: z.string().optional(),
+        onwrong: branch.optional(),
+      })
+    )
+    .optional(),
+  ...exerciseBase,
+});
+
 const buildToken = z.object({
   id: z.string(),
   label: z.string(),
@@ -210,6 +228,7 @@ const exercise = z.discriminatedUnion('kind', [
   quizExercise,
   numericExercise,
   nameExercise,
+  configurationExercise,
   buildExercise,
   hotspotExercise,
   sketchExercise,

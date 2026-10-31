@@ -28,12 +28,14 @@ import TableExercise from './exercises/TableExercise';
 import MovesExercise from './exercises/MovesExercise';
 import EssayExercise from './exercises/EssayExercise';
 import NameExercise from './exercises/NameExercise';
+import ConfigurationExercise from './exercises/ConfigurationExercise';
 import { useT } from '@/components/i18n/LocaleProvider';
 
 const exerciseRegistry = {
   quiz: QuizExercise,
   numeric: NumericExercise,
   name: NameExercise,
+  configuration: ConfigurationExercise,
   build: BuildExercise,
   hotspot: HotspotExercise,
   sketch: SketchExercise,

@@ -3,6 +3,7 @@ import type { ParserCtx } from '../../parse/ctx';
 import { emitQuiz, parseQuiz } from './quiz';
 import { emitNumeric, parseNumeric } from './numeric';
 import { emitName, parseName } from './name';
+import { emitConfiguration, parseConfiguration } from './configuration';
 import { emitBuild, parseBuild } from './build';
 import { emitHotspot, parseHotspot } from './hotspot';
 import { emitSketch, parseSketch } from './sketch';
@@ -17,6 +18,7 @@ export const EXERCISES = {
   quiz: { parse: parseQuiz, emit: emitQuiz },
   numeric: { parse: parseNumeric, emit: emitNumeric },
   name: { parse: parseName, emit: emitName },
+  configuration: { parse: parseConfiguration, emit: emitConfiguration },
   build: { parse: parseBuild, emit: emitBuild },
   hotspot: { parse: parseHotspot, emit: emitHotspot },
   sketch: { parse: parseSketch, emit: emitSketch },

@@ -139,6 +139,29 @@ export const CHEM: readonly ConstructSpec[] = [
       'scene plane {\n  x: [-6, 6]\n  y: [-3, 3]\n  aspect: equal\n  param p = 0 { range: [0, 1] }\n  reaction r = "[CH2:1]=[CH2:2].BrBr>>Br[CH2:1][CH2:2]Br" { by: p, size: 1.1 }\n  slider p\n  step "The pi bond breaks and the Br-Br bond breaks." { indicate: r_broken }\n  step "Two C-Br bonds form." { indicate: r_formed }\n}',
   },
   {
+    keyword: 'configuration',
+    family: 'exercise',
+    tier: 'chem',
+    syntax:
+      'configuration {\n  ask "..."\n  species: "<symbol and charge>"\n  [shells: "4s 3d"]\n  [wrong "<pattern>" "why" [-> "detour-id" [retry]]]\n}',
+    doc: 'The student fills the orbital boxes of an atom or ion by tapping. A box cycles empty, one up arrow, a pair, empty, so a tap is one step of the picture the book draws. `species` and `shells` mean what they do in the `orbitals` drawing: the compiler works the right answer out from the species (aufbau, Hund, the Cr and Cu exceptions, a cation losing its outer shell first), shows the noble gas core as `[Ar]` before the boxes when the shells under them are full, and checks the boxes against it, so the answer cannot be mistyped. The answer is the pattern exactly the way the book draws it: singles go in from the left and the pairs fill from the left, so a Hund violation (two arrows in one box while another sits empty) is wrong, and so is a pair put in a different box of the same subshell. A subshell that should be empty is drawn and starts empty, so `Mn7+` is right as it stands. `wrong "<pattern>" "why"` names a classic mistake in the same pattern syntax as `boxes:` on `orbitals` (`4s:2 3d:11100` is Fe3+ with the 3d electrons taken before the 4s ones), and a pattern may name only the subshells it changes, the rest are taken from the right answer. Its `"why"` shows when a student gives exactly that pattern, and `-> "detour-id"` sends them to a scaffold made for it (see `onwrong`). A wrong pattern that is the right answer, or is written twice, is a compile error. A box is 44px square, so it is a comfortable tap on a phone. Everything else an exercise takes works: `hint`, `!`, `skill:`, `onwrong:`, a `worked` ladder.',
+    props: [
+      {
+        name: 'species',
+        type: 'str',
+        required: true,
+        doc: 'the element symbol and charge, like "Fe3+" (H to Kr)',
+      },
+      {
+        name: 'shells',
+        type: 'str',
+        doc: 'the subshells to fill, like "4s 3d" (default the valence ones)',
+      },
+    ],
+    example:
+      'configuration {\n  ask "Fill the boxes for $\\mathrm{Fe^{3+}}$."\n  species: "Fe3+"\n  shells: "4s 3d"\n  wrong "4s:2 3d:11100" "Iron loses its 4s electrons first, then the 3d ones."\n  wrong "4s:0 3d:22100" "Put one arrow in every box before you pair any."\n  hint "Count the electrons left after the three that go."\n  worked {\n    step "\\mathrm{Fe}: 26 \\text{ electrons}, \\mathrm{Fe^{3+}}: 23" { why: "Three fewer than the atom" }\n    step "\\mathrm{Fe} = [Ar]\\,4s^2\\,3d^6" { why: "The atom, 4s before 3d" }\n    step "4s^2 \\to 4s^0,\\ 3d^6 \\to 3d^5" { why: "The 4s electrons leave first, then one from the 3d" }\n    step "\\mathrm{Fe^{3+}} = [Ar]\\,3d^5" { why: "Five arrows, one in each 3d box" }\n  }\n}',
+  },
+  {
     keyword: 'name',
     family: 'exercise',
     tier: 'chem',

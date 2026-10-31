@@ -113,6 +113,15 @@ export type Stmt =
       ln: number;
     }
   | {
+      k: 'configuration';
+      species: string;
+      speciesCol: number;
+      shells: string | null;
+      wrong: WrongAnswer[];
+      common: ExerciseCommon;
+      ln: number;
+    }
+  | {
       k: 'name';
       molecule: string;
       smilesCol: number;

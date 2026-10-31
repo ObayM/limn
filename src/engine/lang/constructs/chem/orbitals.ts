@@ -10,6 +10,7 @@ import {
   defaultShow,
   diagram,
   moment,
+  ARROW,
   OrbitalError,
   parsePattern,
   parseSpecies,
@@ -205,8 +206,8 @@ export function emitOrbitals(
       const arrow = (e: Electron, x: NumExpr) => {
         const a = present(e);
         if (a === 0) return;
-        const from = e.up ? lift(0.16) : lift(0.84);
-        const to = e.up ? lift(0.84) : lift(0.16);
+        const from = e.up ? lift(ARROW.tail) : lift(ARROW.head);
+        const to = e.up ? lift(ARROW.head) : lift(ARROW.tail);
         const o: any = {
           ...common,
           group,
@@ -226,12 +227,16 @@ export function emitOrbitals(
         const at = (frac: number) => round(bx + frac * size);
         const x: NumExpr =
           typeof dp === 'number'
-            ? at(dp ? 0.32 : 0.5)
-            : bin('+', num(at(0.5)), bin('*', num(round(-0.18 * size)), dp));
+            ? at(dp ? ARROW.left : ARROW.middle)
+            : bin(
+                '+',
+                num(at(ARROW.middle)),
+                bin('*', num(round((ARROW.left - ARROW.middle) * size)), dp)
+              );
         arrow(upE, x);
       }
       if (downE) {
-        arrow(downE, round(bx + (upE ? 0.68 : 0.5) * size));
+        arrow(downE, round(bx + (upE ? ARROW.right : ARROW.middle) * size));
       }
     });
 

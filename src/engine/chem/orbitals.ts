@@ -43,6 +43,8 @@ const NOBLE: [string, string[]][] = [
   ['He', ['1s']],
 ];
 
+export const ARROW = { tail: 0.16, head: 0.84, left: 0.32, right: 0.68, middle: 0.5 };
+
 export type Config = Record<string, number>;
 
 export interface Species {
