@@ -13,7 +13,7 @@ import type { LessonIR, BlockIR, SceneBlockIR } from '@/engine/ir/lesson';
 import type { VideoIR } from '@/engine/ir/video';
 import { videoSchema, VIDEO_IR_VERSION } from '@/engine/ir/video';
 import type { ExprIR, NumExpr, Value } from '@/engine/expr';
-import { sceneSchema, MAX_CURVE_STEPS, CARRIERS } from '@/engine/ir/schema';
+import { sceneSchema, CARRIERS } from '@/engine/ir/schema';
 import {
   lessonSchema,
   mapBodyText,
@@ -74,6 +74,17 @@ import {
   DECLARING,
 } from './emit/helpers';
 import type { EmitCtx } from './emit/ctx';
+import { emitCurve } from './constructs/objects/curve';
+import { emitArea } from './constructs/objects/area';
+import { emitPoint } from './constructs/objects/point';
+import { emitLine } from './constructs/objects/line';
+import { emitLabel } from './constructs/objects/label';
+import { emitRect } from './constructs/objects/rect';
+import { emitCircle } from './constructs/objects/circle';
+import { emitPolygon } from './constructs/objects/polygon';
+import { emitVector } from './constructs/objects/vector';
+import { emitArc } from './constructs/objects/arc';
+import { emitImage } from './constructs/objects/image';
 
 export function emit(
   stmts: Stmt[],
@@ -797,256 +808,42 @@ export function emit(
       }
 
       case 'curve': {
-        known('curve', s.props, s.ln);
-        const id = evalId(s.id, cScope, s.ln);
-        const obj: any = { id, type: 'curve' };
-        if (s.expr.k === 'tuple') {
-          // parametric: (x(t), y(t)) traced over t in [start, end]
-          if (s.expr.items.length !== 2)
-            throw new CompileError('a parametric curve is (x, y) — two components', s.ln);
-          obj.xExpr = lowerR(s.expr.items[0], cScope, s.ln, ['t']);
-          obj.yExpr = lowerR(s.expr.items[1], cScope, s.ln, ['t']);
-          const t = s.props.get('t');
-          if (!t || t === true || t.k !== 'list' || t.items.length < 2)
-            throw new CompileError('a parametric curve needs t: [start, end]', s.ln);
-          obj.tDomain = [cNum(t.items[0], cScope, s.ln), cNum(t.items[1], cScope, s.ln)];
-          const steps = propNum(s.props, 'steps', s.ln, cScope);
-          if (steps != null) {
-            if (!Number.isInteger(steps) || steps < 2 || steps > MAX_CURVE_STEPS)
-              throw new CompileError(
-                `steps: must be a whole number from 2 to ${MAX_CURVE_STEPS}, got ${steps}`,
-                s.ln
-              );
-            obj.tSteps = steps;
-          }
-        } else {
-          obj.expr = lowerR(s.expr, cScope, s.ln, ['x']);
-        }
-        const where = s.props.get('where');
-        if (where && where !== true) obj.where = asIR(lowerR(where, cScope, s.ln, ['x']));
-        const label = s.props.get('label');
-        if (label !== undefined) {
-          if (label === true || label.k !== 'str')
-            throw new CompileError('curve label: needs a string, like label: "f(x)"', s.ln);
-          obj.label = shownText(label, cScope, s.ln);
-        }
-        applyCommon(obj, s.props, cScope, s.ln);
-        ir.objects.push(obj);
+        emitCurve(s, cScope, ctx);
         break;
       }
 
       case 'area': {
-        known('area', s.props, s.ln);
-        const id = evalId(s.id, cScope, s.ln);
-        const obj: any = { id, type: 'area', expr: lowerR(s.expr, cScope, s.ln, ['x']) };
-        const lowerB = s.props.get('lower');
-        if (lowerB && lowerB !== true) obj.lower = lowerR(lowerB, cScope, s.ln, ['x']);
-        const from = propLowerR(s.props, 'from', cScope, s.ln);
-        const to = propLowerR(s.props, 'to', cScope, s.ln);
-        if (from != null) obj.from = from;
-        if (to != null) obj.to = to;
-        const opacity = propNum(s.props, 'opacity', s.ln, cScope);
-        if (opacity != null) obj.opacity = opacity;
-        applyCommon(obj, s.props, cScope, s.ln);
-        ir.objects.push(obj);
+        emitArea(s, cScope, ctx);
         break;
       }
 
       case 'point': {
-        known('point', s.props, s.ln);
-        const id = evalId(s.id, cScope, s.ln);
-        const obj: any = { id, type: 'point' };
-        if (s.pos) {
-          const [x, y] = lowerPairR(s.pos, cScope, s.ln);
-          obj.x = x;
-          obj.y = y;
-        } else {
-          obj.x = 0;
-          obj.y = 0;
-        }
-        const r = propNum(s.props, 'r', s.ln, cScope);
-        if (r != null) obj.r = r;
-        if (s.props.get('open')) obj.open = true;
-        if (s.props.get('trace') === true) obj.trace = true;
-        const label = propStr(s.props, 'label', cScope);
-        if (label) obj.label = liveText(label, cScope, s.ln);
-        const drag = s.props.get('drag');
-        if (drag && drag !== true) {
-          if (drag.k !== 'arrow') throw new CompileError('drag must be axis -> bind', s.ln);
-          if (drag.from.k === 'call' && drag.from.fn === 'along') {
-            if (drag.from.args.length !== 1 || drag.from.args[0].k !== 'id') {
-              throw new CompileError('along(...) takes one object id', s.ln);
-            }
-            if (drag.to.k !== 'id') throw new CompileError('along(...) -> binds one param', s.ln);
-            const ref = drag.from.args[0].name;
-            const target = ir.objects.find((o: any) => o.id === ref);
-            if (!target) {
-              throw new CompileError(
-                `along("${ref}") but no such object exists yet${suggest(
-                  ref,
-                  ir.objects.map((o: any) => o.id)
-                )}`,
-                s.ln
-              );
-            }
-            if (target.type !== 'circle' && target.type !== 'line') {
-              throw new CompileError(
-                `along(...) needs a circle or a two-point line, but "${ref}" is a ${target.type}`,
-                s.ln
-              );
-            }
-            if (target.type === 'line' && target.x1 == null) {
-              throw new CompileError(
-                `along("${ref}") needs a two-point line, not one defined by through:/slope:`,
-                s.ln
-              );
-            }
-            obj.draggable = {
-              bind: bindTo(drag.to.name, 'drag', s.ln),
-              along: { ref },
-            };
-          } else {
-            if (drag.from.k !== 'id' || !['x', 'y', 'xy'].includes(drag.from.name)) {
-              throw new CompileError('drag axis must be x, y, or xy', s.ln);
-            }
-            const axis = drag.from.name;
-            if (drag.to.k === 'id') {
-              obj.draggable = { axis, bind: bindTo(drag.to.name, 'drag', s.ln) };
-            } else if (drag.to.k === 'tuple' && drag.to.items.length === 2) {
-              const bindX =
-                drag.to.items[0].k === 'id' ? drag.to.items[0].name : ser(drag.to.items[0], cScope);
-              const bindY =
-                drag.to.items[1].k === 'id' ? drag.to.items[1].name : ser(drag.to.items[1], cScope);
-              obj.draggable = {
-                axis,
-                bind: bindTo(bindX, 'drag', s.ln),
-                bindY: bindTo(bindY, 'drag', s.ln),
-              };
-            } else {
-              throw new CompileError(
-                'drag binds one param (axis -> p) or two (xy -> (px, py))',
-                s.ln
-              );
-            }
-            const snap = s.props.get('snap');
-            if (snap && snap !== true) obj.draggable.snap = parseSnap(snap, s.ln);
-          }
-        }
-        applyCommon(obj, s.props, cScope, s.ln);
-        ir.objects.push(obj);
+        emitPoint(s, cScope, ctx);
         break;
       }
 
       case 'line': {
-        known('line', s.props, s.ln);
-        const id = evalId(s.id, cScope, s.ln);
-        const obj: any = { id, type: 'line' };
-        if (s.seg) {
-          const [x1, y1] = lowerPairR(s.seg[0], cScope, s.ln);
-          const [x2, y2] = lowerPairR(s.seg[1], cScope, s.ln);
-          obj.x1 = x1;
-          obj.y1 = y1;
-          obj.x2 = x2;
-          obj.y2 = y2;
-        } else {
-          const through = propStr(s.props, 'through', cScope);
-          const slope = propLowerR(s.props, 'slope', cScope, s.ln);
-          if (through) {
-            if (!ir.objects.some((o: any) => o.id === through)) {
-              throw new CompileError(
-                `line goes through "${through}" but no such object exists yet${suggest(
-                  through,
-                  ir.objects.map((o: any) => o.id)
-                )}`,
-                s.ln
-              );
-            }
-            obj.through = through;
-          }
-          if (slope != null) obj.slope = slope;
-        }
-        applyCommon(obj, s.props, cScope, s.ln);
-        ir.objects.push(obj);
+        emitLine(s, cScope, ctx);
         break;
       }
 
       case 'label': {
-        const id = s.id ? evalId(s.id, cScope, s.ln) : `__lbl_${ctx.autoLabelId++}`;
-        if (s.at.k !== 'tuple' || s.at.items.length < 2) {
-          throw new CompileError('label at needs a (x, y) position', s.ln);
-        }
-        const x = lowerR(s.at.items[0], cScope, s.ln);
-        const y = lowerR(s.at.items[1], cScope, s.ln);
-        const text = shownText(s.text, cScope, s.ln);
-        known('label', s.props, s.ln);
-        const obj: any = { id, type: 'label', x, y, text };
-        const size = propNum(s.props, 'size', s.ln, cScope);
-        if (size != null) obj.fontSize = size;
-        const anchor = s.props.get('anchor');
-        if (anchor !== undefined) {
-          if (
-            anchor === true ||
-            anchor.k !== 'id' ||
-            !['start', 'middle', 'end'].includes(anchor.name)
-          )
-            throw new CompileError('anchor must be start, middle, or end', s.ln);
-          obj.anchor = anchor.name;
-        }
-        if (s.props.has('tex')) obj.tex = true;
-        applyCommon(obj, s.props, cScope, s.ln);
-        ir.objects.push(obj);
+        emitLabel(s, cScope, ctx);
         break;
       }
 
       case 'rect': {
-        known('rect', s.props, s.ln);
-        const id = evalId(s.id, cScope, s.ln);
-        const [x, y] = lowerPairR(s.pos, cScope, s.ln);
-        const w = propLowerR(s.props, 'w', cScope, s.ln);
-        const h = propLowerR(s.props, 'h', cScope, s.ln);
-        if (w == null || h == null) throw new CompileError('rect needs w: and h: props', s.ln);
-        const obj: any = { id, type: 'rect', x, y, w, h };
-        const rotate = propLowerR(s.props, 'rotate', cScope, s.ln);
-        if (rotate != null) obj.rotate = rotate;
-        const opacity = propNum(s.props, 'opacity', s.ln, cScope);
-        if (opacity != null) obj.opacity = opacity;
-        applyCommon(obj, s.props, cScope, s.ln);
-        ir.objects.push(obj);
+        emitRect(s, cScope, ctx);
         break;
       }
 
       case 'circle': {
-        known('circle', s.props, s.ln);
-        const id = evalId(s.id, cScope, s.ln);
-        const [x, y] = lowerPairR(s.center, cScope, s.ln);
-        const r = propLowerR(s.props, 'r', cScope, s.ln);
-        if (r == null) throw new CompileError('circle needs an r: prop', s.ln);
-        const obj: any = { id, type: 'circle', x, y, r };
-        const opacity = propNum(s.props, 'opacity', s.ln, cScope);
-        if (opacity != null) obj.opacity = opacity;
-        applyCommon(obj, s.props, cScope, s.ln);
-        ir.objects.push(obj);
+        emitCircle(s, cScope, ctx);
         break;
       }
 
       case 'polygon': {
-        known('polygon', s.props, s.ln);
-        const id = evalId(s.id, cScope, s.ln);
-        const points = s.pts.map((pt) => {
-          if (pt.k !== 'tuple' || pt.items.length < 2)
-            throw new CompileError('polygon point must be (x, y)', s.ln);
-          return [lowerR(pt.items[0], cScope, s.ln), lowerR(pt.items[1], cScope, s.ln)] as [
-            string | number,
-            string | number,
-          ];
-        });
-        const obj: any = { id, type: 'polygon', points };
-        const rotate = propLowerR(s.props, 'rotate', cScope, s.ln);
-        if (rotate != null) obj.rotate = rotate;
-        const opacity = propNum(s.props, 'opacity', s.ln, cScope);
-        if (opacity != null) obj.opacity = opacity;
-        applyCommon(obj, s.props, cScope, s.ln);
-        ir.objects.push(obj);
+        emitPolygon(s, cScope, ctx);
         break;
       }
 
@@ -1244,29 +1041,12 @@ export function emit(
       }
 
       case 'vector': {
-        known('vector', s.props, s.ln);
-        const id = evalId(s.id, cScope, s.ln);
-        const [x1, y1] = lowerPairR(s.from, cScope, s.ln);
-        const [x2, y2] = lowerPairR(s.to, cScope, s.ln);
-        const obj: any = { id, type: 'vector', x1, y1, x2, y2 };
-        applyCommon(obj, s.props, cScope, s.ln);
-        ir.objects.push(obj);
+        emitVector(s, cScope, ctx);
         break;
       }
 
       case 'arc': {
-        known('arc', s.props, s.ln);
-        const id = evalId(s.id, cScope, s.ln);
-        const [x, y] = lowerPairR(s.center, cScope, s.ln);
-        const r = propLowerR(s.props, 'r', cScope, s.ln);
-        const start = propLowerR(s.props, 'from', cScope, s.ln);
-        const end = propLowerR(s.props, 'to', cScope, s.ln);
-        if (r == null) throw new CompileError('arc needs an r: prop', s.ln);
-        if (start == null || end == null)
-          throw new CompileError('arc needs from: and to: props', s.ln);
-        const obj: any = { id, type: 'arc', x, y, r, start, end };
-        applyCommon(obj, s.props, cScope, s.ln);
-        ir.objects.push(obj);
+        emitArc(s, cScope, ctx);
         break;
       }
 
@@ -1330,27 +1110,7 @@ export function emit(
       }
 
       case 'image': {
-        known('image', s.props, s.ln);
-        const id = evalId(s.id, cScope, s.ln);
-        const [x, y] = lowerPairR(s.pos, cScope, s.ln);
-        const w = propLowerR(s.props, 'w', cScope, s.ln);
-        const h = propLowerR(s.props, 'h', cScope, s.ln);
-        if (w == null || h == null) throw new CompileError('image needs w: and h: props', s.ln);
-        const src = propStr(s.props, 'src', cScope);
-        if (!src) throw new CompileError('image needs a src: prop', s.ln);
-        if (!/^(https?:\/\/|data:image\/|\/)/i.test(src)) {
-          throw new CompileError(
-            'image src must be an http(s) URL, a data:image/ URI, or a root-relative path',
-            s.ln
-          );
-        }
-        const alt = propStr(s.props, 'alt', cScope);
-        if (!alt) throw new CompileError('image needs an alt: prop — describe what it shows', s.ln);
-        const obj: any = { id, type: 'image', x, y, w, h, src, alt };
-        const opacity = propNum(s.props, 'opacity', s.ln, cScope);
-        if (opacity != null) obj.opacity = opacity;
-        applyCommon(obj, s.props, cScope, s.ln);
-        ir.objects.push(obj);
+        emitImage(s, cScope, ctx);
         break;
       }
 

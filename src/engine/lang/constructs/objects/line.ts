@@ -1,0 +1,41 @@
+import type { Stmt } from '../../ast';
+import { CompileError } from '../../errors';
+import { suggest, evalId, known, propStr } from '../../emit/helpers';
+import type { CompileScope } from '../../emit/helpers';
+import type { EmitCtx } from '../../emit/ctx';
+
+export function emitLine(
+  s: Extract<Stmt, { k: 'line' }>,
+  cScope: CompileScope,
+  ctx: EmitCtx
+): void {
+  known('line', s.props, s.ln);
+  const id = evalId(s.id, cScope, s.ln);
+  const obj: any = { id, type: 'line' };
+  if (s.seg) {
+    const [x1, y1] = ctx.lowerPairR(s.seg[0], cScope, s.ln);
+    const [x2, y2] = ctx.lowerPairR(s.seg[1], cScope, s.ln);
+    obj.x1 = x1;
+    obj.y1 = y1;
+    obj.x2 = x2;
+    obj.y2 = y2;
+  } else {
+    const through = propStr(s.props, 'through', cScope);
+    const slope = ctx.propLowerR(s.props, 'slope', cScope, s.ln);
+    if (through) {
+      if (!ctx.ir.objects.some((o: any) => o.id === through)) {
+        throw new CompileError(
+          `line goes through "${through}" but no such object exists yet${suggest(
+            through,
+            ctx.ir.objects.map((o: any) => o.id)
+          )}`,
+          s.ln
+        );
+      }
+      obj.through = through;
+    }
+    if (slope != null) obj.slope = slope;
+  }
+  ctx.applyCommon(obj, s.props, cScope, s.ln);
+  ctx.ir.objects.push(obj);
+}
