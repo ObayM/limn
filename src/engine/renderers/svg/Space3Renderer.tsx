@@ -169,6 +169,7 @@ export default function Space3Renderer({ ir, revealed }: { ir: SceneIR; revealed
         viewBox={`0 0 ${W} ${H}`}
         role="img"
         aria-label={ir.space.alt}
+        data-space3
         className="w-full select-none"
         style={{ touchAction: 'none' }}
       >
