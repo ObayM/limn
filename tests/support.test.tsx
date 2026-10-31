@@ -35,6 +35,7 @@ const SNIPPETS: Record<string, [string, string]> = {
   vector: ['vector v = (0, 0) -> (1, 1)', 'v'],
   arc: ['arc a = (0, 0) { r: 1, from: 0, to: 90 }', 'a'],
   molecule: ['molecule m = "CO"', 'm_C1'],
+  ptable: ['ptable t { rows: [1, 2] }', 't_H_box'],
   orbitals: ['orbitals o = "Fe"', 'o_3d_1_b'],
   reaction: ['reaction r = "[CH4:1]>>[CH4:1]" { by: 0.5 }', 'r_C1'],
   image: ['image im = (0, 0) { w: 1, h: 1, src: "/x.png", alt: "a picture" }', 'im'],
@@ -79,7 +80,10 @@ function source(keyword: string, space: SpaceType, snippet = SNIPPETS[keyword][0
       : snippet;
   const parts = SPEC.find((s) => s.keyword === keyword)?.family === 'circuit';
   const lead =
-    (keyword === 'molecule' || keyword === 'reaction' || keyword === 'orbitals') &&
+    (keyword === 'molecule' ||
+      keyword === 'reaction' ||
+      keyword === 'orbitals' ||
+      keyword === 'ptable') &&
     space === 'plane'
       ? 'aspect: equal\n  '
       : '';

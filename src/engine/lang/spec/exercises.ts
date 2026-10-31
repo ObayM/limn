@@ -79,14 +79,14 @@ export const EXERCISES: readonly ConstructSpec[] = [
     tier: 'exercises-advanced',
     spaces: FLAT,
     syntax:
-      'hotspot {\n  ask "..."\n  target rect (x, y) { w: <n>, h: <n> }\n  [target circle (x, y) { r: <n> }]\n  [miss "..."]\n}',
-    doc: "Tap the right spot directly on the slide's scene, rather than picking from a list or typing a value. `target` is a rect or circle region in scene (data) coordinates — a tap inside it is correct. The tapped point is marked on the scene; `miss` is shown instead of the usual explanation when the tap lands outside the target.",
+      'hotspot {\n  ask "..."\n  target rect (x, y) { w: <n>, h: <n> }\n  [target circle (x, y) { r: <n> }]\n  [target part <object id>]\n  [miss "..."]\n}',
+    doc: "Tap the right spot directly on the slide's scene, rather than picking from a list or typing a value. `target` is a rect or circle region in scene (data) coordinates — a tap inside it is correct. `target part <id>` takes the region from an object on the scene instead: the box around the rect objects named `<id>` (a `rect`, or a `ptable` cell, row, column or block such as `t_Fe` or `t_series1`), so the question needs no coordinates. The tapped point is marked on the scene; `miss` is shown instead of the usual explanation when the tap lands outside the target.",
     props: [
       {
         name: 'target',
         type: 'str',
         required: true,
-        shows: 'rect | circle',
+        shows: 'rect | circle | part',
         doc: 'the hit region, in scene coordinates',
       },
       { name: 'miss', type: 'str', doc: 'feedback shown when the tap misses' },

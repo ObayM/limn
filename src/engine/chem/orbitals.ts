@@ -1,3 +1,5 @@
+import { ELEMENTS } from './elements';
+
 export class OrbitalError extends Error {
   constructor(
     message: string,
@@ -7,10 +9,7 @@ export class OrbitalError extends Error {
   }
 }
 
-export const SYMBOLS =
-  'H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr'.split(
-    ' '
-  );
+export const SYMBOLS = ELEMENTS.slice(0, 36);
 
 const SIZE: Record<string, number> = { s: 1, p: 3, d: 5 };
 const LETTERS = 'spd';

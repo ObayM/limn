@@ -50,6 +50,7 @@ export type Stmt =
   | { k: 'angle'; id: Expr; pts: Expr[]; props: PropMap; ln: number }
   | { k: 'image'; id: Expr; pos: Expr; props: PropMap; ln: number }
   | { k: 'orbitals'; id: Expr; species: Expr; speciesCol: number; props: PropMap; ln: number }
+  | { k: 'ptable'; id: Expr; props: PropMap; ln: number }
   | { k: 'reaction'; id: Expr; smiles: Expr; smilesCol: number; props: PropMap; ln: number }
   | { k: 'molecule'; id: Expr; smiles: Expr; smilesCol: number; props: PropMap; ln: number }
   | {
@@ -219,7 +220,8 @@ export type Stmt =
 
 export type HotspotTarget =
   | { kind: 'rect'; pos: Expr; props: PropMap }
-  | { kind: 'circle'; pos: Expr; props: PropMap };
+  | { kind: 'circle'; pos: Expr; props: PropMap }
+  | { kind: 'part'; name: string };
 
 export type SlideStmt = {
   k: 'slide';

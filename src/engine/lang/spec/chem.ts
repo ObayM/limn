@@ -106,6 +106,53 @@ export const CHEM: readonly ConstructSpec[] = [
       'scene plane {\n  x: [-5, 5]\n  y: [-3, 3]\n  aspect: equal\n  param lost = 0 { range: [0, 3], step: 1 }\n  orbitals fe = "Fe" { at: (0, 1), remove: lost }\n  orbitals mn = "Mn7+" { at: (0, -1.6), size: 0.8 }\n  slider lost\n  label at (0, -2.6) = "Fe: {config(fe)}, {unpaired(fe)} unpaired, {moment(fe)} BM" { anchor: middle }\n  step "Every 3d box holds one arrow, then the sixth electron pairs up." { indicate: fe_3d }\n  step "Mn7+ has lost all of them, 4s first." { focus: mn }\n}',
   },
   {
+    keyword: 'ptable',
+    family: 'object',
+    spaces: ['plane'],
+    tier: 'chem',
+    syntax:
+      'ptable <id> { [at: (x, y)], [size: <n>], [rows: [first, last]], [cols: [first, last]], [blocks], [z], [groups], [f], [props] }',
+    doc: "The periodic table, or a slice of it, one square per element with its symbol, in a plane scene with `aspect: equal`. A column is a group (1 to 18) and a row a period (1 to 7), laid out as the book draws it: He at the far right of period 1, the d block in the middle (La and Ac sit at group 3 as the first of their series), the f block left out unless `f` is on. `rows: [4, 5]` and `cols: [3, 12]` keep only those periods and groups, inclusive. Say `axes: false` on the scene. A full table is about 20px a cell on a phone, too small to tap, so draw a slice or use a wide scene. `size` is the side of a cell in scene units (default 1, symbols grow with it), `at` the middle of the drawing. `blocks` tints s, p, d and f, `z` writes the atomic number in each cell (slices only), `groups` writes the book's group names above the columns (IA, IIA, IIIB to IIB, IIIA to VIIA, 0, with VIII once over its three columns), and `f` adds the lanthanides and actinides as two rows below, starting under group 3. Parts: `<id>` the whole table, `<id>_Fe` a cell, `<id>_period4` a row, `<id>_group8` a column (`<id>_groupVIII` is 8, 9 and 10), `<id>_d` a block (`_s`, `_p`, `_f`), `<id>_series1` to `_series4` the transition series, `<id>_lanthanides` and `<id>_actinides`. A `hotspot` works on cells: `target part <id>_Fe` (or a row, column, block or series) becomes the rectangle to tap, with no coordinates.",
+    props: [
+      {
+        name: 'at',
+        type: 'pair',
+        ir: false,
+        doc: 'where the middle of the drawing sits (default (0, 0))',
+      },
+      {
+        name: 'size',
+        type: 'num',
+        ir: false,
+        doc: 'scene units per cell side, symbols grow with it (default 1)',
+      },
+      {
+        name: 'rows',
+        type: 'list',
+        ir: false,
+        doc: 'the periods drawn, [first, last] from 1 to 7 (default all)',
+      },
+      {
+        name: 'cols',
+        type: 'list',
+        ir: false,
+        doc: 'the groups drawn, [first, last] from 1 to 18 (default all)',
+      },
+      { name: 'blocks', type: 'flag', ir: false, doc: 'tint the s, p, d and f blocks' },
+      { name: 'z', type: 'flag', ir: false, doc: 'the atomic number in each cell' },
+      {
+        name: 'groups',
+        type: 'flag',
+        ir: false,
+        doc: 'the group names above the columns, VIII once over three',
+      },
+      { name: 'f', type: 'flag', ir: false, doc: 'the lanthanides and actinides under the table' },
+    ],
+    common: OBJECT_COMMON.filter((p) => ['color', 'show', 'width', 'context'].includes(p.name)),
+    example:
+      'scene plane {\n  x: [-6, 6]\n  y: [-3.6, 3.6]\n  aspect: equal\n  axes: false\n  ptable t { rows: [4, 5], cols: [3, 12], size: 1, blocks, z, groups, at: (0, 0) }\n  step "The first transition series, scandium to zinc." { indicate: t_series1 }\n  step "Iron sits in group VIII, over three columns." { focus: t_Fe }\n  step "Every element under it in group 8 is a lookalike." { indicate: t_group8 }\n}',
+  },
+  {
     keyword: 'reaction',
     family: 'object',
     spaces: ['plane'],

@@ -8,6 +8,22 @@ export function emitHotspot(s: Extract<Stmt, { k: 'hotspot' }>) {
   if (!s.common.ask) throw new CompileError('hotspot needs an ask "..."', s.ln);
   if (!s.target) throw new CompileError('hotspot needs a target rect/circle', s.ln);
   const t = s.target;
+  if (t.kind === 'part')
+    return {
+      kind: 'hotspot' as const,
+      prompt: s.common.ask,
+      target: { kind: 'part' as const, part: t.name },
+      ...(s.miss && { miss: s.miss }),
+      hints: s.common.hints,
+      ...(s.common.explanation && { explanation: s.common.explanation }),
+      ...(s.common.skill && { skill: s.common.skill }),
+      ...(s.common.onwrong && {
+        onwrong: {
+          slide: s.common.onwrong.slide,
+          ...(s.common.onwrong.retry && { retry: true }),
+        },
+      }),
+    };
   if (t.pos.k !== 'tuple' || t.pos.items.length < 2) {
     throw new CompileError('target needs a (x, y) position', s.ln);
   }
@@ -59,9 +75,19 @@ export function parseHotspot(p: ParserCtx, ln: number): Stmt {
     if (p.at('target')) {
       p.pos++;
       if (target) throw new CompileError('hotspot can have only one target', p.peek().line);
+      if (p.at('part')) {
+        p.pos++;
+        target = { kind: 'part', name: p.eatIdent() };
+        p.endStmt();
+        continue;
+      }
       if (!p.at('rect') && !p.at('circle')) {
         const t = p.peek();
-        throw new CompileError('target needs a shape — "rect" or "circle"', t.line, t.col);
+        throw new CompileError(
+          'target needs a shape — "rect" or "circle", or "part <object id>"',
+          t.line,
+          t.col
+        );
       }
       const kind = p.eatIdent() as 'rect' | 'circle';
       const shapePos = p.parseExpr();

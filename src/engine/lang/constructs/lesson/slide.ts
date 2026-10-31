@@ -278,6 +278,17 @@ export function emitSlide(
   }
 
   const { scene, pane, scenes } = emitScenes(sceneGroups, lessonMacros, roles);
+  if (exercise?.kind === 'hotspot' && exercise.target.kind === 'part') {
+    const ln = s.items.find(isExercise)?.ln ?? s.ln;
+    exercise = {
+      ...exercise,
+      target: partRegion(
+        exercise.target.part,
+        slideScenes({ scene, pane, scenes }).flatMap((sc) => sc.objects),
+        ln
+      ),
+    };
+  }
   const stateIds = scene ? Object.keys(scene.state ?? {}) : [];
   const domain = scene && spaceModule(scene.space.type);
   const allowedIds = [
@@ -450,4 +461,27 @@ export function parseProse(p: ParserCtx): Stmt {
     p.skipNL();
   }
   return { k: 'prose', text: parts.join('\n'), ln };
+}
+
+function partRegion(
+  part: string,
+  objects: { id: string; type: string; group?: string[]; [k: string]: unknown }[],
+  ln: number
+) {
+  const boxes = objects.filter(
+    (o) =>
+      o.type === 'rect' &&
+      (o.id === part || o.group?.includes(part)) &&
+      [o.x, o.y, o.w, o.h].every((v) => typeof v === 'number')
+  ) as unknown as { x: number; y: number; w: number; h: number }[];
+  if (!boxes.length)
+    throw new CompileError(
+      `hotspot target part "${part}": no rectangle of that name on this slide's scene (a ptable cell, row, column or block, or a rect)`,
+      ln
+    );
+  const x0 = Math.min(...boxes.map((b) => b.x));
+  const y0 = Math.min(...boxes.map((b) => b.y));
+  const x1 = Math.max(...boxes.map((b) => b.x + b.w));
+  const y1 = Math.max(...boxes.map((b) => b.y + b.h));
+  return { kind: 'rect' as const, x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
 }
