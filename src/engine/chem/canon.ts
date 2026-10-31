@@ -48,7 +48,7 @@ function sixRings(mol: Molecule): number[][] {
   return rings;
 }
 
-function aromatize(mol: Molecule): Molecule {
+export function aromatize(mol: Molecule): Molecule {
   const atoms = mol.atoms.map((a) => ({ ...a }));
   const bonds = mol.bonds.map((b) => ({ ...b }));
   const find = (x: number, y: number) =>
