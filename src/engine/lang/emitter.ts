@@ -73,6 +73,7 @@ import {
   PaneLink,
   DECLARING,
 } from './emit/helpers';
+import type { EmitCtx } from './emit/ctx';
 
 export function emit(
   stmts: Stmt[],
@@ -94,27 +95,53 @@ export function emit(
   const cuts: { id: string; gas: string; x: number; show?: ExprIR; count?: ExprIR; ln: number }[] =
     [];
   const attention: Attention[] = link.attention ?? [];
-  let autoLabelId = 0;
-  let circuit = false;
-  let inPart = false;
   const derivedRefs: { name: string; ln: number }[] = [];
   const partLines = new Map<object, number>();
-  // vars bound by an enclosing `repeat` — valid runtime ids inside its body,
-  // resolved by the renderer at expand time, not here
-  let repeatVars: string[] = [];
+  const ctx: EmitCtx = {
+    ir,
+    roles,
+    link,
+    shared,
+    macros,
+    morphs,
+    cuts,
+    attention,
+    derivedRefs,
+    partLines,
+    autoLabelId: 0,
+    circuit: false,
+    inPart: false,
+    // vars bound by an enclosing `repeat` — valid runtime ids inside its body,
+    // resolved by the renderer at expand time, not here
+    repeatVars: [],
+    checkRuntime,
+    lowerR,
+    lowerPairR,
+    lowerTripleR,
+    propLowerR,
+    liveText,
+    shownText,
+    flatOnly,
+    bindTo,
+    applyCommon,
+    declare,
+    emitPart,
+    run,
+    emitStmt,
+  };
 
   // runtime-bound expressions may only reference declared state (+ frame vars
   // like `x` in a curve). typos and use-before-declare become compile errors
   // here instead of silent zeros at runtime.
   function checkRuntime(expr: Expr, cScope: CompileScope, ln: number, extra: string[] = []): void {
-    const allowed = [...repeatVars, ...extra, ...(link.derived ?? [])];
+    const allowed = [...ctx.repeatVars, ...extra, ...(link.derived ?? [])];
     const walk = (e: Expr): void => {
       switch (e.k) {
         case 'id': {
           const ok =
             e.name in cScope || e.name in ir.state || e.name in CONSTS || allowed.includes(e.name);
-          if (!ok && circuit && CIRCUIT_NAME.test(e.name)) {
-            if (inPart)
+          if (!ok && ctx.circuit && CIRCUIT_NAME.test(e.name)) {
+            if (ctx.inPart)
               throw new CompileError(
                 `"${e.name}" is read off the circuit, so it can't set up a part; use state`,
                 ln
@@ -384,7 +411,7 @@ export function emit(
     }
     for (let i = 1; i < pts.length; i++) {
       push({
-        id: named ?? `__part_${autoLabelId++}`,
+        id: named ?? `__part_${ctx.autoLabelId++}`,
         type: 'part',
         kind: s.kind,
         from: pts[i - 1],
@@ -429,7 +456,7 @@ export function emit(
       case 'repeat_s': {
         const startV = cNum(s.start, cScope, s.ln);
         if (startV !== 0) throw new CompileError('repeat range must start at 0', s.ln);
-        if (repeatVars.includes(s.var))
+        if (ctx.repeatVars.includes(s.var))
           throw new CompileError(
             `repeat variable "${s.var}" is already used by an enclosing repeat`,
             s.ln
@@ -437,17 +464,17 @@ export function emit(
         const count = lowerR(s.count, cScope, s.ln);
 
         const savedObjects = ir.objects;
-        const savedRepeatVars = repeatVars;
+        const savedRepeatVars = ctx.repeatVars;
         ir.objects = [];
-        repeatVars = [...repeatVars, s.var];
+        ctx.repeatVars = [...ctx.repeatVars, s.var];
         run(s.body, cScope);
         const body = ir.objects;
         ir.objects = savedObjects;
-        repeatVars = savedRepeatVars;
+        ctx.repeatVars = savedRepeatVars;
 
         if (!body.length) throw new CompileError('repeat body has no objects', s.ln);
         ir.objects.push({
-          id: `__repeat_${autoLabelId++}`,
+          id: `__repeat_${ctx.autoLabelId++}`,
           type: 'repeat',
           var: s.var,
           count,
@@ -512,23 +539,23 @@ export function emit(
         if (!xV || xV === true || xV.k !== 'list')
           throw new CompileError('scene needs x: [min, max]', s.ln);
         const isNumberline = s.spaceType === 'numberline';
-        circuit = s.spaceType === 'circuit';
+        ctx.circuit = s.spaceType === 'circuit';
         const probeV = s.props.get('probe');
-        if (probeV !== undefined && !circuit)
+        if (probeV !== undefined && !ctx.circuit)
           throw new CompileError('probe: only means something in a scene circuit', s.ln);
         const probe = probeV === true || (probeV !== undefined && cBool(probeV, cScope, s.ln));
         const heightV = s.props.get('height');
-        if (heightV !== undefined && !circuit)
+        if (heightV !== undefined && !ctx.circuit)
           throw new CompileError('height: only means something in a scene circuit', s.ln);
         const carriersV = s.props.get('carriers');
-        if (carriersV !== undefined && !circuit)
+        if (carriersV !== undefined && !ctx.circuit)
           throw new CompileError('carriers: only means something in a scene circuit', s.ln);
         if (carriersV !== undefined && (carriersV === true || carriersV.k !== 'id'))
           throw new CompileError(
             `carriers: is ${CARRIERS.join(', ')}, or the name of a choice between them`,
             s.ln
           );
-        if (circuit) {
+        if (ctx.circuit) {
           for (const key of ['grid', 'axes', 'aspect'])
             if (s.props.has(key))
               throw new CompileError(`a circuit scene has no ${key}: it is drawn to scale`, s.ln);
@@ -540,7 +567,7 @@ export function emit(
         const yLive = yV && yV !== true && yV.k === 'list' && yV.items.some(live);
         if ((xLive || yLive) && isNumberline)
           throw new CompileError('a numberline cannot zoom; its x: must be constant', s.ln);
-        if ((xLive || yLive) && circuit)
+        if ((xLive || yLive) && ctx.circuit)
           throw new CompileError('a circuit cannot zoom; its x: and y: must be constant', s.ln);
         const xD = xLive
           ? ([0, 1] as [number, number])
@@ -583,7 +610,7 @@ export function emit(
           ...(s.props.has('grid') && { grid: true }),
           ...(s.props.has('axes') && { axes: axesV !== false }),
           ...(aspectV !== undefined && { aspect: 'equal' }),
-          ...(circuit && { axes: false, aspect: 'equal' }),
+          ...(ctx.circuit && { axes: false, aspect: 'equal' }),
           ...(probe && { probe: true }),
           ...(heightV === true && { height: true }),
         };
@@ -944,7 +971,7 @@ export function emit(
       }
 
       case 'label': {
-        const id = s.id ? evalId(s.id, cScope, s.ln) : `__lbl_${autoLabelId++}`;
+        const id = s.id ? evalId(s.id, cScope, s.ln) : `__lbl_${ctx.autoLabelId++}`;
         if (s.at.k !== 'tuple' || s.at.items.length < 2) {
           throw new CompileError('label at needs a (x, y) position', s.ln);
         }
@@ -1266,7 +1293,7 @@ export function emit(
 
       case 'pointer': {
         flatOnly('callout', s.ln);
-        const id = s.id ? evalId(s.id, cScope, s.ln) : `__note_${autoLabelId++}`;
+        const id = s.id ? evalId(s.id, cScope, s.ln) : `__note_${ctx.autoLabelId++}`;
         const [x, y] = lowerPairR(s.at, cScope, s.ln);
         const to = s.props.get('to');
         if (!to || to === true) throw new CompileError('callout needs a to: (x, y) point', s.ln);
@@ -1328,7 +1355,7 @@ export function emit(
       }
 
       case 'gas': {
-        if (circuit || ir.space?.type !== 'plane')
+        if (ctx.circuit || ir.space?.type !== 'plane')
           throw new CompileError('a gas only works inside a scene plane', s.ln);
         const loop = s.kind === 'loop';
         const gasProps = propNames(specOf('gas'));
@@ -1410,7 +1437,7 @@ export function emit(
       }
 
       case 'cut': {
-        if (circuit || ir.space?.type !== 'plane')
+        if (ctx.circuit || ir.space?.type !== 'plane')
           throw new CompileError('a cut only works inside a scene plane', s.ln);
         known('cut', s.props, s.ln);
         const show = s.props.get('show');
@@ -1427,20 +1454,21 @@ export function emit(
       }
 
       case 'part': {
-        if (!circuit) throw new CompileError(`${s.kind} only works inside a scene circuit`, s.ln);
+        if (!ctx.circuit)
+          throw new CompileError(`${s.kind} only works inside a scene circuit`, s.ln);
         known(s.kind, s.props, s.ln);
-        if (repeatVars.length)
+        if (ctx.repeatVars.length)
           throw new CompileError(
             `a ${s.kind} can't go inside repeat; use for, which builds the parts once`,
             s.ln
           );
         const label = propStr(s.props, 'label', cScope);
         const text = label ? liveText(label, cScope, s.ln) : undefined;
-        inPart = true;
+        ctx.inPart = true;
         try {
           emitPart(s, cScope, text);
         } finally {
-          inPart = false;
+          ctx.inPart = false;
         }
         break;
       }
@@ -1585,7 +1613,7 @@ export function emit(
 
   run(stmts, {});
   if (link.stateOnly) return ir;
-  if (circuit) checkCircuit(ir, derivedRefs, partLines);
+  if (ctx.circuit) checkCircuit(ir, derivedRefs, partLines);
 
   if (!link.attention) checkAttention(attention, ir.objects);
 
