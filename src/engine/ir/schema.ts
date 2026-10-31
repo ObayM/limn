@@ -98,6 +98,7 @@ const curveObj = z.object({
   // a boolean predicate in x — the curve is drawn only where it holds (piecewise)
   where: z.union([z.string(), exprIRSchema]).optional(),
   label: liveText.optional(),
+  drawOn: z.boolean().optional(),
   ...objBase,
 });
 

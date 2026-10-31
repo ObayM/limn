@@ -25,6 +25,12 @@ export const objectsSection: DocSection = {
           type: 'string',
           description: 'TeX name drawn at the visible end of the curve, in its colour',
         },
+        {
+          name: 'draw',
+          type: 'expr | auto',
+          description:
+            '`draw: auto` draws the stroke on over 600ms each time the curve appears (solid only); `draw: <0..1>` is the progress by hand',
+        },
       ],
       example: `param t = 0 { range: [-3, 3] }\nbool showSin = false\ncurve f = x^2 { color: primary, label: "f(x)" }\ncurve g = sin(x)*t { color: accent, show: showSin }\ncurve trace = (cos(t), sin(t)) { t: [0, 2*PI], color: accent }\ncurve left = x + 2 { where: x < 0 }  # a piecewise branch`,
     },

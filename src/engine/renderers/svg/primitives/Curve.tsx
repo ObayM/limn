@@ -61,6 +61,8 @@ export default function Curve({ obj, scope, cx }: PrimProps) {
       <path
         d={d}
         data-curve
+        className={obj.drawOn ? 'curve-draw' : undefined}
+        pathLength={obj.drawOn ? 1 : undefined}
         fill="none"
         stroke={color}
         strokeWidth={obj.strokeWidth ?? STROKE.hero}

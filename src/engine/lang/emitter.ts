@@ -624,7 +624,12 @@ export function emit(
     const alpha = props.get('alpha');
     if (alpha && alpha !== true) obj.alpha = lowerR(alpha, cScope, ln);
     const draw = props.get('draw');
-    if (draw && draw !== true) obj.draw = lowerR(draw, cScope, ln);
+    if (draw && draw !== true && draw.k === 'id' && draw.name === 'auto') {
+      if (obj.type !== 'curve') throw new CompileError('draw: auto only works on a curve', ln);
+      if (style)
+        throw new CompileError('a curve that draws on has to be solid, not dashed or dotted', ln);
+      obj.drawOn = true;
+    } else if (draw && draw !== true) obj.draw = lowerR(draw, cScope, ln);
     const ghost = props.get('ghost');
     if (ghost !== undefined) {
       if (ghost === true || ghost.k !== 'dict' || ghost.entries.length !== 1)
