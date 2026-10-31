@@ -35,7 +35,6 @@ const GRAMMAR_KEYWORDS = [
   // circuits
   'circuit',
   // timeline
-  'step',
   // logic
   // videos
   'video',

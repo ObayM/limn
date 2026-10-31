@@ -1894,12 +1894,7 @@ export function emit(
       }
 
       case 'step': {
-        onlyProps(
-          s.props,
-          ['set', 'animate', 'dur', 'ease', 'hint', 'wait', 'indicate', 'focus', 'surround'],
-          'step',
-          s.ln
-        );
+        known('step', s.props, s.ln);
         const obj: any = {};
         if (s.narrate) obj.narrate = s.narrate;
         const set = propDict(s.props, 'set', s.ln);

@@ -9,6 +9,7 @@ const fieldsBy = (options: z.ZodObject[], key: string) =>
   new Map(options.map((o) => [(o.shape[key] as z.ZodLiteral<string>).value, Object.keys(o.shape)]));
 const irObjects = fieldsBy(sceneSchema.shape.objects.element.options as z.ZodObject[], 'type');
 const irState = fieldsBy(sceneSchema.shape.state.valueType.options as z.ZodObject[], 'type');
+const irStep = Object.keys(sceneSchema.shape.timeline.unwrap().element.shape);
 const irControls = fieldsBy(
   sceneSchema.shape.controls.unwrap().element.options as z.ZodObject[],
   'as'
@@ -39,9 +40,15 @@ describe('the spec', () => {
 
       if (spec.ir) {
         it('lands every prop in a field the IR schema has', () => {
-          const fields = (
-            spec.family === 'control' ? irControls : spec.family === 'state' ? irState : irObjects
-          ).get(spec.ir!);
+          const fields =
+            spec.family === 'timeline'
+              ? irStep
+              : (spec.family === 'control'
+                  ? irControls
+                  : spec.family === 'state'
+                    ? irState
+                    : irObjects
+                ).get(spec.ir!);
           expect(fields, `no ${spec.ir} object in the IR schema`).toBeDefined();
           for (const p of propsOf(spec)) {
             if (p.ir === false) continue;
