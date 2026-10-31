@@ -1,4 +1,5 @@
-import { drawMolecule, symbolOf, type Drawing, type NodeRef } from './draw';
+import { drawLayout, symbolOf, type Drawing, type NodeRef } from './draw';
+import { layout2d, type Layout } from './layout2d';
 import { components, neighborsOf, parseSmiles, SmilesError, type Molecule } from './smiles';
 
 export class ReactionError extends Error {
@@ -51,6 +52,7 @@ export interface ReactionDrawing {
   width: number;
   height: number;
   maps: number[];
+  stable: boolean;
   reactants: Molecule;
   products: Molecule;
 }
@@ -81,6 +83,7 @@ interface Side {
   nodes: Node[];
   at: Map<string, Node>;
   hmaps: { map: number; ownerMap: number }[];
+  stable: boolean;
 }
 
 const key = (ref: NodeRef) => `${ref[0]}${ref[1]}`;
@@ -190,7 +193,7 @@ export function checkReaction(src: string): {
   return { reactants, products, offset };
 }
 
-function sideOf(input: Molecule, offset: number): Side {
+function sideOf(input: Molecule, offset: number, stable?: (layout: Layout) => Layout | null): Side {
   const nb = neighborsOf(input);
   const hmaps: Side['hmaps'] = [];
   const mol: Molecule = { atoms: input.atoms.map((a) => ({ ...a })), bonds: input.bonds };
@@ -206,7 +209,9 @@ function sideOf(input: Molecule, offset: number): Side {
     hmaps.push({ map: a.map, ownerMap: owner.map });
     delete mol.atoms[i].map;
   });
-  const drawing = drawMolecule(mol, 'full');
+  const first = layout2d(mol, 'full');
+  const kept = stable ? stable(first) : null;
+  const drawing = drawLayout(kept ?? first, kept !== null);
   const folded = drawing.molecule;
   const nodes: Node[] = [];
   const at = new Map<string, Node>();
@@ -240,10 +245,255 @@ function sideOf(input: Molecule, offset: number): Side {
     nodes.push(node);
     at.set(node.key, node);
   });
-  return { drawing, nodes, at, hmaps };
+  return { drawing, nodes, at, hmaps, stable: kept !== null };
 }
 
 const TURN_COST = 1.5;
+const DEG = Math.PI / 180;
+const OFF_GRID = 1000;
+const CROWD = 400;
+const KEEP_H = 40;
+
+const SYMS: ((p: Pt) => Pt)[] = [
+  (p) => ({ x: p.x, y: p.y }),
+  (p) => ({ x: -p.x, y: p.y }),
+  (p) => ({ x: p.x, y: -p.y }),
+  (p) => ({ x: -p.x, y: -p.y }),
+  (p) => ({ x: -p.y, y: p.x }),
+  (p) => ({ x: p.y, y: -p.x }),
+  (p) => ({ x: p.y, y: p.x }),
+  (p) => ({ x: -p.y, y: -p.x }),
+];
+
+const angleOf = (from: Pt, to: Pt) => Math.atan2(to.y - from.y, to.x - from.x);
+const gapOf = (a: number, b: number) => {
+  const d = Math.abs(a - b) % (2 * Math.PI);
+  return Math.min(d, 2 * Math.PI - d);
+};
+const onGrid = (a: number) => Math.abs(Math.round(a / DEG / 90) * 90 - a / DEG) < 1;
+
+function stableLayout(layout: Layout, R: Side): Layout | null {
+  const mol = layout.molecule;
+  const n = mol.atoms.length;
+  if (mol.atoms.some((a) => a.el === 'H' || a.el === '*')) return null;
+  const ref: Pt[] = layout.atoms.map((a) => ({ x: a.x, y: -a.y }));
+  const rPos = new Map<number, Pt>();
+  const rNode = new Map<number, Node>();
+  for (const nd of R.nodes)
+    if (!nd.h && nd.map !== undefined) {
+      rPos.set(nd.map, nd.pos);
+      rNode.set(nd.map, nd);
+    }
+  const rBond = new Set<string>();
+  const pairKey = (a: number, b: number) => `${Math.min(a, b)}_${Math.max(a, b)}`;
+  for (const b of R.drawing.bonds) {
+    const [u, v] = [R.at.get(key(b.ends[0])), R.at.get(key(b.ends[1]))];
+    if (u && v && !u.h && !v.h && u.map !== undefined && v.map !== undefined)
+      rBond.add(pairKey(u.map, v.map));
+  }
+  const mapOf = (i: number) => mol.atoms[i].map;
+  const anchored = (i: number) => mapOf(i) !== undefined && rPos.has(mapOf(i)!);
+  const nb: number[][] = mol.atoms.map(() => []);
+  for (const b of mol.bonds) {
+    nb[b.a].push(b.b);
+    nb[b.b].push(b.a);
+  }
+  const lenOf = (i: number, j: number) => dist(ref[i], ref[j]);
+  const kept = (i: number, j: number) =>
+    anchored(i) && anchored(j) && rBond.has(pairKey(mapOf(i)!, mapOf(j)!));
+
+  const parent = mol.atoms.map((_, i) => i);
+  const find = (i: number): number => (parent[i] === i ? i : (parent[i] = find(parent[i])));
+  for (const b of mol.bonds)
+    if (kept(b.a, b.b) || (!anchored(b.a) && !anchored(b.b))) parent[find(b.a)] = find(b.b);
+  const clusterOf = mol.atoms.map((_, i) => find(i));
+  const members = (c: number) => mol.atoms.map((_, i) => i).filter((i) => clusterOf[i] === c);
+  const geo = (i: number): Pt => (anchored(i) ? rPos.get(mapOf(i)!)! : ref[i]);
+
+  const comp = mol.atoms.map(() => -1);
+  let nComp = 0;
+  for (let s0 = 0; s0 < n; s0++) {
+    if (comp[s0] >= 0) continue;
+    const queue = [s0];
+    comp[s0] = nComp;
+    for (let k = 0; k < queue.length; k++)
+      for (const w of nb[queue[k]])
+        if (comp[w] < 0) {
+          comp[w] = nComp;
+          queue.push(w);
+        }
+    nComp++;
+  }
+
+  const pos: (Pt | null)[] = mol.atoms.map(() => null);
+  const moved = new Set<number>();
+  for (let c = 0; c < nComp; c++) {
+    const clusters = [
+      ...new Set(
+        mol.atoms
+          .map((_, i) => i)
+          .filter((i) => comp[i] === c)
+          .map((i) => clusterOf[i])
+      ),
+    ];
+    const whole = clusters.filter((k) => members(k).every(anchored));
+    if (!whole.length) return null;
+    const root = whole.reduce((a, b) => (members(b).length > members(a).length ? b : a));
+    for (const i of members(root)) pos[i] = geo(i);
+  }
+
+  const minLen = Math.min(...mol.bonds.map((b) => lenOf(b.a, b.b)), 2);
+  const near = 0.8 * minLen;
+  const clash = (p: Pt, skip: Set<number>) =>
+    pos.some((q, i) => q !== null && !skip.has(i) && dist(p, q) < near);
+
+  const stays = new Set<Pt>(
+    [...rNode.values()].flatMap((nd) =>
+      R.nodes.filter((h) => h.h && h.owner === nd.key).map((h) => h.pos)
+    )
+  );
+  const rHydrogens = (node: Node) => R.nodes.filter((h) => h.h && h.owner === node.key);
+
+  let progress = true;
+  while (progress) {
+    progress = false;
+    for (const b of mol.bonds) {
+      const [x, y] = [b.a, b.b];
+      if ((pos[x] === null) === (pos[y] === null)) continue;
+      const [u, v] = pos[x] !== null ? [x, y] : [y, x];
+      const group = members(clusterOf[v]);
+      const L = lenOf(u, v);
+      const taken = nb[u].filter((w) => pos[w] !== null).map((w) => angleOf(pos[u]!, pos[w]!));
+      const gridish = taken.every(onGrid);
+      const hs = anchored(u) && !moved.has(u) ? rHydrogens(rNode.get(mapOf(u)!)!) : [];
+      const hDirs = hs.map((h) => angleOf(pos[u]!, h.pos));
+      const real = group.every(anchored);
+      const skip = new Set<number>();
+      let best: { cost: number; at: Map<number, Pt> } | null = null;
+      for (let deg = 0; deg < 360; deg += 30) {
+        const a = deg * DEG;
+        if (taken.some((t) => gapOf(t, a) < 55 * DEG)) continue;
+        const target = { x: pos[u]!.x + L * Math.cos(a), y: pos[u]!.y + L * Math.sin(a) };
+        for (const S of SYMS) {
+          const placed = new Map<number, Pt>();
+          let cost = 0;
+          let ok = true;
+          for (const k of group) {
+            const d = S({ x: geo(k).x - geo(v).x, y: geo(k).y - geo(v).y });
+            const q = { x: target.x + d.x, y: target.y + d.y };
+            if (clash(q, skip)) {
+              ok = false;
+              break;
+            }
+            placed.set(k, q);
+            if (real) cost += dist(q, geo(k)) ** 2;
+          }
+          if (!ok) continue;
+          for (const [k, q] of placed)
+            if (k !== v) cost += CROWD * [...stays].filter((h) => dist(q, h) < 1.2).length;
+          if (gridish && !onGrid(a)) cost += OFF_GRID;
+          cost += KEEP_H * hDirs.filter((h) => gapOf(h, a) < 25 * DEG).length;
+          if (!real) {
+            const others = pos.filter((q): q is Pt => q !== null);
+            cost -= 0.05 * Math.min(...others.map((q) => dist(q, target)));
+          }
+          if (!best || cost < best.cost - 1e-9) best = { cost, at: placed };
+        }
+      }
+      if (!best) return null;
+      for (const [k, q] of best.at) {
+        pos[k] = { x: round(q.x), y: round(q.y) };
+        moved.add(k);
+      }
+      progress = true;
+    }
+  }
+  if (pos.some((p) => p === null)) return null;
+  const at = pos as Pt[];
+  for (const b of mol.bonds) {
+    const ratio = dist(at[b.a], at[b.b]) / lenOf(b.a, b.b);
+    if (ratio < 0.75 || ratio > 1.25) return null;
+  }
+  for (let i = 0; i < n; i++)
+    for (let j = i + 1; j < n; j++) if (dist(at[i], at[j]) < near) return null;
+
+  const hLen = layout.hydrogens.length
+    ? layout.hydrogens.reduce((t, h) => t + dist(ref[h.of], { x: h.x, y: -h.y }), 0) /
+      layout.hydrogens.length
+    : 1;
+  const hs: { of: number; x: number; y: number }[] = [];
+  const free = new Set(R.nodes.filter((h) => h.h).map((h) => h.key));
+  const mine = new Map<number, Pt[]>();
+  mol.atoms.forEach((_, i) => mine.set(i, []));
+  const hClash = (p: Pt, owner: number) =>
+    at.some((q, i) => i !== owner && dist(p, q) < 0.75 * hLen) ||
+    hs.some((h) => dist(p, { x: h.x, y: h.y }) < 0.75 * hLen);
+  const fits = (i: number, p: Pt) => {
+    const a = angleOf(at[i], p);
+    return (
+      !hClash(p, i) &&
+      nb[i].every((w) => gapOf(angleOf(at[i], at[w]), a) >= 50 * DEG) &&
+      mine.get(i)!.every((q) => gapOf(angleOf(at[i], q), a) >= 50 * DEG)
+    );
+  };
+  const addH = (i: number, p: Pt) => {
+    mine.get(i)!.push(p);
+    hs.push({ of: i, x: p.x, y: p.y });
+  };
+  for (let i = 0; i < n; i++) {
+    if (!anchored(i) || moved.has(i)) continue;
+    const old = rHydrogens(rNode.get(mapOf(i)!)!);
+    for (const h of old) {
+      if (mine.get(i)!.length >= mol.atoms[i].h) break;
+      if (fits(i, h.pos)) {
+        addH(i, h.pos);
+        free.delete(h.key);
+      }
+    }
+  }
+  const spare = () => R.nodes.filter((h) => h.h && free.has(h.key));
+  for (let i = 0; i < n; i++) {
+    while (mine.get(i)!.length < mol.atoms[i].h) {
+      const ongrid = nb[i].every((w) => onGrid(angleOf(at[i], at[w] as Pt)));
+      let best: { score: number; p: Pt; w: Node | null } | null = null;
+      for (let deg = 0; deg < 360; deg += 30) {
+        const p = {
+          x: round(at[i].x + hLen * Math.cos(deg * DEG)),
+          y: round(at[i].y + hLen * Math.sin(deg * DEG)),
+        };
+        if (!fits(i, p)) continue;
+        const wanted = spare().map((w) => ({ w, d: dist(w.pos, p) }));
+        wanted.sort((x, y) => x.d - y.d);
+        const gaps = [
+          ...nb[i].map((w) => angleOf(at[i], at[w])),
+          ...mine.get(i)!.map((q) => angleOf(at[i], q)),
+        ];
+        const room = gaps.length ? Math.min(...gaps.map((g) => gapOf(g, deg * DEG))) / DEG : 180;
+        const score =
+          (wanted[0]?.d ?? 0) + (deg % 90 && ongrid ? 50 : deg % 90 ? 3 : 0) - 0.01 * room;
+        if (!best || score < best.score) best = { score, p, w: wanted[0]?.w ?? null };
+      }
+      if (!best) return null;
+      addH(i, best.p);
+      if (best.w) free.delete(best.w.key);
+    }
+  }
+
+  return {
+    ...layout,
+    atoms: layout.atoms.map((a, i) => ({ ...a, x: at[i].x, y: -at[i].y })),
+    hydrogens: hs.map((h) => ({ of: h.of, x: h.x, y: -h.y })),
+    rings: layout.rings.map((r) => {
+      const xs = r.atoms.map((i) => at[i].x);
+      const ys = r.atoms.map((i) => -at[i].y);
+      return {
+        ...r,
+        x: xs.reduce((a, b) => a + b, 0) / xs.length,
+        y: ys.reduce((a, b) => a + b, 0) / ys.length,
+      };
+    }),
+  };
+}
 
 function remap(S: Side, members: Set<number> | null, fn: (x: number, y: number) => Pt) {
   const has = (i: number) => members === null || members.has(i);
@@ -374,9 +624,10 @@ const round = (n: number) => Math.round(n * 1e6) / 1e6;
 
 export function drawReaction(src: string): ReactionDrawing {
   const { reactants, products, offset } = checkReaction(src);
-  const [R, P] = [sideOf(reactants, 0), sideOf(products, offset)];
+  const R = sideOf(reactants, 0);
+  const P = sideOf(products, offset, (layout) => stableLayout(layout, R));
 
-  orient(P, R);
+  if (!P.stable) orient(P, R);
   recenter(R, P);
 
   const ents: Ent[] = [];
@@ -673,6 +924,7 @@ export function drawReaction(src: string): ReactionDrawing {
     width: round(Math.max(...pts.map((p) => p.x)) - Math.min(...pts.map((p) => p.x))),
     height: round(Math.max(...pts.map((p) => p.y)) - Math.min(...pts.map((p) => p.y))),
     maps: [...new Set(atoms.flatMap((a) => a.maps))].sort((a, b) => a - b),
+    stable: P.stable,
     reactants,
     products,
   };

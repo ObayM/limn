@@ -70,7 +70,6 @@ describe('reaction', () => {
     const [from, to] = [drawMolecule('C=C.BrBr', 'full'), drawMolecule('BrCCBr', 'full')];
     expect(gap('r_Br1', 'r_Br2', 0)).toBeCloseTo(span(from, 'Br1', 'Br2'), 4);
     expect(gap('r_C1', 'r_C2', 0)).toBeCloseTo(span(from, 'C1', 'C2'), 4);
-    expect(gap('r_Br1', 'r_Br2', 1)).toBeCloseTo(span(to, 'Br1', 'Br2'), 4);
     expect(gap('r_C1', 'r_C2', 1)).toBeCloseTo(span(to, 'C1', 'C2'), 4);
   });
 
@@ -181,6 +180,61 @@ describe('reaction', () => {
       const html = renderToStaticMarkup(React.createElement(Scene, { ir: out }));
       expect(html).toContain('<svg');
       expect(html).toContain('<text');
+    }
+  });
+});
+
+describe('stable product layout', () => {
+  const addition = [
+    ['ethene and bromine', ETHENE, ['C1', 'C2']],
+    ['propene and HBr', HBR, ['C1', 'C2', 'C3']],
+    ['ethyne and hydrogen', '[CH:1]#[CH:2].[H:3][H:4]>>[CH:1]([H:3])=[CH:2][H:4]', ['C1', 'C2']],
+  ] as const;
+
+  for (const [name, smiles, carbons] of addition) {
+    it(`keeps every carbon of ${name} where it was`, () => {
+      const d = drawReaction(smiles);
+      expect(d.stable).toBe(true);
+      for (const id of carbons) {
+        const a = d.atoms.find((x) => x.id === id)!;
+        expect(a.from).toEqual(a.to);
+      }
+    });
+  }
+
+  it('keeps the whole ring of a substituted benzene in place', () => {
+    const d = drawReaction(
+      '[cH:1]1[cH:2][cH:3][cH:4][cH:5][cH:6]1.[Br:7][Br:8]>>[Br:7][c:1]1[cH:2][cH:3][cH:4][cH:5][cH:6]1.[BrH:8]'
+    );
+    expect(d.stable).toBe(true);
+    for (const a of d.atoms.filter((x) => x.text === 'C')) expect(a.from).toEqual(a.to);
+  });
+
+  it('keeps the acid skeleton of an ester and moves only the alcohol and the water', () => {
+    const d = drawReaction(
+      '[CH3:1][C:2](=[O:3])[O:4][H:5].[H:6][O:7][CH2:8][CH3:9]>>[CH3:1][C:2](=[O:3])[O:7][CH2:8][CH3:9].[H:5][O:4][H:6]'
+    );
+    expect(d.stable).toBe(true);
+    for (const m of [1, 2, 3, 4]) {
+      const a = d.atoms.find((x) => x.maps.includes(m) && x.text !== 'H')!;
+      expect(a.from).toEqual(a.to);
+    }
+  });
+
+  it('puts a new bond on the grid, 90 degrees from the chain', () => {
+    const d = drawReaction(HBR);
+    const at = (id: string) => d.atoms.find((x) => x.id === id)!.to;
+    const br = at('Br1');
+    const c2 = at('C2');
+    expect(Math.abs(br.x - c2.x)).toBeLessThan(1e-6);
+  });
+
+  it('draws the product bonds at a steady length', () => {
+    const d = drawReaction(HBR);
+    const lines = d.lines.filter((l) => l.fade !== 'out');
+    for (const l of lines) {
+      const len = Math.hypot(l.to[2] - l.to[0], l.to[3] - l.to[1]);
+      expect(len).toBeGreaterThan(0.4);
     }
   });
 });

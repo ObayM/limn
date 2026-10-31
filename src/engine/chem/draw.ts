@@ -1,4 +1,4 @@
-import { layout2d, type View } from './layout2d';
+import { layout2d, type Layout, type View } from './layout2d';
 import { functionalGroups } from './groups';
 import { parseSmiles, SmilesError, type Molecule } from './smiles';
 
@@ -116,7 +116,10 @@ function reach(box: LabelBox, dx: number, dy: number): number {
 const num = (n: number) => Math.round(n * 1e6) / 1e6;
 
 export function drawMolecule(input: string | Molecule, view: View): Drawing {
-  const layout = layout2d(input, view);
+  return drawLayout(layout2d(input, view), false);
+}
+
+export function drawLayout(layout: Layout, keepFrame: boolean): Drawing {
   const mol = layout.molecule;
   const count: Record<string, number> = {};
   const atomIds = layout.atoms.map((a) => {
@@ -131,8 +134,8 @@ export function drawMolecule(input: string | Molecule, view: View): Drawing {
   const maxX = Math.max(...all.map((p) => p.x));
   const minY = Math.min(...all.map((p) => p.y));
   const maxY = Math.max(...all.map((p) => p.y));
-  const cx = (minX + maxX) / 2;
-  const cy = (minY + maxY) / 2;
+  const cx = keepFrame ? 0 : (minX + maxX) / 2;
+  const cy = keepFrame ? 0 : (minY + maxY) / 2;
   const at = (p: Pt): Pt => ({ x: num(p.x - cx), y: num(cy - p.y) });
 
   const texts = layout.atoms.map((a) => a.label);
