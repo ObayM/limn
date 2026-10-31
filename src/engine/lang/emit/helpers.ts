@@ -1,7 +1,7 @@
-import type { Expr, PropMap, Stmt } from '../ast';
+import type { Expr, PropMap, Stmt, Branch } from '../ast';
 import type { SceneIR } from '@/engine/ir/types';
-import type { ExprIR, NumExpr, UnOp, BinOp, Value } from '@/engine/expr';
 import { evalExpr, ExprError, BUILTINS, BUILTIN_NAMES, CONSTS } from '@/engine/expr';
+import type { ExprIR, NumExpr, UnOp, BinOp, Value } from '@/engine/expr';
 import { lex } from '../lexer';
 import { parseExprTokens } from '../parser';
 import { CompileError } from '../errors';
@@ -405,3 +405,51 @@ export function irNames(e: ExprIR): string[] {
   if (e.k === 'call') return e.args.flatMap(irNames);
   return [];
 }
+
+export function pStr(props: PropMap, key: string): string | undefined {
+  const v = props.get(key);
+  if (v && v !== true && v.k === 'str') return v.v;
+  return undefined;
+}
+
+export function pBool(props: PropMap, key: string): boolean | undefined {
+  const v = props.get(key);
+  if (v === true) return true;
+  if (v && v.k === 'bool') return v.v;
+  return undefined;
+}
+
+export function pIdOrStr(props: PropMap, key: string): string | undefined {
+  const v = props.get(key);
+  if (!v || v === true) return undefined;
+  if (v.k === 'id') return v.name;
+  if (v.k === 'str') return v.v;
+  return undefined;
+}
+
+export function pEnum<T extends string>(
+  props: PropMap,
+  key: string,
+  allowed: readonly T[],
+  ln: number
+): T | undefined {
+  const v = pStr(props, key);
+  if (v === undefined) return undefined;
+  if (!allowed.includes(v as T)) {
+    throw new CompileError(
+      `${key} must be one of ${allowed.join(', ')}, got "${v}"${suggest(v, allowed)}`,
+      ln
+    );
+  }
+  return v as T;
+}
+
+export function pStrList(props: PropMap, key: string): string[] | undefined {
+  const v = props.get(key);
+  if (v && v !== true && v.k === 'list') {
+    return v.items.map((e) => (e.k === 'str' ? e.v : ''));
+  }
+  return undefined;
+}
+
+export const branchIR = (b: Branch) => ({ slide: b.slide, ...(b.retry && { retry: true }) });
