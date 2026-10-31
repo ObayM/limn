@@ -22,6 +22,7 @@ import {
   Attention,
   PaneLink,
   DECLARING,
+  notAConstant,
   isClock,
 } from './helpers';
 import type { EmitCtx } from './ctx';
@@ -284,11 +285,7 @@ export function emit(
   }
 
   function declare(name: string, def: SceneIR['state'][string], ln: number) {
-    if (name in CONSTS)
-      throw new CompileError(
-        `"${name}" is the built-in constant ${Number(CONSTS[name].toFixed(3))}, and the constant wins wherever the name is used. give this state another name`,
-        ln
-      );
+    notAConstant(name, ln);
     if (shared.includes(name))
       throw new CompileError(
         `"${name}" is already declared in another scene on this slide; the scenes share one state, so declare it once`,

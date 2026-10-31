@@ -95,7 +95,7 @@ describe('label anchor', () => {
 
   it('rejects anything that is not a text anchor', () => {
     expect(() => compile(scene('  label at (0, 0) = "x" { anchor: centre }'))).toThrow(
-      /anchor must be start, middle, or end/
+      /label anchor: takes start \| middle \| end/
     );
   });
 });

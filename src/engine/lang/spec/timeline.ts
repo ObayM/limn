@@ -12,7 +12,7 @@ export const TIMELINE: readonly ConstructSpec[] = [
       { name: 'set', type: 'dict' },
       { name: 'animate', type: 'dict' },
       { name: 'dur', type: 'num', ir: 'duration' },
-      { name: 'ease', type: 'str' },
+      { name: 'ease', type: { enum: ['linear', 'easeIn', 'easeOut', 'easeInOut'] } },
       { name: 'hint', type: 'str', doc: 'nudge shown behind a Hint button on this step' },
       {
         name: 'wait',
@@ -22,12 +22,12 @@ export const TIMELINE: readonly ConstructSpec[] = [
       },
       {
         name: 'indicate',
-        type: 'list',
+        type: 'expr',
         shows: '[ids]',
         doc: 'pulse these objects during the step',
       },
-      { name: 'focus', type: 'list', shows: '[ids]', doc: 'dim everything except these objects' },
-      { name: 'surround', type: 'list', shows: '[ids]', doc: 'ring these objects during the step' },
+      { name: 'focus', type: 'expr', shows: '[ids]', doc: 'dim everything except these objects' },
+      { name: 'surround', type: 'expr', shows: '[ids]', doc: 'ring these objects during the step' },
     ],
     example:
       'param t = 0 { range: [-3, 3] }\nbool showTangent = false\nstep "here\'s f(x) = x²"\nstep "the tangent at x=t has slope 2t" { set: { showTangent: true }, hint: "slope of x² at x=t is 2t" }\nstep "watch the slope change" { animate: { t: 3 }, dur: 2000, ease: easeInOut }',

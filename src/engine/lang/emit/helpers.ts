@@ -5,7 +5,8 @@ import type { ExprIR, NumExpr, UnOp, BinOp, Value } from '@/engine/expr';
 import { lex } from '../lexer';
 import { parseExprTokens } from '../parse/core';
 import { CompileError } from '../errors';
-import { propNames, specOf } from '../spec';
+import { propNames, propsOf, shownType, specOf } from '../spec';
+import type { PropSpec } from '../spec';
 
 export type CompileScope = Record<string, number | boolean>;
 export type Macros = Map<string, { params: string[]; body: Stmt[] }>;
@@ -308,8 +309,69 @@ export function onlyProps(
   }
 }
 
+const KIND_WORDS: Record<string, string> = {
+  num: 'a number',
+  bool: 'true or false',
+  str: 'a string',
+  id: 'a name',
+  bin: 'an expression',
+  un: 'an expression',
+  call: 'an expression',
+  tuple: 'a tuple',
+  list: 'a list',
+  dict: 'a { ... } block',
+  arrow: 'an arrow',
+};
+
+function fitsType(type: PropSpec['type'], v: Expr): boolean {
+  if (typeof type !== 'string')
+    return (
+      (v.k === 'id' && type.enum.includes(v.name)) || (v.k === 'str' && type.enum.includes(v.v))
+    );
+  switch (type) {
+    case 'num':
+      return !['str', 'list', 'dict', 'arrow', 'tuple'].includes(v.k);
+    case 'str':
+      return v.k === 'str';
+    case 'color':
+    case 'id':
+      return v.k === 'id' || v.k === 'str';
+    case 'flag':
+      return !['str', 'num', 'list', 'dict', 'tuple', 'arrow'].includes(v.k);
+    case 'pair':
+    case 'triple':
+      return v.k === 'tuple' && v.items.length === (type === 'pair' ? 2 : 3);
+    case 'list':
+      return v.k === 'list';
+    case 'dict':
+      return v.k === 'dict';
+    default:
+      return true;
+  }
+}
+
+// a prop the spec knows, written in a shape its type can't take, used to be read as absent
 export function known(keyword: string, props: PropMap, ln: number): void {
-  onlyProps(props, propNames(specOf(keyword)), keyword, ln);
+  const spec = specOf(keyword);
+  onlyProps(props, propNames(spec), keyword, ln);
+  for (const p of propsOf(spec)) {
+    const v = props.get(p.name);
+    if (v === undefined) continue;
+    if (p.type === 'flag') {
+      if (v !== true && v.k === 'bool') {
+        if (v.v) props.set(p.name, true);
+        else props.delete(p.name);
+        continue;
+      }
+    } else if (v === true) {
+      throw new CompileError(`${keyword} ${p.name}: needs a value (${p.doc ?? shownType(p)})`, ln);
+    }
+    if (v !== true && !fitsType(p.type, v))
+      throw new CompileError(
+        `${keyword} ${p.name}: takes ${shownType(p)}, not ${KIND_WORDS[v.k]}`,
+        ln
+      );
+  }
 }
 
 export const LOOP_ONLY = ['width', 'gap', 'open'];
@@ -459,4 +521,12 @@ export function slug(s: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
+}
+
+export function notAConstant(name: string, ln: number, what = 'this state'): void {
+  if (name in CONSTS)
+    throw new CompileError(
+      `"${name}" is the built-in constant ${Number(CONSTS[name].toFixed(3))}, and the constant wins wherever the name is used. give ${what} another name`,
+      ln
+    );
 }

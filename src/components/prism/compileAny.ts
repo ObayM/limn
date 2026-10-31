@@ -19,7 +19,7 @@ function firstWord(src: string): string {
 // the id sits on the opening line so a wrapped snippet keeps its line numbers
 const PREVIEW_SLIDE = 'slide "Preview" { id: "preview"';
 
-function wrap(src: string): string {
+export function wrapSnippet(src: string): string {
   const trimmed = src.trimStart();
   if (trimmed.startsWith('lesson')) return src;
   if (trimmed.startsWith('>')) return `lesson "Preview" {\n  ${PREVIEW_SLIDE}\n${src}\n  }\n}`;
@@ -35,7 +35,7 @@ function wrap(src: string): string {
 export type CompileAnyResult = { lesson: LessonIR; error: null } | { lesson: null; error: string };
 
 export function compileAny(src: string): CompileAnyResult {
-  const wrapped = wrap(src);
+  const wrapped = wrapSnippet(src);
   try {
     return { lesson: compileLesson(wrapped), error: null };
   } catch (e) {

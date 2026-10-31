@@ -42,7 +42,7 @@ describe('a label on a curve', () => {
   it('refuses a label that is not a string', () => {
     expect(() => scene('  curve f = x^2 { label: 3 }')).toThrow(/label: needs a string/);
     expect(() => scene('  curve f = x^2 { label: f }')).toThrow(/label: needs a string/);
-    expect(() => scene('  curve f = x^2 { label }')).toThrow(/label: needs a string/);
+    expect(() => scene('  curve f = x^2 { label }')).toThrow(/curve label: needs a value/);
   });
 
   it('sits just above and right of the last point of the curve still in view', () => {

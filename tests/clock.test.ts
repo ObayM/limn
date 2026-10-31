@@ -90,7 +90,7 @@ describe('param { clock: }', () => {
   });
 
   it.each([
-    ['a rate', '  param ph = 0 { clock }', /clock: needs a rate/],
+    ['a rate', '  param ph = 0 { clock }', /param clock: needs a value \(rate per second/],
     ['a known name in the rate', '  param ph = 0 { clock: sped }', /"sped" is not defined/],
     ['no range', '  param ph = 0 { clock: 1, range: [0, 1] }', /clock.*range:/],
     ['no step', '  param ph = 0 { clock: 1, step: 0.1 }', /clock.*step:/],

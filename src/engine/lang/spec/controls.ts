@@ -45,7 +45,7 @@ export const CONTROLS: readonly ConstructSpec[] = [
     doc: 'A row of pill buttons bound to a `choice` state variable, one per option. The buttons show the option values; `labels:` gives them other text, one string per option in order, for when the values are keywords the scene reads (like `carriers`) or the lesson is not in English.',
     props: [
       { name: 'label', type: 'str' },
-      { name: 'labels', type: 'list' },
+      { name: 'labels', type: 'expr', shows: 'list' },
     ],
     example:
       'choice shape = "circle" { options: ["circle", "square", "triangle"] }\npicker shape { label: "pick a shape" }',
@@ -74,7 +74,11 @@ export const CONTROLS: readonly ConstructSpec[] = [
         shows: 'ms',
         doc: 'animation duration (default 600ms)',
       },
-      { name: 'ease', type: 'str', doc: 'easing curve for animate' },
+      {
+        name: 'ease',
+        type: { enum: ['linear', 'easeIn', 'easeOut', 'easeInOut'] },
+        doc: 'easing curve for animate',
+      },
     ],
     example:
       'param t = 0 { range: [-3, 3] }\nbutton "reset" { set: { t: 0 } }\nbutton "play" { animate: { t: 3 }, dur: 2000, ease: easeInOut }',

@@ -1,6 +1,6 @@
 import type { Stmt } from '../../ast';
 import { CompileError } from '../../errors';
-import { cNum } from '../../emit/helpers';
+import { cNum, notAConstant } from '../../emit/helpers';
 import type { CompileScope } from '../../emit/helpers';
 import type { EmitCtx } from '../../emit/ctx';
 import type { ParserCtx } from '../../parse/ctx';
@@ -12,6 +12,7 @@ export function emitRepeat(
 ): void {
   const startV = cNum(s.start, cScope, s.ln);
   if (startV !== 0) throw new CompileError('repeat range must start at 0', s.ln);
+  notAConstant(s.var, s.ln, 'the loop variable');
   if (ctx.repeatVars.includes(s.var))
     throw new CompileError(
       `repeat variable "${s.var}" is already used by an enclosing repeat`,
