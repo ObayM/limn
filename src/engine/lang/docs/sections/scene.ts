@@ -1,4 +1,6 @@
 import type { DocSection } from '../types';
+import { STATE } from '../../spec/state';
+import { docEntry } from '../../spec';
 
 export const sceneSection: DocSection = {
   id: 'scene',
@@ -57,47 +59,6 @@ export const sceneSection: DocSection = {
       example:
         'slide "Two views" {\n  scene plane {\n    x: [0, 4]\n    y: [0, 16]\n    alt: "distance against time"\n    param t = 1 { range: [0, 4] }\n    curve s = x^2 { color: primary }\n    point p = (t, t^2) { drag: x -> t, color: accent }\n  }\n  scene plane {\n    x: [0, 4]\n    y: [0, 8]\n    alt: "speed against time"\n    curve v = 2*x { color: primary }\n    point q = (t, 2*t) { color: accent }\n    slider t { label: "time" }\n  }\n  goal "Find when the speed hits 6" { when: t > 2.9 and t < 3.1 }\n}',
     },
-    {
-      keyword: 'param',
-      syntax:
-        'param <name> = <number> { [range: [min,max]], [step: <number>], [keep] } or { clock: <rate>, [wrap: <number>] }',
-      description:
-        'Declares a numeric state variable. Controls (sliders, steppers) and draggable objects write to it; object expressions read from it. The `{ ... }` block is optional, so omit it if there is nothing to configure. `keep` makes the value part of the lesson\'s memory: a later slide with a `keep` param of the same name starts where the student left it (a reload too), and prose can show it with `${recall("name")}`.\n\n`clock:` makes the param move by itself, by the rate every second; the rate can read other params, so a slider sets the speed and 0 stops it, and `wrap: w` keeps the value in [0, w) to drive a phase. Only time moves a clock, so it takes no range, step or keep, no control, drag, timeline step or `showme:` may write it, and no goal or `wait:` may read it. It holds still off screen and under reduced motion.',
-      props: [
-        { name: 'range', type: '[number, number]', description: 'min/max bounds for controls' },
-        { name: 'step', type: 'number', description: 'discrete step size' },
-        {
-          name: 'keep',
-          type: 'flag',
-          description: 'carry the value to later slides that keep a param of the same name',
-        },
-        { name: 'clock', type: 'expr', description: 'rate per second; the param moves on its own' },
-        { name: 'wrap', type: 'number', description: 'with clock, keep the value in [0, wrap)' },
-      ],
-      example:
-        'scene plane {\n  x: [-1.5, 1.5]\n  y: [-1.5, 1.5]\n  aspect: equal\n  param speed = 0.5 { range: [0, 2] }\n  param ph = 0 { clock: speed, wrap: 1 }\n  circle ring = (0, 0) { r: 1 }\n  point q = (cos(2*PI*ph), sin(2*PI*ph)) { color: charge }\n  slider speed { label: "turns per second" }\n}',
-    },
-    {
-      keyword: 'bool',
-      syntax: 'bool <name> = <true|false>',
-      description:
-        'Declares a boolean state variable. Toggles write to it; `show:` on objects reads from it.',
-      example: 'bool showTangent = false',
-    },
-    {
-      keyword: 'choice',
-      syntax: 'choice <name> = "<option>" { options: ["a", "b", ...] }',
-      description:
-        'Declares a string-valued state variable restricted to a fixed set of options. A `picker` control writes to it; object expressions read it and compare with `==`.',
-      props: [
-        {
-          name: 'options',
-          type: 'string[]',
-          description: 'the allowed values, required',
-          required: true,
-        },
-      ],
-      example: 'choice shape = "circle" { options: ["circle", "square", "triangle"] }',
-    },
+    ...STATE.map(docEntry),
   ],
 };

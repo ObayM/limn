@@ -1062,6 +1062,7 @@ export function emit(
       }
 
       case 'param': {
+        known('param', s.props, s.ln);
         const init = cNum(s.init, cScope, s.ln);
         const varDef: any = { type: 'number', init };
         const range = s.props.get('range');
@@ -1112,6 +1113,7 @@ export function emit(
       }
 
       case 'choice_d': {
+        known('choice', s.props, s.ln);
         if (s.init.k !== 'str')
           throw new CompileError('choice init must be a string literal', s.ln);
         const optsExpr = s.props.get('options');

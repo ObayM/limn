@@ -8,6 +8,7 @@ import { compileAny } from '@/components/prism/compileAny';
 const fieldsBy = (options: z.ZodObject[], key: string) =>
   new Map(options.map((o) => [(o.shape[key] as z.ZodLiteral<string>).value, Object.keys(o.shape)]));
 const irObjects = fieldsBy(sceneSchema.shape.objects.element.options as z.ZodObject[], 'type');
+const irState = fieldsBy(sceneSchema.shape.state.valueType.options as z.ZodObject[], 'type');
 const irControls = fieldsBy(
   sceneSchema.shape.controls.unwrap().element.options as z.ZodObject[],
   'as'
@@ -38,7 +39,9 @@ describe('the spec', () => {
 
       if (spec.ir) {
         it('lands every prop in a field the IR schema has', () => {
-          const fields = (spec.family === 'control' ? irControls : irObjects).get(spec.ir!);
+          const fields = (
+            spec.family === 'control' ? irControls : spec.family === 'state' ? irState : irObjects
+          ).get(spec.ir!);
           expect(fields, `no ${spec.ir} object in the IR schema`).toBeDefined();
           for (const p of propsOf(spec)) {
             if (p.ir === false) continue;
@@ -50,7 +53,9 @@ describe('the spec', () => {
       if (spec.example) {
         it('refuses a prop it does not have', () => {
           const { error } = compileAny(withProp(spec.example!, spec.keyword, 'zzz: 1'));
-          expect(error).toContain(`${spec.keyword} has no "zzz" property`);
+          if (propsOf(spec).length)
+            expect(error).toContain(`${spec.keyword} has no "zzz" property`);
+          else expect(error).toBeTruthy();
         });
       }
     });

@@ -30,9 +30,6 @@ const GRAMMAR_KEYWORDS = [
   'essay',
   // scene + state
   'scene',
-  'param',
-  'bool',
-  'choice',
   // three dimensions
   'space3',
   // circuits
