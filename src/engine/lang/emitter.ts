@@ -57,11 +57,8 @@ import {
   lower,
   lowerShown,
   cBool,
-  ser,
   evalFstr,
   evalId,
-  parseSnap,
-  DRAG3_AXES,
   onlyProps,
   known,
   LOOP_ONLY,
@@ -74,6 +71,12 @@ import {
   DECLARING,
 } from './emit/helpers';
 import type { EmitCtx } from './emit/ctx';
+import { emitPoint3 } from './constructs/objects3/point3';
+import { emitSegment3 } from './constructs/objects3/segment3';
+import { emitPolygon3 } from './constructs/objects3/polygon3';
+import { emitPlane3 } from './constructs/objects3/plane3';
+import { emitLabel3 } from './constructs/objects3/label3';
+import { emitArc3 } from './constructs/objects3/arc3';
 import { emitSpan } from './constructs/annotations/span';
 import { emitCallout } from './constructs/annotations/callout';
 import { emitAngle } from './constructs/annotations/angle';
@@ -851,195 +854,32 @@ export function emit(
       }
 
       case 'point3': {
-        known('point3', s.props, s.ln);
-        const id = evalId(s.id, cScope, s.ln);
-        const [x, y, z] = lowerTripleR(s.pos, cScope, s.ln);
-        const obj: any = { id, type: 'point3', x, y, z };
-        const r = propNum(s.props, 'r', s.ln, cScope);
-        if (r != null) obj.r = r;
-        if (s.props.has('open')) obj.open = true;
-        if (s.props.has('guides')) obj.guides = true;
-        const label = propStr(s.props, 'label', cScope);
-        if (label) obj.label = liveText(label, cScope, s.ln);
-        const drag = s.props.get('drag');
-        if (drag && drag !== true) {
-          if (drag.k === 'arrow' && drag.from.k === 'call' && drag.from.fn === 'along')
-            throw new CompileError(
-              'along(...) drags a point on a plane. a point3 drags along x, y or z, or across xy, xz or yz',
-              s.ln
-            );
-          if (drag.k !== 'arrow' || drag.from.k !== 'id' || !DRAG3_AXES.includes(drag.from.name))
-            throw new CompileError(
-              'a point3 drags along x, y or z, or across xy, xz or yz, like drag: x -> a or drag: xy -> (a, b)',
-              s.ln
-            );
-          const axis = drag.from.name;
-          const targets = drag.to.k === 'tuple' ? drag.to.items : [drag.to];
-          if (targets.length !== axis.length)
-            throw new CompileError(
-              axis.length === 1
-                ? `drag: ${axis} is one axis, so it moves one param, like drag: ${axis} -> a`
-                : `drag: ${axis} is two axes, so it moves two params, like drag: ${axis} -> (a, b)`,
-              s.ln
-            );
-          const [bind, bind2] = targets.map((t) => {
-            const name = bindTo(t.k === 'id' ? t.name : ser(t, cScope), 'drag', s.ln);
-            const type = ir.state[name].type;
-            if (type !== 'number')
-              throw new CompileError(
-                `drag moves a number, but "${name}" is a ${type === 'boolean' ? 'bool' : 'choice'}`,
-                s.ln
-              );
-            return name;
-          });
-          obj.draggable = { axis, bind, ...(bind2 && { bind2 }) };
-          const snap = s.props.get('snap');
-          if (snap && snap !== true) obj.draggable.snap = parseSnap(snap, s.ln);
-        }
-        applyCommon(obj, s.props, cScope, s.ln);
-        ir.objects.push(obj);
+        emitPoint3(s, cScope, ctx);
         break;
       }
 
       case 'segment3': {
-        known('segment3', s.props, s.ln);
-        const id = evalId(s.id, cScope, s.ln);
-        const [x1, y1, z1] = lowerTripleR(s.from, cScope, s.ln);
-        const [x2, y2, z2] = lowerTripleR(s.to, cScope, s.ln);
-        const obj: any = { id, type: 'segment3', x1, y1, z1, x2, y2, z2 };
-        if (s.props.has('arrow')) obj.arrow = true;
-        const label = propStr(s.props, 'label', cScope);
-        if (label) obj.label = liveText(label, cScope, s.ln);
-        applyCommon(obj, s.props, cScope, s.ln);
-        ir.objects.push(obj);
+        emitSegment3(s, cScope, ctx);
         break;
       }
 
       case 'polygon3': {
-        known('polygon3', s.props, s.ln);
-        const id = evalId(s.id, cScope, s.ln);
-        const points = s.pts.map((pt) => lowerTripleR(pt, cScope, s.ln));
-        const obj: any = { id, type: 'polygon3', points };
-        const opacity = propNum(s.props, 'opacity', s.ln, cScope);
-        if (opacity != null) obj.opacity = opacity;
-        const fill = propStr(s.props, 'fill', cScope);
-        if (fill) obj.fill = fill;
-        applyCommon(obj, s.props, cScope, s.ln);
-        ir.objects.push(obj);
+        emitPolygon3(s, cScope, ctx);
         break;
       }
 
       case 'plane3': {
-        known('plane3', s.props, s.ln);
-        const id = evalId(s.id, cScope, s.ln);
-        const normal = s.props.get('normal');
-        const through = s.props.get('through');
-        if (!normal || normal === true)
-          throw new CompileError('plane3 needs a normal: (a, b, c)', s.ln);
-        if (!through || through === true)
-          throw new CompileError('plane3 needs a through: (x, y, z) point on it', s.ln);
-        const [nx, ny, nz] = lowerTripleR(normal, cScope, s.ln);
-        if ([nx, ny, nz].every((v) => v === 0))
-          throw new CompileError('plane3 normal cannot be the zero vector', s.ln);
-        const obj: any = {
-          id,
-          type: 'plane3',
-          nx,
-          ny,
-          nz,
-          through: lowerTripleR(through, cScope, s.ln),
-        };
-        const size = propNum(s.props, 'size', s.ln, cScope);
-        if (size != null) obj.size = size;
-        const opacity = propNum(s.props, 'opacity', s.ln, cScope);
-        if (opacity != null) obj.opacity = opacity;
-        const fill = propStr(s.props, 'fill', cScope);
-        if (fill) obj.fill = fill;
-        const label = propStr(s.props, 'label', cScope);
-        if (label) obj.label = liveText(label, cScope, s.ln);
-        applyCommon(obj, s.props, cScope, s.ln);
-        ir.objects.push(obj);
+        emitPlane3(s, cScope, ctx);
         break;
       }
 
       case 'label3': {
-        known('label3', s.props, s.ln);
-        const fixed = s.props.has('fixed');
-        if (fixed && (s.at.k !== 'tuple' || s.at.items.length !== 2))
-          throw new CompileError(
-            'a fixed label3 sits at (u, v), fractions of the frame from its top-left corner',
-            s.ln
-          );
-        const at: NumExpr[] = fixed
-          ? lowerPairR(s.at, cScope, s.ln)
-          : lowerTripleR(s.at, cScope, s.ln);
-        if (fixed && at.some((f) => typeof f === 'number' && !(f >= 0 && f <= 1)))
-          throw new CompileError('a fixed label3 takes fractions of the frame, from 0 to 1', s.ln);
-        const [x, y, z] = at;
-        const obj: any = {
-          id: s.id ? evalId(s.id, cScope, s.ln) : `label3-${ir.objects.length}`,
-          type: 'label3',
-          x,
-          y,
-          ...(!fixed && { z }),
-          ...(fixed && { fixed: true }),
-          text:
-            s.text.k === 'str'
-              ? liveText(s.text.fstr ? evalFstr(s.text.v, cScope) : s.text.v, cScope, s.ln)
-              : { parts: [asIR(lowerR(s.text, cScope, s.ln))] },
-        };
-        const fontSize = propNum(s.props, 'fontSize', s.ln, cScope);
-        if (fontSize != null) obj.fontSize = fontSize;
-        if (s.props.has('tex')) obj.tex = true;
-        applyCommon(obj, s.props, cScope, s.ln);
-        ir.objects.push(obj);
+        emitLabel3(s, cScope, ctx);
         break;
       }
 
       case 'arc3': {
-        if (s.pts.length !== 3)
-          throw new CompileError(
-            'arc3 needs three points: [(ax, ay, az), (vx, vy, vz), (bx, by, bz)], the corner in the middle',
-            s.ln
-          );
-        const id = evalId(s.id, cScope, s.ln);
-        const [[ax, ay, az], [x, y, z], [bx, by, bz]] = s.pts.map((pt) =>
-          lowerTripleR(pt, cScope, s.ln)
-        );
-        known('arc3', s.props, s.ln);
-        const all = [ax, ay, az, x, y, z, bx, by, bz];
-        if (all.every((n): n is number => typeof n === 'number')) {
-          const [da, db] = [all.slice(0, 3), all.slice(6)].map((p) =>
-            p.map((n, i) => n - all[3 + i])
-          );
-          const cross = [
-            da[1] * db[2] - da[2] * db[1],
-            da[2] * db[0] - da[0] * db[2],
-            da[0] * db[1] - da[1] * db[0],
-          ];
-          if (!Math.hypot(...da) || !Math.hypot(...db))
-            throw new CompileError(
-              'arc3 has an arm with no length: a point sits on the corner',
-              s.ln
-            );
-          if (Math.hypot(...cross) < 1e-9 * Math.hypot(...da) * Math.hypot(...db))
-            throw new CompileError(
-              'arc3 arms lie along one line, so they span no plane to draw the arc in',
-              s.ln
-            );
-        }
-        const obj: any = { id, type: 'arc3', ax, ay, az, x, y, z, bx, by, bz };
-        const r = propLowerR(s.props, 'r', cScope, s.ln);
-        if (r != null) {
-          if (typeof r === 'number' && !(r > 0))
-            throw new CompileError('arc3 r: must be a positive radius in scene units', s.ln);
-          obj.r = r;
-        }
-        const label = propStr(s.props, 'label', cScope);
-        if (label) obj.label = liveText(label, cScope, s.ln);
-        if (s.props.has('right')) obj.right = true;
-        applyCommon(obj, s.props, cScope, s.ln);
-        ir.objects.push(obj);
+        emitArc3(s, cScope, ctx);
         break;
       }
 
