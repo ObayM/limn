@@ -1,0 +1,57 @@
+import { describe, it, expect } from 'vitest';
+import type { z } from 'zod';
+import { SPEC, docEntry, propsOf } from '@/engine/lang/spec';
+import { PRISM_DOCS } from '@/engine/lang/docs';
+import { sceneSchema } from '@/engine/ir/schema';
+import { compileAny } from '@/components/prism/compileAny';
+
+const irObjects = new Map(
+  (sceneSchema.shape.objects.element.options as z.ZodObject[]).map((o) => [
+    (o.shape.type as z.ZodLiteral<string>).value,
+    Object.keys(o.shape),
+  ])
+);
+
+function withProp(example: string, keyword: string, prop: string): string {
+  const lines = example.split('\n');
+  const i = lines.findIndex((l) => new RegExp(`^${keyword}\\b`).test(l));
+  const line = lines[i];
+  lines[i] = line.trimEnd().endsWith('}')
+    ? line.replace(/\s*}\s*$/, `, ${prop} }`)
+    : `${line} { ${prop} }`;
+  return lines.join('\n');
+}
+
+describe('the spec', () => {
+  it('names every construct once', () => {
+    const keywords = SPEC.map((s) => s.keyword);
+    expect(new Set(keywords).size).toBe(keywords.length);
+  });
+
+  for (const spec of SPEC) {
+    describe(spec.keyword, () => {
+      it('is in the docs as the spec says', () => {
+        const entries = PRISM_DOCS.sections.flatMap((s) => s.entries);
+        expect(entries.find((e) => e.keyword === spec.keyword)).toEqual(docEntry(spec));
+      });
+
+      if (spec.ir) {
+        it('lands every prop in a field the IR schema has', () => {
+          const fields = irObjects.get(spec.ir!);
+          expect(fields, `no ${spec.ir} object in the IR schema`).toBeDefined();
+          for (const p of propsOf(spec)) {
+            if (p.ir === false) continue;
+            expect(fields, `${spec.keyword}.${p.name}`).toContain(p.ir ?? p.name);
+          }
+        });
+      }
+
+      if (spec.example) {
+        it('refuses a prop it does not have', () => {
+          const { error } = compileAny(withProp(spec.example!, spec.keyword, 'zzz: 1'));
+          expect(error).toContain(`${spec.keyword} has no "zzz" property`);
+        });
+      }
+    });
+  }
+});

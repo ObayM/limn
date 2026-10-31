@@ -33,18 +33,6 @@ const GRAMMAR_KEYWORDS = [
   'param',
   'bool',
   'choice',
-  // objects
-  'curve',
-  'area',
-  'point',
-  'line',
-  'label',
-  'rect',
-  'circle',
-  'polygon',
-  'vector',
-  'arc',
-  'image',
   // annotations
   'brace',
   'dimension',

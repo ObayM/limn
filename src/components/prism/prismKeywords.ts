@@ -1,20 +1,13 @@
+import { highlightWords } from '@/engine/lang/spec';
+
 export const KEYWORDS = new Set([
+  ...highlightWords(),
   'lesson',
   'slide',
   'scene',
   'param',
   'bool',
   'choice',
-  'curve',
-  'area',
-  'point',
-  'line',
-  'label',
-  'rect',
-  'circle',
-  'polygon',
-  'vector',
-  'arc',
   'brace',
   'dimension',
   'slope',

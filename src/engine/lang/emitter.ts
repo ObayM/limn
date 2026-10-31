@@ -42,6 +42,7 @@ import {
   type ColorToken,
 } from '@/engine/roles';
 import { LESSON_DIFFICULTIES, LESSON_ICONS, LESSON_KINDS, SLIDE_BEATS } from './icons';
+import { propNames, specOf } from './spec';
 import { circuitNames, isAutoId, isPart, nodeKey, type PartIR } from '@/engine/circuit/parts';
 
 type CompileScope = Record<string, number | boolean>;
@@ -340,7 +341,10 @@ function onlyProps(props: PropMap, known: readonly string[], what: string, ln: n
   }
 }
 
-const COMMON_PROPS = ['color', 'style', 'show', 'width', 'alpha', 'draw', 'ghost'];
+function known(keyword: string, props: PropMap, ln: number): void {
+  onlyProps(props, propNames(specOf(keyword)), keyword, ln);
+}
+
 const GAS_PROPS = [
   'count',
   'seed',
@@ -1133,6 +1137,7 @@ export function emit(
       }
 
       case 'curve': {
+        known('curve', s.props, s.ln);
         const id = evalId(s.id, cScope, s.ln);
         const obj: any = { id, type: 'curve' };
         if (s.expr.k === 'tuple') {
@@ -1171,6 +1176,7 @@ export function emit(
       }
 
       case 'area': {
+        known('area', s.props, s.ln);
         const id = evalId(s.id, cScope, s.ln);
         const obj: any = { id, type: 'area', expr: lowerR(s.expr, cScope, s.ln, ['x']) };
         const lowerB = s.props.get('lower');
@@ -1187,6 +1193,7 @@ export function emit(
       }
 
       case 'point': {
+        known('point', s.props, s.ln);
         const id = evalId(s.id, cScope, s.ln);
         const obj: any = { id, type: 'point' };
         if (s.pos) {
@@ -1271,6 +1278,7 @@ export function emit(
       }
 
       case 'line': {
+        known('line', s.props, s.ln);
         const id = evalId(s.id, cScope, s.ln);
         const obj: any = { id, type: 'line' };
         if (s.seg) {
@@ -1310,7 +1318,7 @@ export function emit(
         const x = lowerR(s.at.items[0], cScope, s.ln);
         const y = lowerR(s.at.items[1], cScope, s.ln);
         const text = shownText(s.text, cScope, s.ln);
-        onlyProps(s.props, ['size', 'anchor', 'tex', ...COMMON_PROPS], 'label', s.ln);
+        known('label', s.props, s.ln);
         const obj: any = { id, type: 'label', x, y, text };
         const size = propNum(s.props, 'size', s.ln, cScope);
         if (size != null) obj.fontSize = size;
@@ -1331,6 +1339,7 @@ export function emit(
       }
 
       case 'rect': {
+        known('rect', s.props, s.ln);
         const id = evalId(s.id, cScope, s.ln);
         const [x, y] = lowerPairR(s.pos, cScope, s.ln);
         const w = propLowerR(s.props, 'w', cScope, s.ln);
@@ -1347,6 +1356,7 @@ export function emit(
       }
 
       case 'circle': {
+        known('circle', s.props, s.ln);
         const id = evalId(s.id, cScope, s.ln);
         const [x, y] = lowerPairR(s.center, cScope, s.ln);
         const r = propLowerR(s.props, 'r', cScope, s.ln);
@@ -1360,6 +1370,7 @@ export function emit(
       }
 
       case 'polygon': {
+        known('polygon', s.props, s.ln);
         const id = evalId(s.id, cScope, s.ln);
         const points = s.pts.map((pt) => {
           if (pt.k !== 'tuple' || pt.items.length < 2)
@@ -1568,6 +1579,7 @@ export function emit(
       }
 
       case 'vector': {
+        known('vector', s.props, s.ln);
         const id = evalId(s.id, cScope, s.ln);
         const [x1, y1] = lowerPairR(s.from, cScope, s.ln);
         const [x2, y2] = lowerPairR(s.to, cScope, s.ln);
@@ -1578,6 +1590,7 @@ export function emit(
       }
 
       case 'arc': {
+        known('arc', s.props, s.ln);
         const id = evalId(s.id, cScope, s.ln);
         const [x, y] = lowerPairR(s.center, cScope, s.ln);
         const r = propLowerR(s.props, 'r', cScope, s.ln);
@@ -1652,6 +1665,7 @@ export function emit(
       }
 
       case 'image': {
+        known('image', s.props, s.ln);
         const id = evalId(s.id, cScope, s.ln);
         const [x, y] = lowerPairR(s.pos, cScope, s.ln);
         const w = propLowerR(s.props, 'w', cScope, s.ln);
