@@ -273,7 +273,11 @@ export function unpaired(sp: Species): number {
   }, 0);
 }
 
-export function moment(sp: Species): string {
+export function momentValue(sp: Species): number {
   const n = unpaired(sp);
-  return Math.sqrt(n * (n + 2)).toFixed(2);
+  return Math.sqrt(n * (n + 2));
+}
+
+export function moment(sp: Species): string {
+  return momentValue(sp).toFixed(2);
 }

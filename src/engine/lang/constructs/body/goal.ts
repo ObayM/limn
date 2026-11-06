@@ -1,9 +1,10 @@
 import type { Expr, Stmt, ExerciseCommon } from '../../ast';
 import type { SceneIR } from '@/engine/ir/types';
-import { BUILTINS, BUILTIN_NAMES, CONSTS } from '@/engine/expr';
+import { BUILTINS, CONSTS } from '@/engine/expr';
 import { CompileError } from '../../errors';
 import {
   suggest,
+  unknownFunction,
   cNum,
   asIR,
   lower,
@@ -31,7 +32,7 @@ export function validateGoalIds(expr: Expr, allowed: string[], ln: number): void
         return;
       case 'call':
         if (!(e.fn in BUILTINS)) {
-          throw new CompileError(`unknown function "${e.fn}"${suggest(e.fn, BUILTIN_NAMES)}`, ln);
+          throw new CompileError(unknownFunction(e.fn), ln);
         }
         e.args.forEach(walk);
         return;

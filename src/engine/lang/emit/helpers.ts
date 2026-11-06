@@ -5,11 +5,34 @@ import type { ExprIR, NumExpr, UnOp, BinOp, Value, Scope } from '@/engine/expr';
 import { lex } from '../lexer';
 import { parseExprTokens } from '../parse/core';
 import { CompileError } from '../errors';
+import { OrbitalError, parseSpecies, unpaired, momentValue } from '@/engine/chem/orbitals';
 import { propNames, propsOf, shownType, specOf } from '../spec';
 import type { PropSpec } from '../spec';
 
 export type CompileScope = Record<string, number | boolean | ExprIR>;
 export type Macros = Map<string, { params: string[]; body: Stmt[] }>;
+
+const SPECIES_CALLS: Record<string, (text: string) => number> = {
+  unpaired: (text) => unpaired(parseSpecies(text)),
+  moment: (text) => momentValue(parseSpecies(text)),
+};
+
+export const unknownFunction = (fn: string): string =>
+  fn in SPECIES_CALLS
+    ? `${fn}() only works in expect: and the other values the compiler works out itself, not in anything the student sees change`
+    : `unknown function "${fn}"${suggest(fn, BUILTIN_NAMES)}`;
+
+function speciesCall(expr: Extract<Expr, { k: 'call' }>): ExprIR {
+  const [arg] = expr.args;
+  if (expr.args.length !== 1 || arg.k !== 'str' || arg.fstr)
+    throw new CompileError(`${expr.fn}() takes one quoted species, like ${expr.fn}("Fe3+")`);
+  try {
+    return { k: 'num', v: SPECIES_CALLS[expr.fn](arg.v) };
+  } catch (e) {
+    if (e instanceof OrbitalError) throw new CompileError(`${expr.fn}("${arg.v}"): ${e.message}`);
+    throw e;
+  }
+}
 
 // parser Expr → ExprIR for the evaluable subset. tuple/list/dict/arrow are
 // compile-time shapes the emitter destructures itself — they never evaluate.
@@ -28,6 +51,7 @@ export function toExprIR(expr: Expr): ExprIR {
     case 'bin':
       return { k: 'bin', op: expr.op as BinOp, l: toExprIR(expr.l), r: toExprIR(expr.r) };
     case 'call':
+      if (expr.fn in SPECIES_CALLS) return speciesCall(expr);
       return { k: 'call', fn: expr.fn, args: expr.args.map(toExprIR) };
     default:
       throw new CompileError(`cannot evaluate "${expr.k}" at compile time`);
@@ -166,7 +190,7 @@ export function checkCompileIds(
         return;
       case 'call':
         if (!(e.fn in BUILTINS)) {
-          throw new CompileError(`unknown function "${e.fn}"${suggest(e.fn, BUILTIN_NAMES)}`, ln);
+          throw new CompileError(unknownFunction(e.fn), ln);
         }
         e.args.forEach(walk);
         return;
@@ -219,6 +243,7 @@ export function lowerTree(expr: Expr, cScope: CompileScope): ExprIR {
         r: lowerTree(expr.r, cScope),
       };
     case 'call':
+      if (expr.fn in SPECIES_CALLS) throw new CompileError(unknownFunction(expr.fn));
       return { k: 'call', fn: expr.fn, args: expr.args.map((a) => lowerTree(a, cScope)) };
     default:
       throw new CompileError(`cannot use a ${expr.k} as a runtime expression`);

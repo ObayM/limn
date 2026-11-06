@@ -5,7 +5,7 @@ import { CompileError } from '../../errors';
 import { withinTolerance } from '@/engine/checks/number';
 import { parseTypedExpr, exprNames } from '@/engine/checks/expression';
 import { variantScope } from '@/engine/runtime/variant';
-import { cNum, lowerTree, asIR, foldIR, branchIR } from '../../emit/helpers';
+import { cNum, lowerTree, asIR, foldIR, branchIR, treeAt } from '../../emit/helpers';
 import type { ParserCtx } from '../../parse/ctx';
 import { parseCommonLine, parseWrong } from './common';
 
@@ -86,7 +86,8 @@ function emitVaryingNumeric(s: Extract<Stmt, { k: 'numeric' }>) {
   const wrongExprs = s.wrong.map((w) =>
     'expr' in w ? wrongForm(w, names) : asIR(foldIR(lowerTree(w.value, {})))
   );
-  const expectExpr = s.common.expect && asIR(foldIR(lowerTree(s.common.expect.expr, {})));
+  const expectExpr =
+    s.common.expect && asIR(foldIR(treeAt(s.common.expect.expr, s.common.expect.ln)));
 
   const at = (e: ExprIR, scope: Record<string, number>, ln: number, what: string) => {
     let v: Value;

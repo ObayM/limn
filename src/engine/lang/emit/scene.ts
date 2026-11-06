@@ -1,6 +1,6 @@
 import type { Expr, PropMap, Stmt } from '../ast';
 import type { SceneIR, SceneObject } from '@/engine/ir/types';
-import { BUILTINS, BUILTIN_NAMES, CONSTS } from '@/engine/expr';
+import { BUILTINS, CONSTS } from '@/engine/expr';
 import type { ExprIR, NumExpr } from '@/engine/expr';
 import { sceneSchema } from '@/engine/ir/schema';
 import { lex } from '../lexer';
@@ -15,6 +15,7 @@ import {
   CompileScope,
   Macros,
   suggest,
+  unknownFunction,
   cNum,
   asIR,
   lower,
@@ -136,7 +137,7 @@ export function emit(
           return;
         case 'call':
           if (!(e.fn in BUILTINS)) {
-            throw new CompileError(`unknown function "${e.fn}"${suggest(e.fn, BUILTIN_NAMES)}`, ln);
+            throw new CompileError(unknownFunction(e.fn), ln);
           }
           e.args.forEach(walk);
           return;

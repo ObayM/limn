@@ -12,7 +12,7 @@ export const exercisesSection: DocSection = {
       tier: 'exercises-advanced',
       syntax: 'expect: <expression>',
       description:
-        "A correctness check for the author, not the learner. Goes inside a `numeric` exercise and states, as a formula, *why* the answer is what it is. The compiler works it out and refuses to build if it disagrees with `answer:`. It's double-entry bookkeeping for math: writing `answer: 0.8` next to `expect: 4/sqrt(4^2+9)` means a slipped decimal becomes a compile error instead of a wrong answer a student has to argue with. Nothing about it reaches the browser. Only `numeric` takes it, since it needs one unambiguous value to compare against.",
+        'A correctness check for the author, not the learner. Goes inside a `numeric` exercise and states, as a formula, *why* the answer is what it is. The compiler works it out and refuses to build if it disagrees with `answer:`. It\'s double-entry bookkeeping for math: writing `answer: 0.8` next to `expect: 4/sqrt(4^2+9)` means a slipped decimal becomes a compile error instead of a wrong answer a student has to argue with. Nothing about it reaches the browser. A chemistry answer can be checked the same way: `unpaired("Fe3+")` is the number of unpaired electrons of a species and `moment("Fe3+")` the magnetic moment \\sqrt{n(n+2)} as a number (5.916 for Fe3+, so give the answer a `tolerance` to match how it is rounded). They take a quoted species and work out when the lesson compiles, so they are refused in a label, a goal or any expression that moves with the scene. Only `numeric` takes it, since it needs one unambiguous value to compare against.',
       props: [
         {
           name: 'expect',
