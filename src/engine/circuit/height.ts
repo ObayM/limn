@@ -1,7 +1,7 @@
 import type { SceneObject, Scope } from '@/engine/ir/types';
 import { evalBool } from '@/engine/runtime/eval';
 import { STROKE } from '@/engine/colors';
-import { isClosed, isThrown, type CircuitSolution } from './scene';
+import { isClosed, isOpen, isThrown, type CircuitSolution } from './scene';
 import { potentialColor } from './colors';
 import { isPart, legsOf, nodeKey, type PartIR } from './parts';
 
@@ -82,6 +82,7 @@ export function heightScene(
     const b: V3 = [p.to[0], p.to[1], k * potential(p.to)];
     if (p.kind === 'switch' && !isClosed(p, scope)) continue;
     if (p.kind === 'switch2') {
+      if (isOpen(p, scope)) continue;
       const throwTo = (isThrown(p, scope) ? p.to2 : p.to) ?? p.to;
       const c: V3 = [throwTo[0], throwTo[1], k * potential(throwTo)];
       seg(a, c, colorAt(p.from), { strokeWidth: STROKE.hero });

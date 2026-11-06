@@ -453,6 +453,7 @@ const partObj = z.object({
   ohm: expr.optional(),
   closed: expr.optional(),
   thrown: expr.optional(),
+  open: expr.optional(),
   bind: z.string().optional(),
   full: z.number().optional(),
   signs: z.boolean().optional(),

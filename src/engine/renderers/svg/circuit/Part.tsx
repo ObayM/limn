@@ -3,7 +3,7 @@ import { evalBool, interpolate } from '@/engine/runtime/eval';
 import { useScene } from '@/engine/runtime/SceneProvider';
 import type { CircuitView } from '@/engine/circuit/domain';
 import { useSceneText } from '@/engine/artex/context';
-import { isClosed, isThrown, partPower } from '@/engine/circuit/scene';
+import { isClosed, isOpen, isThrown, partPower } from '@/engine/circuit/scene';
 import { circuitOf, endsOf, isAutoId, isPart, nodeKey, type PartIR } from '@/engine/circuit/parts';
 import { LABEL_HALO, READOUT_FONT, resolveColor } from '@/engine/colors';
 import { meterReading } from '@/engine/format';
@@ -76,6 +76,7 @@ export default function Part({ obj, scope, cx }: PrimProps) {
   if (!circuit) return null;
 
   const thrown = part.kind === 'switch2' && isThrown(part, scope);
+  const rested = part.kind === 'switch2' && isOpen(part, scope);
   const toEnd = (thrown && part.to2) || part.to;
   const p1: V2 = [cx.toX(part.from[0]), cx.toY(part.from[1])];
   const p2: V2 = [cx.toX(toEnd[0]), cx.toY(toEnd[1])];
@@ -258,7 +259,14 @@ export default function Part({ obj, scope, cx }: PrimProps) {
     const bearing = (pt: V2) => (Math.atan2(pt[1] - p1[1], pt[0] - p1[0]) * 180) / Math.PI;
     const first = bearing(throwA);
     const turn = ((bearing(throwB) - first + 540) % 360) - 180;
-    const reach = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+    const reach = rested
+      ? 0.85 *
+        Math.min(
+          Math.hypot(throwA[0] - p1[0], throwA[1] - p1[1]),
+          Math.hypot(throwB[0] - p1[0], throwB[1] - p1[1])
+        )
+      : Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+    const leverAngle = rested ? first + turn / 2 : first + (thrown ? turn : 0);
     const toggle = part.bind ? () => set(part.bind!, !thrown) : undefined;
     const onKey = (e: KeyboardEvent) => {
       if (!toggle || (e.key !== 'Enter' && e.key !== ' ')) return;
@@ -278,7 +286,7 @@ export default function Part({ obj, scope, cx }: PrimProps) {
     );
     return (
       <g
-        data-throw={thrown ? 1 : 0}
+        data-throw={rested ? 'open' : thrown ? 1 : 0}
         role={toggle ? 'switch' : undefined}
         aria-checked={toggle ? thrown : undefined}
         aria-label={
@@ -294,13 +302,13 @@ export default function Part({ obj, scope, cx }: PrimProps) {
         onKeyDown={onKey}
         style={toggle ? { cursor: 'pointer' } : undefined}
       >
-        {beads()}
+        {beads(rested)}
         <g
           className="transition-transform duration-150 ease-out"
           style={{
             transformOrigin: '0 0',
             transformBox: 'view-box',
-            transform: `translate(${px(p1[0])}px, ${px(p1[1])}px) rotate(${px(first + (thrown ? turn : 0))}deg) scaleX(${px(reach)})`,
+            transform: `translate(${px(p1[0])}px, ${px(p1[1])}px) rotate(${px(leverAngle)}deg) scaleX(${px(reach)})`,
           }}
         >
           {toggle && (

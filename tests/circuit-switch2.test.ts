@@ -125,4 +125,57 @@ describe('switch2', () => {
     expect(lever(false).map((s) => s.y2)).toEqual([5]);
     expect(lever(true).map((s) => s.y2)).toEqual([3]);
   });
+
+  describe('open:', () => {
+    const OPEN = (open: string) =>
+      TWO_WAY()
+        .replace('bool k = false', 'bool k = false\n  bool off = false')
+        .replace('{ to: k }', `{ to: k, open: ${open} }`);
+
+    it('rests the lever on neither throw while it is true', () => {
+      const ir = circuit(OPEN('off'));
+      const { scope } = solveScene(ir.objects, { k: false, off: true });
+      expect(scope.I_L1).toBe(0);
+      expect(scope.I_L2).toBe(0);
+      expect(scope.I_S).toBe(0);
+      expect(scope.Req).toBe(Infinity);
+      expect(solveScene(ir.objects, { k: true, off: true }).scope.I_L2).toBe(0);
+    });
+
+    it('lets to: decide again when it is false, as if open: were not there', () => {
+      const ir = circuit(OPEN('off'));
+      const plain = circuit(TWO_WAY());
+      for (const k of [false, true])
+        expect(solveScene(ir.objects, { k, off: false }).scope).toMatchObject(
+          solveScene(plain.objects, { k }).scope
+        );
+    });
+
+    it('takes an expression, and is still tappable for to:', () => {
+      const ir = circuit(OPEN('n == 0').replace('bool off = false', 'param n = 0'));
+      expect(solveScene(ir.objects, { k: false, n: 0 }).scope.I_S).toBe(0);
+      expect(solveScene(ir.objects, { k: false, n: 1 }).scope.I_S).toBe(2);
+      expect(ir.objects.find((o) => o.type === 'part' && o.kind === 'switch2')).toMatchObject({
+        bind: 'k',
+      });
+    });
+
+    it('draws no lever in the height view', () => {
+      const ir = circuit(OPEN('off'));
+      const scope = { k: false, off: true };
+      const solved = solveScene(ir.objects, scope);
+      const { objects } = heightScene(ir.objects, solved, 12, { x: [-1, 9], y: [-2, 6] }, scope);
+      const segs = objects as unknown as {
+        x1: number;
+        y1: number;
+        x2: number;
+        context?: boolean;
+      }[];
+      expect(segs.filter((s) => !s.context && s.x1 === 3 && s.y1 === 4 && s.x2 === 6)).toEqual([]);
+    });
+
+    it('needs a value', () => {
+      expect(() => circuit(OPEN('off').replace('open: off', 'open'))).toThrow(/open/);
+    });
+  });
 });

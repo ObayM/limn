@@ -31,6 +31,10 @@ export function isThrown(p: PartIR, scope: Scope): boolean {
   return p.thrown !== undefined && evalBool(p.thrown, scope);
 }
 
+export function isOpen(p: PartIR, scope: Scope): boolean {
+  return p.open !== undefined && evalBool(p.open, scope);
+}
+
 function element(p: PartIR, scope: Scope): CircuitElement | null {
   const [a, b] = [nodeKey(p.from), nodeKey(p.to)];
   switch (p.kind) {
@@ -42,6 +46,7 @@ function element(p: PartIR, scope: Scope): CircuitElement | null {
     case 'switch':
       return { id: p.id, kind: isClosed(p, scope) ? 'wire' : 'open', a, b };
     case 'switch2': {
+      if (isOpen(p, scope)) return null;
       const throwTo = isThrown(p, scope) ? p.to2 : p.to;
       return throwTo ? { id: p.id, kind: 'wire', a, b: nodeKey(throwTo) } : null;
     }

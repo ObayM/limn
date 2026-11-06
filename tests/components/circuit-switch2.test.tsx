@@ -19,6 +19,20 @@ const circuit = (to: string, state = 'bool k = false') =>
   wire (8, 3) -> (8, 0) -> (0, 0)
 }`);
 
+const withOpen = (open: string) =>
+  compile(`scene circuit {
+  x: [-1, 9]
+  y: [-2, 6]
+  bool k = false
+  battery B = (0, 0) -> (0, 4) { emf: 12 }
+  ammeter A = (0, 4) -> (3, 4)
+  switch2 S = (6, 5) -> (3, 4) -> (6, 3) { to: k, open: ${open} }
+  lamp L1 = (6, 5) -> (8, 5) { ohm: 6 }
+  lamp L2 = (6, 3) -> (8, 3) { ohm: 12 }
+  wire (8, 5) -> (8, 3)
+  wire (8, 3) -> (8, 0) -> (0, 0)
+}`);
+
 const lever = (html: string) => html.match(/rotate\((-?[\d.]+)deg\)/)?.[1];
 
 describe('a switch2', () => {
@@ -67,5 +81,23 @@ describe('a switch2', () => {
     const { container } = render(<Scene ir={circuit('n > 1', 'param n = 2')} />);
     expect(screen.queryByRole('switch')).toBeNull();
     expect(container.querySelector('[data-throw="1"]')).not.toBeNull();
+  });
+
+  it('rests midway between the throws while open: is true', () => {
+    const html = (off: boolean) => renderToStaticMarkup(<Scene ir={withOpen(String(off))} />);
+    const closed = html(false);
+    const open = html(true);
+    expect(open).toContain('data-throw="open"');
+    expect(closed).toContain('data-throw="0"');
+    const first = Number(lever(closed));
+    const last = Number(lever(renderToStaticMarkup(<Scene ir={circuit('k', 'bool k = true')} />)));
+    expect(Number(lever(open))).toBeCloseTo((first + last) / 2, 1);
+  });
+
+  it('matches no open: when it is false', () => {
+    const strip = (h: string) => h.replace(/ data-throw="\d"/, '');
+    expect(strip(renderToStaticMarkup(<Scene ir={withOpen('false')} />))).toBe(
+      strip(renderToStaticMarkup(<Scene ir={circuit('k')} />))
+    );
   });
 });

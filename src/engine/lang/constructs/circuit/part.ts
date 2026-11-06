@@ -136,6 +136,15 @@ function emitPart(
       );
     if (to.k === 'id' && ctx.ir.state[to.name]?.type === 'boolean') extra.bind = to.name;
     else extra.thrown = ctx.lowerR(to, cScope, s.ln);
+    const open = s.props.get('open');
+    if (open !== undefined) {
+      if (open === true)
+        throw new CompileError(
+          'open: needs a bool or an expression, like open: pos == "off"',
+          s.ln
+        );
+      extra.open = ctx.lowerR(open, cScope, s.ln);
+    }
     push({
       id: named ?? `__part_${ctx.autoLabelId++}`,
       type: 'part',

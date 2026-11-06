@@ -100,8 +100,9 @@ export const PARTS: readonly ConstructSpec[] = [
     family: 'circuit',
     spaces: ['circuit'],
     ir: 'part',
-    syntax: 'switch2 <id> = (x1, y1) -> (x2, y2) -> (x3, y3) { to: <bool | expr> }',
-    doc: 'A two-way switch, drawn the way the book does it: a lever on a common terminal that rests on one of two contacts. The path has the pivot in the middle, so the first and last points are the two throws. `to:` picks the throw: false is the first point, true the last. Give `to:` a `bool` and the student can tap the lever to flip it; an expression makes it a switch the student cannot touch. `I_<id>` is the current through the lever. A switch2 is always on one throw or the other; it has no open position.',
+    syntax:
+      'switch2 <id> = (x1, y1) -> (x2, y2) -> (x3, y3) { to: <bool | expr>, [open: <bool | expr>] }',
+    doc: 'A two-way switch, drawn the way the book does it: a lever on a common terminal that rests on one of two contacts. The path has the pivot in the middle, so the first and last points are the two throws. `to:` picks the throw: false is the first point, true the last. Give `to:` a `bool` and the student can tap the lever to flip it; an expression makes it a switch the student cannot touch. `I_<id>` is the current through the lever. Without `open:` a switch2 is always on one throw or the other. `open:` is a bool or expression, and while it is true the lever rests midway between the throws and touches neither, so no current flows through it; `open:` wins over `to:`, and tapping still flips only `to:`.',
     props: [
       {
         name: 'to',
@@ -111,11 +112,17 @@ export const PARTS: readonly ConstructSpec[] = [
         ir: 'thrown',
         doc: 'false rests the lever on the first point, true on the last',
       },
+      {
+        name: 'open',
+        type: 'expr',
+        shows: 'bool or expr',
+        doc: 'while true the lever rests midway, on neither throw, and nothing flows',
+      },
       { name: 'label', type: 'text' },
     ],
     common: PART_COMMON,
     example:
-      'scene circuit {\n  x: [-1, 9]\n  y: [-2, 6]\n  bool up = false\n  battery B = (0, 0) -> (0, 4) { emf: 12 }\n  wire (0, 4) -> (3, 4)\n  switch2 S = (6, 5) -> (3, 4) -> (6, 3) { to: up }\n  lamp L1 = (6, 5) -> (8, 5) { ohm: 6 }\n  lamp L2 = (6, 3) -> (8, 3) { ohm: 12 }\n  wire (8, 5) -> (8, 3)\n  wire (8, 3) -> (8, 0) -> (0, 0)\n}',
+      'scene circuit {\n  x: [-1, 9]\n  y: [-2, 6]\n  bool up = false\n  bool off = false\n  battery B = (0, 0) -> (0, 4) { emf: 12 }\n  wire (0, 4) -> (3, 4)\n  switch2 S = (6, 5) -> (3, 4) -> (6, 3) { to: up, open: off }\n  lamp L1 = (6, 5) -> (8, 5) { ohm: 6 }\n  lamp L2 = (6, 3) -> (8, 3) { ohm: 12 }\n  wire (8, 5) -> (8, 3)\n  wire (8, 3) -> (8, 0) -> (0, 0)\n  toggle off { label: "lever in the middle" }\n}',
   },
   {
     keyword: 'wire',
