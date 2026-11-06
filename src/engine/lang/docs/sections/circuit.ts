@@ -51,6 +51,13 @@ export const circuitSection: DocSection = {
         '  carriers: view\n  choice view = "conventional" { options: ["conventional", "electrons", "both"] }\n  picker view { label: "show", labels: ["current", "electrons", "both"] }\n'
       ),
     },
+    {
+      keyword: 'part label',
+      syntax: 'label: "text" | "$tex$"',
+      description:
+        'A part\'s `label:` is plain text, unless it starts and ends with `$`: then it is TeX, so a subscript works (`"$R_{cd}$"`). A TeX label sits where a plain one would, on the side with room.',
+      example: loop('resistor R = (8, 4) -> (8, 0) { ohm: 4, label: "$R_{cd}$" }'),
+    },
     ...PARTS.map(docEntry),
   ],
 };

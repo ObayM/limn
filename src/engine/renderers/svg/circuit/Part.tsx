@@ -12,6 +12,7 @@ import type { PrimProps } from '@/engine/renderers/svg/types';
 import { px } from '@/engine/renderers/svg/coords';
 import type { SceneIR } from '@/engine/ir/types';
 import { CARRIERS, type Carriers } from '@/engine/ir/schema';
+import { TexLabel } from '@/engine/renderers/svg/primitives/Label';
 import Beads, { evenGap } from './Beads';
 import { useT } from '@/components/i18n/LocaleProvider';
 import { useCircuit } from './useCircuit';
@@ -26,6 +27,12 @@ const add = (a: V2, b: V2, k = 1): V2 => [a[0] + b[0] * k, a[1] + b[1] * k];
 function potentialColor(v: number | undefined, circuit: CircuitView): string {
   return potentialColorOf(v, circuit.vmax, circuit.short);
 }
+
+const texOf = (text: string) =>
+  text.length > 2 && text.startsWith('$') && text.endsWith('$') ? text.slice(1, -1) : null;
+
+const texWidth = (tex: string) =>
+  tex.replace(/\\[A-Za-z]+/g, 'x').replace(/[{}^_]/g, '').length * 9;
 
 // with both streams on, the conventional beads run along the outside of the
 // loop and the electrons along the inside, so neither row hides the other
@@ -90,22 +97,36 @@ export default function Part({ obj, scope, cx }: PrimProps) {
 
   if (part.kind === 'node') {
     const text = part.label ? interpolate(part.label, scope) : part.id;
+    const tex = texOf(text);
     return (
       <g pointerEvents="none">
         <circle cx={p1[0]} cy={p1[1]} r={4.5} fill={INK} />
-        <text
-          x={p1[0] - 8}
-          y={p1[1] - 9}
-          textAnchor="end"
-          fontSize={15}
-          fontWeight={700}
-          fill={INK}
-          stroke={LABEL_HALO}
-          strokeWidth={3}
-          paintOrder="stroke"
-        >
-          {sceneText(text)}
-        </text>
+        {tex ? (
+          <TexLabel
+            x={p1[0] - 8}
+            y={p1[1] - 9 + 15 * 0.325}
+            text={tex}
+            scope={scope}
+            color={INK}
+            span={200}
+            anchor="end"
+            fontSize={15}
+          />
+        ) : (
+          <text
+            x={p1[0] - 8}
+            y={p1[1] - 9}
+            textAnchor="end"
+            fontSize={15}
+            fontWeight={700}
+            fill={INK}
+            stroke={LABEL_HALO}
+            strokeWidth={3}
+            paintOrder="stroke"
+          >
+            {sceneText(text)}
+          </text>
+        )}
       </g>
     );
   }
@@ -165,7 +186,8 @@ export default function Part({ obj, scope, cx }: PrimProps) {
       [cx.toX(o.to[0]), cx.toY(o.to[1])],
     ]);
   const side = (gap: number, text: string, mono = false, measure = text, suffix = '') => {
-    const width = measure.length * (mono ? 8.5 : 9);
+    const tex = mono ? null : texOf(text);
+    const width = tex ? texWidth(tex) : measure.length * (mono ? 8.5 : 9);
     const box = (d: V2) => {
       const at = add(mid, d, gap);
       const horizontal = Math.abs(d[0]) > 0.5;
@@ -190,6 +212,19 @@ export default function Part({ obj, scope, cx }: PrimProps) {
     const dir = [n, back].find((d) => inside(d) && clear(d)) ?? [n, back].find(inside) ?? n;
     const at = add(mid, dir, gap);
     const anchor = Math.abs(dir[0]) > 0.5 ? (dir[0] > 0 ? 'start' : 'end') : 'middle';
+    if (tex)
+      return (
+        <TexLabel
+          x={at[0]}
+          y={at[1] + 15 * 0.325}
+          text={tex}
+          scope={scope}
+          color={INK}
+          span={200}
+          anchor={anchor}
+          fontSize={15}
+        />
+      );
     return (
       <text
         x={at[0]}
