@@ -37,21 +37,21 @@ export default function MovesExercise({ slide, value, checked, onChange, revealA
 
   return (
     <div className="flex flex-col">
-      <RichText className="read mb-4 block font-semibold leading-[calc(1.75*var(--lead))] text-neutral-900">
+      <RichText className="read scroll-quiet mb-4 block font-semibold leading-[calc(1.75*var(--lead))] text-neutral-900">
         {ex.prompt}
       </RichText>
 
       <div className="flex flex-col items-start gap-2" dir={flow}>
-        <RichText className="read rounded-xl bg-neutral-50 px-4 py-1 leading-normal text-neutral-900">
+        <RichText className="read scroll-quiet block rounded-xl bg-neutral-50 px-4 py-1 leading-normal text-neutral-900">
           {ex.start}
         </RichText>
         {ex.steps.slice(0, current).map((st, i) => (
-          <div key={i} className="animate-fade-in-up flex flex-col items-start gap-2">
+          <div key={i} className="animate-fade-in-up flex max-w-full flex-col items-start gap-2">
             <span className="flex items-center gap-2 ps-3 text-sm font-medium text-success-700">
               <ArrowDown className="h-4 w-4" />
               <RichText>{st.options[st.correct].text}</RichText>
             </span>
-            <RichText className="read rounded-xl bg-neutral-50 px-4 py-1 leading-normal text-neutral-900">
+            <RichText className="read scroll-quiet block rounded-xl bg-neutral-50 px-4 py-1 leading-normal text-neutral-900">
               {st.result}
             </RichText>
           </div>
@@ -61,7 +61,11 @@ export default function MovesExercise({ slide, value, checked, onChange, revealA
       {step && (
         <div className="mt-5">
           <p className="mb-3 text-sm font-medium text-neutral-500">{t('exercise.nextMove')}</p>
-          <div className="grid gap-2" role="group" aria-label={t('exercise.movesChoices')}>
+          <div
+            className="grid grid-cols-1 gap-2"
+            role="group"
+            aria-label={t('exercise.movesChoices')}
+          >
             {orders[current].map((i) => {
               const tried = picks[current]?.includes(i);
               return (
@@ -75,7 +79,7 @@ export default function MovesExercise({ slide, value, checked, onChange, revealA
                       : 'border-neutral-200 bg-card text-neutral-700 hover:border-primary-300 hover:bg-primary-50'
                   }`}
                 >
-                  <RichText>{step.options[i].text}</RichText>
+                  <RichText className="scroll-quiet block">{step.options[i].text}</RichText>
                 </button>
               );
             })}

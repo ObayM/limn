@@ -10,7 +10,7 @@ export default function HotspotExercise({ slide, value, checked, correct, reveal
 
   return (
     <div className="flex flex-col">
-      <RichText className="read mb-4 block font-semibold leading-[calc(1.75*var(--lead))] text-neutral-900">
+      <RichText className="read scroll-quiet mb-4 block font-semibold leading-[calc(1.75*var(--lead))] text-neutral-900">
         {ex.prompt}
       </RichText>
 

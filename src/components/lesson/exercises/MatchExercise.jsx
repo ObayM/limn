@@ -105,7 +105,7 @@ export default function MatchExercise({
 
   return (
     <div className="flex flex-col">
-      <RichText className="read mb-2 block font-semibold leading-[calc(1.75*var(--lead))] text-neutral-900">
+      <RichText className="read scroll-quiet mb-2 block font-semibold leading-[calc(1.75*var(--lead))] text-neutral-900">
         {ex.prompt}
       </RichText>
 
@@ -116,7 +116,7 @@ export default function MatchExercise({
         </p>
       )}
 
-      <div className={`grid gap-4 sm:grid-cols-2 ${checked ? 'mt-4' : ''}`}>
+      <div className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${checked ? 'mt-4' : ''}`}>
         <div className="flex flex-col gap-2">
           {ex.pairs.map((p, i) => {
             const hue = hueOf(i);
@@ -143,7 +143,7 @@ export default function MatchExercise({
                   aria-hidden
                   className={`w-2.5 h-2.5 rounded-full shrink-0 transition-colors ${lit ? hue.dot : 'bg-neutral-200'}`}
                 />
-                <RichText className="grow">{p.left}</RichText>
+                <RichText className="scroll-quiet block grow">{p.left}</RichText>
                 {isCorrect && <CheckCircle2 className="w-4 h-4 shrink-0 text-success-500" />}
                 {isWrong && <XCircle className="w-4 h-4 shrink-0 text-danger-500" />}
               </button>
@@ -176,7 +176,7 @@ export default function MatchExercise({
                   aria-hidden
                   className={`w-2.5 h-2.5 rounded-full shrink-0 transition-colors ${hue ? hue.dot : 'bg-neutral-200'}`}
                 />
-                <RichText className="grow">{text}</RichText>
+                <RichText className="scroll-quiet block grow">{text}</RichText>
               </button>
             );
           })}

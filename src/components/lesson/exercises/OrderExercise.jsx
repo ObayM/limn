@@ -61,7 +61,7 @@ export default function OrderExercise({
   return (
     <div className="flex flex-col items-center gap-6">
       {ex.prompt && (
-        <RichText className="read block text-center font-semibold leading-[calc(1.75*var(--lead))] text-neutral-900">
+        <RichText className="read scroll-quiet block text-center font-semibold leading-[calc(1.75*var(--lead))] text-neutral-900">
           {ex.prompt}
         </RichText>
       )}

@@ -66,7 +66,7 @@ export default function SortExercise({ slide, value, checked, onChange, revealAn
   return (
     <div className="flex flex-col gap-6">
       {ex.prompt && (
-        <RichText className="read block text-center font-semibold leading-[calc(1.75*var(--lead))] text-neutral-900">
+        <RichText className="read scroll-quiet block text-center font-semibold leading-[calc(1.75*var(--lead))] text-neutral-900">
           {ex.prompt}
         </RichText>
       )}
@@ -94,7 +94,7 @@ export default function SortExercise({ slide, value, checked, onChange, revealAn
         )}
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {ex.bins.map((bin, b) => {
           const mine = items.map((_, i) => i).filter((i) => placed[i] === b);
           const open = armed != null && !checked;
