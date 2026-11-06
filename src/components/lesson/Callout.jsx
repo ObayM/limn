@@ -20,7 +20,10 @@ export default function Callout({ block, reveal = undefined }) {
   const { Icon, box, icon } = TONES[block.tone] ?? TONES.note;
   const title = block.title ?? t(`callout.${block.tone}`);
   const text = (
-    <RichText blocks className="read col-span-full block text-neutral-900 md:col-start-2">
+    <RichText
+      blocks
+      className="read scroll-quiet col-span-full block text-neutral-900 md:col-start-2"
+    >
       {block.text}
     </RichText>
   );
@@ -58,7 +61,7 @@ export default function Callout({ block, reveal = undefined }) {
   return (
     <aside
       className={cued(
-        `grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 rounded-xl px-5 py-[18px] ${box}`,
+        `grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1.5 rounded-xl px-5 py-[18px] ${box}`,
         reveal
       )}
     >

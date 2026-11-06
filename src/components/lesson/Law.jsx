@@ -7,7 +7,7 @@ export default function Law({ law, reveal = undefined }) {
   return (
     <figure
       className={cued(
-        'grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 rounded-xl bg-neutral-50 px-5 py-[18px]',
+        'grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1.5 rounded-xl bg-neutral-50 px-5 py-[18px]',
         reveal
       )}
     >
@@ -15,7 +15,7 @@ export default function Law({ law, reveal = undefined }) {
       <figcaption>
         <RichText className="font-semibold leading-7 text-neutral-900">{law.name}</RichText>
       </figcaption>
-      <RichText blocks className="read col-span-full block text-neutral-900">
+      <RichText blocks className="read scroll-quiet col-span-full block text-neutral-900">
         {`$$${law.tex}$$`}
       </RichText>
       {law.units && (
@@ -24,7 +24,10 @@ export default function Law({ law, reveal = undefined }) {
         </RichText>
       )}
       {law.text && (
-        <RichText blocks className="read col-span-full block text-neutral-900 md:col-start-2">
+        <RichText
+          blocks
+          className="read scroll-quiet col-span-full block text-neutral-900 md:col-start-2"
+        >
           {law.text}
         </RichText>
       )}

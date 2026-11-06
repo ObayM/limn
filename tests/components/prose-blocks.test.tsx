@@ -108,7 +108,7 @@ describe('tables', () => {
 
   it('scrolls sideways inside its own wrapper', () => {
     const wrapper = blocks(src).querySelector('table')!.parentElement!;
-    expect(wrapper.className).toContain('overflow-x-auto');
+    expect(wrapper.className).toContain('scroll-quiet');
   });
 
   it('gives a column of long text a floor, so a wide table scrolls instead of crushing it', () => {

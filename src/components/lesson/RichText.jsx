@@ -14,7 +14,7 @@ import { proseShown } from '@/engine/runtime/beats';
 import { useTerm } from './Terms';
 import { cue, cued } from './reveal';
 
-export const proseClass = 'read block text-neutral-800';
+export const proseClass = 'read scroll-quiet block text-neutral-800';
 
 const LATIN = {
   dir: 'ltr',
@@ -315,7 +315,7 @@ function renderBlock(block, i, math, shown) {
       <div
         key={i}
         className={cued(
-          `${gap} w-fit max-w-full overflow-x-auto rounded-xl border border-neutral-200 bg-card`,
+          `${gap} scroll-quiet w-fit rounded-xl border border-neutral-200 bg-card`,
           shown
         )}
       >

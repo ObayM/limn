@@ -40,7 +40,11 @@ export default function QuizExercise({ slide, value, checked, onChange, revealAn
         {ex.prompt}
       </RichText>
 
-      <div className="grid gap-2.5" role="radiogroup" aria-label={t('exercise.answerChoices')}>
+      <div
+        className="grid grid-cols-1 gap-2.5"
+        role="radiogroup"
+        aria-label={t('exercise.answerChoices')}
+      >
         {order.map((idx) => {
           const option = ex.options[idx];
           const isSelected = selected === idx;
@@ -56,7 +60,7 @@ export default function QuizExercise({ slide, value, checked, onChange, revealAn
                 : 'dim';
 
           return (
-            <div key={idx}>
+            <div key={idx} className="min-w-0">
               <button
                 role="radio"
                 aria-checked={isSelected}
@@ -68,7 +72,9 @@ export default function QuizExercise({ slide, value, checked, onChange, revealAn
                   aria-hidden="true"
                   className={`h-[22px] w-[22px] shrink-0 rounded-full bg-card ${DOT[state]}`}
                 />
-                <RichText className="read min-w-0 flex-1 leading-normal">{option.text}</RichText>
+                <RichText className="read scroll-quiet flex-1 leading-normal">
+                  {option.text}
+                </RichText>
                 <span
                   className="grid h-[22px] w-[22px] shrink-0 place-items-center"
                   aria-hidden="true"
@@ -89,7 +95,7 @@ export default function QuizExercise({ slide, value, checked, onChange, revealAn
 
       {checked && revealAnswer && ex.explanation && (
         <RichText
-          className="read-md mt-3.5 block rounded-xl bg-neutral-50 px-5 py-4 text-neutral-800"
+          className="read-md scroll-quiet mt-3.5 block rounded-xl bg-neutral-50 px-5 py-4 text-neutral-800"
           fullFractions
         >
           {ex.explanation}
