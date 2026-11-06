@@ -62,7 +62,7 @@ export function Tex3({
   );
 }
 
-function placeOf(obj: any, scope: Scope, cx: Prim3Props['cx']): [number, number, Anchor] {
+export function placeOf(obj: any, scope: Scope, cx: Prim3Props['cx']): [number, number, Anchor] {
   if (obj.fixed) {
     const u = evalNumber(obj.x, scope);
     const v = evalNumber(obj.y, scope);

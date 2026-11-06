@@ -1,13 +1,15 @@
 'use client';
 import React, { useRef, useState, useEffect } from 'react';
 import { useScene } from '@/engine/runtime/SceneProvider';
-import { evalNumber, evalBool, alphaOf, drawOf } from '@/engine/runtime/eval';
+import { evalNumber, evalBool, alphaOf, drawOf, interpolate } from '@/engine/runtime/eval';
 import { expandObjects } from '@/engine/runtime/expand';
 import { applyDrag3, worldDelta3, type Drag3 } from '@/engine/runtime/drag';
 import { space3Primitives } from './registry3';
 import { contextual } from './context';
 import { useHoveredRole, attentionOf, groupAttr, Surround } from './attention';
 import { arcFrame } from './primitives3/Arc3';
+import { placeOf } from './primitives3/Label3';
+import { axisLetterOffsets, type LabelAnchor } from './axisLetters';
 import {
   AXIS_LINE,
   AXIS_LABEL,
@@ -159,6 +161,16 @@ export default function Space3Renderer({ ir, revealed }: { ir: SceneIR; revealed
       (o.phase !== 'reveal' || revealed) && (!o.visibleIf || evalBool(o.visibleIf, scope))
   );
   const keys = objectKeys(visible);
+  const anchors: LabelAnchor[] = visible.flatMap((o: Record<string, any>) => {
+    if (o.type !== 'label3') return [];
+    const alpha = alphaOf(o, scope);
+    if (alpha !== null && alpha < 0.01) return [];
+    const [x, y, anchor] = placeOf(o, scope, cx);
+    if (![x, y].every(Number.isFinite)) return [];
+    const raw = interpolate(o.text, scope);
+    const text = o.tex ? raw.replace(/\\[a-zA-Z]+|[${}]/g, '') : raw;
+    return [{ x, y, text, size: o.fontSize ?? (o.tex ? 16 : 13), anchor }];
+  });
   const painted = visible
     .map((o: Record<string, any>, i: number) => ({ o, i, d: depthOf(o, scope, cx) }))
     .sort((a, b) => a.d - b.d || a.i - b.i);
@@ -174,7 +186,9 @@ export default function Space3Renderer({ ir, revealed }: { ir: SceneIR; revealed
         className="w-full select-none"
         style={{ touchAction: 'none' }}
       >
-        {ir.space.axes !== false && <Axes3 cx={cx} numbered={ir.space.grid === true} />}
+        {ir.space.axes !== false && (
+          <Axes3 cx={cx} numbered={ir.space.grid === true} labels={anchors} />
+        )}
         {visible.flatMap((o: Record<string, any>, i: number) => {
           const ghost = o.ghost;
           const Prim = space3Primitives[o.type];
@@ -252,19 +266,24 @@ function keySteps3(drag: Drag3, cx: Coord3): number[] {
   });
 }
 
-function Axes3({ cx, numbered }: { cx: Coord3; numbered: boolean }) {
+function Axes3({ cx, numbered, labels }: { cx: Coord3; numbered: boolean; labels: LabelAnchor[] }) {
   const arabic = useMathNotation() === 'ar';
   const axes: { to: [number, number, number]; from: [number, number, number]; name: string }[] = [
     { from: [cx.xDomain[0], 0, 0], to: [cx.xDomain[1], 0, 0], name: 'x' },
     { from: [0, cx.yDomain[0], 0], to: [0, cx.yDomain[1], 0], name: 'y' },
     { from: [0, 0, cx.zDomain[0]], to: [0, 0, cx.zDomain[1]], name: 'z' },
   ];
-  const letters = axes.map(({ from, to }): [number, number] => {
+  const anchored = axes.map(({ from, to }) => {
     const [ax, ay] = cx.project3(...from);
     const [bx, by] = cx.project3(...to);
     const angle = Math.atan2(by - ay, bx - ax);
-    return [bx + 12 * Math.cos(angle), by + 12 * Math.sin(angle)];
+    return { x: bx + 12 * Math.cos(angle), y: by + 12 * Math.sin(angle), angle };
   });
+  const gives = axisLetterOffsets(anchored, labels, cx);
+  const letters = anchored.map(({ x, y }, i): [number, number] => [
+    x + gives[i][0],
+    y + gives[i][1],
+  ]);
 
   return (
     <g>
@@ -287,8 +306,8 @@ function Axes3({ cx, numbered }: { cx: Coord3; numbered: boolean }) {
               fill={AXIS_LINE}
             />
             <text
-              x={Math.round((bx + 12 * Math.cos(angle)) * 1e3) / 1e3}
-              y={Math.round((by + 12 * Math.sin(angle) + 4) * 1e3) / 1e3}
+              x={Math.round((bx + 12 * Math.cos(angle) + gives[i][0]) * 1e3) / 1e3}
+              y={Math.round((by + 12 * Math.sin(angle) + gives[i][1] + 4) * 1e3) / 1e3}
               direction="ltr"
               textAnchor="middle"
               fontSize={AXIS_LABEL_SIZE}
