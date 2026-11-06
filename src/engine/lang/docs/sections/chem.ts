@@ -7,7 +7,7 @@ export const atomsSection: DocSection = {
   tier: 'atoms',
   title: 'Atoms and the periodic table',
   description:
-    'An `orbitals` is the orbital box diagram of an element or an ion (`"Fe3+"`), filled by the aufbau order and Hund, with the configuration, the unpaired electrons and the magnetic moment available to labels. A `ptable` is the periodic table or a slice of it, with the group names the book uses, and a `hotspot` can target its cells. A `configuration` exercise has the student fill those boxes by tapping, checked against the same logic. All of them draw in a `scene plane` that says `aspect: equal`.',
+    'An `orbitals` is the orbital box diagram of an element or an ion (`"Fe3+"`), filled by the aufbau order and Hund, with the configuration, the unpaired electrons and the magnetic moment available to labels. A `ptable` is the periodic table or a slice of it, with the group names the book uses, and a `hotspot` can target its cells. A `configuration` exercise has the student fill those boxes by tapping, checked against the same logic. All of them draw in a `scene plane` that says `aspect: equal`. A `tube` is a test tube for what the book has you observe (it also needs `axes: false`): press a button to add a reagent and watch a precipitate form, a gas bubble off, a liquid change colour or a strip of paper turn.',
   entries: CHEM.filter((s) => s.tier === 'atoms').map(docEntry),
 };
 
