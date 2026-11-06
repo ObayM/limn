@@ -19,7 +19,7 @@ export const LESSON: readonly ConstructSpec[] = [
       {
         name: 'icon',
         type: 'str',
-        doc: 'lesson card icon, one of: Check, ChevronRight, Circle, Dumbbell, FunctionSquare, LineChart, Link, Lock, MapPin, Move, Play, Ruler, Sigma, Star, TrendingUp, Triangle, Undo2, Waves, X, Zap',
+        doc: 'lesson card icon, one of: Atom, Check, ChevronRight, Circle, Dumbbell, FlaskConical, FunctionSquare, LineChart, Link, Lock, Magnet, MapPin, Move, Play, Ruler, Sigma, Star, TestTube, TrendingUp, Triangle, Undo2, Waves, X, Zap',
       },
       { name: 'summary', type: 'str', doc: 'one line describing the lesson' },
       { name: 'skills', type: 'str', shows: 'string[]', doc: 'skill ids this lesson teaches' },
