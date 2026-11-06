@@ -124,19 +124,20 @@ function checkCircuit(slide: SlideIR, out: Finding[]) {
   const ex = slide.exercise;
   if ((ex?.kind !== 'quiz' && ex?.kind !== 'numeric') || !ex.reading) return;
   if (ex.kind === 'numeric' && ex.vary?.length) return;
-  const state = initialState(slide.scene);
+  const state = { ...initialState(slide.scene), ...ex.readingAt };
   const fail = (message: string) =>
     out.push({ slideId: slide.id, code: 'V_CIRCUIT_VALUE', message });
+  const when = ex.readingAt ? 'in the state it names' : 'at its starting state';
   let reading: number;
   try {
     const objects = slideScenes(slide).flatMap((sc) => sc.objects);
     const scope = { ...state, ...domainOf(slide.scene?.space.type)?.scope(objects, state) };
     reading = evalNum(ex.reading as never, scope as never);
   } catch {
-    return fail('reading: could not be worked out from the circuit at its starting state');
+    return fail(`reading: could not be worked out from the circuit ${when}`);
   }
   if (!Number.isFinite(reading))
-    return fail(`reading: works out to ${reading} at the circuit's starting state`);
+    return fail(`reading: works out to ${reading} with the circuit ${when}`);
   const shown = Number(reading.toPrecision(6));
 
   if (ex.kind === 'numeric') {

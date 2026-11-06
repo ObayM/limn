@@ -1,4 +1,4 @@
-import type { WrongAnswer, ExerciseCommon } from '../../ast';
+import type { Expr, WrongAnswer, ExerciseCommon } from '../../ast';
 import { CompileError } from '../../errors';
 import type { ParserCtx } from '../../parse/ctx';
 import { parseWorked } from '../body/worked';
@@ -38,7 +38,14 @@ export function parseCommonLine(p: ParserCtx, common: ExerciseCommon): boolean {
     const ln = p.peek().line;
     p.pos++;
     p.eat('COLON');
-    common.reading = { expr: p.parseExpr(), ln };
+    const expr = p.parseExpr();
+    let at: Expr | undefined;
+    if (p.at('at')) {
+      p.pos++;
+      at = p.parseExpr();
+      if (at.k !== 'dict') throw new CompileError('reading: at takes a { name: value } block', ln);
+    }
+    common.reading = { expr, at, ln };
     p.endStmt();
     return true;
   }

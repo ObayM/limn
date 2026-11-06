@@ -23,6 +23,8 @@ const showme = z.object({
   duration: z.number().nonnegative().optional(),
 });
 
+const readingAt = z.record(z.string(), z.union([z.number(), z.boolean(), z.string()]));
+
 const exerciseBase = {
   prompt: z.string(),
   hints: z.array(z.string()).default([]),
@@ -48,6 +50,7 @@ const quizExercise = z.object({
     .min(2),
   correct: z.number().int().nonnegative(),
   reading: exprIRSchema.optional(),
+  readingAt: readingAt.optional(),
   ...exerciseBase,
 });
 
@@ -71,6 +74,7 @@ const numericExercise = z.object({
   vary: z.array(z.object({ name: z.string(), values: z.array(z.number()).min(1) })).optional(),
   answerExprs: z.array(exprIRSchema).optional(),
   reading: exprIRSchema.optional(),
+  readingAt: readingAt.optional(),
   ...exerciseBase,
 });
 

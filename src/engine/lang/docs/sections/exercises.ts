@@ -29,9 +29,18 @@ export const exercisesSection: DocSection = {
       tier: 'circuit',
       syntax: 'quiz {\n  reading: <expr>\n  * "2 A" { value: 2 }\n  - "3 A" { value: 3 }\n}',
       description:
-        "`expect:` for a circuit question, on a `quiz` or `numeric`: a formula over the circuit's readings (`I_R1`, `V_R1`, `P_R1`, `Req`) and params. A quiz option can carry a `value:`. `dsl verify` solves the circuit at its starting state and blocks the lesson (`V_CIRCUIT_VALUE`) if the correct option's value is over 0.5% off, missing, or a wrong option matches too; a numeric needs an `answer` within `tolerance` of it. Needs a `scene circuit`.",
+        "`expect:` for a circuit question, on a `quiz` or `numeric`: a formula over the circuit's readings (`I_R1`, `V_R1`, `P_R1`, `Req`) and params. A quiz option can carry a `value:`. `dsl verify` solves the circuit at its starting state and blocks the lesson (`V_CIRCUIT_VALUE`) if the correct option's value is over 0.5% off, missing, or a wrong option matches too; a numeric needs an `answer` within `tolerance` of it. Needs a `scene circuit`. To ask about the circuit after a change, write `reading: V_V1 at { k: true }`: `dsl verify` then solves it with those params set (a number for a `param`, `true` or `false` for a `bool`, an option in quotes for a `choice`). The student still plays the live scene; `at` only changes what the key is checked against.",
       example:
         'lesson "Series" {\n  slide "Current" {\n    id: "current"\n    scene circuit {\n      x: [-1, 9]\n      y: [-1, 5]\n      battery B = (0, 0) -> (0, 4) { emf: 12 }\n      lamp L = (0, 4) -> (0, 0) { ohm: 6 }\n    }\n    quiz {\n      ask "How much current flows?"\n      reading: I_L\n      * "2 A" { value: 2 }\n      - "3 A" { value: 3 }\n    }\n  }\n}',
+    },
+    {
+      keyword: 'reading at',
+      tier: 'circuit',
+      syntax: 'numeric {\n  reading: <expr> at { <param>: <value>, ... }\n  answer: ...\n}',
+      description:
+        'Checks the answer against the circuit with some params overridden, so one live lab can carry a question about what happens after the switch closes or the rheostat moves. An unknown param, or a value of the wrong type, is a compile error.',
+      example:
+        'lesson "Switch" {\n  slide "After" {\n    id: "after"\n    scene circuit {\n      x: [-1, 9]\n      y: [-1, 5]\n      bool k = false\n      battery B = (0, 0) -> (0, 4) { emf: 12 }\n      switch K = (0, 4) -> (4, 4) { closed: k }\n      wire (4, 4) -> (8, 4)\n      resistor R = (8, 4) -> (8, 0) { ohm: 4 }\n      wire (8, 0) -> (0, 0)\n      toggle k\n    }\n    numeric {\n      ask "How many amps flow once the switch is closed?"\n      reading: I_R at { k: true }\n      answer: 3\n      tolerance: 0.01\n    }\n  }\n}',
     },
     {
       keyword: 'worked ladder',

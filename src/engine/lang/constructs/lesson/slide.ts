@@ -12,7 +12,7 @@ import { Macros, suggest, asIR, lower, Attention, pStr, pBool, slug } from '../.
 import { isExercise, emitExercise, exerciseParser } from '../exercises';
 import type { ExerciseOut } from '../exercises';
 import { emit, checkAttention } from '../../emit/scene';
-import { validateGoalIds, emitGoal, exerciseShowme, parseGoal } from '../body/goal';
+import { validateGoalIds, emitGoal, emitReadingAt, exerciseShowme, parseGoal } from '../body/goal';
 import { emitStuck, emitWorkedStep, parseWorked } from '../body/worked';
 import { emitLive } from '../../emit/live';
 import type { ParserCtx } from '../../parse/ctx';
@@ -307,6 +307,10 @@ export function emitSlide(
       );
     validateGoalIds(reading.expr, allowedIds, reading.ln);
     Object.assign(exercise, { reading: asIR(lower(reading.expr, {})) });
+    if (reading.at) {
+      const readingAt = emitReadingAt(reading.at, scene?.state ?? {}, reading.ln);
+      if (Object.keys(readingAt).length) Object.assign(exercise, { readingAt });
+    }
   } else if (quizItem?.options.some((o) => o.value)) {
     throw new CompileError(
       'value: on an option only means something next to reading:',

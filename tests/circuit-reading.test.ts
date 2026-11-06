@@ -161,3 +161,67 @@ describe('Req on a still figure', () => {
     expect(f.message).toContain('Infinity');
   });
 });
+
+describe('reading: ... at { }', () => {
+  const lab = `    scene circuit {
+      x: [-1, 9]
+      y: [-1, 5]
+      bool k = false
+      param R = 4 { range: [1, 10] }
+      choice mode = "low" { options: ["low", "high"] }
+      battery B = (0, 0) -> (0, 4) { emf: 12 }
+      switch K = (0, 4) -> (4, 4) { closed: k }
+      wire (4, 4) -> (8, 4)
+      resistor R1 = (8, 4) -> (8, 0) { ohm: R }
+      wire (8, 0) -> (0, 0)
+    }`;
+  const numeric = (reading: string, answer: number) =>
+    slide(
+      lab,
+      `    numeric {\n      ask "Current?"\n      reading: ${reading}\n      answer: ${answer}\n      tolerance: 0.01\n    }`
+    );
+
+  it('keeps the overrides on the exercise', () => {
+    const ex = parse(numeric('I_R1 at { k: true, R: 2 }', 6)).slides[0].exercise;
+    expect(ex).toMatchObject({ kind: 'numeric', readingAt: { k: true, R: 2 } });
+  });
+
+  it('solves the circuit in the changed state', () => {
+    expect(findings(numeric('I_R1', 0))).toEqual([]);
+    expect(findings(numeric('I_R1 at { k: true }', 3))).toEqual([]);
+    expect(findings(numeric('I_R1 at { k: true, R: 2 }', 6))).toEqual([]);
+  });
+
+  it('flags a wrong answer for the after state', () => {
+    const [f] = findings(numeric('I_R1 at { k: true }', 0));
+    expect(f.message).toContain('the circuit reads 3');
+  });
+
+  it('refuses a name that is not state', () => {
+    expect(() => compileLesson(numeric('I_R1 at { kk: true }', 3))).toThrow(
+      /at \{ kk \} is not defined here.*k/
+    );
+  });
+
+  it('refuses a value of the wrong type', () => {
+    expect(() => compileLesson(numeric('I_R1 at { k: 5 }', 3))).toThrow(/at \{ k \} is a boolean/);
+    expect(() => compileLesson(numeric('I_R1 at { R: true }', 3))).toThrow(
+      /at \{ R \} is a number/
+    );
+    expect(() => compileLesson(numeric('I_R1 at { mode: "mid" }', 3))).toThrow(/no option "mid"/);
+    expect(() => compileLesson(numeric('I_R1 at { mode: 1 }', 3))).toThrow(
+      /at \{ mode \} is a choice/
+    );
+  });
+
+  it('takes a quiz too', () => {
+    expect(
+      findings(
+        slide(
+          lab,
+          quiz('I_R1 at { k: true }', '      * "3 A" { value: 3 }\n      - "0 A" { value: 0 }')
+        )
+      )
+    ).toEqual([]);
+  });
+});

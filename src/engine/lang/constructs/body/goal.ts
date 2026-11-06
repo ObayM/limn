@@ -123,6 +123,40 @@ function emitShowme(
   return showme && { set: showme, ...(duration != null && { duration }) };
 }
 
+export function emitReadingAt(
+  at: Expr,
+  state: NonNullable<SceneIR['state']>,
+  ln: number
+): Record<string, number | boolean | string> {
+  const set = showmeDict(at, ln) ?? {};
+  for (const [k, v] of Object.entries(set)) {
+    const sv = state[k];
+    if (!sv)
+      throw new CompileError(
+        `reading: at { ${k} } is not defined here${suggest(k, Object.keys(state))}`,
+        ln
+      );
+    if (isClock(sv)) throw new CompileError(`reading: at can't set "${k}": "${k}" is a clock`, ln);
+    if (sv.type === 'enum') {
+      if (typeof v !== 'string')
+        throw new CompileError(
+          `reading: at { ${k} } is a choice, so give it one of its options in quotes`,
+          ln
+        );
+      if (!sv.options.includes(v))
+        throw new CompileError(
+          `reading: at { ${k} } has no option "${v}"${suggest(v, sv.options)}`,
+          ln
+        );
+    } else if (typeof v !== (sv.type === 'boolean' ? 'boolean' : 'number'))
+      throw new CompileError(
+        `reading: at { ${k} } is a ${sv.type}, so give it ${sv.type === 'boolean' ? 'true or false' : 'a number'}`,
+        ln
+      );
+  }
+  return set;
+}
+
 export function exerciseShowme(common: ExerciseCommon, scene: SceneIR | undefined) {
   const cue = common.showme ?? common.dur;
   if (!cue) return undefined;

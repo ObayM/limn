@@ -305,7 +305,7 @@ export type ExerciseCommon = {
   onwrong?: Branch;
   after?: { on: 'goals' | number; ln: number };
   expect?: { expr: Expr; ln: number };
-  reading?: { expr: Expr; ln: number };
+  reading?: { expr: Expr; at?: Expr; ln: number };
   stuck?: WorkedStmt;
   showme?: { expr: Expr; ln: number };
   dur?: { expr: Expr; ln: number };
