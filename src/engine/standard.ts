@@ -13,6 +13,13 @@ import { domainOf } from '@/engine/domains';
 import { withDefs } from '@/engine/runtime/defs';
 import { parseNumber, withinTolerance } from '@/engine/checks/number';
 import { splitRelation } from '@/engine/worked';
+import {
+  balanceReport,
+  describeImbalance,
+  isReaction,
+  parseEquation,
+  reactionSpans,
+} from '@/engine/chem/equation';
 
 export const BANNED_PHRASES = [
   'note that',
@@ -45,7 +52,7 @@ function withReadings(slide: SlideIR, scope: Scope): Scope {
   const domain = domainOf(slide.scene?.space.type);
   if (!domain) return named;
   const objects = slideScenes(slide).flatMap((sc) => sc.objects);
-  return { ...named, ...domain.scope(objects, scope) };
+  return { ...named, ...domain.scope(objects, scope, slide.scene!.space) };
 }
 
 function isInteractive(scene: SceneIR | undefined): boolean {
@@ -471,6 +478,55 @@ function checkFills(slide: SlideIR, out: Finding[]) {
     );
 }
 
+function equationTexts(slide: SlideIR): string[] {
+  const out: string[] = [];
+  for (const b of slide.body ?? []) {
+    if (b.kind === 'prose') out.push(b.text);
+    else if (b.kind === 'callout') out.push(b.title ?? '', b.text);
+    else if (b.kind === 'law') out.push(`$$${b.tex}$$`, b.text ?? '');
+    else if (b.kind === 'worked') out.push(b.title ?? '', ...workedLines(b.steps), b.text ?? '');
+  }
+  for (const g of slide.goals ?? []) out.push(g.prompt, g.hint ?? '', ...(g.hints ?? []));
+  const ex = slide.exercise;
+  if (ex) {
+    out.push(ex.prompt, ex.explanation ?? '', ...ex.hints);
+    if (ex.stuck) out.push(...workedLines(ex.stuck.steps), ex.stuck.text ?? '');
+    if (ex.kind === 'quiz') out.push(ex.options[ex.correct].text, ex.options[ex.correct].why ?? '');
+    if (ex.kind === 'essay') out.push(ex.model);
+    if (ex.kind === 'order') out.push(...ex.items);
+    if (ex.kind === 'match') for (const p of ex.pairs) out.push(p.left, p.right);
+    if (ex.kind === 'moves')
+      for (const st of ex.steps)
+        out.push(st.result, st.options[st.correct].text, st.options[st.correct].why ?? '');
+  }
+  const scope = initialScope(slide.scene);
+  for (const o of slideScenes(slide).flatMap((sc) => sc.objects)) {
+    if (o.type !== 'label' && o.type !== 'label3') continue;
+    try {
+      out.push(typeof o.text === 'string' ? o.text : evalText(o.text, scope as never));
+    } catch {
+      continue;
+    }
+  }
+  return out.filter(Boolean);
+}
+
+function checkEquations(slideId: string, texts: string[], out: Finding[]) {
+  const seen = new Set<string>();
+  for (const text of texts)
+    for (const span of reactionSpans(text)) {
+      const eq = parseEquation(span);
+      if (!eq || !isReaction(eq)) continue;
+      const report = balanceReport(eq);
+      if (report.ok) continue;
+      const shown = span.replace(/\s+/g, ' ');
+      const message = `${shown.length > 160 ? `${shown.slice(0, 157)}...` : shown} is not balanced (${describeImbalance(report)}). Fix the coefficients, or add \\relax inside the equation if it is unbalanced on purpose`;
+      if (seen.has(message)) continue;
+      seen.add(message);
+      out.push(warn(slideId, 'V_UNBALANCED', message));
+    }
+}
+
 export function checkStandard(lesson: LessonIR): Finding[] {
   const out: Finding[] = [];
   for (const slide of lesson.slides) {
@@ -481,7 +537,13 @@ export function checkStandard(lesson: LessonIR): Finding[] {
     checkAnswerOnScreen(slide, out);
     checkLadder(slide, out);
     checkVoice(slide, out);
+    checkEquations(slide.id, equationTexts(slide), out);
   }
+  checkEquations(
+    '(lesson)',
+    (lesson.terms ?? []).map((t) => t.text),
+    out
+  );
   if (lesson.kind !== 'bank') checkBeats(lesson, out);
   checkRequires(lesson, out);
   return out;

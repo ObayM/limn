@@ -47,6 +47,13 @@ export const lessonSection: DocSection = {
         'lesson "Ohm" {\n  slide "Twice the resistance" {\n    > A 12 V battery across [${R} Ω]{drag:R} drives $I = ${fixed(I_Rx, 2)}$ A.\n    scene circuit {\n      x: [-1, 9]\n      y: [-1, 5]\n      alt: "a battery across one resistor"\n      param R = 6 { range: [1, 12], step: 1 }\n      battery B = (0, 0) -> (0, 4) { emf: 12 }\n      wire top = (0, 4) -> (8, 4)\n      resistor Rx = (8, 4) -> (8, 0) { ohm: R }\n      wire back = (8, 0) -> (0, 0)\n    }\n  }\n}',
     },
     {
+      keyword: 'V_UNBALANCED',
+      tier: 'lesson-extras',
+      syntax: '$\\mathrm{2Fe + 3Cl_2 \\rightarrow 2FeCl_3}$',
+      description:
+        'A written chemical equation is checked for balance. `dsl verify --standard` reads every `$...$` that holds a reaction arrow (`\\rightarrow`, `\\to`, `\\xrightarrow`, `\\rightleftharpoons`) and warns `V_UNBALANCED` with what differs (`Fe: 2 left, 3 right; charge: 0 left, +1 right`). An equation it cannot read is left alone: word equations, `\\text{}` species, unknown letters like `X`, and one species turning into another (`Mn^{2+} \\to Mn^{3+}`). A quiz is checked in its correct option only, so a skeleton shown as a wrong option can stay unbalanced. Put `\\relax` inside an equation to opt it out.',
+    },
+    {
       keyword: 'onwrong',
       syntax:
         'onwrong: "slide-id" [retry]\n- "wrong option" { why: "...", onwrong: "slide-id", retry }\nwrong <value> ["why"] [-> "slide-id" [retry]]\nmiss "left" -> "right" "why" [-> "slide-id" [retry]]\nblank(answer) { wrong <value> ["why"] [-> "slide-id" [retry]] }',
