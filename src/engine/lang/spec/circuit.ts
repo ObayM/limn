@@ -11,10 +11,16 @@ export const PARTS: readonly ConstructSpec[] = [
     spaces: ['circuit'],
     ir: 'part',
     syntax: 'battery <id> = (x1, y1) -> (x2, y2) { emf: <expr>, [rin: <expr>] }',
-    doc: 'The arrow points at the + terminal, the long plate. `rin:` is the internal resistance; without it the battery is ideal, and a wire straight across it is a short. `signs` writes + and - beside the plates, for a student who has not learned which plate is which. A battery cannot be flipped by a negative `emf:`; draw two batteries the two ways round and pick one with `show:`.',
+    doc: 'The arrow points at the + terminal, the long plate. `rin:` is the internal resistance; without it the battery is ideal, and a wire straight across it is a short. `inner` draws that resistance the way the book does, a dashed box round the cell with a small resistor labelled r inside it; `inner: <bool>` follows a state `bool`, so a toggle can show it, and it needs `rin:`. `signs` writes + and - beside the plates, for a student who has not learned which plate is which. A battery cannot be flipped by a negative `emf:`; draw two batteries the two ways round and pick one with `show:`.',
     props: [
       { name: 'emf', type: 'expr', required: true, doc: 'volts' },
       { name: 'rin', type: 'expr', doc: 'internal resistance in ohms' },
+      {
+        name: 'inner',
+        type: 'flag',
+        shows: 'flag or bool',
+        doc: 'draw the internal resistance: a dashed box round the cell with r inside. needs rin:',
+      },
       { name: 'signs', type: 'flag', doc: 'mark the terminals + and -' },
       { name: 'label', type: 'text', doc: 'text beside it, `${}` interpolates' },
     ],

@@ -5,7 +5,7 @@ import type { CircuitView } from '@/engine/circuit/domain';
 import { useSceneText } from '@/engine/artex/context';
 import { isClosed, partPower } from '@/engine/circuit/scene';
 import { isAutoId, isPart, nodeKey, type PartIR } from '@/engine/circuit/parts';
-import { LABEL_HALO, READOUT_FONT } from '@/engine/colors';
+import { LABEL_HALO, READOUT_FONT, resolveColor } from '@/engine/colors';
 import { meterReading } from '@/engine/format';
 import { DEAD, potentialColor as potentialColorOf } from '@/engine/circuit/colors';
 import type { PrimProps } from '@/engine/renderers/svg/types';
@@ -326,6 +326,11 @@ export default function Part({ obj, scope, cx }: PrimProps) {
   if (part.kind === 'battery') {
     const plus = add(mid, u, 4);
     const minus = add(mid, u, -4);
+    const showInner = part.inner !== undefined && evalBool(part.inner, scope);
+    const boxHalf = len / 2 + 6;
+    const resistor = Math.min(32, len / 2 - 22);
+    const rAt = add(mid, u, 16 + resistor / 2);
+    const rink = resolveColor('resistance');
     return (
       <g pointerEvents="none">
         {lead(p1, minus, ca, 'la')}
@@ -370,8 +375,54 @@ export default function Part({ obj, scope, cx }: PrimProps) {
               {sign}
             </text>
           ))}
+        {showInner && (
+          <>
+            <rect
+              x={mid[0] - boxHalf}
+              y={mid[1] - 24}
+              width={boxHalf * 2}
+              height={48}
+              rx={4}
+              fill="none"
+              stroke={INK}
+              strokeWidth={1.5}
+              strokeDasharray="6 4"
+              transform={`rotate(${angle} ${mid[0]} ${mid[1]})`}
+            />
+            {resistor >= 8 && (
+              <>
+                <rect
+                  x={rAt[0] - resistor / 2}
+                  y={rAt[1] - 6}
+                  width={resistor}
+                  height={12}
+                  rx={2}
+                  fill={LABEL_HALO}
+                  stroke={rink}
+                  strokeWidth={BODY}
+                  transform={`rotate(${angle} ${rAt[0]} ${rAt[1]})`}
+                />
+                <text
+                  x={add(rAt, n, 15)[0]}
+                  y={add(rAt, n, 15)[1]}
+                  textAnchor="middle"
+                  dominantBaseline="central"
+                  fontSize={14}
+                  fontStyle="italic"
+                  fontWeight={700}
+                  fill={rink}
+                  stroke={LABEL_HALO}
+                  strokeWidth={3}
+                  paintOrder="stroke"
+                >
+                  r
+                </text>
+              </>
+            )}
+          </>
+        )}
         {dots}
-        {label && side(24, label)}
+        {label && side(showInner ? 36 : 24, label)}
       </g>
     );
   }

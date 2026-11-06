@@ -58,6 +58,20 @@ export const circuitSection: DocSection = {
         'A part\'s `label:` is plain text, unless it starts and ends with `$`: then it is TeX, so a subscript works (`"$R_{cd}$"`). A TeX label sits where a plain one would, on the side with room.',
       example: loop('resistor R = (8, 4) -> (8, 0) { ohm: 4, label: "$R_{cd}$" }'),
     },
+    {
+      keyword: 'inner',
+      syntax: 'battery <id> = (x1, y1) -> (x2, y2) { emf: <expr>, rin: <expr>, inner[: <bool>] }',
+      description:
+        'The solver always counts `rin:`, but the cell is drawn ideal. `inner` draws it the way the book does: a dashed box round the cell with a small resistor labelled `r` beside it, moving with the part. `inner: shown` follows a `bool`, so a toggle can open the cell up. It needs `rin:`.',
+      example: `${HEAD}
+  bool shown = false
+  battery B = (0, 0) -> (0, 4) { emf: 12, rin: 2, signs, inner: shown }
+  wire (0, 4) -> (8, 4)
+  resistor R = (8, 4) -> (8, 0) { ohm: 4 }
+  wire (8, 0) -> (0, 0)
+  toggle shown { label: "inside the battery" }
+}`,
+    },
     ...PARTS.map(docEntry),
   ],
 };

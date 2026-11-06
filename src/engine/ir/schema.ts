@@ -444,6 +444,7 @@ const partObj = z.object({
   to: z.tuple([z.number(), z.number()]),
   emf: expr.optional(),
   rin: expr.optional(),
+  inner: expr.optional(),
   ohm: expr.optional(),
   closed: expr.optional(),
   bind: z.string().optional(),

@@ -91,6 +91,11 @@ function emitPart(
     extra.emf = need('emf');
     const rin = ctx.propLowerR(s.props, 'rin', cScope, s.ln);
     if (rin != null) extra.rin = rin;
+    const inner = s.props.get('inner');
+    if (inner !== undefined) {
+      if (rin == null) throw new CompileError('inner: needs rin:, the resistance it draws', s.ln);
+      extra.inner = inner === true ? { k: 'bool', v: true } : ctx.lowerR(inner, cScope, s.ln);
+    }
     if (signs === true || (signs !== undefined && cBool(signs, cScope, s.ln))) extra.signs = true;
   }
   const blind = s.props.get('blind');
