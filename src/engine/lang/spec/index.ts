@@ -5,6 +5,7 @@ import { CHEM } from './chem';
 import { ANNOTATIONS } from './annotations';
 import { OBJECTS3 } from './objects3';
 import { PARTS } from './circuit';
+import { MAGNET } from './magnet';
 import { CONTROLS } from './controls';
 import { STATE } from './state';
 import { LOGIC } from './logic';
@@ -24,6 +25,7 @@ export const SPEC: readonly ConstructSpec[] = [
   ...ANNOTATIONS,
   ...OBJECTS3,
   ...PARTS,
+  ...MAGNET,
   ...CONTROLS,
   ...STATE,
   ...LOGIC,
@@ -48,7 +50,7 @@ export function propsOf(spec: ConstructSpec): readonly PropSpec[] {
   return [...spec.props, ...(spec.common ?? []).filter((p) => !own.has(p.name))];
 }
 
-const NAMED: readonly SpaceType[] = ['plane', 'numberline', 'space3', 'circuit'];
+const NAMED: readonly SpaceType[] = ['plane', 'numberline', 'space3', 'circuit', 'magnet'];
 
 export function spaceWords(spaces: readonly SpaceType[]): string {
   const named = NAMED.filter((t) => spaces.includes(t)).map((t) => `a ${t}`);

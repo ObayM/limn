@@ -4,6 +4,6 @@ import type { SceneIR, SceneObject, Scope } from '@/engine/ir/types';
 export interface Domain<Solved = unknown> {
   space: SceneIR['space']['type'];
   readings(objects: SceneObject[]): string[];
-  scope(objects: SceneObject[], scope: Scope): Scope;
+  scope(objects: SceneObject[], scope: Scope, space?: SceneIR['space']): Scope;
   solve(ir: SceneIR, scope: Scope): Solved & { scope: Scope };
 }

@@ -30,6 +30,7 @@ import { parseMolecule } from './chem/molecule';
 import { parseReaction } from './chem/reaction';
 import { parseOrbitals } from './chem/orbitals';
 import { parsePtable } from './chem/ptable';
+import { parseTube } from './chem/tube';
 import { parseGas } from './video/gas';
 import { parseCut } from './video/cut';
 import { parsePoint3 } from './objects3/point3';
@@ -39,6 +40,7 @@ import { parsePlane3 } from './objects3/plane3';
 import { parseLabel3 } from './objects3/label3';
 import { parseArc3 } from './objects3/arc3';
 import { parsePart } from './circuit/part';
+import { parseSource } from './magnet/source';
 import { parseSlider } from './controls/slider';
 import { parseToggle } from './controls/toggle';
 import { parseStepper } from './controls/stepper';
@@ -82,9 +84,11 @@ import { emitMolecule } from './chem/molecule';
 import { emitReaction } from './chem/reaction';
 import { emitOrbitals } from './chem/orbitals';
 import { emitPtable } from './chem/ptable';
+import { emitTube } from './chem/tube';
 import { emitGas } from './video/gas';
 import { emitCut } from './video/cut';
 import { emitPartStmt } from './circuit/part';
+import { emitSource } from './magnet/source';
 import { emitSlider } from './controls/slider';
 import { emitToggle } from './controls/toggle';
 import { emitStepper } from './controls/stepper';
@@ -136,9 +140,11 @@ export const EMITTERS: { [K in Stmt['k']]?: Emitter<K> } = {
   reaction: emitReaction,
   orbitals: emitOrbitals,
   ptable: emitPtable,
+  tube: emitTube,
   gas: emitGas,
   cut: emitCut,
   part: emitPartStmt,
+  source: emitSource,
   slider: emitSlider,
   toggle: emitToggle,
   stepper: emitStepper,
@@ -180,6 +186,7 @@ export const PARSERS = new Map<string, (p: ParserCtx, ln: number) => Stmt>([
   ['reaction', parseReaction],
   ['orbitals', parseOrbitals],
   ['ptable', parsePtable],
+  ['tube', parseTube],
   ['gas', parseGas],
   ['cut', parseCut],
   ['point3', parsePoint3],
@@ -198,6 +205,9 @@ export const PARSERS = new Map<string, (p: ParserCtx, ln: number) => Stmt>([
   ['ammeter', parsePart],
   ['voltmeter', parsePart],
   ['node', parsePart],
+  ['field', parseSource],
+  ['magnet', parseSource],
+  ['probe', parseSource],
   ['slider', parseSlider],
   ['toggle', parseToggle],
   ['stepper', parseStepper],

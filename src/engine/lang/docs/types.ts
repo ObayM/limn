@@ -1,6 +1,7 @@
 export const AI_TOPICS = [
   'space3',
   'circuit',
+  'magnet',
   'annotations',
   'exercises-advanced',
   'lesson-extras',

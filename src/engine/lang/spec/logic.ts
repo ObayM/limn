@@ -41,7 +41,7 @@ export const LOGIC: readonly ConstructSpec[] = [
   {
     keyword: 'group',
     family: 'logic',
-    spaces: [...FLAT.filter((t) => t !== 'circuit'), 'space3'],
+    spaces: [...FLAT.filter((t) => t !== 'circuit' && t !== 'magnet'), 'space3'],
     tier: 'composition',
     syntax:
       'group <id> {\n  ...objects...\n} [{ at: (x, y), rotate: <degrees>, scale: <k>, origin: (x, y), alpha: <expr>, show: <expr>, context }]\ngroup <id> = <def>(args) [{ ...same props }]',

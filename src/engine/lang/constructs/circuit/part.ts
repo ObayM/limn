@@ -6,15 +6,18 @@ import { nodeKey } from '@/engine/circuit/parts';
 import type { EmitCtx } from '../../emit/ctx';
 import type { ParserCtx } from '../../parse/ctx';
 import { parseOr } from '../../parse/expr';
+import { emitMagnetWire } from '../magnet/source';
 
 export function emitPartStmt(
   s: Extract<Stmt, { k: 'part' }>,
   cScope: CompileScope,
   ctx: EmitCtx
 ): void {
+  if (s.kind === 'wire' && ctx.domain?.space === 'magnet') return emitMagnetWire(s, cScope, ctx);
   if (ctx.domain?.space !== 'circuit')
     throw new CompileError(`${s.kind} only works inside a scene circuit`, s.ln);
   known(s.kind, s.props, s.ln);
+  ctx.fits(s.kind, s.props, s.ln);
   if (ctx.repeatVars.length)
     throw new CompileError(
       `a ${s.kind} can't go inside repeat; use for, which builds the parts once`,

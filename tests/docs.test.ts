@@ -80,6 +80,10 @@ describe('topicsFor', () => {
   it('picks a topic from a keyword it documents', () => {
     expect(topicsFor('scene space3 {\n  point3 P = (1, 1, 1)\n}')).toContain('space3');
     expect(topicsFor('a battery and two lamps in series')).toContain('circuit');
+    expect(topicsFor('a probe at the neutral point')).toContain('magnet');
+    expect(topicsFor('scene magnet {\n  wire W = (0, 0) { I: 1, flow: out }\n}')).toContain(
+      'magnet'
+    );
     expect(topicsFor('hotspot { ask "tap the vertex" }')).toContain('exercises-advanced');
     expect(topicsFor('group man { point head = (0, 2) } { at: (d, 0) }')).toContain('composition');
   });
@@ -87,6 +91,9 @@ describe('topicsFor', () => {
   it('picks a topic from a plain word for it', () => {
     expect(topicsFor('the volume of a 3D box')).toContain('space3');
     expect(topicsFor('شدة التيار في الدائرة')).toContain('circuit');
+    expect(topicsFor('the field of a bar magnet')).toContain('magnet');
+    expect(topicsFor('المجال المغناطيسي لسلك')).toContain('magnet');
+    expect(topicsFor('magnetic flux through a loop')).toContain('magnet');
     expect(topicsFor('line 4: point needs a name')).toContain('errors');
   });
 
@@ -118,5 +125,7 @@ describe('topicsFor', () => {
     expect(contextFor('lesson', 'limits')).toContain('# COOKBOOK');
     expect(contextFor('scene', 'limits')).not.toContain('# COOKBOOK');
     expect(contextFor('scene', 'a circuit with a lamp')).toContain('### lamp');
+    expect(contextFor('scene', 'a magnet and its flux lines')).toContain('### scene magnet');
+    expect(contextFor('scene', 'a circuit with a lamp')).not.toContain('### scene magnet');
   });
 });

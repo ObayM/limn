@@ -227,4 +227,28 @@ export const PRISM_ERRORS: DocError[] = [
     bad: 'name {\n  ask "Name this."\n  molecule: "CC(C)CC"\n  wrong "2 methyl butane" "Close."\n}',
     good: 'name {\n  ask "Name this."\n  molecule: "CC(C)CC"\n  wrong "3-methylbutane" "Number from the end that gives the smaller number."\n}',
   },
+  {
+    code: 'E_MAGNET_FLOW',
+    title: 'A wire through the page needs a direction',
+    explanation:
+      'In a `scene magnet` a wire with one point is a cross-section of a long wire going through the page, and its field turns clockwise or counter-clockwise depending on whether the current runs into the page or out of it. Say which with `flow: in` or `flow: out` (or the name of a `choice` with those options). A wire with two points lies in the page and runs from the first end to the second, so it takes no `flow:`.',
+    bad: 'scene magnet {\n  x: [-6, 6]\n  y: [-4, 4]\n  wire W = (0, 0) { I: 3 }\n}',
+    good: 'scene magnet {\n  x: [-6, 6]\n  y: [-4, 4]\n  wire W = (0, 0) { I: 3, flow: out }\n}',
+  },
+  {
+    code: 'E_MAGNET_READING',
+    title: 'A field reading names a probe that is not there',
+    explanation:
+      'A probe `P` gives `B_P`, `Bx_P`, `By_P`, `Bz_P`, and `B_W_P` for the field wire `W` makes at it. A reading for a probe or wire that does not exist (a typo, or a probe never drawn) is an error with the nearest name offered. A reading cannot also be used to place a wire, a field or a probe: it is worked out from them, so use a `param`.',
+    bad: 'scene magnet {\n  x: [-6, 6]\n  y: [-4, 4]\n  wire W = (0, 0) { I: 3, flow: out }\n  probe P = (3, 0) { arrow }\n  label at (0, 3) = "B = ${B_Q}"\n}',
+    good: 'scene magnet {\n  x: [-6, 6]\n  y: [-4, 4]\n  wire W = (0, 0) { I: 3, flow: out }\n  probe P = (3, 0) { arrow }\n  label at (0, 3) = "B = ${sci(B_P, 2)} T"\n}',
+  },
+  {
+    code: 'E_MAGNET_STACKED',
+    title: 'Two wires through the page in the same place',
+    explanation:
+      'Two cross-sections drawn at the same point would hide each other, and the field of the pair would be one wire with the currents added. Give them different places, or use one wire with the total current. A wire that a `param` moves is allowed to cross another one: the field there is capped, never infinite.',
+    bad: 'scene magnet {\n  x: [-6, 6]\n  y: [-4, 4]\n  wire A = (0, 0) { I: 3, flow: out }\n  wire B = (0, 0) { I: 2, flow: in }\n}',
+    good: 'scene magnet {\n  x: [-6, 6]\n  y: [-4, 4]\n  wire A = (-2, 0) { I: 3, flow: out }\n  wire B = (2, 0) { I: 2, flow: in }\n}',
+  },
 ];

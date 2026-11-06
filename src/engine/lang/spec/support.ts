@@ -1,7 +1,13 @@
 import { SPEC, SPACES, specOf, type SpaceType } from '.';
 import { OBJECT_COMMON } from './objects';
 
-export const SHOWN_SPACES: readonly SpaceType[] = ['plane', 'numberline', 'space3', 'circuit'];
+export const SHOWN_SPACES: readonly SpaceType[] = [
+  'plane',
+  'numberline',
+  'space3',
+  'circuit',
+  'magnet',
+];
 
 export interface SupportRow {
   name: string;
@@ -9,7 +15,7 @@ export interface SupportRow {
   spaces: readonly SpaceType[];
 }
 
-const PLACED = ['object', 'object3', 'annotation', 'circuit'];
+const PLACED = ['object', 'object3', 'annotation', 'circuit', 'magnet'];
 
 export function supportRows(): { constructs: SupportRow[]; effects: SupportRow[] } {
   const constructs = SPEC.filter((s) => PLACED.includes(s.family) || s.spaces).map((s) => ({

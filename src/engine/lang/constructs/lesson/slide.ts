@@ -48,16 +48,25 @@ function emitScenes(
   const flat = groups.flat();
   if (!flat.length) return {};
   if (flat.length === 1) return { scene: emit(flat, macros, roles) };
+  const kinds = new Set(flat.map((item) => spaceModule(item.spaceType)?.space).filter(Boolean));
   const firstOther = flat.findIndex((item) => !spaceModule(item.spaceType));
   const late =
     firstOther < 0
       ? undefined
       : flat.slice(firstOther + 1).find((item) => spaceModule(item.spaceType));
-  if (late)
+  if (kinds.size > 1)
+    throw new CompileError(`a slide can have circuits or a magnet scene, not both`, flat[0].ln);
+  const magnets = flat.filter((item) => spaceModule(item.spaceType)?.space === 'magnet');
+  if (magnets.length > 1) throw new CompileError('a slide can have one magnet', magnets[1].ln);
+  if (late) {
+    const name = spaceModule(late.spaceType)?.space;
     throw new CompileError(
-      'put the circuits first; the scenes after them can read their currents, not the other way round',
+      name === 'circuit'
+        ? 'put the circuits first; the scenes after them can read their currents, not the other way round'
+        : `put the ${name} first; the scenes after it can read its fields, not the other way round`,
       late.ln
     );
+  }
   const circuits = flat.filter((item) => spaceModule(item.spaceType)).length;
   const own = flat.map((item) => emit([item], macros, roles, { stateOnly: true }).state);
   const attention: Attention[] = [];

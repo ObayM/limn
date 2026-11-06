@@ -151,7 +151,7 @@ export function SceneProvider({
       ) as unknown as { id: string; x: never; y: never }[];
       if (!traced.length) return;
       const ruled = domainOf(ir.space.type);
-      const at = ruled ? { ...next, ...ruled.scope(ir.objects, next) } : next;
+      const at = ruled ? { ...next, ...ruled.scope(ir.objects, next, ir.space) } : next;
       setTraces((prev) => {
         const out = { ...prev };
         for (const o of traced) {

@@ -29,6 +29,7 @@ export interface EmitCtx {
   molecules: Map<string, Molecule>;
   orbitals: Map<string, Species>;
   defs: Record<string, ExprIR>;
+  tubeLinks: { obj: any; to: string; ln: number }[];
   atoms3: Map<string, [number, number, number]>;
   autoLabelId: number;
   domain: SpaceModule | undefined;
@@ -59,6 +60,8 @@ export interface SpaceModule {
   open(s: SceneStmt, cScope: CompileScope): Record<string, unknown>;
   zoom: string;
   close(s: SceneStmt, ctx: EmitCtx): void;
+  readOff: string;
+  setUp: string;
   reading: RegExp;
   readings(objects: SceneObject[]): string[];
   check(ctx: EmitCtx): void;

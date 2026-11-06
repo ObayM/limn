@@ -50,6 +50,8 @@ export const circuitSpace: SpaceModule = {
       ctx.ir.space.carriers = { bind: name };
     }
   },
+  readOff: 'the circuit',
+  setUp: 'a part',
   reading: CIRCUIT_NAME,
   readings: circuitNames,
   check: (ctx) =>

@@ -214,7 +214,7 @@ describe('where annotations are allowed', () => {
       compile(
         'scene space3 {\n  x: [0, 10]\n  y: [0, 10]\n  z: [0, 10]\n  brace b = (1, 2) -> (5, 2)\n}'
       )
-    ).toThrow(/brace needs a plane, a numberline or a circuit scene, not a space3/);
+    ).toThrow(/brace needs a plane, a numberline, a circuit or a magnet scene, not a space3/);
   });
 });
 

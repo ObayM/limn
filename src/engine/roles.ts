@@ -9,6 +9,7 @@ export const COLOR_TOKENS = [
   'voltage',
   'resistance',
   'charge',
+  'field',
 ] as const;
 
 export type ColorToken = (typeof COLOR_TOKENS)[number];
@@ -20,6 +21,7 @@ export const STANDARD_ROLES: Roles = {
   voltage: 'voltage',
   resistance: 'resistance',
   charge: 'charge',
+  field: 'field',
 };
 
 const isToken = (c: string): c is ColorToken => (COLOR_TOKENS as readonly string[]).includes(c);

@@ -11,6 +11,7 @@ import type { Roles } from '@/engine/roles';
 import type { Molecule } from '@/engine/chem/smiles';
 import type { Species } from '@/engine/chem/orbitals';
 import { isPart } from '@/engine/circuit/parts';
+import { isProbe, isSource } from '@/engine/magnet/parts';
 import {
   CompileScope,
   Macros,
@@ -34,6 +35,7 @@ import { groupIds, leaves, reused } from './groups';
 import type { Leaf } from './groups';
 import { specOf, propsOf, spaceWords } from '../spec';
 import { EMITTERS } from '../constructs';
+import { resolveTubes } from '../constructs/chem/tube';
 import type { Emitter } from '../constructs';
 
 export function emit(
@@ -63,6 +65,7 @@ export function emit(
   const molecules = new Map<string, Molecule>();
   const orbitals = new Map<string, Species>();
   const defs: Record<string, ExprIR> = {};
+  const tubeLinks: { obj: any; to: string; ln: number }[] = [];
   const atoms3 = new Map<string, [number, number, number]>();
   const ctx: EmitCtx = {
     ir,
@@ -80,6 +83,7 @@ export function emit(
     molecules,
     orbitals,
     defs,
+    tubeLinks,
     atoms3,
     autoLabelId: 0,
     domain: undefined,
@@ -115,7 +119,7 @@ export function emit(
           if (!ok && ctx.domain?.reading.test(e.name)) {
             if (ctx.inPart)
               throw new CompileError(
-                `"${e.name}" is read off the circuit, so it can't set up a part; use state`,
+                `"${e.name}" is read off ${ctx.domain.readOff}, so it can't set up ${ctx.domain.setUp}; use state`,
                 ln
               );
             derivedRefs.push({ name: e.name, ln });
@@ -361,6 +365,11 @@ export function emit(
         'morph fades objects; a circuit part is either in or out, use show:',
         m.ln
       );
+    if ([...from, ...to].some((o) => isSource(o as SceneObject) || isProbe(o as SceneObject)))
+      throw new CompileError(
+        'morph fades objects; a wire, field, magnet or probe is either in the scene or not, use show:',
+        m.ln
+      );
     const out = { k: 'bin', op: '-', l: { k: 'num', v: 1 }, r: m.by } as ExprIR;
     for (const a of from)
       a.alpha = a.alpha == null ? out : { k: 'bin', op: '*', l: asIR(a.alpha), r: out };
@@ -381,6 +390,8 @@ export function emit(
       b[axis] = lerp();
     }
   }
+
+  resolveTubes(ir.objects, tubeLinks);
 
   for (const cut of cuts) {
     const gas = ir.objects.find((o: { id: string }) => o.id === cut.gas);

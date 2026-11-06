@@ -127,11 +127,23 @@ export const PARTS: readonly ConstructSpec[] = [
   {
     keyword: 'wire',
     family: 'circuit',
-    spaces: ['circuit'],
+    spaces: ['circuit', 'magnet'],
     ir: 'part',
-    syntax: 'wire [<id> =] (x1, y1) -> (x2, y2) [-> (x3, y3) ...]',
-    doc: 'A wire can bend through any number of points. It needs no name; name a straight piece if you want its current, like `I_w`.',
-    props: [{ name: 'label', type: 'text' }],
+    syntax:
+      'wire [<id> =] (x1, y1) -> (x2, y2) [-> (x3, y3) ...]\nin a scene magnet: wire <id> = (x, y) { I: <expr>, flow: in | out }  OR  wire <id> = (x1, y1) -> (x2, y2) { I: <expr> }',
+    doc: 'A wire can bend through any number of points. It needs no name; name a straight piece if you want its current, like `I_w`. In a `scene magnet` a wire is a source of magnetic field: one point is a long straight wire going through the page, `flow:` saying whether its current runs `in` or `out`; two points are a long wire lying in the page, its current running from the first to the second. `I:` is in amps.',
+    props: [
+      { name: 'label', type: 'text' },
+      { name: 'I', type: 'expr', ir: false, spaces: ['magnet'], doc: 'amps, a scene magnet only' },
+      {
+        name: 'flow',
+        type: 'id',
+        ir: false,
+        spaces: ['magnet'],
+        shows: 'in | out | choice',
+        doc: 'a scene magnet only: which way a one-point wire carries its current through the page',
+      },
+    ],
     common: PART_COMMON,
     example:
       'scene circuit {\n  x: [-1, 9]\n  y: [-1, 5]\n  battery B = (0, 0) -> (0, 4) { emf: 6 }\n  wire (0, 4) -> (8, 4) -> (8, 2)\n  resistor R = (8, 2) -> (8, 0) { ohm: 3 }\n  wire (8, 0) -> (0, 0)\n}',

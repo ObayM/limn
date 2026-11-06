@@ -7,7 +7,7 @@ import { Scene } from '@/engine';
 import { supportRows } from '@/engine/lang/spec/support';
 import SupportPage from '@/app/[lang]/prism/(guide)/support/page';
 
-const SCENE_FAMILIES = ['object', 'object3', 'annotation', 'circuit'];
+const SCENE_FAMILIES = ['object', 'object3', 'annotation', 'circuit', 'magnet'];
 
 const LOOP =
   '  battery B0 = (0, 0) -> (0, 4) { emf: 6 }\n  wire (0, 4) -> (3, 4)\n  wire (6, 4) -> (6, 0) -> (0, 0)\n';
@@ -20,6 +20,8 @@ function header(space: SpaceType): string {
   if (space === 'circuit') return `scene circuit {\n  x: [-1, 7]\n  y: [-1, 5]\n${state}${LOOP}`;
   return `scene ${space} {\n  x: [-5, 5]\n  y: [-5, 5]\n${state}`;
 }
+
+const MAGNET_WIRE = 'wire W = (0, 0) { I: 1, flow: out }';
 
 const SLOT = '  resistor R0 = (3, 4) -> (6, 4) { ohm: 3 }\n';
 
@@ -38,6 +40,7 @@ const SNIPPETS: Record<string, [string, string]> = {
   molecule: ['molecule m = "CO"', 'm_C1'],
   ptable: ['ptable t { rows: [1, 2] }', 't_H_box'],
   orbitals: ['orbitals o = "Fe"', 'o_3d_1_b'],
+  tube: ['tube t = (0, 0) { liquid: blue }', 't_glass_obj'],
   reaction: ['reaction r = "[CH4:1]>>[CH4:1]" { by: 0.5 }', 'r_C1'],
   image: ['image im = (0, 0) { w: 1, h: 1, src: "/x.png", alt: "a picture" }', 'im'],
   brace: ['brace b = (0, 0) -> (1, 0) { label: "1" }', 'b'],
@@ -67,6 +70,9 @@ const SNIPPETS: Record<string, [string, string]> = {
   node: ['node n = (3, 4)\n  resistor R = (3, 4) -> (6, 4) { ohm: 3 }', 'n'],
   gas: ['gas g = (-4, -1) -> (4, 1)', 'g'],
   cut: ['gas g = (-4, -1) -> (4, 1)\n  cut c on g at 0', 'g'],
+  field: ['field F { B: 1e-5, dir: in }', 'F'],
+  magnet: ['magnet M = (-3, 0) -> (3, 0)', 'M'],
+  probe: ['probe P = (1, 1) { arrow }', 'P'],
   group: ['group G { point P = (1, 0) }', 'P'],
 };
 
@@ -82,7 +88,9 @@ function source(keyword: string, space: SpaceType, snippet = SNIPPETS[keyword][0
   const stmt =
     keyword === 'group' && space === 'space3'
       ? snippet.replace('point P = (1, 0)', 'point3 P = (1, 0, 0)')
-      : snippet;
+      : keyword === 'wire' && space === 'magnet'
+        ? MAGNET_WIRE
+        : snippet;
   const parts = SPEC.find((s) => s.keyword === keyword)?.family === 'circuit';
   const lead =
     (keyword === 'molecule' ||
@@ -91,7 +99,9 @@ function source(keyword: string, space: SpaceType, snippet = SNIPPETS[keyword][0
       keyword === 'ptable') &&
     space === 'plane'
       ? 'aspect: equal\n  '
-      : '';
+      : keyword === 'tube' && space === 'plane'
+        ? 'aspect: equal\n  axes: false\n  '
+        : '';
   const slot = space === 'circuit' && !parts ? SLOT : '';
   return `${header(space)}${slot}  ${lead}${stmt}\n}`;
 }

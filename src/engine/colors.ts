@@ -9,6 +9,7 @@ const TEX_HEX: Record<string, string> = {
   voltage: '#f97316',
   resistance: '#10b981',
   charge: '#d946ef',
+  field: '#ec4899',
 };
 
 const TOKENS: Record<string, string> = Object.fromEntries(

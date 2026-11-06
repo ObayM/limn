@@ -4,6 +4,7 @@ import type { CALLOUT_TONES } from '@/engine/ir/lesson';
 export type PartKind = (typeof PART_KINDS)[number];
 export type CalloutTone = (typeof CALLOUT_TONES)[number];
 export type SpanKind = 'brace' | 'dimension' | 'slope' | 'highlight';
+export type SourceKind = 'field' | 'magnet' | 'probe';
 
 export type Expr =
   | { k: 'num'; v: number }
@@ -51,6 +52,7 @@ export type Stmt =
   | { k: 'image'; id: Expr; pos: Expr; props: PropMap; ln: number }
   | { k: 'orbitals'; id: Expr; species: Expr; speciesCol: number; props: PropMap; ln: number }
   | { k: 'ptable'; id: Expr; props: PropMap; ln: number }
+  | { k: 'tube'; id: Expr; pos: Expr; props: PropMap; ln: number }
   | { k: 'reaction'; id: Expr; smiles: Expr; smilesCol: number; props: PropMap; ln: number }
   | { k: 'molecule'; id: Expr; smiles: Expr; smilesCol: number; props: PropMap; ln: number }
   | {
@@ -71,6 +73,7 @@ export type Stmt =
   | { k: 'label3'; id: Expr | null; at: Expr; text: Expr; props: PropMap; ln: number }
   | { k: 'arc3'; id: Expr; pts: Expr[]; props: PropMap; ln: number }
   | { k: 'part'; kind: PartKind; id: Expr | null; pts: Expr[]; props: PropMap; ln: number }
+  | { k: 'source'; kind: SourceKind; id: Expr; pts: Expr[]; props: PropMap; ln: number }
   | { k: 'slider'; bind: string; props: PropMap; ln: number }
   | { k: 'toggle'; bind: string; props: PropMap; ln: number }
   | { k: 'stepper'; bind: string; props: PropMap; ln: number }

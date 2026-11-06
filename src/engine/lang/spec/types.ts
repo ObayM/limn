@@ -15,9 +15,17 @@ export type PropType =
   | 'dict'
   | { enum: readonly string[] };
 
-export const SPACES = ['plane', 'numberline', 'geometry', 'free', 'space3', 'circuit'] as const;
+export const SPACES = [
+  'plane',
+  'numberline',
+  'geometry',
+  'free',
+  'space3',
+  'circuit',
+  'magnet',
+] as const;
 export type SpaceType = (typeof SPACES)[number];
-export const FLAT: readonly SpaceType[] = ['plane', 'geometry', 'free', 'circuit'];
+export const FLAT: readonly SpaceType[] = ['plane', 'geometry', 'free', 'circuit', 'magnet'];
 
 export interface PropSpec {
   name: string;
@@ -36,6 +44,7 @@ export type Family =
   | 'object3'
   | 'annotation'
   | 'circuit'
+  | 'magnet'
   | 'control'
   | 'state'
   | 'logic'

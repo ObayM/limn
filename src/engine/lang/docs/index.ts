@@ -8,6 +8,7 @@ import { annotationsSection } from './sections/annotations';
 import { space3Section } from './sections/space3';
 import { circuitSection } from './sections/circuit';
 import { atomsSection, organicSection } from './sections/chem';
+import { magnetSection } from './sections/magnet';
 import { controlsSection } from './sections/controls';
 import { timelineSection } from './sections/timeline';
 import { logicSection } from './sections/logic';
@@ -38,6 +39,7 @@ Block structure is brace-delimited. Object/control properties go in a trailing
     annotationsSection,
     space3Section,
     circuitSection,
+    magnetSection,
     atomsSection,
     organicSection,
     controlsSection,
@@ -168,9 +170,10 @@ export function toAIContext({ topics = [] }: { topics?: readonly AiTopic[] } = {
 const EXTRA_SIGNS: Partial<Record<AiTopic, RegExp>> = {
   space3: /\b3d\b|three[- ]dimension|ثلاثي|فراغ/i,
   circuit: /\b(current|voltage|resistance|ohm|electric\w*)\b|دائر|تيار|جهد|مقاوم/i,
+  magnet: /\b(magnets?|magnetic|magnetism|flux|fields?|compass|tesla|solenoid)\b|مغناطيس|مجال|فيض/i,
   'lesson-extras': /\{term:|\$\{|\bglossary\b/i,
   atoms:
-    /\b(orbitals?|aufbau|hund|periodic|electrons?|cations?|unpaired|paramagnetic)\b|كيمياء|الجدول الدوري|المدار/i,
+    /\b(orbitals?|aufbau|hund|periodic|electrons?|cations?|unpaired|paramagnetic|tubes?|precipitates?|effervescence|reagents?|limewater)\b|كيمياء|الجدول الدوري|المدار|راسب|أنبوبة|انبوبة|كشف|أنيون/i,
   organic:
     /\b(molecules?|smiles|organic|alkane|alkene|alkyne|alkyl|ethanol|benzene|isomers?|methane|ethene|ethyne|tetrahedr\w*|reactions?|iupac)\b|كيمياء|عضو/i,
   errors: /\bline \d+(:\d+)?:|\berror\b/i,

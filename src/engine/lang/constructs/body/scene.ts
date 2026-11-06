@@ -176,6 +176,9 @@ export const SPACE_PROPS = new Set([
   'probe',
   'height',
   'carriers',
+  'unit',
+  'lines',
+  'mu',
 ]);
 
 export function parseScene(p: ParserCtx, ln: number): Stmt {
@@ -186,7 +189,8 @@ export function parseScene(p: ParserCtx, ln: number): Stmt {
   const props: PropMap = new Map();
   const children: Stmt[] = [];
   while (!p.check('RC') && !p.check('EOF')) {
-    if (p.check('IDENT') && SPACE_PROPS.has(p.peek().raw)) {
+    const probeObject = p.at('probe') && p.tokens[p.pos + 1]?.type === 'IDENT';
+    if (p.check('IDENT') && SPACE_PROPS.has(p.peek().raw) && !probeObject) {
       const key = p.eatIdent();
       if (p.check('COLON')) {
         p.pos++;

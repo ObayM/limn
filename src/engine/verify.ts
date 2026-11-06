@@ -131,7 +131,11 @@ function checkCircuit(slide: SlideIR, out: Finding[]) {
   let reading: number;
   try {
     const objects = slideScenes(slide).flatMap((sc) => sc.objects);
-    const scope = { ...state, ...domainOf(slide.scene?.space.type)?.scope(objects, state) };
+    const scope = {
+      ...state,
+      ...(slide.scene &&
+        domainOf(slide.scene.space.type)?.scope(objects, state, slide.scene.space)),
+    };
     reading = evalNum(ex.reading as never, scope as never);
   } catch {
     return fail(`reading: could not be worked out from the circuit ${when}`);

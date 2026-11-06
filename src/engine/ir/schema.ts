@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { exprIRSchema, numExprSchema, textSchema } from '@/engine/expr';
+import { TUBE_COLOURS, TUBE_PIECES } from '@/engine/chem/tube';
 
 export const MAX_CURVE_STEPS = 2000;
 
@@ -33,6 +34,11 @@ const stateVar = z.discriminatedUnion('type', [numberVar, booleanVar, enumVar]);
 export const CARRIERS = ['conventional', 'electrons', 'both'] as const;
 export type Carriers = (typeof CARRIERS)[number];
 
+// what one scene unit means in a magnet scene, and the most field lines one source draws
+export const MAGNET_UNITS = ['cm', 'm'] as const;
+export type MagnetUnit = (typeof MAGNET_UNITS)[number];
+export const MAX_FIELD_LINES = 24;
+
 // what an axis measures, shown at its arrow as "I (A)"
 const axisTitle = z.object({
   name: z.string().optional(),
@@ -44,7 +50,7 @@ const axisTitle = z.object({
 // yDomain is required for everything except numberline (which is 1D)
 const space = z
   .object({
-    type: z.enum(['plane', 'numberline', 'geometry', 'free', 'space3', 'circuit']),
+    type: z.enum(['plane', 'numberline', 'geometry', 'free', 'space3', 'circuit', 'magnet']),
     xDomain: z.tuple([z.number(), z.number()]),
     yDomain: z.tuple([z.number(), z.number()]).optional(),
     zDomain: z.tuple([z.number(), z.number()]).optional(),
@@ -60,6 +66,9 @@ const space = z
     probe: z.boolean().optional(),
     height: z.boolean().optional(),
     carriers: z.union([z.enum(CARRIERS), z.object({ bind: z.string() })]).optional(),
+    unit: z.enum(MAGNET_UNITS).optional(),
+    lines: z.number().int().min(0).max(MAX_FIELD_LINES).optional(),
+    mu: expr.optional(),
     alt: z.string().optional(),
   })
   .refine((s) => s.type === 'numberline' || s.yDomain !== undefined, {
@@ -465,6 +474,55 @@ const partObj = z.object({
   ...objBase,
 });
 
+// --- magnetic fields ----------------------------------------------------------
+// a wire is a cross-section when it has no second end (flow says which way the current points
+// through the page) and a long wire lying in the page when it has one (it runs from the first
+// end to the second). fieldlines is written by the compiler, one per source that draws lines.
+export const FLOWS = ['in', 'out'] as const;
+const flow = z.union([z.enum(FLOWS), z.object({ bind: z.string() })]);
+const wireObj = z.object({
+  type: z.literal('wire'),
+  x1: expr,
+  y1: expr,
+  x2: expr.optional(),
+  y2: expr.optional(),
+  I: expr,
+  flow: flow.optional(),
+  label: liveText.optional(),
+  ...objBase,
+});
+const fieldObj = z.object({
+  type: z.literal('field'),
+  B: expr,
+  dir: z.union([flow, z.object({ angle: expr })]),
+  region: z.tuple([expr, expr, expr, expr]).optional(),
+  ...objBase,
+});
+const magnetObj = z.object({
+  type: z.literal('magnet'),
+  x1: expr,
+  y1: expr,
+  x2: expr,
+  y2: expr,
+  strength: expr.optional(),
+  ...objBase,
+});
+const probeObj = z.object({
+  type: z.literal('probe'),
+  x: expr,
+  y: expr,
+  compass: z.boolean().optional(),
+  arrow: z.boolean().optional(),
+  label: liveText.optional(),
+  ...objBase,
+});
+const fieldLinesObj = z.object({
+  type: z.literal('fieldlines'),
+  of: z.string(),
+  count: z.number().int().min(1).max(MAX_FIELD_LINES),
+  ...objBase,
+});
+
 // one atom of a drawn molecule: its text sits at (x, y), and its size follows `unit`, the scene
 // length of one drawn bond, so the letters grow and shrink with the molecule
 const atomObj = z.object({
@@ -473,6 +531,37 @@ const atomObj = z.object({
   y: expr,
   text: z.string().min(1),
   unit: expr,
+  ...objBase,
+});
+
+const tubeColour = z.enum(TUBE_COLOURS);
+
+// one piece of a test tube drawn from the same fields, so each part of a tube can be pointed at on its own
+const tubeObj = z.object({
+  type: z.literal('tube'),
+  tube: z.string(),
+  piece: z.enum(TUBE_PIECES),
+  x: z.number(),
+  y: z.number(),
+  size: z.number().positive(),
+  level: expr.optional(),
+  liquid: tubeColour.optional(),
+  turn: tubeColour.optional(),
+  mix: expr.optional(),
+  bubbles: expr.optional(),
+  solid: tubeColour.optional(),
+  amount: expr.optional(),
+  settled: expr.optional(),
+  vapour: tubeColour.optional(),
+  fumes: expr.optional(),
+  ring: tubeColour.optional(),
+  ringed: expr.optional(),
+  strip: tubeColour.optional(),
+  stripTurn: tubeColour.optional(),
+  stripMix: expr.optional(),
+  heat: expr.optional(),
+  falls: expr.optional(),
+  to: z.object({ x: z.number(), y: z.number(), size: z.number().positive() }).optional(),
   ...objBase,
 });
 
@@ -495,6 +584,7 @@ const sceneObject = z.discriminatedUnion('type', [
   angleObj,
   imageObj,
   atomObj,
+  tubeObj,
   gasObj,
   point3Obj,
   ball3Obj,
@@ -504,6 +594,11 @@ const sceneObject = z.discriminatedUnion('type', [
   label3Obj,
   arc3Obj,
   partObj,
+  wireObj,
+  fieldObj,
+  magnetObj,
+  probeObj,
+  fieldLinesObj,
   repeatObj,
 ]);
 
