@@ -3,6 +3,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, it, expect } from 'vitest';
 import { compile, compileLesson } from '@/engine/lang';
 import { Scene } from '@/engine';
+import { SceneRoot } from '@/engine/runtime/Scene';
+import SvgRenderer from '@/engine/renderers/svg/SvgRenderer';
 import { CompileError } from '@/engine/lang/errors';
 import { lessonSchema } from '@/engine/ir/lesson';
 import { exercises } from '@/components/lesson/exercises';
@@ -180,6 +182,43 @@ describe('ptable', () => {
     );
     expect(html).toContain('data-obj="t_Fe_box"');
     expect(html).toContain('data-obj="t_Fe_sym"');
+  });
+
+  describe('header size', () => {
+    const dblock = 'ptable t { rows: [4, 5], cols: [3, 12], size: 1, z, groups, blocks }';
+    const headers = (width: number) => {
+      const out = compile(
+        'scene plane {\n  x: [-5.4, 5.4]\n  y: [-3, 3]\n  aspect: equal\n  axes: false\n  ' +
+          dblock +
+          '\n}'
+      ) as any;
+      const html = renderToStaticMarkup(
+        <SceneRoot ir={out}>
+          <SvgRenderer ir={out} frame={[width, 300]} />
+        </SceneRoot>
+      );
+      const cell = width / 10.8;
+      const found = [
+        ...html.matchAll(
+          /data-obj="t_head(\w+)"[\s\S]*?<text[^>]*font-size="([\d.]+)"[^>]*>([^<]*)</g
+        ),
+      ];
+      return { cell, found: found.map((m) => ({ id: m[1], size: Number(m[2]), text: m[3] })) };
+    };
+
+    it('keeps the group names apart on a phone', () => {
+      const { cell, found } = headers(322);
+      expect(found.length).toBe(8);
+      for (const h of found.filter((f) => f.id !== 'VIII')) {
+        expect(h.size, h.text).toBeLessThan(14);
+        expect(h.size * h.text.length * 0.62, h.text).toBeLessThanOrEqual(cell - 2);
+      }
+    });
+
+    it('keeps the old size when the cells are wide', () => {
+      const { found } = headers(640);
+      for (const h of found) expect(h.size, h.text).toBe(14);
+    });
   });
 
   it('lets a step point at a cell, a row, a column or a series', () => {

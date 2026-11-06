@@ -153,6 +153,7 @@ const labelObj = z.object({
   y: expr,
   text: liveText, // you can drop ${expr} in here
   fontSize: z.number().optional(),
+  fit: z.object({ w: z.number(), chars: z.number() }).optional(), // shrink the text so `chars` letters fit in `w` scene units
   anchor: z.enum(['start', 'middle', 'end']).optional(),
   tex: z.boolean().optional(), // render text as LaTeX (KaTeX) instead of plain
   ...objBase,

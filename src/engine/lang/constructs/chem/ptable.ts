@@ -178,6 +178,10 @@ export function emitPtable(
 
   if (headers) {
     const y = round(top - header / 2);
+    const fit = {
+      w: size,
+      chars: Math.max(...GROUP_NAMES.slice(c0 - 1, c1).map((n) => n.length)),
+    };
     const mids: [number, number][] = [];
     for (let g = c0; g <= c1; g++) {
       const own = [`${id}_group${g}`];
@@ -196,6 +200,7 @@ export function emitPtable(
         y,
         text: GROUP_NAMES[g - 1],
         anchor: 'middle',
+        fit,
       });
     }
     if (mids.length) {
@@ -209,6 +214,7 @@ export function emitPtable(
         y,
         text: 'VIII',
         anchor: 'middle',
+        fit,
       });
       if (mids.length > 1)
         out.push({

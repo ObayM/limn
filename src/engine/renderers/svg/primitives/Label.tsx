@@ -2,10 +2,15 @@ import katex from 'katex';
 import { evalNumber, interpolate } from '@/engine/runtime/eval';
 import { resolveColor, texColors, themeTex } from '@/engine/colors';
 import { ink } from '@/engine/renderers/svg/context';
+import { px as round } from '@/engine/renderers/svg/coords';
 import type { PrimProps } from '@/engine/renderers/svg/types';
 import type { Scope } from '@/engine/ir/types';
 import { arabicMath } from '@/engine/artex';
 import { useMathNotation, useSceneText } from '@/engine/artex/context';
+
+const GLYPH = 0.62;
+const FIT_GAP = 4;
+const FIT_MIN = 8;
 
 const ALIGN = { start: 'left', middle: 'center', end: 'right' } as const;
 
@@ -71,6 +76,17 @@ export default function Label({ obj, scope, cx }: PrimProps) {
   if (!Number.isFinite(px) || !Number.isFinite(py)) return null;
   const anchor: keyof typeof ALIGN = obj.anchor ?? 'start';
   const color = ink(obj, resolveColor(obj.color ?? 'neutral'));
+  const fontSize = obj.fit
+    ? round(
+        Math.max(
+          FIT_MIN,
+          Math.min(
+            obj.fontSize ?? 14,
+            (Math.abs(cx.toX(obj.fit.w) - cx.toX(0)) - FIT_GAP) / (obj.fit.chars * GLYPH)
+          )
+        )
+      )
+    : (obj.fontSize ?? 14);
 
   if (obj.tex)
     return (
@@ -96,7 +112,7 @@ export default function Label({ obj, scope, cx }: PrimProps) {
       direction="ltr"
       style={{ unicodeBidi: 'isolate' }}
       textAnchor={anchor}
-      fontSize={obj.fontSize ?? 14}
+      fontSize={fontSize}
       fontWeight={600}
       fill={color}
     >
