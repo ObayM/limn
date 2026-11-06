@@ -1,7 +1,7 @@
 'use client';
 import React, { useRef, useState, useEffect } from 'react';
 import { useScene } from '@/engine/runtime/SceneProvider';
-import { evalNumber, evalBool, alphaOf } from '@/engine/runtime/eval';
+import { evalNumber, evalBool, alphaOf, drawOf } from '@/engine/runtime/eval';
 import { expandObjects } from '@/engine/runtime/expand';
 import { applyDrag3, worldDelta3, type Drag3 } from '@/engine/runtime/drag';
 import { space3Primitives } from './registry3';
@@ -175,11 +175,23 @@ export default function Space3Renderer({ ir, revealed }: { ir: SceneIR; revealed
         style={{ touchAction: 'none' }}
       >
         {ir.space.axes !== false && <Axes3 cx={cx} numbered={ir.space.grid === true} />}
+        {visible.flatMap((o: Record<string, any>, i: number) => {
+          const ghost = o.ghost;
+          const Prim = space3Primitives[o.type];
+          if (!ghost || !Prim) return [];
+          const { draggable: _drag, ...still } = o;
+          return ghost.values.map((v: number) => (
+            <g key={`ghost-${keys[i]}-${v}`} data-ghost opacity={0.28} pointerEvents="none">
+              <Prim obj={still} scope={{ ...scope, [ghost.param]: v }} cx={cx} />
+            </g>
+          ));
+        })}
         {painted.map(({ o, i }) => {
           const Prim = space3Primitives[o.type];
           if (!Prim) return null;
           const alpha = alphaOf(o, scope);
           if (alpha !== null && alpha < 0.01) return null;
+          if (o.draw !== undefined && drawOf(o, scope) <= 0) return null;
           return (
             <g
               key={keys[i]}

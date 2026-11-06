@@ -4,6 +4,7 @@ import { describe, it, expect } from 'vitest';
 import { compile, compileLesson } from '@/engine/lang';
 import { SPEC, SPACES, propsOf, type SpaceType } from '@/engine/lang/spec';
 import { Scene } from '@/engine';
+import { supportRows } from '@/engine/lang/spec/support';
 import SupportPage from '@/app/[lang]/prism/(guide)/support/page';
 
 const SCENE_FAMILIES = ['object', 'object3', 'annotation', 'circuit'];
@@ -162,6 +163,17 @@ describe('the support matrix', () => {
       });
     }
   }
+
+  it('lists where an object takes a prop that the rest refuse', () => {
+    const { effects } = supportRows();
+    const row = (name: string) => effects.find((e) => e.name === name)?.spaces;
+    expect(row('draw: on segment3')).toContain('space3');
+    expect(row('draw: on polygon3')).toContain('space3');
+    expect(row('ghost: on point3')).toContain('space3');
+    expect(row('draw: on point')).toContain('numberline');
+    expect(row('ghost: on point')).toContain('numberline');
+    expect(row('draw:')).not.toContain('space3');
+  });
 
   it('shows the matrix on /prism/support', () => {
     const html = renderToStaticMarkup(<SupportPage />);

@@ -1,4 +1,4 @@
-import { evalNumber, interpolate } from '@/engine/runtime/eval';
+import { evalNumber, interpolate, drawOf } from '@/engine/runtime/eval';
 import { resolveColor, dash, LABEL_HALO, STROKE } from '@/engine/colors';
 import { ink } from '@/engine/renderers/svg/context';
 import type { Prim3Props } from '@/engine/renderers/svg/types';
@@ -8,7 +8,9 @@ import { useSceneText } from '@/engine/artex/context';
 export default function Segment3({ obj, scope, cx }: Prim3Props) {
   const sceneText = useSceneText();
   const a = ['x1', 'y1', 'z1'].map((k) => evalNumber(obj[k], scope));
-  const b = ['x2', 'y2', 'z2'].map((k) => evalNumber(obj[k], scope));
+  const to = ['x2', 'y2', 'z2'].map((k) => evalNumber(obj[k], scope));
+  const k = drawOf(obj, scope);
+  const b = to.map((v, i) => a[i] + (v - a[i]) * k);
   if (![...a, ...b].every(Number.isFinite)) return null;
 
   const [x1, y1] = cx.project3(a[0], a[1], a[2]);

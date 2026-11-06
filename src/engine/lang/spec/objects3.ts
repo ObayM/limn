@@ -1,5 +1,5 @@
 import type { ConstructSpec } from './types';
-import { OBJECT_COMMON } from './objects';
+import { OBJECT_COMMON, commonIn } from './objects';
 import { NOTE_COMMON } from './annotations';
 
 export const OBJECTS3: readonly ConstructSpec[] = [
@@ -25,7 +25,7 @@ export const OBJECTS3: readonly ConstructSpec[] = [
       { name: 'r', type: 'num', doc: 'radius in pixels' },
       { name: 'open', type: 'flag', doc: 'hollow marker' },
     ],
-    common: OBJECT_COMMON,
+    common: commonIn('space3', 'ghost'),
     example:
       'scene space3 {\n  x: [-4, 4]\n  y: [-4, 4]\n  z: [-4, 4]\n  param az = 55 { range: [0, 360], step: 5 }\n  camera: [az, 26]\n  slider az { label: "spin" }\n  grid\n  param a = 3 { range: [-4, 4] }\n  param b = 2 { range: [-4, 4] }\n  point3 P = (a, b, 2) { label: "P(${a}, ${b}, 2)", guides, color: accent, drag: xy -> (a, b), snap: 1 }\n}',
   },
@@ -40,7 +40,7 @@ export const OBJECTS3: readonly ConstructSpec[] = [
       { name: 'arrow', type: 'flag', doc: 'draw an arrowhead at the far end' },
       { name: 'label', type: 'text', doc: 'text at the midpoint' },
     ],
-    common: OBJECT_COMMON,
+    common: commonIn('space3', 'draw'),
     example:
       'scene space3 {\n  x: [-4, 4]\n  y: [-4, 4]\n  z: [-4, 4]\n  param az = 55 { range: [0, 360], step: 5 }\n  camera: [az, 26]\n  slider az { label: "spin" }\n  segment3 v = (0, 0, 0) -> (3, 2, 2) { arrow, color: accent, label: "v" }\n}',
   },
@@ -55,7 +55,7 @@ export const OBJECTS3: readonly ConstructSpec[] = [
       { name: 'fill', type: 'color', doc: 'fill color (defaults to the stroke color)' },
       { name: 'opacity', type: 'num', doc: 'fill opacity, default 0.22' },
     ],
-    common: OBJECT_COMMON,
+    common: commonIn('space3', 'draw'),
     example:
       'scene space3 {\n  x: [-4, 4]\n  y: [-4, 4]\n  z: [-4, 4]\n  param az = 55 { range: [0, 360], step: 5 }\n  camera: [az, 26]\n  slider az { label: "spin" }\n  polygon3 base = [(0, 0, 0), (3, 0, 0), (3, 3, 0), (0, 3, 0)] { color: primary }\n  polygon3 side = [(0, 0, 0), (3, 0, 0), (0, 0, 3)] { color: accent }\n}',
   },

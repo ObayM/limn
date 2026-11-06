@@ -1,10 +1,10 @@
 'use client';
 import React, { useEffect, useRef, useState } from 'react';
 import { useScene } from '@/engine/runtime/SceneProvider';
-import { evalNumber, evalBool, interpolate, alphaOf } from '@/engine/runtime/eval';
+import { evalNumber, evalBool, interpolate, alphaOf, drawOf } from '@/engine/runtime/eval';
 import { expandObjects } from '@/engine/runtime/expand';
-import { resolveColor, AXIS_LINE, AXIS_LABEL, LABEL_HALO } from '@/engine/colors';
-import type { SceneIR } from '@/engine/ir/types';
+import { resolveColor, AXIS_LINE, AXIS_LABEL, LABEL_HALO, GROUND } from '@/engine/colors';
+import type { SceneIR, Scope } from '@/engine/ir/types';
 import type { CoordSystem } from './types';
 import { objectKeys } from './keys';
 import AxisTitle from './AxisTitle';
@@ -114,6 +114,50 @@ export default function NumberlineRenderer({
     window.addEventListener('pointercancel', up);
   };
 
+  const pointNode = (obj: any, sc: Scope, live: boolean) => {
+    const x = evalNumber(obj.x, sc);
+    if (!Number.isFinite(x)) return null;
+    const X = cx.toX(x);
+    const draggable = live && !!obj.draggable;
+    const onPointerDown = draggable ? startDrag(obj.draggable.bind) : undefined;
+    const color = resolveColor(obj.color);
+
+    return (
+      <>
+        {draggable && (
+          <>
+            <circle cx={X} cy={Y_MID} r={12} fill={color} opacity={0.18} />
+            <circle cx={X} cy={Y_MID} r={20} fill="transparent" onPointerDown={onPointerDown} />
+          </>
+        )}
+        <circle
+          cx={X}
+          cy={Y_MID}
+          r={6}
+          fill={obj.open ? GROUND : color}
+          stroke={obj.open ? color : LABEL_HALO}
+          strokeWidth={obj.open ? 2.5 : 2}
+          onPointerDown={onPointerDown}
+        />
+        {obj.label && (
+          <text
+            x={X}
+            y={Y_MID - 16}
+            textAnchor="middle"
+            fontSize={12}
+            fontWeight={700}
+            fill={ink(obj, color)}
+            stroke={LABEL_HALO}
+            strokeWidth={3}
+            paintOrder="stroke"
+          >
+            {sceneText(interpolate(obj.label, sc))}
+          </text>
+        )}
+      </>
+    );
+  };
+
   const objects = expandObjects(ir.objects, scope);
   const keys = objectKeys(objects);
 
@@ -133,6 +177,21 @@ export default function NumberlineRenderer({
         )}
         {ticks}
 
+        {objects.flatMap((obj, i) => {
+          const ghost = obj.ghost;
+          if (obj.type !== 'point' || !ghost) return [];
+          if (
+            (obj.phase === 'reveal' && !revealed) ||
+            (obj.visibleIf && !evalBool(obj.visibleIf, scope))
+          )
+            return [];
+          const { draggable: _drag, ...still } = obj;
+          return ghost.values.map((v: number) => (
+            <g key={`ghost-${keys[i]}-${v}`} data-ghost opacity={0.28} pointerEvents="none">
+              {pointNode(still, { ...scope, [ghost.param]: v }, false)}
+            </g>
+          ));
+        })}
         {objects.map((raw, i) => {
           const obj = contextual(raw);
           if (obj.phase === 'reveal' && !revealed) return null;
@@ -141,58 +200,22 @@ export default function NumberlineRenderer({
           if (alpha !== null && alpha < 0.01) return null;
           const opacity = alpha === null || alpha > 0.99 ? undefined : alpha;
           if (obj.type === 'point') {
-            const x = evalNumber(obj.x, scope);
-            if (!Number.isFinite(x)) return null;
-            const X = cx.toX(x);
-            const draggable = !!obj.draggable;
-            const onPointerDown =
-              draggable && obj.draggable ? startDrag(obj.draggable.bind) : undefined;
-            const color = resolveColor(obj.color);
-
+            const inner = pointNode(obj, scope, true);
+            if (!inner) return null;
+            const drawn = drawOf(obj, scope);
+            if (drawn <= 0) return null;
+            const shown = (alpha === null ? 1 : alpha) * drawn;
             return (
               <g
                 key={keys[i]}
-                className={draggable ? 'scene-obj cursor-grab active:cursor-grabbing' : 'scene-obj'}
+                className={
+                  obj.draggable ? 'scene-obj cursor-grab active:cursor-grabbing' : 'scene-obj'
+                }
                 data-obj={obj.id}
                 data-attention={attentionOf(obj, attention, hoveredRole)}
-                opacity={opacity}
+                opacity={shown > 0.99 ? undefined : shown}
               >
-                {draggable && obj.draggable && (
-                  <>
-                    <circle cx={X} cy={Y_MID} r={12} fill={color} opacity={0.18} />
-                    <circle
-                      cx={X}
-                      cy={Y_MID}
-                      r={20}
-                      fill="transparent"
-                      onPointerDown={onPointerDown}
-                    />
-                  </>
-                )}
-                <circle
-                  cx={X}
-                  cy={Y_MID}
-                  r={6}
-                  fill={color}
-                  stroke={LABEL_HALO}
-                  strokeWidth={2}
-                  onPointerDown={onPointerDown}
-                />
-                {obj.label && (
-                  <text
-                    x={X}
-                    y={Y_MID - 16}
-                    textAnchor="middle"
-                    fontSize={12}
-                    fontWeight={700}
-                    fill={ink(obj, color)}
-                    stroke={LABEL_HALO}
-                    strokeWidth={3}
-                    paintOrder="stroke"
-                  >
-                    {sceneText(interpolate(obj.label, scope))}
-                  </text>
-                )}
+                {inner}
               </g>
             );
           }

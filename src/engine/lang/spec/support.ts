@@ -23,6 +23,13 @@ export function supportRows(): { constructs: SupportRow[]; effects: SupportRow[]
       family: 'prop',
       spaces: p.spaces ?? SPACES,
     })),
+    ...SPEC.flatMap((s) =>
+      (s.common ?? [])
+        .filter(
+          (p) => p.spaces && p.spaces !== OBJECT_COMMON.find((c) => c.name === p.name)?.spaces
+        )
+        .map((p) => ({ name: `${p.name}: on ${s.keyword}`, family: 'prop', spaces: p.spaces! }))
+    ),
     ...['reveal', 'morph', 'repeat'].map((k) => ({
       name: k,
       family: 'logic',

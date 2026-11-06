@@ -1,5 +1,5 @@
-import type { ConstructSpec, PropSpec } from './types';
-import { FLAT } from './types';
+import type { ConstructSpec, PropSpec, SpaceType } from './types';
+import { FLAT, SPACES } from './types';
 
 export const OBJECT_COMMON: readonly PropSpec[] = [
   { name: 'color', type: 'color' },
@@ -11,6 +11,12 @@ export const OBJECT_COMMON: readonly PropSpec[] = [
   { name: 'ghost', type: 'dict', spaces: FLAT },
   { name: 'context', type: 'flag' },
 ];
+
+export function commonIn(space: SpaceType, ...names: string[]): readonly PropSpec[] {
+  return OBJECT_COMMON.map((p) =>
+    names.includes(p.name) ? { ...p, spaces: [...(p.spaces ?? SPACES), space] } : p
+  );
+}
 
 export const OBJECTS: readonly ConstructSpec[] = [
   {
@@ -75,7 +81,7 @@ export const OBJECTS: readonly ConstructSpec[] = [
     ir: 'point',
     syntax:
       'point <id> = (x, y) { [drag: <axis> -> <bind>], [snap: <n>|(nx,ny)|grid], [r: <number>], [label: "text"], [open], [props] }',
-    doc: "A point at scene coordinates (x, y). Both coords can be expressions. `drag` makes it draggable — axis is `x`, `y`, or `xy`; bind is the state key updated by the drag. `snap` rounds the dragged value to the nearest step (`grid` = nearest 1). `drag: along(<objId>) -> <bind>` constrains the drag to a `circle` or two-point `line` object — bind receives an angle (radians) for a circle, or 0..1 for a line segment; the point's own position should already be an expression of that param. The bare `open` flag draws a hollow (unfilled) marker instead of a solid disc — the standard way to mark a removable discontinuity or an excluded one-sided limit endpoint. The bare `trace` flag leaves a faint trail wherever the point has been, so a path appears as the student drags or a step animates it.\n\nAny object can take `ghost: { a: [1, 2, 3] }` to draw faint copies of itself for those values of a param, all at once. Small multiples in one scene: the student compares the family while dragging the real one.",
+    doc: "A point at scene coordinates (x, y). Both coords can be expressions. `drag` makes it draggable — axis is `x`, `y`, or `xy`; bind is the state key updated by the drag. `snap` rounds the dragged value to the nearest step (`grid` = nearest 1). `drag: along(<objId>) -> <bind>` constrains the drag to a `circle` or two-point `line` object — bind receives an angle (radians) for a circle, or 0..1 for a line segment; the point's own position should already be an expression of that param. The bare `open` flag draws a hollow (unfilled) marker instead of a solid disc — the standard way to mark a removable discontinuity or an excluded one-sided limit endpoint. The bare `trace` flag leaves a faint trail wherever the point has been, so a path appears as the student drags or a step animates it.\n\nAny object can take `ghost: { a: [1, 2, 3] }` to draw faint copies of itself for those values of a param, all at once. Small multiples in one scene: the student compares the family while dragging the real one. A `point3` and a point on a numberline take it too.",
     props: [
       {
         name: 'drag',
@@ -96,7 +102,7 @@ export const OBJECTS: readonly ConstructSpec[] = [
       { name: 'open', type: 'flag', doc: 'draw a hollow marker instead of a filled disc' },
       { name: 'trace', type: 'flag' },
     ],
-    common: OBJECT_COMMON,
+    common: commonIn('numberline', 'draw', 'ghost'),
     example:
       'param t = 0 { range: [-3, 3] }\nparam vx = 2 { range: [-4, 4] }\nparam vy = 1 { range: [-4, 4] }\nparam theta = 0 { range: [0, 6.28] }\npoint p = (t, t^2) { drag: x -> t, color: accent, snap: 0.5 }\npoint v = (vx, vy) { drag: xy -> (vx, vy), label: "vertex" }\ncircle c = (0, 0) { r: 3 }\npoint onC = (3*cos(theta), 3*sin(theta)) { drag: along(c) -> theta, trace }\npoint hole = (2, 4) { color: primary, open, label: "hole" }',
   },
