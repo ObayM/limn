@@ -6,7 +6,8 @@ export const AI_TOPICS = [
   'lesson-extras',
   'patterns',
   'composition',
-  'chem',
+  'atoms',
+  'organic',
   'errors',
 ] as const;
 export type AiTopic = (typeof AI_TOPICS)[number];

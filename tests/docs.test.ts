@@ -90,6 +90,26 @@ describe('topicsFor', () => {
     expect(topicsFor('line 4: point needs a name')).toContain('errors');
   });
 
+  it('splits chemistry into atoms and organic', () => {
+    const base = toAIContext().length;
+    for (const topic of ['atoms', 'organic'] as const) {
+      const extra = toAIContext({ topics: [topic] }).length - base;
+      expect(extra, topic).toBeGreaterThan(3_000);
+      expect(extra, topic).toBeLessThanOrEqual(17_000);
+    }
+    expect(toAIContext({ topics: ['atoms'] })).toContain('### orbitals');
+    expect(toAIContext({ topics: ['atoms'] })).not.toContain('### molecule');
+    expect(toAIContext({ topics: ['organic'] })).toContain('### molecule');
+    expect(toAIContext({ topics: ['organic'] })).not.toContain('### ptable');
+  });
+
+  it('picks atoms for orbitals and organic for smiles or reactions', () => {
+    expect(topicsFor('the orbitals of iron')).toEqual(['atoms']);
+    expect(topicsFor('draw this from its smiles')).toEqual(['organic']);
+    expect(topicsFor('a reaction of ethene and bromine')).toContain('organic');
+    expect(topicsFor('a reaction of ethene and bromine')).not.toContain('atoms');
+  });
+
   it('adds nothing for a plain request', () => {
     expect(topicsFor('the derivative of x squared')).toEqual([]);
   });
