@@ -1,7 +1,8 @@
-import { evalNumber } from '@/engine/runtime/eval';
+import { evalNumber, drawOf } from '@/engine/runtime/eval';
 import { resolveColor, dash, SHAPE_FILL_OPACITY, SHAPE_STROKE_WIDTH } from '@/engine/colors';
 import type { PrimProps } from '@/engine/renderers/svg/types';
 import { rotateAbout } from './rotate';
+import { partialPerimeter } from './perimeter';
 
 export default function Rect({ obj, scope, cx }: PrimProps) {
   const x = evalNumber(obj.x, scope);
@@ -19,6 +20,41 @@ export default function Rect({ obj, scope, cx }: PrimProps) {
     strokeLinejoin: 'round' as const,
     strokeDasharray: dash(obj.style),
   };
+
+  const k = drawOf(obj, scope);
+  if (k < 1) {
+    const ring = (
+      [
+        [x, y + h],
+        [x + w, y + h],
+        [x + w, y],
+        [x, y],
+      ] as [number, number][]
+    ).map(([cxm, cym]) => {
+      const [rx, ry] = rotateAbout(cxm, cym, x, y, rotate);
+      return [cx.toX(rx), cx.toY(ry)];
+    });
+    if (ring.some(([a, b]) => !Number.isFinite(a) || !Number.isFinite(b))) return null;
+    return (
+      <g>
+        <polygon
+          points={ring.map((p) => p.join(',')).join(' ')}
+          fill={color}
+          fillOpacity={skin.fillOpacity * k}
+          stroke="none"
+        />
+        <polyline
+          points={partialPerimeter(ring, k)}
+          fill="none"
+          stroke={color}
+          strokeWidth={skin.strokeWidth}
+          strokeLinejoin="round"
+          strokeLinecap="round"
+          strokeDasharray={skin.strokeDasharray}
+        />
+      </g>
+    );
+  }
 
   if (rotate) {
     const corners: [number, number][] = [

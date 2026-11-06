@@ -1,4 +1,4 @@
-import { evalNumber } from '@/engine/runtime/eval';
+import { evalNumber, drawOf } from '@/engine/runtime/eval';
 import { resolveColor, dash, STROKE } from '@/engine/colors';
 import type { PrimProps } from '@/engine/renderers/svg/types';
 import { px } from '@/engine/renderers/svg/coords';
@@ -8,7 +8,9 @@ export default function Arc({ obj, scope, cx }: PrimProps) {
   const y = evalNumber(obj.y, scope);
   const r = evalNumber(obj.r, scope);
   const start = (evalNumber(obj.start, scope) * Math.PI) / 180;
-  const end = (evalNumber(obj.end, scope) * Math.PI) / 180;
+  const to = (evalNumber(obj.end, scope) * Math.PI) / 180;
+  const k = drawOf(obj, scope);
+  const end = k < 1 ? start + (to - start) * k : to;
 
   const ox = cx.toX(x);
   const oy = cx.toY(y);

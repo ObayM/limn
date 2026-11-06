@@ -421,7 +421,10 @@ export default function SvgRenderer({
           const absent = alpha !== null && alpha < 0.01;
           const drop = 'drop' in obj ? obj.drop : undefined;
           if (absent && drop === undefined) return null;
-          if (obj.draw !== undefined && drawOf(obj, scope) <= 0) return null;
+          const drawn = obj.draw === undefined ? 1 : drawOf(obj, scope);
+          if (drawn <= 0) return null;
+          const fade = FADES.has(obj.type) ? drawn : 1;
+          const shown = alpha === null ? fade : alpha * fade;
           const prim = (
             <Prim
               obj={contextual(obj)}
@@ -440,7 +443,7 @@ export default function SvgRenderer({
               data-group={groupAttr(obj)}
               data-attention={attentionOf(obj, attention, hoveredRole)}
               data-absent={absent ? '' : undefined}
-              opacity={alpha === null || alpha > 0.99 ? undefined : alpha}
+              opacity={shown > 0.99 ? undefined : shown}
             >
               {drop === undefined ? (
                 prim
@@ -503,6 +506,8 @@ function liveDomain(
   const hi = evalNumber(view[1] as never, scope);
   return Number.isFinite(lo) && Number.isFinite(hi) && hi > lo ? [lo, hi] : fallback;
 }
+
+const FADES = new Set(['point', 'label', 'image']);
 
 type SceneObjectLike = { x?: unknown; y?: unknown; draggable?: Draggable };
 
