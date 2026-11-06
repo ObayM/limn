@@ -1,6 +1,15 @@
 import type { Stmt, Expr } from '../../ast';
 import { CompileError } from '../../errors';
-import { suggest, ser, evalId, parseSnap, known, propNum, propStr } from '../../emit/helpers';
+import {
+  suggest,
+  ser,
+  evalId,
+  parseSnap,
+  known,
+  propNum,
+  propPair,
+  propStr,
+} from '../../emit/helpers';
 import type { CompileScope } from '../../emit/helpers';
 import type { EmitCtx } from '../../emit/ctx';
 import type { ParserCtx } from '../../parse/ctx';
@@ -28,6 +37,8 @@ export function emitPoint(
   if (s.props.get('trace') === true) obj.trace = true;
   const label = propStr(s.props, 'label', cScope);
   if (label) obj.label = ctx.liveText(label, cScope, s.ln);
+  const labelOffset = propPair(s.props, 'labelOffset', s.ln, cScope);
+  if (labelOffset) obj.labelOffset = labelOffset;
   const drag = s.props.get('drag');
   if (drag && drag !== true) {
     if (drag.k !== 'arrow') throw new CompileError('drag must be axis -> bind', s.ln);

@@ -69,8 +69,8 @@ export default function Point3({ obj, scope, cx, startDrag, keyDrag }: Prim3Prop
       </g>
       {obj.label && (
         <text
-          x={px + r + 6}
-          y={py - r - 3}
+          x={px + r + 6 + (obj.labelOffset?.[0] ?? 0)}
+          y={py - r - 3 + (obj.labelOffset?.[1] ?? 0)}
           direction="ltr"
           style={{ unicodeBidi: 'isolate' }}
           fontSize={12}

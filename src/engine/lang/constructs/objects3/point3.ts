@@ -1,6 +1,15 @@
 import type { Stmt } from '../../ast';
 import { CompileError } from '../../errors';
-import { ser, evalId, parseSnap, DRAG3_AXES, known, propNum, propStr } from '../../emit/helpers';
+import {
+  ser,
+  evalId,
+  parseSnap,
+  DRAG3_AXES,
+  known,
+  propNum,
+  propPair,
+  propStr,
+} from '../../emit/helpers';
 import type { CompileScope } from '../../emit/helpers';
 import type { EmitCtx } from '../../emit/ctx';
 import type { ParserCtx } from '../../parse/ctx';
@@ -21,6 +30,8 @@ export function emitPoint3(
   if (s.props.has('guides')) obj.guides = true;
   const label = propStr(s.props, 'label', cScope);
   if (label) obj.label = ctx.liveText(label, cScope, s.ln);
+  const labelOffset = propPair(s.props, 'labelOffset', s.ln, cScope);
+  if (labelOffset) obj.labelOffset = labelOffset;
   const drag = s.props.get('drag');
   if (drag && drag !== true) {
     if (drag.k === 'arrow' && drag.from.k === 'call' && drag.from.fn === 'along')

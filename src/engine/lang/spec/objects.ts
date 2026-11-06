@@ -99,12 +99,17 @@ export const OBJECTS: readonly ConstructSpec[] = [
       },
       { name: 'r', type: 'num', doc: 'radius in pixels (default 6)' },
       { name: 'label', type: 'text', doc: 'text label next to the point' },
+      {
+        name: 'labelOffset',
+        type: 'pair',
+        doc: 'nudge the label by (dx, dy) screen pixels, y down, from where it would sit',
+      },
       { name: 'open', type: 'flag', doc: 'draw a hollow marker instead of a filled disc' },
       { name: 'trace', type: 'flag' },
     ],
     common: commonIn('numberline', 'draw', 'ghost'),
     example:
-      'param t = 0 { range: [-3, 3] }\nparam vx = 2 { range: [-4, 4] }\nparam vy = 1 { range: [-4, 4] }\nparam theta = 0 { range: [0, 6.28] }\npoint p = (t, t^2) { drag: x -> t, color: accent, snap: 0.5 }\npoint v = (vx, vy) { drag: xy -> (vx, vy), label: "vertex" }\ncircle c = (0, 0) { r: 3 }\npoint onC = (3*cos(theta), 3*sin(theta)) { drag: along(c) -> theta, trace }\npoint hole = (2, 4) { color: primary, open, label: "hole" }',
+      'param t = 0 { range: [-3, 3] }\nparam vx = 2 { range: [-4, 4] }\nparam vy = 1 { range: [-4, 4] }\nparam theta = 0 { range: [0, 6.28] }\npoint p = (t, t^2) { drag: x -> t, color: accent, snap: 0.5 }\npoint v = (vx, vy) { drag: xy -> (vx, vy), label: "vertex" }\ncircle c = (0, 0) { r: 3 }\npoint onC = (3*cos(theta), 3*sin(theta)) { drag: along(c) -> theta, trace }\npoint hole = (2, 4) { color: primary, open, label: "hole", labelOffset: (-18, 0) }',
   },
   {
     keyword: 'line',

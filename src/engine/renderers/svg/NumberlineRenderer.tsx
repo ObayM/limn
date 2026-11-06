@@ -157,8 +157,8 @@ export default function NumberlineRenderer({
         />
         {obj.label && (
           <text
-            x={X}
-            y={Y_MID - 16}
+            x={X + (obj.labelOffset?.[0] ?? 0)}
+            y={Y_MID - 16 + (obj.labelOffset?.[1] ?? 0)}
             textAnchor="middle"
             fontSize={12}
             fontWeight={700}

@@ -494,6 +494,19 @@ export function propNum(
   return cNum(v, cScope, ln);
 }
 
+export function propPair(
+  props: PropMap,
+  key: string,
+  ln: number,
+  cScope: CompileScope = {}
+): [number, number] | undefined {
+  const v = props.get(key);
+  if (v == null || v === true) return undefined;
+  if (v.k !== 'tuple' || v.items.length !== 2)
+    throw new CompileError(`prop "${key}" must be (x, y)`, ln);
+  return [cNum(v.items[0], cScope, ln), cNum(v.items[1], cScope, ln)];
+}
+
 export function propStr(props: PropMap, key: string, cScope: CompileScope): string | undefined {
   const v = props.get(key);
   if (v == null || v === true) return undefined;

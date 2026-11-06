@@ -124,6 +124,7 @@ const pointObj = z.object({
   open: z.boolean().optional(),
   trace: z.boolean().optional(),
   label: liveText.optional(),
+  labelOffset: z.tuple([z.number(), z.number()]).optional(),
   // bind = x-axis state key; bindY = y-axis state key (for axis 'xy' free drag)
   // along = constrain the drag to a circle/segment, writing an angle/t param to bind instead
   draggable: z
@@ -341,6 +342,7 @@ const point3Obj = z.object({
   r: z.number().optional(),
   open: z.boolean().optional(),
   label: liveText.optional(),
+  labelOffset: z.tuple([z.number(), z.number()]).optional(),
   // drop dashed rails down to the coordinate planes, the standard way a textbook
   // shows where a point sits
   guides: z.boolean().optional(),

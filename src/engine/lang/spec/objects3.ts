@@ -13,6 +13,11 @@ export const OBJECTS3: readonly ConstructSpec[] = [
     doc: 'A point in space. `guides` drops the dashed rails down to the xy plane and along to each axis, which is what makes an isolated dot readable — without them a projected point is genuinely ambiguous.\n\nA pointer cannot pick a depth, so a dragged point3 moves along one world axis (`drag: z -> c`) or across one axis plane through it (`drag: xy -> (a, b)`, also `xz` and `yz`), writing the params in order. Draw it at exactly those params; `snap` rounds them as on a plane point.',
     props: [
       { name: 'label', type: 'text', doc: 'text beside the point, `${}` interpolates' },
+      {
+        name: 'labelOffset',
+        type: 'pair',
+        doc: 'nudge the label by (dx, dy) screen pixels after projection, y down',
+      },
       { name: 'guides', type: 'flag', doc: 'dashed rails to the coordinate planes' },
       {
         name: 'drag',

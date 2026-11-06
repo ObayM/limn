@@ -65,8 +65,8 @@ export default function Point({ obj, scope, cx, startDrag, keyDrag }: PrimProps)
       {obj.label && (
         <text
           data-label
-          x={px + r + 7}
-          y={py - r - 3}
+          x={px + r + 7 + (obj.labelOffset?.[0] ?? 0)}
+          y={py - r - 3 + (obj.labelOffset?.[1] ?? 0)}
           fontSize={13}
           fontWeight={600}
           fill={ink(obj, color)}
