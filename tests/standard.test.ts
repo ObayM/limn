@@ -144,6 +144,45 @@ describe('answer on screen', () => {
     ).toContain('V_ANSWER_ON_SCREEN');
   });
 
+  describe('a number in a label with a unit', () => {
+    const esc = (t: string) => t.replace(/\\/g, '\\\\');
+    const slideWith = (label: string, unit = 'A') => `  slide "s" { id: "s"
+    scene plane {
+      x: [0, 1]
+      y: [0, 1]
+      label at (0.5, 0.5) = "${esc(label)}"
+    }
+    numeric {
+      ask "What current flows?"
+      answer: 0.5
+      unit: "${esc(unit)}"
+    }
+  }`;
+
+    it('is a given when its unit differs from the answer unit', () => {
+      expect(codes(slideWith('0.5 Ω'))).not.toContain('V_ANSWER_ON_SCREEN');
+      expect(codes(slideWith('R = $0.5\\,\\Omega$'))).not.toContain('V_ANSWER_ON_SCREEN');
+      expect(codes(slideWith('0.5 \\text{ V}'))).not.toContain('V_ANSWER_ON_SCREEN');
+    });
+
+    it('is the answer when its unit matches, however it is spelled', () => {
+      expect(codes(slideWith('0.5 A'))).toContain('V_ANSWER_ON_SCREEN');
+      expect(codes(slideWith('I = $0.5\\,\\text{A}$'))).toContain('V_ANSWER_ON_SCREEN');
+      expect(codes(slideWith('0.5 Ω', '\\Omega'))).toContain('V_ANSWER_ON_SCREEN');
+      expect(codes(slideWith('0.5 \\Omega', 'Ω'))).toContain('V_ANSWER_ON_SCREEN');
+    });
+
+    it('is the answer when it has no unit', () => {
+      expect(codes(slideWith('0.5'))).toContain('V_ANSWER_ON_SCREEN');
+      expect(codes(slideWith('I = 0.5'))).toContain('V_ANSWER_ON_SCREEN');
+    });
+
+    it('behaves as before when the exercise has no unit', () => {
+      const bare = slideWith('0.5 Ω').replace('      unit: "A"\n', '');
+      expect(codes(bare)).toContain('V_ANSWER_ON_SCREEN');
+    });
+  });
+
   it('ignores exponents that happen to match', () => {
     expect(
       codes(`  slide "s" { id: "s"

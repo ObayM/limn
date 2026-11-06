@@ -93,6 +93,25 @@ function standaloneNumbers(text: string): number[] {
   return out;
 }
 
+const UNIT_AFTER =
+  /^(?:\s|\\[,;:! ]|~)*((?:\\(?:Omega|mu)(?![A-Za-z])|\\(?:text|mathrm|textrm)\{[^}]*\}|[A-Za-zΩµμ°%])+)/;
+
+const normUnit = (unit: string) =>
+  unit
+    .replace(/\\(?:text|mathrm|textrm)\{([^}]*)\}/g, '$1')
+    .replace(/\\Omega(?![A-Za-z])|\u2126/g, 'Ω')
+    .replace(/\\mu(?![A-Za-z])|μ/g, 'µ')
+    .replace(/\\cdot(?![A-Za-z])/g, '·')
+    .replace(/\\[,;:! ]|[~\s{}$]/g, '');
+
+function numbersWithUnit(text: string): { n: number; unit: string }[] {
+  const stripped = text.replace(/[\^_]\{[^}]*\}|[\^_]-?\d+(\.\d+)?/g, ' ');
+  return [...stripped.matchAll(/(?<![\w.])-?\d+(?:\.\d+)?(?![\w.])/g)].map((m) => ({
+    n: Number(m[0]),
+    unit: normUnit(UNIT_AFTER.exec(stripped.slice(m.index + m[0].length))?.[1] ?? ''),
+  }));
+}
+
 function checkGoals(slide: SlideIR, out: Finding[]) {
   if (!slide.goals?.length) return;
   const scope = initialScope(slide.scene);
@@ -199,9 +218,12 @@ function checkAnswerOnScreen(slide: SlideIR, out: Finding[]) {
   if (ex?.kind !== 'numeric') return;
   const answers = ex.answers;
   const hit = (n: number) => answers.some((a) => withinTolerance(n, a, ex));
+  const want = ex.unit ? normUnit(ex.unit) : '';
+  const givesAnswer = ({ n, unit }: { n: number; unit: string }) =>
+    hit(n) && (!want || !unit || unit === want);
 
   for (const text of slideScenes(slide).flatMap(labelTexts)) {
-    if (standaloneNumbers(text).some(hit)) {
+    if (numbersWithUnit(text).some(givesAnswer)) {
       out.push(
         warn(
           slide.id,
