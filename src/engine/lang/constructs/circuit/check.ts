@@ -21,20 +21,32 @@ function strictlyInside(pt: number[], a: number[], b: number[]): boolean {
   return t > 1e-9 && t < 1 - 1e-9;
 }
 
+const MAX_LAYOUTS = 256;
+
 function neverTogether(p: PartIR, q: PartIR, state: SceneIR['state']): boolean {
   const [a, b] = [p.visibleIf, q.visibleIf];
   if (!a || !b || typeof a === 'string' || typeof b === 'string') return false;
   const names = [...new Set([...irNames(a), ...irNames(b)])];
-  if (names.length > 8 || names.some((n) => state[n]?.type !== 'boolean')) return false;
-  for (let mask = 0; mask < 1 << names.length; mask++) {
-    const scope = Object.fromEntries(names.map((n, i) => [n, Boolean(mask & (1 << i))]));
+  const values: (boolean | string)[][] = [];
+  for (const n of names) {
+    const v = state[n];
+    if (v?.type === 'boolean') values.push([false, true]);
+    else if (v?.type === 'enum') values.push(v.options);
+    else return false;
+  }
+  if (values.reduce((total, vs) => total * vs.length, 1) > MAX_LAYOUTS) return false;
+  const pick = new Array(names.length).fill(0);
+  for (;;) {
+    const scope = Object.fromEntries(names.map((n, i) => [n, values[i][pick[i]]]));
     try {
       if (evalExpr(a, scope as never) && evalExpr(b, scope as never)) return false;
     } catch {
       return false;
     }
+    let i = 0;
+    while (i < pick.length && ++pick[i] === values[i].length) pick[i++] = 0;
+    if (i === pick.length) return true;
   }
-  return true;
 }
 
 export function checkCircuit(

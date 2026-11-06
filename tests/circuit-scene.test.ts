@@ -270,6 +270,82 @@ describe('circuit compile errors', () => {
     );
   });
 
+  describe('layouts picked with a choice', () => {
+    const layouts = (
+      opts: string,
+      when: [string, string, string]
+    ) => `  choice mode = "series" { options: [${opts}] }
+  picker mode { label: "layout" }
+  battery B = (0, 0) -> (0, 4) { emf: 6 }
+  wire (0, 4) -> (8, 4)
+  resistor Rs = (8, 4) -> (8, 0) { ohm: 4, show: ${when[0]} }
+  resistor Rp1 = (8, 4) -> (8, 2) { ohm: 2, show: ${when[1]} }
+  resistor Rp2 = (8, 2) -> (8, 0) { ohm: 2, show: ${when[2]} }
+  wire (8, 0) -> (0, 0)`;
+
+    it('lets two layouts gated by different options meet in the middle of each other', () => {
+      const ir = circuit(
+        layouts('"series", "parallel"', [
+          'mode == "series"',
+          'mode == "parallel"',
+          'mode == "parallel"',
+        ])
+      );
+      expect(solveScene(ir.objects, { mode: 'series' }).scope.I_Rs).toBe(1.5);
+      expect(solveScene(ir.objects, { mode: 'parallel' }).scope.I_Rp1).toBe(1.5);
+    });
+
+    it('tells apart options of a choice with more than two', () => {
+      circuit(
+        layouts('"series", "parallel", "off"', [
+          'mode == "series"',
+          'mode != "series"',
+          'mode != "series"',
+        ])
+      );
+    });
+
+    it('still catches the join when some option shows both layouts', () => {
+      fails(
+        layouts('"series", "parallel", "both"', [
+          'mode != "parallel"',
+          'mode != "series"',
+          'mode != "series"',
+        ]),
+        /in the middle of/
+      );
+    });
+
+    it('still gives up on a number param', () => {
+      fails(
+        `  param n = 1 { range: [0, 2], step: 1 }
+  battery B = (0, 0) -> (0, 4) { emf: 6 }
+  wire (0, 4) -> (8, 4)
+  resistor Rs = (8, 4) -> (8, 0) { ohm: 4, show: n < 1 }
+  resistor Rp1 = (8, 4) -> (8, 2) { ohm: 2, show: n > 1 }
+  resistor Rp2 = (8, 2) -> (8, 0) { ohm: 2, show: n > 1 }
+  wire (8, 0) -> (0, 0)`,
+        /in the middle of/
+      );
+    });
+
+    it('gives up when the choices multiply past 256 layouts', () => {
+      const pair = (n: number) => {
+        const opts = Array.from({ length: n }, (_, i) => `"o${i}"`).join(', ');
+        return `  choice a = "o0" { options: [${opts}] }
+  choice b = "o0" { options: [${opts}] }
+  battery B = (0, 0) -> (0, 4) { emf: 6 }
+  wire (0, 4) -> (8, 4)
+  resistor Rs = (8, 4) -> (8, 0) { ohm: 4, show: a == "o0" }
+  resistor Rp1 = (8, 4) -> (8, 2) { ohm: 2, show: a != "o0" and b != "o1" }
+  resistor Rp2 = (8, 2) -> (8, 0) { ohm: 2, show: a != "o0" and b != "o1" }
+  wire (8, 0) -> (0, 0)`;
+      };
+      circuit(pair(16));
+      fails(pair(17), /in the middle of/);
+    });
+  });
+
   it('has no grid or axes', () => {
     fails('  grid\n  battery B = (0, 0) -> (0, 4) { emf: 6 }', /no grid/);
   });
