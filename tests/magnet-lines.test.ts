@@ -98,31 +98,87 @@ describe('the field lines of two wires', () => {
 
 describe('the field lines of a bar magnet', () => {
   const bar = { id: 'M', x1: -2, y1: 0, x2: 2, y2: 0, m: 1 };
+  const pole: Pt = [-2 + 0.12 * 4, 0];
   const s = scene({ bars: [bar] });
   const wide: Frame = { x0: -30, y0: -20, x1: 30, y1: 20 };
-  const lines = traceLines(s, 'M', 8, wide);
+  const lines = traceLines(s, 'M', 12, wide);
+  const crossing = (ls: FieldLine[], c: Pt, r: number) =>
+    ls.filter((l) =>
+      l.pts.some((p, i) => {
+        const q = l.pts[i + 1];
+        return (
+          q &&
+          (Math.hypot(p[0] - c[0], p[1] - c[1]) - r) * (Math.hypot(q[0] - c[0], q[1] - c[1]) - r) <=
+            0
+        );
+      })
+    ).length;
 
-  it('leave the N end, outside the bar', () => {
-    expect(lines.length).toBeGreaterThan(4);
-    for (const line of lines) {
-      const [x, y] = line.pts[0];
-      expect(inBar(bar, x, y)).toBe(false);
-      expect(Math.hypot(x + 2, y)).toBeLessThan(1.8);
-      expect(x).toBeLessThan(0);
-    }
+  it('leave the N end, most of them starting within a pole radius of it', () => {
+    expect(lines.length).toBeGreaterThanOrEqual(10);
+    const near = lines.filter((l) => Math.hypot(l.pts[0][0] - pole[0], l.pts[0][1] - pole[1]) < 1);
+    expect(near.length).toBeGreaterThanOrEqual(lines.length / 2);
+    const ahead = lines.filter((l) => Math.min(...l.pts.map((p) => p[0])) < -2.5);
+    expect(ahead.length).toBeGreaterThanOrEqual(lines.length / 3);
   });
 
-  it('end on the S end, unless they leave the frame first', () => {
+  it('end on the S end, or go off the frame, and nowhere else', () => {
     const ends = lines.map((l) => l.pts[l.pts.length - 1]);
-    const atS = ends.filter(([x, y]) => x > 0 && Math.hypot(x - 2, y) < 1.2);
+    const atS = ends.filter(([x, y]) => inBar(bar, x, y));
     const gone = ends.filter(([x, y]) => Math.abs(x) >= 30 - 1e-9 || Math.abs(y) >= 20 - 1e-9);
-    expect(atS.length).toBeGreaterThanOrEqual(6);
+    expect(atS.length).toBeGreaterThanOrEqual(4);
+    expect(gone.length).toBeGreaterThanOrEqual(1);
     expect(atS.length + gone.length).toBe(lines.length);
+  });
+
+  it('are denser at a pole than at the same distance from the middle of the side', () => {
+    const side: Pt = [0, 0.28 * 4 * 0.5];
+    for (const r of [0.6, 1.5])
+      expect(crossing(lines, pole, r)).toBeGreaterThan(crossing(lines, side, r));
+  });
+
+  it('are spread by the angle they leave at, so the outer ones reach far out', () => {
+    const far = lines.filter((l) => Math.max(...l.pts.map((p) => Math.hypot(p[0], p[1]))) > 8);
+    expect(far.length).toBeGreaterThanOrEqual(2);
   });
 
   it('never cross the bar', () => {
     for (const line of lines)
       for (const [x, y] of line.pts.slice(1, -1)) expect(inBar(bar, x, y)).toBe(false);
+  });
+
+  it('with the N end of one facing the S end of the other run straight across the gap', () => {
+    const pair = scene({
+      bars: [
+        { id: 'A', x1: -6, y1: 0, x2: -2, y2: 0, m: 1 },
+        { id: 'B', x1: 2, y1: 0, x2: 6, y2: 0, m: 1 },
+      ],
+    });
+    const across = traceLines(pair, 'B', 12, wide).filter((l) => {
+      const [x, y] = l.pts[l.pts.length - 1];
+      return x < -1.9 && Math.abs(y) < 1;
+    });
+    expect(across.length).toBeGreaterThanOrEqual(3);
+    const axial = across.filter((l) =>
+      l.pts.some((p) => Math.abs(p[0]) < 0.3 && Math.abs(p[1]) < 0.05)
+    );
+    expect(axial.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('with like poles facing bend away and never cross the neutral point between them', () => {
+    const pair = scene({
+      bars: [
+        { id: 'A', x1: -2, y1: 0, x2: -6, y2: 0, m: 1 },
+        { id: 'B', x1: 2, y1: 0, x2: 6, y2: 0, m: 1 },
+      ],
+    });
+    const out = traceLines(pair, 'A', 12, wide);
+    expect(out.length).toBeGreaterThanOrEqual(6);
+    for (const l of out) for (const [x] of l.pts) expect(x).toBeLessThan(0.05);
+    const bent = out.filter((l) => Math.max(...l.pts.map((p) => Math.abs(p[1]))) > 5);
+    expect(bent.length).toBeGreaterThanOrEqual(3);
+    const ahead = out.filter((l) => l.pts.some((p) => p[0] > -1));
+    expect(ahead.length).toBeGreaterThanOrEqual(3);
   });
 });
 

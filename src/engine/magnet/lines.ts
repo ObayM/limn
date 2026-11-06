@@ -19,8 +19,7 @@ export const MAX_TOTAL_STEPS = 12000;
 
 const MIN_FIELD = 1e-30;
 const HIT = 0.022;
-const BAR_REACH = 0.3;
-const BAR_CANDIDATES = 3;
+const FAN_RADIUS = 0.17;
 
 const size = (f: Frame) => Math.min(f.x1 - f.x0, f.y1 - f.y0);
 const inside = (f: Frame, x: number, y: number) => x >= f.x0 && x <= f.x1 && y >= f.y0 && y <= f.y1;
@@ -175,46 +174,47 @@ function wireSeeds(s: Sources, id: string, n: number, f: Frame): Pt[] {
   return radii.map((r): Pt => [w.x + ray[0] * r, w.y + ray[1] * r]);
 }
 
-function barSeeds(s: Sources, id: string, n: number): Pt[] {
+function barSeeds(s: Sources, id: string, n: number, f: Frame): Pt[] {
   const b = s.bars.find((q) => q.id === id);
   if (!b) return [];
   const dx = b.x2 - b.x1;
   const dy = b.y2 - b.y1;
   const len = Math.hypot(dx, dy);
   if (!(len > 0)) return [];
-  const [ax, ay] = [dx / len, dy / len];
-  const [px, py] = [-ay, ax];
-  const half = barWidth(b) / 2;
-  const reach = BAR_REACH * len;
-  const total = 2 * reach + 2 * half;
-  const candidates = n;
-  const kept: Pt[] = [];
-  for (let i = 0; i < candidates; i++) {
-    const t = ((i + 0.5) / candidates) * total;
-    let at: Pt;
-    let out: Pt;
-    if (t < reach) {
-      at = [b.x1 + ax * (reach - t) + px * half, b.y1 + ay * (reach - t) + py * half];
-      out = [px, py];
-    } else if (t < reach + 2 * half) {
-      const u = t - reach - half;
-      at = [b.x1 - px * u, b.y1 - py * u];
-      out = [-ax, -ay];
-    } else {
-      const u = t - reach - 2 * half;
-      at = [b.x1 + ax * u - px * half, b.y1 + ay * u - py * half];
-      out = [-px, -py];
-    }
-    const seed: Pt = [at[0] + out[0] * 0.015 * len, at[1] + out[1] * 0.015 * len];
-    const field = fieldAt(s, seed[0], seed[1], true);
-    if (field[0] * out[0] + field[1] * out[1] > 0) kept.push(seed);
+  const [nx, ny] = poles(b);
+  const r = FAN_RADIUS * len;
+  const ring = (angle: number): Pt => [
+    nx + r * Math.cos(angle + Math.atan2(-dy, -dx)),
+    ny + r * Math.sin(angle + Math.atan2(-dy, -dx)),
+  ];
+  let open = 0;
+  for (let i = 0; i < 360; i++) {
+    const [x, y] = ring((i * Math.PI) / 180);
+    if (!inBar(b, x, y)) open++;
   }
-  return kept;
+  if (!open) return [];
+  const m = Math.max(n, Math.round((n * 360) / open));
+  const seeds: Pt[] = [];
+  for (let k = 0; k < m; k++) {
+    const seed = ring((k * 2 * Math.PI) / m);
+    if (inBar(b, seed[0], seed[1]) || !inside(f, seed[0], seed[1])) continue;
+    const out: Pt = [(seed[0] - nx) / r, (seed[1] - ny) / r];
+    const field = fieldAt(s, seed[0], seed[1], true);
+    if (field[0] * out[0] + field[1] * out[1] > 0) seeds.push(seed);
+  }
+  return seeds;
 }
 
-function spread<T>(items: T[], n: number): T[] {
-  if (items.length <= n) return items;
-  return Array.from({ length: n }, (_, k) => items[Math.floor(((k + 0.5) * items.length) / n)]);
+function ends(s: Sources, f: Frame, line: FieldLine): boolean {
+  const [x, y] = line.pts[line.pts.length - 1];
+  const edge = 1e-9 * size(f);
+  return (
+    x <= f.x0 + edge ||
+    x >= f.x1 - edge ||
+    y <= f.y0 + edge ||
+    y >= f.y1 - edge ||
+    hitsSource(s, f, x, y)
+  );
 }
 
 export function traceLines(
@@ -225,17 +225,20 @@ export function traceLines(
   budget: { left: number } = { left: MAX_TOTAL_STEPS }
 ): FieldLine[] {
   const bar = s.bars.some((b) => b.id === id);
-  const seeds = bar ? barSeeds(s, id, BAR_CANDIDATES * count) : wireSeeds(s, id, count, f);
+  const seeds = bar ? barSeeds(s, id, count, f) : wireSeeds(s, id, count, f);
   const lines: FieldLine[] = [];
   for (const seed of seeds) {
     if (budget.left <= 0) break;
-    const line = traceFrom(s, f, seed, !bar, budget);
-    if (line.pts.length > 1) lines.push(line);
+    if (!bar) {
+      const line = traceFrom(s, f, seed, true, budget);
+      if (line.pts.length > 1) lines.push(line);
+      continue;
+    }
+    const forward = walk(s, f, seed, 1, budget, 3);
+    if (forward.pts.length < 2 || !ends(s, f, forward)) continue;
+    const back = walk(s, f, seed, -1, budget, 0);
+    const tail = hitsSource(s, f, ...back.pts[back.pts.length - 1]) ? back.pts.reverse() : [seed];
+    lines.push({ pts: [...tail, ...forward.pts.slice(1)], closed: false });
   }
-  if (!bar) return lines;
-  const landed = lines.filter((line) => {
-    const [x, y] = line.pts[line.pts.length - 1];
-    return s.bars.some((b) => inBar(b, x, y));
-  });
-  return spread(landed.length >= Math.min(count, 3) ? landed : lines, count);
+  return lines;
 }
