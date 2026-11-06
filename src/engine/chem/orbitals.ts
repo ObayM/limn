@@ -242,7 +242,12 @@ export function diagram(
 
 const sup = (n: number) => [...String(n)].map((d) => SUP[+d]).join('');
 
-export function configText(sp: Species, tex: boolean): string {
+export interface ConfigParts {
+  core: string | null;
+  shells: { name: string; count: number; index: number }[];
+}
+
+export function configParts(sp: Species): ConfigParts {
   const cfg = configOf(sp);
   const have = AUFBAU.filter((s) => cfg[s.name]);
   let core: [string, string[]] | null = null;
@@ -253,14 +258,26 @@ export function configText(sp: Species, tex: boolean): string {
       break;
     }
   }
-  const parts = have
-    .filter((s) => !core || !core[1].includes(s.name))
-    .map((s) =>
-      tex
-        ? `${s.name}^${cfg[s.name] > 9 ? `{${cfg[s.name]}}` : cfg[s.name]}`
-        : `${s.name}${sup(cfg[s.name])}`
-    );
-  if (core) parts.unshift(`[${core[0]}]`);
+  return {
+    core: core ? core[0] : null,
+    shells: have
+      .filter((s) => !core || !core[1].includes(s.name))
+      .map((s) => ({ name: s.name, count: cfg[s.name], index: AUFBAU.indexOf(s) })),
+  };
+}
+
+export function shellTermText(count: number, index: number, tex: boolean, apart: boolean): string {
+  const n = Math.round(count);
+  const shell = AUFBAU[index];
+  if (!(n > 0) || !shell) return '';
+  const body = tex ? `${shell.name}^${n > 9 ? `{${n}}` : n}` : `${shell.name}${sup(n)}`;
+  return apart ? (tex ? ',\\ ' : ' ') + body : body;
+}
+
+export function configText(sp: Species, tex: boolean): string {
+  const { core, shells } = configParts(sp);
+  const parts = shells.map((s) => shellTermText(s.count, s.index, tex, false));
+  if (core) parts.unshift(`[${core}]`);
   return tex ? `\\mathrm{${parts.join(',\\ ')}}` : parts.join(' ');
 }
 

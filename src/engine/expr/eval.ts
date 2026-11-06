@@ -1,6 +1,7 @@
 import type { ExprIR, Scope, Value } from './types';
 import { BUILTINS, CONSTS } from './builtins';
 import { shortNum, sciText, sigText } from '@/engine/format';
+import { shellTermText } from '@/engine/chem/orbitals';
 
 export class ExprError extends Error {
   constructor(msg: string) {
@@ -101,6 +102,10 @@ export function evalText(t: { parts: (string | ExprIR)[] }, scope: Scope): strin
   return t.parts
     .map((p) => {
       if (typeof p === 'string') return p;
+      if (p.k === 'call' && p.fn === 'shellterm') {
+        const [count, index, tex, apart] = p.args.map((a) => num(evalExpr(a, scope), p.fn));
+        return shellTermText(count, index, tex !== 0, apart !== 0);
+      }
       const v = evalExpr(p, scope);
       if (typeof v === 'string') return v;
       if (typeof v === 'boolean') return String(v);

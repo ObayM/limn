@@ -348,7 +348,7 @@ describe('orbitals in a scene', () => {
     expect(arrows(out)).toHaveLength(3);
     const lost = ir('orbitals fe = "Fe" { remove: 3 }');
     expect(arrows(lost)).toHaveLength(5);
-    expect(lost.objects.filter((o: any) => o.type === 'label')[1].text).toBe('\\mathrm{3d}');
+    expect(lost.objects.filter((o: any) => o.type === 'label')[1].text).toBe('\\mathrm{3d^{5}}');
     expect(arrows(ir('orbitals fe = "Fe" { fill: 3, remove: 2 }'))).toHaveLength(1);
   });
 

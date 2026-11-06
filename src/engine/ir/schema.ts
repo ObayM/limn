@@ -569,6 +569,7 @@ export const sceneSchema = z.object({
   objects: z.array(sceneObject),
   controls: z.array(control).optional(),
   timeline: z.array(timelineStep).optional(),
+  defs: z.record(z.string(), exprIRSchema).optional(), // names the scene reads off its objects, worked out from the state
 });
 
 export const paneSchema = sceneSchema.pick({ space: true, objects: true });

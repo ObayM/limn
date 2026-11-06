@@ -61,6 +61,7 @@ export function emit(
   const groups = new Map<string, number>();
   const molecules = new Map<string, Molecule>();
   const orbitals = new Map<string, Species>();
+  const defs: Record<string, ExprIR> = {};
   const atoms3 = new Map<string, [number, number, number]>();
   const ctx: EmitCtx = {
     ir,
@@ -77,6 +78,7 @@ export function emit(
     groups,
     molecules,
     orbitals,
+    defs,
     atoms3,
     autoLabelId: 0,
     domain: undefined,
@@ -103,7 +105,7 @@ export function emit(
   // like `x` in a curve). typos and use-before-declare become compile errors
   // here instead of silent zeros at runtime.
   function checkRuntime(expr: Expr, cScope: CompileScope, ln: number, extra: string[] = []): void {
-    const allowed = [...ctx.repeatVars, ...extra, ...(link.derived ?? [])];
+    const allowed = [...ctx.repeatVars, ...extra, ...(link.derived ?? []), ...Object.keys(defs)];
     const walk = (e: Expr): void => {
       switch (e.k) {
         case 'id': {
@@ -418,6 +420,7 @@ export function emit(
   for (const name of shared) delete ir.state[name];
   if (!ir.controls.length) delete ir.controls;
   if (!ir.timeline.length) delete ir.timeline;
+  if (Object.keys(defs).length) ir.defs = defs;
 
   const result = sceneSchema.safeParse(ir);
   if (!result.success) {

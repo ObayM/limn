@@ -72,7 +72,13 @@ function emitScenes(
       attention,
       derived,
     });
-    if (i === 0) derived = spaceModule(sc.space.type)?.readings(sc.objects);
+    if (i === 0) {
+      const named = [
+        ...(spaceModule(sc.space.type)?.readings(sc.objects) ?? []),
+        ...Object.keys(sc.defs ?? {}),
+      ];
+      derived = named.length ? named : undefined;
+    }
     before = { ...before, ...sc.state };
     emitted.push(sc);
   });
@@ -98,6 +104,8 @@ function emitScenes(
       'steps belong on the first scene of the slide, where the timeline is shown',
       flat[emitted.indexOf(timed[0])].ln
     );
+  const merged = Object.assign({}, ...emitted.map((sc) => sc.defs));
+  const defs = Object.keys(merged).length ? merged : undefined;
   const controlsOf = (pair: SceneIR[]) => pair.flatMap((sc) => sc.controls ?? []);
   const paneOf = (sc?: SceneIR): PaneIR | undefined =>
     sc && { space: sc.space, objects: sc.objects };
@@ -117,6 +125,7 @@ function emitScenes(
     scene: {
       version: first.version,
       state: before,
+      ...(defs && { defs }),
       space: first.space,
       objects: first.objects,
       ...(controls.length && { controls }),
@@ -293,6 +302,7 @@ export function emitSlide(
   const domain = scene && spaceModule(scene.space.type);
   const allowedIds = [
     ...stateIds,
+    ...Object.keys(scene?.defs ?? {}),
     ...(domain?.readings(slideScenes({ scene, pane, scenes }).flatMap((sc) => sc.objects)) ?? []),
   ];
   const reading = s.items.flatMap((it) => ('common' in it && it.common.reading) || [])[0];

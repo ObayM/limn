@@ -28,6 +28,7 @@ export interface EmitCtx {
   groups: Map<string, number>;
   molecules: Map<string, Molecule>;
   orbitals: Map<string, Species>;
+  defs: Record<string, ExprIR>;
   atoms3: Map<string, [number, number, number]>;
   autoLabelId: number;
   domain: SpaceModule | undefined;

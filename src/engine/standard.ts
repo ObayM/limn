@@ -10,6 +10,7 @@ import type { ExprIR } from '@/engine/expr';
 import { evalExpr, evalText } from '@/engine/expr';
 import type { Finding } from './verify';
 import { domainOf } from '@/engine/domains';
+import { withDefs } from '@/engine/runtime/defs';
 import { parseNumber, withinTolerance } from '@/engine/checks/number';
 import { splitRelation } from '@/engine/worked';
 
@@ -40,10 +41,11 @@ function initialScope(scene: SceneIR | undefined): Scope {
 }
 
 function withReadings(slide: SlideIR, scope: Scope): Scope {
+  const named = withDefs(slide.scene?.defs, scope);
   const domain = domainOf(slide.scene?.space.type);
-  if (!domain) return scope;
+  if (!domain) return named;
   const objects = slideScenes(slide).flatMap((sc) => sc.objects);
-  return { ...scope, ...domain.scope(objects, scope) };
+  return { ...named, ...domain.scope(objects, scope) };
 }
 
 function isInteractive(scene: SceneIR | undefined): boolean {

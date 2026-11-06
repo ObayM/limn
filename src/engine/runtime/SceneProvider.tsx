@@ -13,6 +13,7 @@ import { evalNumber } from './eval';
 import { onFrame, prefersReducedMotion } from './frames';
 import { clockNames, onlyClocksMoved, stepClocks } from './clock';
 import { domainOf } from '@/engine/domains';
+import { withDefs } from './defs';
 
 type SceneCtx = {
   scope: Scope;
@@ -116,7 +117,8 @@ export function SceneProvider({
   const domain = domainOf(ir.space.type);
   const base = useMemo(() => (values ? { ...scope, ...values } : scope), [scope, values]);
   const solved = useMemo(() => domain?.solve(ir, base) ?? null, [domain, ir, base]);
-  const view = useMemo(() => (solved ? { ...base, ...solved.scope } : base), [base, solved]);
+  const named = useMemo(() => withDefs(ir.defs, base), [ir.defs, base]);
+  const view = useMemo(() => (solved ? { ...named, ...solved.scope } : named), [named, solved]);
   const viewRef = useRef(view);
   const sentRef = useRef<Scope | null>(null);
   const clocks = useMemo(() => clockNames(ir.state), [ir]);

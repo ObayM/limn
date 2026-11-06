@@ -1,13 +1,15 @@
 import type { PropMap, Stmt } from '../../ast';
 import { CompileError } from '../../errors';
-import { asIR, cNum, evalFstr, evalId, known } from '../../emit/helpers';
+import { asIR, cNum, evalFstr, evalId, foldIR, known } from '../../emit/helpers';
 import type { CompileScope } from '../../emit/helpers';
 import type { EmitCtx } from '../../emit/ctx';
 import type { ParserCtx } from '../../parse/ctx';
 import type { ExprIR, NumExpr } from '@/engine/expr';
 import {
+  configParts,
   configText,
   defaultShow,
+  shellTermText,
   diagram,
   moment,
   ARROW,
@@ -29,7 +31,11 @@ const ARROW_DROP = 0.5;
 const num = (v: number): ExprIR => ({ k: 'num', v });
 const bin = (op: '+' | '-' | '*', l: ExprIR, r: ExprIR): ExprIR => ({ k: 'bin', op, l, r });
 const clamp01 = (e: ExprIR): ExprIR => ({ k: 'call', fn: 'clamp', args: [e, num(0), num(1)] });
+const call = (fn: string, ...args: ExprIR[]): ExprIR => ({ k: 'call', fn, args });
 const round = (v: number) => Math.round(v * 1e6) / 1e6;
+const total = (terms: (number | ExprIR)[]): ExprIR =>
+  asIR(foldIR(terms.reduce<ExprIR>((t, x) => bin('+', t, asIR(x)), num(0))));
+const whole = (e: ExprIR): ExprIR => asIR(foldIR(call('round', e)));
 
 const constant = (n: NumExpr): number | null => {
   if (typeof n === 'number') return n;
@@ -166,6 +172,9 @@ export function emitOrbitals(
     return live.length ? live.reduce((l, r) => bin('*', l, r)) : 1;
   };
 
+  const counts = new Map<string, ExprIR>();
+  const boxes: ExprIR[] = [];
+
   const out: any[] = [];
   const registered = new Set<string>();
   const addGroup = (name: string) => {
@@ -203,6 +212,11 @@ export function emitOrbitals(
       const mine = sh.electrons.filter((e) => e.box === i);
       const upE = mine.find((e) => e.up);
       const downE = mine.find((e) => !e.up);
+      if (counted) {
+        const u = asIR(upE ? present(upE) : 0);
+        const dn = asIR(downE ? present(downE) : 0);
+        boxes.push(bin('-', bin('+', u, dn), bin('*', num(2), bin('*', u, dn))));
+      }
       const lift = (v: number) => round(top + v * size);
       const arrow = (e: Electron, x: NumExpr) => {
         const a = present(e);
@@ -244,8 +258,10 @@ export function emitOrbitals(
       }
     });
 
+    if (counted) counts.set(name, whole(total(sh.electrons.map(present))));
     if (!labelsOff) {
-      const count = sh.electrons.length;
+      const live = counts.get(name);
+      const count = live ? constant(live) : sh.electrons.length;
       out.push({
         ...common,
         group: [id, shellGroup],
@@ -253,7 +269,10 @@ export function emitOrbitals(
         type: 'label',
         x: round(x0 + (sh.shell.size * size) / 2),
         y: round(top - 0.42 * size),
-        text: counted ? `\\mathrm{${name}}` : `\\mathrm{${name}^{${count}}}`,
+        text:
+          live && count === null
+            ? { parts: [`\\mathrm{${name}^{`, live, '}}'] }
+            : `\\mathrm{${name}^{${count}}}`,
         tex: true,
         anchor: 'middle',
       });
@@ -276,6 +295,26 @@ export function emitOrbitals(
     });
   }
 
+  if (counted) {
+    const drawn = new Set(d.shells.map((sh) => sh.shell.name));
+    const cfg = configOf(species);
+    const rest = Object.keys(cfg)
+      .filter((name) => !drawn.has(name))
+      .reduce((t, name) => {
+        const k = shellOf(name)!.size;
+        return t + (cfg[name] <= k ? cfg[name] : 2 * k - cfg[name]);
+      }, 0);
+    const n = whole(total([...boxes, rest]));
+    const def = (name: string, e: ExprIR) => {
+      if (name in ctx.ir.state || name in ctx.defs || name in cScope)
+        throw new CompileError(`"${name}" is already used, and orbitals ${id} needs it`, s.ln);
+      ctx.defs[name] = asIR(foldIR(e));
+    };
+    counts.forEach((e, name) => def(`n_${id}_${name}`, e));
+    def(`unpaired_${id}`, n);
+    def(`moment_${id}`, call('sqrt', bin('*', n, bin('+', n, num(2)))));
+  }
+
   ctx.groups.set(id, s.ln);
   ctx.orbitals.set(id, species);
   ctx.ir.objects.push(...out);
@@ -292,11 +331,36 @@ export function parseOrbitals(p: ParserCtx, ln: number): Stmt {
   return { k: 'orbitals', id, species, speciesCol, props, ln };
 }
 
+const hole = (e: string) => `\${${e}}`;
+
 export function fillOrbitals(raw: string, tex: boolean, ctx: EmitCtx, ln: number): string {
   return raw.replace(/\{(config|unpaired|moment)\((\w+)\)\}/g, (_, fn: string, id: string) => {
     const sp = ctx.orbitals.get(id);
     if (!sp) throw new CompileError(`${fn}(${id}): no orbitals "${id}" declared above this`, ln);
-    if (fn === 'config') return configText(sp, tex);
-    return fn === 'unpaired' ? String(unpaired(sp)) : moment(sp);
+    const def = (name: string) => ctx.defs[`${name}_${id}`];
+    if (fn === 'unpaired') {
+      const n = def('unpaired');
+      if (!n) return String(unpaired(sp));
+      return n.k === 'num' ? String(n.v) : hole(`unpaired_${id}`);
+    }
+    if (fn === 'moment') {
+      const m = def('moment');
+      if (!m) return moment(sp);
+      return m.k === 'num' ? m.v.toFixed(2) : hole(`fixed(moment_${id}, 2)`);
+    }
+    const { core, shells } = configParts(sp);
+    const counts = shells.map((sh) => ctx.defs[`n_${id}_${sh.name}`]);
+    if (!counts.some(Boolean)) return configText(sp, tex);
+    const apart = core ? 1 : 0;
+    const live = counts.some((c) => c && c.k !== 'num');
+    const terms = shells.map((sh, i) => {
+      const c = counts[i];
+      const n = !c ? sh.count : c.k === 'num' ? c.v : null;
+      if (n !== null && !live) return shellTermText(n, sh.index, tex, !!apart);
+      const count = n !== null ? String(n) : `n_${id}_${sh.name}`;
+      return hole(`shellterm(${count}, ${sh.index}, ${tex ? 1 : 0}, ${apart})`);
+    });
+    const head = core ? `[${core}]` : '';
+    return tex ? `\\mathrm{${head}${terms.join('')}}` : head + terms.join('');
   });
 }

@@ -67,6 +67,7 @@ export const BUILTINS: Record<string, (...args: number[]) => number> = {
   },
   sig: roundSig,
   sci: roundSig,
+  shellterm: () => NaN, // text only, evalText writes it
 };
 
 export const BUILTIN_NAMES = Object.keys(BUILTINS) as [string, ...string[]];
