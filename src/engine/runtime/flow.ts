@@ -157,6 +157,19 @@ export function roundAt(list: Round[], pathIndex: number): number {
   return list.findIndex((r) => pathIndex >= r.start && pathIndex < r.start + r.size);
 }
 
+export function entryStep(
+  path: SlideIR[],
+  saved: number,
+  completed: boolean,
+  slideId?: string | null,
+  any = false
+): number | null {
+  if (!slideId) return null;
+  const at = path.findIndex((s) => s.id === slideId);
+  if (at < 0) return null;
+  return any || completed || at <= saved ? at : null;
+}
+
 export function jumpTo(slides: SlideIR[], state: FlowState, pathIndex: number): FlowState {
   const last = visiblePath(slides).length - 1;
   const to = Math.max(0, Math.min(last, Math.floor(pathIndex)));

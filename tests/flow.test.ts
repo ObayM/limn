@@ -13,6 +13,7 @@ import {
   rounds,
   roundAt,
   jumpTo,
+  entryStep,
 } from '@/engine/runtime/flow';
 
 const SRC = `lesson "L" {
@@ -274,5 +275,39 @@ describe('bank rounds', () => {
     const lesson = lessonSchema.parse(compileLesson(SRC));
     const inDetour = { ...initialFlow(1), detour: { slideId: 'help-retry', retry: true } };
     expect(jumpTo(lesson.slides, inDetour, 0)).toMatchObject({ detour: null, pending: null });
+  });
+});
+
+describe('entryStep', () => {
+  const path = visiblePath(slides);
+
+  it('opens at a slide the student has reached', () => {
+    expect(entryStep(path, 2, false, 's2')).toBe(1);
+    expect(entryStep(path, 2, false, 's3')).toBe(2);
+    expect(entryStep(path, 0, false, 's1')).toBe(0);
+  });
+
+  it('ignores a slide beyond the saved step', () => {
+    expect(entryStep(path, 1, false, 's3')).toBeNull();
+    expect(entryStep(path, 0, false, 's2')).toBeNull();
+  });
+
+  it('opens any slide of a finished lesson', () => {
+    expect(entryStep(path, 0, true, 's3')).toBe(2);
+  });
+
+  it('opens any slide when told it may, as an admin previewing a draft does', () => {
+    expect(entryStep(path, 0, false, 's3', true)).toBe(2);
+  });
+
+  it('never opens a hidden slide or one that is not there', () => {
+    expect(entryStep(path, 9, true, 'help-retry', true)).toBeNull();
+    expect(entryStep(path, 9, true, 'nope', true)).toBeNull();
+  });
+
+  it('does nothing without a slide id', () => {
+    expect(entryStep(path, 2, true, undefined)).toBeNull();
+    expect(entryStep(path, 2, true, null)).toBeNull();
+    expect(entryStep(path, 2, true, '')).toBeNull();
   });
 });
