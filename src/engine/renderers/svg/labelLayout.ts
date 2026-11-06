@@ -4,6 +4,7 @@ export type Box = { x: number; y: number; w: number; h: number };
 export type Pt = [number, number];
 
 const LEADING = 0.4;
+const MAX_LEAD = 4;
 const SIDE = 4;
 const GAP = 2;
 const STEP = 4;
@@ -17,7 +18,8 @@ const inside = (at: number, size: number, max: number) =>
 
 const overlap = (a: Box, b: Box) =>
   Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > SIDE &&
-  Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > LEADING * Math.min(a.h, b.h);
+  Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) >
+    Math.min(MAX_LEAD, LEADING * Math.min(a.h, b.h));
 
 const D = Math.SQRT1_2;
 const AROUND: Pt[] = [

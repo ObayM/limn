@@ -233,6 +233,7 @@ export default function Part({ obj, scope, cx }: PrimProps) {
       );
     return (
       <text
+        data-label
         x={at[0]}
         y={at[1]}
         textAnchor={anchor}

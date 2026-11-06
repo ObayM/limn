@@ -72,6 +72,13 @@ describe('label placement', () => {
     ]);
   });
 
+  it('separates tall tex boxes stacked tighter than their ink', () => {
+    expect(placeLabels([box(10, 10, 70, 24), box(10, 27, 70, 24)], 400, 300)).toEqual([
+      [0, 0],
+      [0, 7],
+    ]);
+  });
+
   it('ignores two labels that only brush sideways', () => {
     expect(placeLabels([box(10, 100), box(67, 100)], 400, 300)[1]).toEqual([0, 0]);
   });
@@ -205,5 +212,15 @@ describe('a label on a scene', () => {
     const open = circle(html('  point p = (5, 5) { open }'));
     expect(open).toContain('fill="var(--color-card)"');
     expect(open).toContain('stroke=');
+  });
+});
+
+describe('a circuit part label', () => {
+  it('takes part in the layout pass like any other label', () => {
+    const ir = compile(
+      'scene circuit {\n  x: [-1, 9]\n  y: [-1, 5]\n  battery B = (0, 0) -> (0, 4) { emf: 12 }\n  resistor R1 = (0, 4) -> (4, 4) { ohm: 6, label: "6 Ω" }\n  wire (4, 4) -> (4, 0)\n  wire (4, 0) -> (0, 0)\n}'
+    );
+    const markup = renderToStaticMarkup(React.createElement(Scene, { ir }));
+    expect(markup).toMatch(/<text data-label[^>]*>6 Ω/);
   });
 });
