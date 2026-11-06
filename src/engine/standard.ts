@@ -266,6 +266,8 @@ const stepTex = (st: LadderStep): string[] => [
   ...(st.detail ?? []).flatMap((d) => [d.tex, ...mathIn(d.why)]),
 ];
 
+const ownTex = (st: LadderStep): string[] => [st.tex, ...(st.detail ?? []).map((d) => d.tex)];
+
 function tailsOf(tex: string): string[] {
   const out = [tex];
   for (let r = splitRelation(tex); r; r = splitRelation(r.rhs)) out.push(r.rhs);
@@ -315,7 +317,7 @@ function checkLadder(slide: SlideIR, out: Finding[]) {
       )
     );
   if (shows(mathIn(ex.prompt))) return;
-  const early = steps.slice(0, -1).findIndex((st) => shows(stepTex(st)));
+  const early = steps.slice(0, -1).findIndex((st) => shows(ownTex(st)));
   if (early >= 0)
     out.push(
       warn(

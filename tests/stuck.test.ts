@@ -179,6 +179,13 @@ ${steps('a', 'b', end)}
     });
   });
 
+  it('reads only a step math line for a leak, not the prose in its why', () => {
+    const withWhy = (math: string) =>
+      `        step "a" { why: "so it comes to $12$ in the end" }\n        step "${math}"\n        step "y = 12"`;
+    expect(codes(numeric(withWhy('b')))).not.toContain('V_STUCK_LEAKS_EARLY');
+    expect(codes(numeric(withWhy('y = 12')))).toContain('V_STUCK_LEAKS_EARLY');
+  });
+
   it('does not call it a leak when the question itself shows that number', () => {
     const ladder = steps('x = 12', 'b', 'y = 12');
     expect(codes(numeric(ladder))).toContain('V_STUCK_LEAKS_EARLY');
