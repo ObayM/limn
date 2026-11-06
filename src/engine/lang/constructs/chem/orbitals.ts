@@ -24,6 +24,7 @@ const INK = 'var(--color-neutral-800)';
 const BOX = 'var(--color-neutral-500)';
 const BOX_WIDTH = 1.4;
 const ARROW_WIDTH = 1.8;
+const ARROW_DROP = 0.5;
 
 const num = (v: number): ExprIR => ({ k: 'num', v });
 const bin = (op: '+' | '-' | '*', l: ExprIR, r: ExprIR): ExprIR => ({ k: 'bin', op, l, r });
@@ -219,7 +220,10 @@ export function emitOrbitals(
           y2: to,
           strokeWidth: common.strokeWidth ?? ARROW_WIDTH,
         };
-        if (a !== 1) o.alpha = a;
+        if (a !== 1) {
+          o.alpha = a;
+          o.drop = round(ARROW_DROP * size);
+        }
         out.push(o);
       };
       if (upE) {

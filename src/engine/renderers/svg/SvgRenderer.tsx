@@ -418,8 +418,20 @@ export default function SvgRenderer({
           const Prim = svgPrimitives[obj.type];
           if (!Prim) return null;
           const alpha = alphaOf(obj, scope);
-          if (alpha !== null && alpha < 0.01) return null;
+          const absent = alpha !== null && alpha < 0.01;
+          const drop = 'drop' in obj ? obj.drop : undefined;
+          if (absent && drop === undefined) return null;
           if (obj.draw !== undefined && drawOf(obj, scope) <= 0) return null;
+          const prim = (
+            <Prim
+              obj={contextual(obj)}
+              scope={scope}
+              cx={cx}
+              points={points}
+              startDrag={startDrag}
+              keyDrag={keyDrag}
+            />
+          );
           return (
             <g
               key={keys[i]}
@@ -427,16 +439,23 @@ export default function SvgRenderer({
               data-obj={obj.id}
               data-group={groupAttr(obj)}
               data-attention={attentionOf(obj, attention, hoveredRole)}
+              data-absent={absent ? '' : undefined}
               opacity={alpha === null || alpha > 0.99 ? undefined : alpha}
             >
-              <Prim
-                obj={contextual(obj)}
-                scope={scope}
-                cx={cx}
-                points={points}
-                startDrag={startDrag}
-                keyDrag={keyDrag}
-              />
+              {drop === undefined ? (
+                prim
+              ) : (
+                <g
+                  className="scene-settle"
+                  style={{
+                    transform: absent
+                      ? `translateY(${-Math.abs(cx.toY(drop) - cx.toY(0))}px)`
+                      : 'none',
+                  }}
+                >
+                  {prim}
+                </g>
+              )}
             </g>
           );
         })}

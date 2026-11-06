@@ -322,6 +322,27 @@ describe('orbitals in a scene', () => {
     expect(arrows(gone)).toHaveLength(8);
   });
 
+  it('marks the arrows a count can switch with how far they drop', () => {
+    const live = ir(
+      'param n = 0 { range: [0, 8], step: 1 }\n  orbitals fe = "Fe" { fill: n, size: 2 }'
+    );
+    for (const a of arrows(live)) expect(a.drop).toBeCloseTo(1);
+    expect(arrows(ir('orbitals fe = "Fe"')).some((a: any) => a.drop !== undefined)).toBe(false);
+  });
+
+  it('keeps an arrow mounted at alpha 0 so it can move in, and still drops other objects', () => {
+    const out = ir(
+      'param n = 0 { range: [0, 8], step: 1 }\n  orbitals fe = "Fe" { fill: n }\n  point p = (0, 0) { alpha: n }'
+    );
+    const markup = renderToStaticMarkup(React.createElement(Scene, { ir: out }));
+    const arrow = markup.match(/<g[^>]*data-obj="fe_4s_1_u"[^>]*>/)?.[0] ?? '';
+    expect(arrow).toContain('opacity="0"');
+    expect(markup).toMatch(/data-obj="fe_4s_1_u"[\s\S]*?<g class="scene-settle"/);
+    expect(markup).not.toContain('data-obj="p"');
+    const full = renderToStaticMarkup(React.createElement(Scene, { ir: out, initial: { n: 8 } }));
+    expect(full).toMatch(/<g class="scene-settle" style="transform:none"/);
+  });
+
   it('folds fill and remove when they are plain numbers', () => {
     const out = ir('orbitals fe = "Fe" { fill: 3 }');
     expect(arrows(out)).toHaveLength(3);

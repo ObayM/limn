@@ -228,6 +228,7 @@ const vectorObj = z.object({
   y1: expr,
   x2: expr,
   y2: expr,
+  drop: z.number().optional(), // stays mounted at alpha 0, this many scene units above its place, and moves in
   ...objBase,
 });
 

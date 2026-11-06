@@ -48,7 +48,9 @@ export function Surround({
     const found = svgRef.current?.querySelectorAll<SVGGraphicsElement>(
       `[data-obj="${CSS.escape(id)}"], [data-group~="${CSS.escape(id)}"]`
     );
-    const targets = [...(found ?? [])].filter((t) => typeof t.getBBox === 'function');
+    const targets = [...(found ?? [])].filter(
+      (t) => typeof t.getBBox === 'function' && !t.hasAttribute('data-absent')
+    );
     if (!rect || !targets.length) return;
     const boxes = targets.map((t) => t.getBBox());
     const left = Math.min(...boxes.map((b) => b.x));
