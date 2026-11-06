@@ -137,3 +137,27 @@ describe('V_CIRCUIT_VALUE', () => {
     expect(findings(ex(0.1))).toHaveLength(1);
   });
 });
+
+describe('Req on a still figure', () => {
+  const still = (extra = '') => `    scene circuit {
+      x: [-1, 9]
+      y: [-1, 5]
+      battery B = (0, 0) -> (0, 4) { emf: 0 }
+      resistor R1 = (0, 4) -> (4, 4) { ohm: 2 }
+      resistor R2 = (4, 4) -> (8, 4) { ohm: 3 }
+      wire (8, 4) -> (8, 0)
+      ${extra || 'wire (8, 0) -> (0, 0)'}
+    }`;
+  const numeric = (answer: number) =>
+    `    numeric {\n      ask "Req?"\n      reading: Req\n      answer: ${answer}\n      tolerance: 0.01\n    }`;
+
+  it('reads the equivalent resistance when the battery has no emf', () => {
+    expect(findings(slide(still(), numeric(5)))).toEqual([]);
+    expect(findings(slide(still(), numeric(6)))).toHaveLength(1);
+  });
+
+  it('keeps Infinity on an open circuit', () => {
+    const [f] = findings(slide(still('switch S = (8, 0) -> (0, 0) { closed: false }'), numeric(5)));
+    expect(f.message).toContain('Infinity');
+  });
+});

@@ -52,6 +52,9 @@ function element(p: PartIR, scope: Scope): CircuitElement | null {
   }
 }
 
+const probed = (elements: CircuitElement[], id: string) =>
+  elements.map((e) => (e.id === id && e.kind === 'battery' ? { ...e, emf: 1 } : e));
+
 export function solveScene(objects: SceneObject[], scope: Scope): CircuitSolution {
   const parts = objects.filter(isPart);
   const live = parts.filter((p) => visible(p, scope));
@@ -82,10 +85,12 @@ export function solveScene(objects: SceneObject[], scope: Scope): CircuitSolutio
   }
   if (parts.filter((p) => p.kind === 'battery').length === 1) {
     const bat = batteries[0];
-    const i = bat ? Math.abs(I[bat.id]) : 0;
+    const emf = bat ? evalNumber(bat.emf ?? 0, scope) : 0;
+    const probe = bat && emf === 0 && !solved.short ? solveCircuit(probed(elements, bat.id)) : null;
+    const i = bat ? Math.abs(probe ? (probe.I[bat.id] ?? 0) : I[bat.id]) : 0;
     out.Req =
       bat && !solved.short && i > 1e-12
-        ? clean(evalNumber(bat.emf ?? 0, scope) / i - rinOf(bat, scope))
+        ? clean((probe ? 1 : emf) / i - rinOf(bat, scope))
         : Infinity;
   }
 
