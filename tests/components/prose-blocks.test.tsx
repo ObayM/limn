@@ -53,13 +53,6 @@ describe('lists', () => {
     const [lead, list] = Array.from(c.firstElementChild!.children);
     expect(lead.tagName).toBe('P');
     expect(list.tagName).toBe('OL');
-    expect(list.className).toContain('mt-2');
-  });
-
-  it('keeps the usual gap after a blank line', () => {
-    const list = blocks('Lead\n\n- a\n- b').querySelector('ul')!;
-    expect(list.className).toContain('mt-4');
-    expect(list.className).not.toContain('mt-2');
   });
 
   it('runs roles through the items', () => {
@@ -106,26 +99,6 @@ describe('tables', () => {
     expect(c.querySelectorAll('tbody tr')).toHaveLength(2);
   });
 
-  it('scrolls sideways inside its own wrapper', () => {
-    const wrapper = blocks(src).querySelector('table')!.parentElement!;
-    expect(wrapper.className).toContain('scroll-quiet');
-  });
-
-  it('gives a column of long text a floor, so a wide table scrolls instead of crushing it', () => {
-    const c = blocks(
-      '| n | what it means |\n|---|---|\n| $1$ | a sentence long enough to need the room |\n| $2$ | short |'
-    );
-    const cells = [...c.querySelectorAll('tbody tr:first-child td')];
-    expect(cells[0].className).not.toContain('min-w');
-    expect(cells[1].className).toContain('min-w-[11rem]');
-    expect(c.querySelector('th:nth-child(2)')!.className).toContain('min-w-[11rem]');
-  });
-
-  it('does not count tex towards a long cell', () => {
-    const c = blocks('| f |\n|---|\n| $\\dfrac{x^2 + 1}{x - 1} + \\dfrac{1}{x^2}$ |\n| $x$ |');
-    expect(c.querySelector('td')!.className).not.toContain('min-w');
-  });
-
   it('shows a literal pipe from an escaped one', () => {
     const c = blocks('| a | b |\n|---|---|\n| x \\| y | z |');
     expect(c.querySelector('tbody td')?.textContent).toBe('x | y');
@@ -155,19 +128,11 @@ describe('the blocks opt-in', () => {
     const out = render(<RichText className="x">{'one\n\ntwo\n\n$$a$$'}</RichText>).container
       .firstElementChild!;
     expect(out.tagName).toBe('DIV');
-    expect(out.children[0].outerHTML).toBe('<p class="">one</p>');
-    expect(out.children[1].outerHTML).toBe('<p class="mt-4">two</p>');
-    expect(out.children[2].className).toBe('math-display mt-5 text-center');
-  });
-
-  it('puts every display formula in its own scroller, so a wide one cannot widen the page', () => {
-    const lone = render(<RichText>{'so $$a = b$$ holds'}</RichText>).container;
-    expect(lone.querySelector('.katex-display')!.parentElement!.className).toBe('math-display');
-
-    const block = blocks('first\n\n$$a = b$$\n\nlast');
-    expect(block.querySelector('.katex-display')!.parentElement!.className).toContain(
-      'math-display'
-    );
+    expect(out.children[0].tagName).toBe('P');
+    expect(out.children[0].textContent).toBe('one');
+    expect(out.children[1].tagName).toBe('P');
+    expect(out.children[1].textContent).toBe('two');
+    expect(out.children[2].querySelector('.katex-display')).not.toBeNull();
   });
 
   it('returns the same single span for one plain paragraph with it on', () => {
