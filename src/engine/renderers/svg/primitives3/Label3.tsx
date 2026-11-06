@@ -7,6 +7,7 @@ import type { Scope } from '@/engine/ir/types';
 import { px as round } from '@/engine/renderers/svg/coords';
 import { arabicMath } from '@/engine/artex';
 import { useMathNotation, useSceneText } from '@/engine/artex/context';
+import { keepInFrame, textWidth } from '@/engine/renderers/svg/textFit';
 
 export type Anchor = 'start' | 'middle' | 'end';
 
@@ -78,8 +79,18 @@ export function placeOf(obj: any, scope: Scope, cx: Prim3Props['cx']): [number, 
 
 export default function Label3({ obj, scope, cx }: Prim3Props) {
   const sceneText = useSceneText();
-  const [px, py, anchor] = placeOf(obj, scope, cx);
-  if (![px, py].every(Number.isFinite)) return null;
+  const [at, py, anchor] = placeOf(obj, scope, cx);
+  if (![at, py].every(Number.isFinite)) return null;
+  const size = obj.fontSize ?? (obj.tex ? 16 : 13);
+  const shown = interpolate(obj.text, scope);
+  const px =
+    obj.fixed || anchor !== 'middle'
+      ? at
+      : keepInFrame(
+          at,
+          textWidth(obj.tex ? shown.replace(/\\[a-zA-Z]+|[${}]/g, '') : sceneText(shown), size),
+          cx.W
+        );
 
   if (obj.tex)
     return (

@@ -14,16 +14,23 @@ const cx = planeCoords([0, 10], [0, 10], W, H);
 const rect = (left: number, top: number, width: number, height: number) =>
   ({ left, top, width, height, right: left + width, bottom: top + height }) as DOMRect;
 
-const boxes = (label: { left: number; top: number; width: number; height: number }) =>
+const boxes = (
+  label: { left: number; top: number; width: number; height: number },
+  inner = false
+) =>
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
     if (this instanceof SVGSVGElement) return rect(0, 0, W, H);
-    if (!this.hasAttribute('data-label')) return rect(0, 0, 0, 0);
+    if (!this.hasAttribute('data-label') && !(inner && this.hasAttribute('data-label-box')))
+      return rect(0, 0, 0, 0);
     const [dx, dy] = (
       /translate\((-?[\d.]+) (-?[\d.]+)\)/.exec(this.getAttribute('transform') ?? '') ?? [0, 0, 0]
     )
       .slice(1)
       .map(Number);
-    return rect(label.left + dx, label.top + dy, label.width, label.height);
+    const scale = Number(
+      /scale\(([\d.]+)\)/.exec((this as HTMLElement).style?.transform ?? '')?.[1] ?? 1
+    );
+    return rect(label.left + dx, label.top + dy, label.width * scale, label.height);
   });
 
 const scene = (body: string) =>
@@ -62,6 +69,24 @@ describe('laying labels out on a live scene', () => {
     );
     expect(container.querySelector('[data-ghost] [data-curve]')).toBeTruthy();
     expect(container.querySelector('text[data-label]')!.getAttribute('transform')).toBeNull();
+  });
+});
+
+describe('a tex label wider than the frame', () => {
+  it('shrinks to the frame and keeps that scale when laid out again', () => {
+    boxes({ left: 100, top: 100, width: 800, height: 24 }, true);
+    const { container } = render(<Scene ir={scene('  label at (1, 5) = "x^2 + y^2" { tex }')} />);
+    const inner = container.querySelector<HTMLElement>('[data-label-box]')!;
+    expect(inner.style.transform).toMatch(/^scale\(0\.7/);
+    const was = inner.style.transform;
+    layoutLabels(container.querySelector('svg')!, W, H);
+    expect(inner.style.transform).toBe(was);
+  });
+
+  it('is left at full size when it fits', () => {
+    boxes({ left: 100, top: 100, width: 200, height: 24 }, true);
+    const { container } = render(<Scene ir={scene('  label at (1, 5) = "x^2" { tex }')} />);
+    expect(container.querySelector<HTMLElement>('[data-label-box]')!.style.transform).toBe('');
   });
 });
 

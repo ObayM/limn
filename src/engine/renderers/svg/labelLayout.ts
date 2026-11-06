@@ -162,6 +162,24 @@ export function placeLabels(
 }
 
 const shifts = new WeakMap<Element, [number, number]>();
+const squeezes = new WeakMap<Element, number>();
+
+const ORIGIN = { left: 'left center', center: 'center', right: 'right center' } as const;
+
+function squeeze(el: Element, k: number, W: number) {
+  const box = el.querySelector<HTMLElement>('[data-label-box]');
+  if (!box || el.tagName !== 'foreignObject') return;
+  const was = squeezes.get(el) ?? 1;
+  const natural = (box.getBoundingClientRect().width * k) / was;
+  const room = W - 2 * EDGE;
+  const now = natural > room ? room / natural : 1;
+  if (now === was) return;
+  squeezes.set(el, now);
+  const align = getComputedStyle(box.parentElement ?? box).textAlign;
+  box.style.transformOrigin =
+    ORIGIN[align === 'right' || align === 'end' ? 'right' : align === 'center' ? 'center' : 'left'];
+  box.style.transform = now === 1 ? '' : `scale(${now})`;
+}
 
 export function layoutLabels(svg: SVGSVGElement, W: number, H: number) {
   const frame = svg.getBoundingClientRect();
@@ -169,6 +187,7 @@ export function layoutLabels(svg: SVGSVGElement, W: number, H: number) {
   const k = W / frame.width;
   const live = (el: Element) => !el.closest('[data-ghost]');
   const labels = [...svg.querySelectorAll<SVGGraphicsElement>('[data-label]')].filter(live);
+  labels.forEach((el) => squeeze(el, k, W));
   const curves = [...svg.querySelectorAll('[data-curve]')]
     .filter(live)
     .flatMap((el) => polylines(el.getAttribute('d') ?? ''));

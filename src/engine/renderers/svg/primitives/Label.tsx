@@ -7,6 +7,7 @@ import type { PrimProps } from '@/engine/renderers/svg/types';
 import type { Scope } from '@/engine/ir/types';
 import { arabicMath } from '@/engine/artex';
 import { useMathNotation, useSceneText } from '@/engine/artex/context';
+import { EDGE, wrapWords } from '@/engine/renderers/svg/textFit';
 
 const GLYPH = 0.62;
 const FIT_GAP = 4;
@@ -102,6 +103,9 @@ export default function Label({ obj, scope, cx }: PrimProps) {
       />
     );
 
+  const shown = sceneText(interpolate(obj.text, scope));
+  const lines = wrapWords(shown, fontSize, cx.W - 2 * EDGE);
+
   return (
     // the scene is an ltr island whatever the page direction, so `start` keeps
     // meaning the left edge and a label never reflows into its own diagram
@@ -116,7 +120,13 @@ export default function Label({ obj, scope, cx }: PrimProps) {
       fontWeight={600}
       fill={color}
     >
-      {sceneText(interpolate(obj.text, scope))}
+      {lines.length === 1
+        ? shown
+        : lines.map((line, i) => (
+            <tspan key={i} x={px} dy={i ? '1.25em' : 0}>
+              {line}
+            </tspan>
+          ))}
     </text>
   );
 }
