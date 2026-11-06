@@ -428,12 +428,14 @@ const arc3Obj = z.object({
 // --- circuits -----------------------------------------------------------------
 // one circuit part between two grid points; parts join where their ends meet.
 // a battery's + terminal is at `to`. a node is a named point, so from equals to.
+// a switch2 is the pivot at `from` and its two throws at `to` and `to2`.
 export const PART_KINDS = [
   'battery',
   'resistor',
   'lamp',
   'rheostat',
   'switch',
+  'switch2',
   'wire',
   'ammeter',
   'voltmeter',
@@ -444,11 +446,13 @@ const partObj = z.object({
   kind: z.enum(PART_KINDS),
   from: z.tuple([z.number(), z.number()]),
   to: z.tuple([z.number(), z.number()]),
+  to2: z.tuple([z.number(), z.number()]).optional(),
   emf: expr.optional(),
   rin: expr.optional(),
   inner: expr.optional(),
   ohm: expr.optional(),
   closed: expr.optional(),
+  thrown: expr.optional(),
   bind: z.string().optional(),
   full: z.number().optional(),
   signs: z.boolean().optional(),

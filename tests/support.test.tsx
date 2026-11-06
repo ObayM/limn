@@ -56,6 +56,10 @@ const SNIPPETS: Record<string, [string, string]> = {
   lamp: ['lamp L = (3, 4) -> (6, 4) { ohm: 3 }', 'L'],
   rheostat: ['rheostat Rh = (3, 4) -> (6, 4) { ohm: 3 }', 'Rh'],
   switch: ['bool on = true\n  switch S = (3, 4) -> (6, 4) { closed: on }', 'S'],
+  switch2: [
+    'bool on = true\n  switch2 S = (3, 4) -> (4.5, 5) -> (6, 4) { to: on }\n  resistor R = (4.5, 5) -> (5.5, 5) { ohm: 3 }\n  wire (5.5, 5) -> (6, 4)',
+    'S',
+  ],
   wire: ['wire W = (3, 4) -> (4.5, 4)\n  resistor R = (4.5, 4) -> (6, 4) { ohm: 3 }', 'W'],
   ammeter: ['ammeter A = (3, 4) -> (4.5, 4)\n  resistor R = (4.5, 4) -> (6, 4) { ohm: 3 }', 'A'],
   voltmeter: ['resistor R = (3, 4) -> (6, 4) { ohm: 3 }\n  voltmeter V = (3, 4) -> (6, 4)', 'V'],

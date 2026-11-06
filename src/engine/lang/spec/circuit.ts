@@ -96,6 +96,28 @@ export const PARTS: readonly ConstructSpec[] = [
       'scene circuit {\n  x: [-1, 9]\n  y: [-1, 5]\n  bool k = false\n  battery B = (0, 0) -> (0, 4) { emf: 12 }\n  switch S = (0, 4) -> (8, 4) { closed: k }\n  lamp L = (8, 4) -> (8, 0) { ohm: 6 }\n  wire (8, 0) -> (0, 0)\n}',
   },
   {
+    keyword: 'switch2',
+    family: 'circuit',
+    spaces: ['circuit'],
+    ir: 'part',
+    syntax: 'switch2 <id> = (x1, y1) -> (x2, y2) -> (x3, y3) { to: <bool | expr> }',
+    doc: 'A two-way switch, drawn the way the book does it: a lever on a common terminal that rests on one of two contacts. The path has the pivot in the middle, so the first and last points are the two throws. `to:` picks the throw: false is the first point, true the last. Give `to:` a `bool` and the student can tap the lever to flip it; an expression makes it a switch the student cannot touch. `I_<id>` is the current through the lever. A switch2 is always on one throw or the other; it has no open position.',
+    props: [
+      {
+        name: 'to',
+        type: 'expr',
+        required: true,
+        shows: 'bool or expr',
+        ir: 'thrown',
+        doc: 'false rests the lever on the first point, true on the last',
+      },
+      { name: 'label', type: 'text' },
+    ],
+    common: PART_COMMON,
+    example:
+      'scene circuit {\n  x: [-1, 9]\n  y: [-2, 6]\n  bool up = false\n  battery B = (0, 0) -> (0, 4) { emf: 12 }\n  wire (0, 4) -> (3, 4)\n  switch2 S = (6, 5) -> (3, 4) -> (6, 3) { to: up }\n  lamp L1 = (6, 5) -> (8, 5) { ohm: 6 }\n  lamp L2 = (6, 3) -> (8, 3) { ohm: 12 }\n  wire (8, 5) -> (8, 3)\n  wire (8, 3) -> (8, 0) -> (0, 0)\n}',
+  },
+  {
     keyword: 'wire',
     family: 'circuit',
     spaces: ['circuit'],

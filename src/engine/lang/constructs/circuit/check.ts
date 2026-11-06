@@ -1,7 +1,7 @@
 import type { SceneIR, SceneObject } from '@/engine/ir/types';
 import { evalExpr } from '@/engine/expr';
 import { CompileError } from '../../errors';
-import { circuitNames, isAutoId, isPart, nodeKey } from '@/engine/circuit/parts';
+import { circuitNames, endsOf, isAutoId, isPart, legsOf, nodeKey } from '@/engine/circuit/parts';
 import type { PartIR } from '@/engine/circuit/parts';
 import { notDefined, irNames } from '../../emit/helpers';
 
@@ -76,7 +76,7 @@ export function checkCircuit(
   const segs = parts.filter((p) => p.kind !== 'node');
   const ends = new Map<string, number>();
   for (const p of segs)
-    for (const pt of [p.from, p.to]) ends.set(nodeKey(pt), (ends.get(nodeKey(pt)) ?? 0) + 1);
+    for (const pt of endsOf(p)) ends.set(nodeKey(pt), (ends.get(nodeKey(pt)) ?? 0) + 1);
   for (const p of parts) {
     if (p.kind === 'node') {
       if (!ends.has(nodeKey(p.from)))
@@ -86,9 +86,12 @@ export function checkCircuit(
         );
       continue;
     }
-    for (const pt of [p.from, p.to]) {
+    for (const pt of endsOf(p)) {
       const through = segs.find(
-        (q) => q !== p && !neverTogether(p, q, ir.state) && strictlyInside(pt, q.from, q.to)
+        (q) =>
+          q !== p &&
+          !neverTogether(p, q, ir.state) &&
+          legsOf(q).some(([a, b]) => strictlyInside(pt, a, b))
       );
       if (through)
         throw new CompileError(

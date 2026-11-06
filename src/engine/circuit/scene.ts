@@ -1,7 +1,7 @@
 import type { SceneIR, SceneObject, Scope } from '@/engine/ir/types';
 import { evalNumber, evalBool } from '@/engine/runtime/eval';
 import { solveCircuit, type CircuitElement } from './solve';
-import { circuitGroups, isAutoId, isPart, nodeKey, type PartIR } from './parts';
+import { circuitGroups, endsOf, isAutoId, isPart, nodeKey, type PartIR } from './parts';
 
 export interface CircuitSolution {
   V: Record<string, number>;
@@ -26,6 +26,11 @@ export function isClosed(p: PartIR, scope: Scope): boolean {
   return p.closed === undefined || evalBool(p.closed, scope);
 }
 
+export function isThrown(p: PartIR, scope: Scope): boolean {
+  if (p.bind) return scope[p.bind] === true;
+  return p.thrown !== undefined && evalBool(p.thrown, scope);
+}
+
 function element(p: PartIR, scope: Scope): CircuitElement | null {
   const [a, b] = [nodeKey(p.from), nodeKey(p.to)];
   switch (p.kind) {
@@ -36,6 +41,10 @@ function element(p: PartIR, scope: Scope): CircuitElement | null {
       return { id: p.id, kind: 'open', a, b };
     case 'switch':
       return { id: p.id, kind: isClosed(p, scope) ? 'wire' : 'open', a, b };
+    case 'switch2': {
+      const throwTo = isThrown(p, scope) ? p.to2 : p.to;
+      return throwTo ? { id: p.id, kind: 'wire', a, b: nodeKey(throwTo) } : null;
+    }
     case 'resistor':
     case 'lamp':
     case 'rheostat':
@@ -78,6 +87,10 @@ function solveOne(parts: PartIR[], scope: Scope): CircuitSolution {
       out[`V_${p.id}`] = clean(potential(p.from));
       continue;
     }
+    if (p.kind === 'switch2') {
+      out[`I_${p.id}`] = clean(solved.short ? NaN : Math.abs(I[p.id]));
+      continue;
+    }
     const drop = Math.abs(potential(p.from) - potential(p.to));
     const v = solved.short ? NaN : Number.isFinite(drop) ? drop : 0;
     const i = solved.short ? NaN : Math.abs(I[p.id]);
@@ -105,7 +118,7 @@ function solveOne(parts: PartIR[], scope: Scope): CircuitSolution {
   const degree: Record<string, number> = {};
   for (const p of live) {
     if (p.kind === 'node') continue;
-    for (const pt of [p.from, p.to]) degree[nodeKey(pt)] = (degree[nodeKey(pt)] ?? 0) + 1;
+    for (const pt of endsOf(p)) degree[nodeKey(pt)] = (degree[nodeKey(pt)] ?? 0) + 1;
   }
 
   return { V: solved.V, I, short: solved.short, scope: out, degree };
@@ -137,7 +150,7 @@ export interface CircuitReference {
 }
 
 function chains(parts: PartIR[]): CircuitReference['chain'] {
-  const segs = parts.filter((p) => p.kind !== 'node');
+  const segs = parts.filter((p) => p.kind !== 'node' && p.kind !== 'switch2');
   const meets = new Map<string, PartIR[]>();
   for (const p of segs)
     for (const pt of [p.from, p.to]) meets.set(nodeKey(pt), [...(meets.get(nodeKey(pt)) ?? []), p]);
@@ -191,7 +204,8 @@ export function circuitReference(ir: SceneIR): CircuitReference {
   };
   const closeAll = (scope: Scope) => {
     const out = { ...scope };
-    for (const p of parts) if (p.kind === 'switch' && p.bind) out[p.bind] = true;
+    for (const p of parts)
+      if ((p.kind === 'switch' || p.kind === 'switch2') && p.bind) out[p.bind] = true;
     return out;
   };
   const tries = [init, closeAll(init), stretched, closeAll(stretched)];

@@ -66,11 +66,16 @@ function emitPart(
     });
     return;
   }
+  if (s.kind === 'switch2' && pts.length !== 3)
+    throw new CompileError(
+      'switch2 is a path of three points with the pivot in the middle, like (2, 1) -> (0, 0) -> (2, -1)',
+      s.ln
+    );
   if (pts.length < 2)
     throw new CompileError(`${s.kind} needs two ends, like (0, 0) -> (0, 4)`, s.ln);
-  if (s.kind !== 'wire' && pts.length > 2)
+  if (s.kind !== 'wire' && s.kind !== 'switch2' && pts.length > 2)
     throw new CompileError(`only a wire can bend; ${s.kind} goes between two points`, s.ln);
-  if (named && pts.length > 2)
+  if (named && pts.length > 2 && s.kind !== 'switch2')
     throw new CompileError(
       'a bent wire has no single current, so it cannot be named; name one straight piece',
       s.ln
@@ -79,6 +84,8 @@ function emitPart(
     if (nodeKey(pts[i - 1]) === nodeKey(pts[i]))
       throw new CompileError(`${s.kind} starts and ends at the same point`, s.ln);
   }
+  if (s.kind === 'switch2' && nodeKey(pts[0]) === nodeKey(pts[2]))
+    throw new CompileError('switch2 needs two different throws, the first and last points', s.ln);
   const need = (key: string) => {
     const v = ctx.propLowerR(s.props, key, cScope, s.ln);
     if (v == null) throw new CompileError(`${s.kind} needs ${key}:`, s.ln);
@@ -119,6 +126,27 @@ function emitPart(
     if (closed.k === 'id' && ctx.ir.state[closed.name]?.type === 'boolean')
       extra.bind = closed.name;
     else extra.closed = ctx.lowerR(closed, cScope, s.ln);
+  }
+  if (s.kind === 'switch2') {
+    const to = s.props.get('to');
+    if (to === undefined || to === true)
+      throw new CompileError(
+        'switch2 needs to: a bool to flip it by tapping (false is the first throw, true the last), or true/false',
+        s.ln
+      );
+    if (to.k === 'id' && ctx.ir.state[to.name]?.type === 'boolean') extra.bind = to.name;
+    else extra.thrown = ctx.lowerR(to, cScope, s.ln);
+    push({
+      id: named ?? `__part_${ctx.autoLabelId++}`,
+      type: 'part',
+      kind: 'switch2',
+      from: pts[1],
+      to: pts[0],
+      to2: pts[2],
+      ...extra,
+      ...(text !== undefined && { label: text }),
+    });
+    return;
   }
   for (let i = 1; i < pts.length; i++) {
     push({

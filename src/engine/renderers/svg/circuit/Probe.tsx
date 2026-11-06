@@ -2,7 +2,7 @@
 import { useState, type KeyboardEvent } from 'react';
 import { useScene } from '@/engine/runtime/SceneProvider';
 import { evalBool } from '@/engine/runtime/eval';
-import { isPart, nodeKey } from '@/engine/circuit/parts';
+import { endsOf, isPart, nodeKey } from '@/engine/circuit/parts';
 import { useSceneText } from '@/engine/artex/context';
 import { useT } from '@/components/i18n/LocaleProvider';
 import { LABEL_HALO, READOUT_FONT } from '@/engine/colors';
@@ -19,7 +19,7 @@ function useProbePoints(cx: CoordSystem, ir: SceneIR) {
   for (const o of ir.objects) {
     if (!isPart(o) || o.kind === 'node') continue;
     if (o.visibleIf && !evalBool(o.visibleIf, scope)) continue;
-    for (const pt of [o.from, o.to]) points.set(nodeKey(pt), [cx.toX(pt[0]), cx.toY(pt[1])]);
+    for (const pt of endsOf(o)) points.set(nodeKey(pt), [cx.toX(pt[0]), cx.toY(pt[1])]);
   }
   return points;
 }

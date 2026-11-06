@@ -1,9 +1,9 @@
 import type { SceneObject, Scope } from '@/engine/ir/types';
 import { evalBool } from '@/engine/runtime/eval';
 import { STROKE } from '@/engine/colors';
-import { isClosed, type CircuitSolution } from './scene';
+import { isClosed, isThrown, type CircuitSolution } from './scene';
 import { potentialColor } from './colors';
-import { isPart, nodeKey, type PartIR } from './parts';
+import { isPart, legsOf, nodeKey, type PartIR } from './parts';
 
 export const HEIGHT_SHARE = 0.4;
 const SLOPE_STEPS = 8;
@@ -69,10 +69,11 @@ export function heightScene(
 
   for (const p of parts) {
     if (p.kind === 'node' || p.kind === 'voltmeter') continue;
-    seg([p.from[0], p.from[1], 0], [p.to[0], p.to[1], 0], 'neutral', {
-      context: true,
-      style: 'dashed',
-    });
+    for (const [from, to] of legsOf(p))
+      seg([from[0], from[1], 0], [to[0], to[1], 0], 'neutral', {
+        context: true,
+        style: 'dashed',
+      });
   }
 
   for (const p of parts) {
@@ -80,6 +81,12 @@ export function heightScene(
     const a: V3 = [p.from[0], p.from[1], k * potential(p.from)];
     const b: V3 = [p.to[0], p.to[1], k * potential(p.to)];
     if (p.kind === 'switch' && !isClosed(p, scope)) continue;
+    if (p.kind === 'switch2') {
+      const throwTo = (isThrown(p, scope) ? p.to2 : p.to) ?? p.to;
+      const c: V3 = [throwTo[0], throwTo[1], k * potential(throwTo)];
+      seg(a, c, colorAt(p.from), { strokeWidth: STROKE.hero });
+      continue;
+    }
     if (p.kind === 'resistor' || p.kind === 'lamp' || p.kind === 'rheostat') {
       rise(a, b, potential(p.from), potential(p.to), { strokeWidth: STROKE.hero });
       continue;

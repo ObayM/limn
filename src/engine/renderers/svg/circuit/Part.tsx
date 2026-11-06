@@ -3,8 +3,8 @@ import { evalBool, interpolate } from '@/engine/runtime/eval';
 import { useScene } from '@/engine/runtime/SceneProvider';
 import type { CircuitView } from '@/engine/circuit/domain';
 import { useSceneText } from '@/engine/artex/context';
-import { isClosed, partPower } from '@/engine/circuit/scene';
-import { circuitOf, isAutoId, isPart, nodeKey, type PartIR } from '@/engine/circuit/parts';
+import { isClosed, isThrown, partPower } from '@/engine/circuit/scene';
+import { circuitOf, endsOf, isAutoId, isPart, nodeKey, type PartIR } from '@/engine/circuit/parts';
 import { LABEL_HALO, READOUT_FONT, resolveColor } from '@/engine/colors';
 import { meterReading } from '@/engine/format';
 import { DEAD, potentialColor as potentialColorOf } from '@/engine/circuit/colors';
@@ -75,15 +75,17 @@ export default function Part({ obj, scope, cx }: PrimProps) {
   const trend = useTrend(value);
   if (!circuit) return null;
 
+  const thrown = part.kind === 'switch2' && isThrown(part, scope);
+  const toEnd = (thrown && part.to2) || part.to;
   const p1: V2 = [cx.toX(part.from[0]), cx.toY(part.from[1])];
-  const p2: V2 = [cx.toX(part.to[0]), cx.toY(part.to[1])];
+  const p2: V2 = [cx.toX(toEnd[0]), cx.toY(toEnd[1])];
   if (![...p1, ...p2].every(Number.isFinite)) return null;
   const va = circuit.V[nodeKey(part.from)];
-  const vb = circuit.V[nodeKey(part.to)];
+  const vb = circuit.V[nodeKey(toEnd)];
   const ca = potentialColor(va, circuit);
   const cb = potentialColor(vb, circuit);
 
-  const dots = [part.from, part.to]
+  const dots = endsOf(part)
     .filter((pt) => (circuit.degree[nodeKey(pt)] ?? 0) >= 3)
     .map((pt) => (
       <circle
@@ -248,6 +250,91 @@ export default function Part({ obj, scope, cx }: PrimProps) {
     );
   };
   const label = part.label ? interpolate(part.label, scope) : null;
+
+  if (part.kind === 'switch2' && part.to2) {
+    const throwA: V2 = [cx.toX(part.to[0]), cx.toY(part.to[1])];
+    const throwB: V2 = [cx.toX(part.to2[0]), cx.toY(part.to2[1])];
+    if (![...throwA, ...throwB].every(Number.isFinite)) return null;
+    const bearing = (pt: V2) => (Math.atan2(pt[1] - p1[1], pt[0] - p1[0]) * 180) / Math.PI;
+    const first = bearing(throwA);
+    const turn = ((bearing(throwB) - first + 540) % 360) - 180;
+    const reach = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+    const toggle = part.bind ? () => set(part.bind!, !thrown) : undefined;
+    const onKey = (e: KeyboardEvent) => {
+      if (!toggle || (e.key !== 'Enter' && e.key !== ' ')) return;
+      e.preventDefault();
+      toggle();
+    };
+    const contact = (at: V2, key: string) => (
+      <circle
+        key={key}
+        cx={at[0]}
+        cy={at[1]}
+        r={3.5}
+        fill={LABEL_HALO}
+        stroke={INK}
+        strokeWidth={BODY}
+      />
+    );
+    return (
+      <g
+        data-throw={thrown ? 1 : 0}
+        role={toggle ? 'switch' : undefined}
+        aria-checked={toggle ? thrown : undefined}
+        aria-label={
+          toggle ? t('scene.switch', { name: isAutoId(part.id) ? '' : part.id }).trim() : undefined
+        }
+        tabIndex={toggle ? 0 : undefined}
+        className={
+          toggle
+            ? 'outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500'
+            : undefined
+        }
+        onClick={toggle}
+        onKeyDown={onKey}
+        style={toggle ? { cursor: 'pointer' } : undefined}
+      >
+        {beads()}
+        <g
+          className="transition-transform duration-150 ease-out"
+          style={{
+            transformOrigin: '0 0',
+            transformBox: 'view-box',
+            transform: `translate(${px(p1[0])}px, ${px(p1[1])}px) rotate(${px(first + (thrown ? turn : 0))}deg) scaleX(${px(reach)})`,
+          }}
+        >
+          {toggle && (
+            <line
+              x1={0}
+              y1={0}
+              x2={1}
+              y2={0}
+              stroke="transparent"
+              strokeWidth={28}
+              strokeLinecap="round"
+              vectorEffect="non-scaling-stroke"
+              pointerEvents="stroke"
+            />
+          )}
+          <line
+            x1={0}
+            y1={0}
+            x2={1}
+            y2={0}
+            stroke={INK}
+            strokeWidth={WIRE}
+            strokeLinecap="round"
+            vectorEffect="non-scaling-stroke"
+          />
+        </g>
+        {contact(p1, 'pivot')}
+        {contact(throwA, 'a')}
+        {contact(throwB, 'b')}
+        {dots}
+        {label && side(20, label)}
+      </g>
+    );
+  }
 
   if (part.kind === 'wire') {
     return (

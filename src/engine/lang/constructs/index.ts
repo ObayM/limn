@@ -193,6 +193,7 @@ export const PARSERS = new Map<string, (p: ParserCtx, ln: number) => Stmt>([
   ['lamp', parsePart],
   ['rheostat', parsePart],
   ['switch', parsePart],
+  ['switch2', parsePart],
   ['wire', parsePart],
   ['ammeter', parsePart],
   ['voltmeter', parsePart],
