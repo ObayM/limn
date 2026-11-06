@@ -17,19 +17,19 @@ function Line({ tex, dir }) {
   const parts = splitRelation(tex);
   if (!parts)
     return (
-      <div dir={dir} className="col-span-3">
+      <div dir={dir} className="scroll-quiet col-span-3">
         <RichText className={cell}>{math(tex)}</RichText>
       </div>
     );
   return (
     <div dir={dir} className="col-span-3 grid grid-cols-subgrid items-baseline">
-      <div className="text-end">
+      <div className="scroll-quiet text-end">
         {parts.lhs && <RichText className={cell}>{math(parts.lhs)}</RichText>}
       </div>
-      <div className="px-[0.3em] text-center">
+      <div className="scroll-quiet px-[0.3em] text-center">
         <RichText className={cell}>{math(parts.rel)}</RichText>
       </div>
-      <div className="text-start">
+      <div className="scroll-quiet text-start">
         {parts.rhs && <RichText className={cell}>{math(parts.rhs)}</RichText>}
       </div>
     </div>
@@ -96,7 +96,7 @@ function Steps({ steps, dir, className = '', shown = undefined }) {
     <ol
       dir={dir}
       aria-live="polite"
-      className={`grid grid-cols-[auto_auto_minmax(0,1fr)] gap-y-3 @2xl:grid-cols-[auto_auto_auto_minmax(0,1fr)] ${className}`}
+      className={`grid grid-cols-[auto_auto_minmax(0,1fr)] gap-y-3 @2xl:grid-cols-[auto_auto_auto_minmax(12rem,1fr)] ${className}`}
     >
       {steps.map((st, i) => (
         <Step key={i} step={st} dir={dir} className={stepCue(shown, i)} open={shown?.open[i]} />
