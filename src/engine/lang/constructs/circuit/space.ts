@@ -52,5 +52,6 @@ export const circuitSpace: SpaceModule = {
   },
   reading: CIRCUIT_NAME,
   readings: circuitNames,
-  check: (ctx) => checkCircuit(ctx.ir, ctx.derivedRefs, ctx.partLines),
+  check: (ctx) =>
+    checkCircuit(ctx.ir, ctx.derivedRefs, ctx.partLines, (ctx.link.circuits ?? 1) > 1),
 };

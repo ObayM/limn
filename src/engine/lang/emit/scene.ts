@@ -16,6 +16,7 @@ import {
   Macros,
   suggest,
   unknownFunction,
+  notDefined,
   cNum,
   asIR,
   lower,
@@ -127,7 +128,7 @@ export function emit(
               ...allowed,
               ...Object.keys(CONSTS),
             ];
-            throw new CompileError(`"${e.name}" is not defined here${suggest(e.name, cands)}`, ln);
+            throw new CompileError(notDefined(e.name, cands), ln);
           }
           return;
         }

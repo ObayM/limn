@@ -5,6 +5,7 @@ import { CompileError } from '../../errors';
 import {
   suggest,
   unknownFunction,
+  notDefined,
   cNum,
   asIR,
   lower,
@@ -22,7 +23,7 @@ export function validateGoalIds(expr: Expr, allowed: string[], ln: number): void
       case 'id': {
         if (allowed.includes(e.name) || e.name in CONSTS) return;
         const cands = [...allowed, ...Object.keys(CONSTS)];
-        throw new CompileError(`"${e.name}" is not defined here${suggest(e.name, cands)}`, ln);
+        throw new CompileError(notDefined(e.name, cands), ln);
       }
       case 'un':
         return walk(e.e);

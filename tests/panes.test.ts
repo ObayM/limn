@@ -215,7 +215,7 @@ describe('linked views: scenes between the text', () => {
     const circuit =
       '    scene circuit {\n      x: [-1, 9]\n      y: [-1, 5]\n      alt: "c"\n      battery B = (0, 0) -> (0, 4) { emf: 6 }\n      resistor R = (0, 4) -> (0, 0) { ohm: 3 }\n    }\n';
     expect(compileError(block('a') + '    > text\n' + circuit).message).toMatch(
-      /put the circuit first/
+      /put the circuits first/
     );
     const reads = slide(circuit + '    > text\n' + block('b', '      point p = (1, I_R)\n'));
     expect(reads.scenes![0].objects.map((o) => o.id)).toEqual(['p']);

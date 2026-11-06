@@ -135,6 +135,14 @@ export function suggest(name: string, cands: Iterable<string>): string {
   return best && bestD <= 2 && bestD < name.length ? ` — did you mean "${best}"?` : '';
 }
 
+export function notDefined(name: string, cands: Iterable<string>): string {
+  const all = [...cands];
+  const per = name === 'Req' || name === 'short' ? all.find((c) => c.startsWith(`${name}_`)) : null;
+  if (per)
+    return `"${name}" is ambiguous with more than one circuit on the slide; write ${name}_<battery id>, like ${per}`;
+  return `"${name}" is not defined here${suggest(name, all)}`;
+}
+
 export function freeIds(e: Expr): string[] {
   switch (e.k) {
     case 'id':
@@ -534,6 +542,8 @@ export type PaneLink = {
   stateOnly?: boolean;
   attention?: Attention[];
   derived?: string[];
+  circuits?: number;
+  partIds?: Map<string, number>;
 };
 
 export const DECLARING = new Set([

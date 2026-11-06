@@ -13,8 +13,8 @@ import { useCircuit } from './useCircuit';
 
 const INK = 'var(--color-neutral-700)';
 
-function useProbePoints(cx: CoordSystem) {
-  const { ir, scope } = useScene();
+function useProbePoints(cx: CoordSystem, ir: SceneIR) {
+  const { scope } = useScene();
   const points = new Map<string, [number, number]>();
   for (const o of ir.objects) {
     if (!isPart(o) || o.kind === 'node') continue;
@@ -26,9 +26,9 @@ function useProbePoints(cx: CoordSystem) {
 
 type Picks = { picks: string[]; setPicks: (p: string[]) => void };
 
-function ProbeTargets({ cx, picks, setPicks }: { cx: CoordSystem } & Picks) {
+function ProbeTargets({ ir, cx, picks, setPicks }: { ir: SceneIR; cx: CoordSystem } & Picks) {
   const t = useT();
-  const points = useProbePoints(cx);
+  const points = useProbePoints(cx, ir);
   const live = picks.filter((k) => points.has(k));
   const pick = (key: string) =>
     setPicks(live.length >= 2 ? [key] : live.includes(key) ? live : [...live, key]);
@@ -58,11 +58,11 @@ function ProbeTargets({ cx, picks, setPicks }: { cx: CoordSystem } & Picks) {
   );
 }
 
-function ProbeMarks({ cx, picks }: { cx: CoordSystem; picks: string[] }) {
-  const circuit = useCircuit();
+function ProbeMarks({ ir, cx, picks }: { ir: SceneIR; cx: CoordSystem; picks: string[] }) {
+  const circuit = useCircuit(ir.objects);
   const sceneText = useSceneText();
   const t = useT();
-  const points = useProbePoints(cx);
+  const points = useProbePoints(cx, ir);
   if (!circuit) return null;
   const live = picks.filter((k) => points.has(k));
 
@@ -123,7 +123,7 @@ export function useProbe(ir: SceneIR): (cx: CoordSystem) => Overlay {
   const [picks, setPicks] = useState<string[]>([]);
   if (ir.space.type !== 'circuit' || ir.space.probe !== true) return () => ({});
   return (cx) => ({
-    under: <ProbeTargets cx={cx} picks={picks} setPicks={setPicks} />,
-    over: <ProbeMarks cx={cx} picks={picks} />,
+    under: <ProbeTargets ir={ir} cx={cx} picks={picks} setPicks={setPicks} />,
+    over: <ProbeMarks ir={ir} cx={cx} picks={picks} />,
   });
 }

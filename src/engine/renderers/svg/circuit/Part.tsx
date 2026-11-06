@@ -4,7 +4,7 @@ import { useScene } from '@/engine/runtime/SceneProvider';
 import type { CircuitView } from '@/engine/circuit/domain';
 import { useSceneText } from '@/engine/artex/context';
 import { isClosed, partPower } from '@/engine/circuit/scene';
-import { isAutoId, isPart, nodeKey, type PartIR } from '@/engine/circuit/parts';
+import { circuitOf, isAutoId, isPart, nodeKey, type PartIR } from '@/engine/circuit/parts';
 import { LABEL_HALO, READOUT_FONT, resolveColor } from '@/engine/colors';
 import { meterReading } from '@/engine/format';
 import { DEAD, potentialColor as potentialColorOf } from '@/engine/circuit/colors';
@@ -67,10 +67,10 @@ function useTrend(value: number): number {
 
 export default function Part({ obj, scope, cx }: PrimProps) {
   const { set, ir } = useScene();
-  const circuit = useCircuit();
+  const part = obj as PartIR;
+  const circuit = useCircuit(part);
   const sceneText = useSceneText();
   const t = useT();
-  const part = obj as PartIR;
   const value = meterValue(part, circuit);
   const trend = useTrend(value);
   if (!circuit) return null;
@@ -179,7 +179,10 @@ export default function Part({ obj, scope, cx }: PrimProps) {
   ];
 
   const others = ir.objects
-    .filter((o): o is PartIR => isPart(o) && o !== obj && o.kind !== 'node')
+    .filter(
+      (o): o is PartIR =>
+        isPart(o) && o !== obj && o.kind !== 'node' && circuitOf(o) === circuitOf(part)
+    )
     .filter((o) => !o.visibleIf || evalBool(o.visibleIf, scope))
     .map((o) => [
       [cx.toX(o.from[0]), cx.toY(o.from[1])],

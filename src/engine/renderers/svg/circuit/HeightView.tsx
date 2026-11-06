@@ -12,7 +12,7 @@ const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v
 
 export default function HeightView({ ir }: { ir: SceneIR }) {
   const { scope } = useScene();
-  const circuit = useCircuit();
+  const circuit = useCircuit(ir.objects);
   const t = useT();
   const [camera, setCamera] = useState<[number, number]>(START);
 

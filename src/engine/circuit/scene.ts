@@ -1,7 +1,7 @@
 import type { SceneIR, SceneObject, Scope } from '@/engine/ir/types';
 import { evalNumber, evalBool } from '@/engine/runtime/eval';
 import { solveCircuit, type CircuitElement } from './solve';
-import { isAutoId, isPart, nodeKey, type PartIR } from './parts';
+import { circuitGroups, isAutoId, isPart, nodeKey, type PartIR } from './parts';
 
 export interface CircuitSolution {
   V: Record<string, number>;
@@ -10,6 +10,8 @@ export interface CircuitSolution {
   scope: Scope;
   degree: Record<string, number>;
 }
+
+export type SceneSolution = CircuitSolution & { circuits?: Record<number, CircuitSolution> };
 
 const clean = (v: number) => (Number.isFinite(v) ? Number(v.toPrecision(12)) : v);
 const rinOf = (p: PartIR, scope: Scope) => {
@@ -55,8 +57,8 @@ function element(p: PartIR, scope: Scope): CircuitElement | null {
 const probed = (elements: CircuitElement[], id: string) =>
   elements.map((e) => (e.id === id && e.kind === 'battery' ? { ...e, emf: 1 } : e));
 
-export function solveScene(objects: SceneObject[], scope: Scope): CircuitSolution {
-  const parts = objects.filter(isPart);
+function solveOne(parts: PartIR[], scope: Scope): CircuitSolution {
+  const several = parts.some((p) => p.circuit !== undefined);
   const live = parts.filter((p) => visible(p, scope));
   const elements = live.map((p) => element(p, scope)).filter((e) => e !== null);
   const solved = solveCircuit(elements);
@@ -68,7 +70,7 @@ export function solveScene(objects: SceneObject[], scope: Scope): CircuitSolutio
   }
 
   const potential = (pt: [number, number]) => solved.V[nodeKey(pt)] ?? NaN;
-  const out: Scope = { short: solved.short };
+  const out: Scope = several ? {} : { short: solved.short };
   const batteries = live.filter((p) => p.kind === 'battery');
   for (const p of parts) {
     if (isAutoId(p.id)) continue;
@@ -84,14 +86,20 @@ export function solveScene(objects: SceneObject[], scope: Scope): CircuitSolutio
     out[`P_${p.id}`] = clean(v * i);
   }
   if (parts.filter((p) => p.kind === 'battery').length === 1) {
+    const named = parts.find((p) => p.kind === 'battery');
     const bat = batteries[0];
     const emf = bat ? evalNumber(bat.emf ?? 0, scope) : 0;
     const probe = bat && emf === 0 && !solved.short ? solveCircuit(probed(elements, bat.id)) : null;
     const i = bat ? Math.abs(probe ? (probe.I[bat.id] ?? 0) : I[bat.id]) : 0;
-    out.Req =
+    const req =
       bat && !solved.short && i > 1e-12
         ? clean((probe ? 1 : emf) / i - rinOf(bat, scope))
         : Infinity;
+    if (!several) out.Req = req;
+    if (named && !isAutoId(named.id)) {
+      out[`Req_${named.id}`] = req;
+      out[`short_${named.id}`] = solved.short;
+    }
   }
 
   const degree: Record<string, number> = {};
@@ -101,6 +109,18 @@ export function solveScene(objects: SceneObject[], scope: Scope): CircuitSolutio
   }
 
   return { V: solved.V, I, short: solved.short, scope: out, degree };
+}
+
+export function solveScene(objects: SceneObject[], scope: Scope): SceneSolution {
+  const groups = circuitGroups(objects.filter(isPart));
+  if (groups.length <= 1) return solveOne(groups[0] ?? [], scope);
+  const each = groups.map((group) => solveOne(group, scope));
+  return {
+    ...each[0],
+    I: Object.assign({}, ...each.map((e) => e.I)),
+    scope: Object.assign({}, ...each.map((e) => e.scope)),
+    circuits: Object.fromEntries(groups.map((g, i) => [g[0].circuit ?? 0, each[i]])),
+  };
 }
 
 export function partPower(solved: CircuitSolution, p: PartIR): number {

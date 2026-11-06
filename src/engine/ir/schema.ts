@@ -453,6 +453,7 @@ const partObj = z.object({
   full: z.number().optional(),
   signs: z.boolean().optional(),
   blind: z.boolean().optional(),
+  circuit: z.number().int().min(0).optional(),
   label: liveText.optional(),
   ...objBase,
 });

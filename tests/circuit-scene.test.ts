@@ -463,10 +463,6 @@ ${LOOP.replace(/^/gm, '    ')}
     ).toThrow(/zoom with a param, not a circuit reading/);
   });
 
-  it('allows one circuit per slide', () => {
-    expect(() => lesson(SCENE)).toThrow(/one circuit/);
-  });
-
   it('wants the circuit first when two scenes share a slide', () => {
     expect(() =>
       lessonSchema.parse(
@@ -481,6 +477,6 @@ ${SCENE}
   }
 }`)
       )
-    ).toThrow(/put the circuit first/);
+    ).toThrow(/put the circuits first/);
   });
 });

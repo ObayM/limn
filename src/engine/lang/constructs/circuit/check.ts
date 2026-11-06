@@ -3,9 +3,9 @@ import { evalExpr } from '@/engine/expr';
 import { CompileError } from '../../errors';
 import { circuitNames, isAutoId, isPart, nodeKey } from '@/engine/circuit/parts';
 import type { PartIR } from '@/engine/circuit/parts';
-import { suggest, irNames } from '../../emit/helpers';
+import { notDefined, irNames } from '../../emit/helpers';
 
-export const CIRCUIT_NAME = /^([IVP]_\w+|Req|short)$/;
+export const CIRCUIT_NAME = /^([IVP]_\w+|Req(_\w+)?|short(_\w+)?)$/;
 
 function describePart(p: PartIR): string {
   if (!isAutoId(p.id)) return `${p.kind} ${p.id}`;
@@ -52,7 +52,8 @@ function neverTogether(p: PartIR, q: PartIR, state: SceneIR['state']): boolean {
 export function checkCircuit(
   ir: { state: SceneIR['state']; objects: SceneObject[] },
   refs: { name: string; ln: number }[],
-  lines: Map<object, number>
+  lines: Map<object, number>,
+  many = false
 ) {
   const parts = ir.objects.filter(isPart);
   const ln = (p: PartIR) => lines.get(p);
@@ -64,16 +65,13 @@ export function checkCircuit(
     if (seen.has(p.id)) throw new CompileError(`two parts are called "${p.id}"`, ln(p));
     seen.add(p.id);
   }
-  const names = circuitNames(ir.objects);
+  const names = circuitNames(ir.objects, many);
   for (const n of names)
     if (n in ir.state)
       throw new CompileError(`"${n}" is worked out from the circuit, so it can't also be state`);
   for (const r of refs)
     if (!names.includes(r.name))
-      throw new CompileError(
-        `"${r.name}" is not defined here${suggest(r.name, [...names, ...Object.keys(ir.state)])}`,
-        r.ln
-      );
+      throw new CompileError(notDefined(r.name, [...names, ...Object.keys(ir.state)]), r.ln);
 
   const segs = parts.filter((p) => p.kind !== 'node');
   const ends = new Map<string, number>();

@@ -50,6 +50,7 @@ function emitPart(
         s.ln
       );
     ctx.partLines.set(obj, s.ln);
+    ctx.link.partIds?.set(obj.id, s.ln);
     ctx.ir.objects.push(obj);
   };
   if (s.kind === 'node') {

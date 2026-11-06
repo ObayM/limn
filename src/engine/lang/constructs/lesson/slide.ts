@@ -1,6 +1,7 @@
 import type { PropMap, Stmt, SlideStmt, ExerciseCommon } from '../../ast';
 import type { SceneIR, PaneIR } from '@/engine/ir/types';
 import { slideScenes } from '@/engine/ir/lesson';
+import { isAutoId, isPart } from '@/engine/circuit/parts';
 import type { BlockIR, SceneBlockIR } from '@/engine/ir/lesson';
 import { CompileError } from '../../errors';
 import { specOf } from '../../spec';
@@ -47,17 +48,21 @@ function emitScenes(
   const flat = groups.flat();
   if (!flat.length) return {};
   if (flat.length === 1) return { scene: emit(flat, macros, roles) };
-  const late = flat.slice(1).find((item) => spaceModule(item.spaceType));
+  const firstOther = flat.findIndex((item) => !spaceModule(item.spaceType));
+  const late =
+    firstOther < 0
+      ? undefined
+      : flat.slice(firstOther + 1).find((item) => spaceModule(item.spaceType));
   if (late)
     throw new CompileError(
-      spaceModule(flat[0].spaceType)
-        ? 'a slide can have one circuit'
-        : 'put the circuit first; the scenes after it can read its currents, not the other way round',
+      'put the circuits first; the scenes after them can read their currents, not the other way round',
       late.ln
     );
+  const circuits = flat.filter((item) => spaceModule(item.spaceType)).length;
   const own = flat.map((item) => emit([item], macros, roles, { stateOnly: true }).state);
   const attention: Attention[] = [];
   const emitted: SceneIR[] = [];
+  const partsSeen = new Map<string, number>();
   let before: SceneIR['state'] = {};
   let derived: string[] | undefined;
   flat.forEach((item, i) => {
@@ -67,18 +72,30 @@ function emitScenes(
         .flatMap((st) => Object.entries(st))
         .filter(([k]) => !(k in own[i]) && !(k in before))
     );
+    const partIds = new Map<string, number>();
     const sc = emit([item], macros, roles, {
       shared: { ...later, ...before },
       attention,
       derived,
+      circuits,
+      partIds,
     });
-    if (i === 0) {
-      const named = [
-        ...(spaceModule(sc.space.type)?.readings(sc.objects) ?? []),
-        ...Object.keys(sc.defs ?? {}),
-      ];
-      derived = named.length ? named : undefined;
+    const domain = spaceModule(sc.space.type);
+    if (domain) {
+      if (circuits > 1) for (const p of sc.objects.filter(isPart)) p.circuit = i;
+      for (const [id, ln] of partIds) {
+        const prior = partsSeen.get(id);
+        if (prior !== undefined && !isAutoId(id))
+          throw new CompileError(
+            `part "${id}" is already used by the circuit on line ${prior}; part ids are unique across the circuits on a slide`,
+            ln
+          );
+        partsSeen.set(id, ln);
+      }
+      derived = [...(derived ?? []), ...domain.readings(sc.objects)];
     }
+    const defNames = Object.keys(sc.defs ?? {});
+    if (defNames.length) derived = [...(derived ?? []), ...defNames];
     before = { ...before, ...sc.state };
     emitted.push(sc);
   });
