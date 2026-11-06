@@ -66,9 +66,9 @@ describe('axisLetterOffsets', () => {
 });
 
 describe('an axis letter gives way to a label3 (SSR, #232)', () => {
-  const src = readFileSync('prisma/lessons/ar-3d-1.prism', 'utf8');
+  const src = readFileSync('tests/fixtures/axis-letter-labels.prism', 'utf8');
   const at = src.indexOf('id: "sg1-name"');
-  const end = src.indexOf('\n  slide "', at);
+  const end = src.lastIndexOf('\n}');
   const lettersOf = (lesson: string) => {
     const slide = compileLesson(lesson).slides.find((s) => s.id === 'sg1-name')!;
     const html = renderToStaticMarkup(

@@ -1,0 +1,42 @@
+lesson "Axis letters" {
+  role ground = primary
+  role up = success
+  role dist = accent
+
+  slide "أسماء لما فعلته" {
+    id: "sg1-name"
+    beat: name
+    cat: "النقطة في الفراغ"
+    > حركاتك الثلاث لها أسماء. المحاور $x$ و $y$ و $z$ تتقاطع في **نقطة الأصل** $O$، وكل محورين متعامدان. قاعدة اليد اليمنى: السبابة نحو $x$، والوسطى نحو $y$، والإبهام نحو $z$.
+
+    scene space3 {
+      alt: "مسار الدرون من O إلى P(3, 4, 12) مع خطوط منقطة إلى المحاور. خطوتان: الكلمات الحركة الأولى والثانية والارتفاع تتحول إلى x = 3 و y = 4 و z = 12."
+      x: [0, 5]
+      y: [0, 5]
+      z: [0, 13]
+      param az = 55 { range: [0, 360], step: 5 }
+      param m = 0 { range: [0, 1] }
+      camera: [az, 18]
+      segment3 m1 = (0, 0, 0) -> (3, 0, 0) { color: ground, width: 3 }
+      segment3 m2 = (3, 0, 0) -> (3, 4, 0) { color: ground, width: 3 }
+      segment3 m3 = (3, 4, 0) -> (3, 4, 12) { color: up, width: 3 }
+      point3 drone = (3, 4, 12) { color: warning, r: 7, guides }
+      label3 w1 at (1.5, -1, 0) = "الحركة الأولى" { color: ground }
+      label3 s1 at (1.5, -1, 0) = "x = 3" { color: ground }
+      label3 w2 at (3.8, 2, 0) = "الحركة الثانية" { color: ground }
+      label3 s2 at (3.8, 2, 0) = "y = 4" { color: ground }
+      label3 w3 at (3.6, 4.6, 6) = "الارتفاع" { color: up }
+      label3 s3 at (3.6, 4.6, 6) = "z = 12" { color: up }
+      label3 w4 at (3, 4, 13) = "الدرون" { color: warning }
+      label3 s4 at (3, 4, 13) = "P(3, 4, 12)" { color: warning }
+      morph w1 -> s1 { by: m }
+      morph w2 -> s2 { by: m }
+      morph w3 -> s3 { by: m }
+      morph w4 -> s4 { by: m }
+      slider az { label: "لفّ المشهد" }
+      step "بكلماتك: حركة أولى، ثم ثانية، ثم ارتفاع." { set: { m: 0 } }
+      step "وبالرموز: الدرون هو النقطة $P(3, 4, 12)$، ثلاثي مرتب." { animate: { m: 1 }, dur: 1200, indicate: ["m1", "m2", "m3"] }
+    }
+
+  }
+}

@@ -1,0 +1,24 @@
+lesson "Riemann repeat" {
+  slide "Watch the Rectangles Multiply" {
+    id: "i2-scene"
+    cat: "Riemann Sums"
+    > Each rectangle's height matches $f(x) = x^{2}$ at its left edge. More,
+    > thinner rectangles hug the true area (shaded) more closely. Push the
+    > stepper up and watch the sum close in on the real area.
+
+    scene plane {
+      x: [-0.5, 4.5]
+      y: [-0.5, 10]
+      grid
+      axes
+      param n = 4 { range: [1, 40], step: 1 }
+      curve f = x^2 { color: primary, width: 3 }
+      area exact = x^2 { from: 0, to: 4, color: primary, opacity: 0.08 }
+      repeat i in range(0, n) {
+        rect r = (i * 4 / n, 0) { w: 4 / n, h: (i * 4 / n)^2, color: accent, opacity: 0.35 }
+      }
+      label at (2.5, 9) = "n = ${n} rectangles"
+      stepper n { label: "rectangles" }
+    }
+  }
+}

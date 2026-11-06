@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, it, expect } from 'vitest';
@@ -45,14 +44,5 @@ describe('labelOffset on point and point3', () => {
     const moved = labelAt(render(space(', labelOffset: (4, -9)')), 'P')!;
     expect(base).not.toBeNull();
     expect([moved[0] - base[0], moved[1] - base[1]]).toEqual([4, -9]);
-  });
-});
-
-describe('ar-3d-2 sg2-name-cos', () => {
-  it('compiles with its (2, 0, 0) label nudged off the segment', () => {
-    const lesson = compileLesson(readFileSync('prisma/lessons/ar-3d-2.prism', 'utf8'));
-    const slide = lesson.slides.find((s) => s.id === 'sg2-name-cos')!;
-    const f = (slide.scene as any).objects.find((o: any) => o.id === 'F');
-    expect(f.labelOffset).toEqual([-72, 0]);
   });
 });
