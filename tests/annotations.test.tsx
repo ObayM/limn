@@ -204,15 +204,18 @@ describe('where annotations are allowed', () => {
     expect(ir.objects[ir.objects.length - 1]).toMatchObject({ type: 'brace' });
   });
 
-  for (const [space, head] of [
-    ['numberline', 'scene numberline {\n  x: [0, 10]'],
-    ['space3', 'scene space3 {\n  x: [0, 10]\n  y: [0, 10]\n  z: [0, 10]'],
-  ])
-    it(`a ${space} does not`, () => {
-      expect(() => compile(`${head}\n  brace b = (1, 2) -> (5, 2)\n}`)).toThrow(
-        new RegExp(`brace needs a plane or a circuit scene, not a ${space}`)
-      );
-    });
+  it('a numberline takes a brace', () => {
+    const ir = compile('scene numberline {\n  x: [0, 10]\n  brace b = (1, 0) -> (5, 0)\n}');
+    expect(ir.objects[0]).toMatchObject({ type: 'brace' });
+  });
+
+  it('a space3 does not', () => {
+    expect(() =>
+      compile(
+        'scene space3 {\n  x: [0, 10]\n  y: [0, 10]\n  z: [0, 10]\n  brace b = (1, 2) -> (5, 2)\n}'
+      )
+    ).toThrow(/brace needs a plane, a numberline or a circuit scene, not a space3/);
+  });
 });
 
 describe('annotation docs', () => {

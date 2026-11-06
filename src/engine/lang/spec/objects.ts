@@ -109,7 +109,7 @@ export const OBJECTS: readonly ConstructSpec[] = [
   {
     keyword: 'line',
     family: 'object',
-    spaces: FLAT,
+    spaces: [...FLAT, 'numberline'],
     ir: 'line',
     syntax:
       'line <id> = (x1,y1) -> (x2,y2) { [props] }  OR  line <id> { through: <obj_id>, slope: <expr>, [props] }',
@@ -189,7 +189,7 @@ export const OBJECTS: readonly ConstructSpec[] = [
   {
     keyword: 'vector',
     family: 'object',
-    spaces: FLAT,
+    spaces: [...FLAT, 'numberline'],
     ir: 'vector',
     syntax: 'vector <id> = (x1,y1) -> (x2,y2) { [props] }',
     doc: 'An arrow from (x1,y1) to (x2,y2). All coords can be expressions.',

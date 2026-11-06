@@ -22,6 +22,11 @@ export function emitLine(
     obj.x2 = x2;
     obj.y2 = y2;
   } else {
+    if (ctx.ir.space?.type === 'numberline')
+      throw new CompileError(
+        'a line on a numberline runs between two x values, write it as (x1, 0) -> (x2, 0)',
+        s.ln
+      );
     const through = propStr(s.props, 'through', cScope);
     const slope = ctx.propLowerR(s.props, 'slope', cScope, s.ln);
     if (through) {

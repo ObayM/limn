@@ -12,7 +12,7 @@ export const ANNOTATIONS: readonly ConstructSpec[] = [
   {
     keyword: 'brace',
     family: 'annotation',
-    spaces: FLAT,
+    spaces: [...FLAT, 'numberline'],
     ir: 'brace',
     syntax: 'brace <id> = (x1,y1) -> (x2,y2) { [label: "<text>"], [flip] }',
     doc: 'A curly brace spanning two points, with its label at the tip. Use it to name an interval or a group. `flip` puts it on the other side.',

@@ -3,10 +3,20 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useScene } from '@/engine/runtime/SceneProvider';
 import { evalNumber, evalBool, interpolate, alphaOf, drawOf } from '@/engine/runtime/eval';
 import { expandObjects } from '@/engine/runtime/expand';
-import { resolveColor, AXIS_LINE, AXIS_LABEL, LABEL_HALO, GROUND } from '@/engine/colors';
+import {
+  resolveColor,
+  dash,
+  STROKE,
+  AXIS_LINE,
+  AXIS_LABEL,
+  LABEL_HALO,
+  GROUND,
+} from '@/engine/colors';
 import type { SceneIR, Scope } from '@/engine/ir/types';
 import type { CoordSystem } from './types';
 import { objectKeys } from './keys';
+import { px as round } from './coords';
+import Brace from './primitives/Brace';
 import AxisTitle from './AxisTitle';
 import { useHoveredRole, attentionOf, Surround } from './attention';
 import { contextual, ink } from './context';
@@ -17,6 +27,12 @@ const DEFAULT_W = 640;
 const H = 120;
 const PAD = 24;
 const Y_MID = H / 2;
+const BAND = 8;
+const HEAD = 14;
+const JUMP_LIFT = 6;
+const JUMP_MIN = 12;
+const JUMP_MAX = 36;
+const BRACE_LIFT = 12;
 
 export default function NumberlineRenderer({
   ir,
@@ -216,6 +232,110 @@ export default function NumberlineRenderer({
                 opacity={shown > 0.99 ? undefined : shown}
               >
                 {inner}
+              </g>
+            );
+          }
+          if (obj.type === 'line') {
+            const x1 = evalNumber(obj.x1 ?? 0, scope);
+            const x2 = evalNumber(obj.x2 ?? 0, scope);
+            if (!Number.isFinite(x1) || !Number.isFinite(x2)) return null;
+            const color = resolveColor(obj.color);
+            const sw = obj.strokeWidth ?? BAND;
+            const ends = [x1, x2].map((x) => Math.min(W, Math.max(0, cx.toX(x))));
+            const leaving = [x1, x2].map((x) => x < xMin || x > xMax);
+            const dir = ends[1] >= ends[0] ? 1 : -1;
+            const [a, b] = ends.map((e, k) =>
+              leaving[k] ? e - (k === 1 ? dir : -dir) * HEAD * 0.7 : e
+            );
+            const heads = ends.flatMap((e, k) => {
+              if (!leaving[k]) return [];
+              const out = k === 1 ? dir : -dir;
+              return [
+                `${round(e)},${Y_MID} ${round(e - out * HEAD)},${Y_MID - HEAD * 0.55} ${round(e - out * HEAD)},${Y_MID + HEAD * 0.55}`,
+              ];
+            });
+            return (
+              <g
+                key={keys[i]}
+                className="scene-obj"
+                data-obj={obj.id}
+                data-attention={attentionOf(obj, attention, hoveredRole)}
+                opacity={opacity}
+              >
+                <line
+                  x1={round(a)}
+                  y1={Y_MID}
+                  x2={round(b)}
+                  y2={Y_MID}
+                  stroke={color}
+                  strokeWidth={sw}
+                  strokeDasharray={dash(obj.style)}
+                />
+                {heads.map((points) => (
+                  <polygon key={points} points={points} fill={color} />
+                ))}
+              </g>
+            );
+          }
+          if (obj.type === 'vector') {
+            const X1 = cx.toX(evalNumber(obj.x1, scope));
+            const X2 = cx.toX(evalNumber(obj.x2, scope));
+            if (![X1, X2].every(Number.isFinite) || Math.abs(X2 - X1) < 1) return null;
+            const color = resolveColor(obj.color);
+            const sw = obj.strokeWidth ?? STROKE.data;
+            const y0 = Y_MID - JUMP_LIFT;
+            const rise = Math.min(JUMP_MAX, Math.max(JUMP_MIN, Math.abs(X2 - X1) * 0.25));
+            const bendX = (X1 + X2) / 2;
+            const bendY = y0 - 2 * rise;
+            const angle = Math.atan2(y0 - bendY, X2 - bendX);
+            const head = Math.max(10, sw * 3.6);
+            const spread = Math.PI / 8;
+            const at = (back: number, turn: number): [number, number] => [
+              round(X2 - back * Math.cos(angle + turn)),
+              round(y0 - back * Math.sin(angle + turn)),
+            ];
+            const [nx, ny] = at(0.72 * head, 0);
+            return (
+              <g
+                key={keys[i]}
+                className="scene-obj"
+                data-obj={obj.id}
+                data-attention={attentionOf(obj, attention, hoveredRole)}
+                opacity={opacity}
+                stroke={color}
+                fill={color}
+              >
+                <path
+                  d={`M ${round(X1)} ${y0} Q ${round(bendX)} ${round(bendY)} ${nx} ${ny}`}
+                  fill="none"
+                  strokeWidth={sw}
+                  strokeLinecap="round"
+                  strokeDasharray={dash(obj.style)}
+                />
+                <polygon
+                  points={`${round(X2)},${y0} ${at(head, -spread).join(',')} ${nx},${ny} ${at(head, spread).join(',')}`}
+                  stroke="none"
+                  strokeLinejoin="round"
+                />
+              </g>
+            );
+          }
+          if (obj.type === 'brace') {
+            return (
+              <g
+                key={keys[i]}
+                className="scene-obj"
+                data-obj={obj.id}
+                data-attention={attentionOf(obj, attention, hoveredRole)}
+                opacity={opacity}
+              >
+                <Brace
+                  obj={obj}
+                  scope={scope}
+                  cx={{ ...cx, toY: () => Y_MID - BRACE_LIFT }}
+                  points={{}}
+                  startDrag={() => () => undefined}
+                />
               </g>
             );
           }
