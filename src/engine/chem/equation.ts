@@ -51,6 +51,7 @@ const DROPPED = new Set([
   'uparrow',
   'left',
   'right',
+  '\\',
 ]);
 
 function readGroup(s: string, at: number): [string, number] | null {
@@ -129,6 +130,10 @@ function flatten(s: string): string | null {
         if (!bottom || !/^\d+$/.test(top[0].trim()) || !/^\d+$/.test(bottom[0].trim())) return null;
         out += `${top[0].trim()}/${bottom[0].trim()}`;
         i = bottom[1];
+      } else if (name === 'begin' || name === 'end') {
+        const g = readGroup(s, skipBlank(s, i));
+        if (!g) return null;
+        i = g[1];
       } else if (name === 'cdot' || name === 'cdotp') out += '·';
       else if (!DROPPED.has(name)) return null;
     } else if (c === '_' || c === '^') {

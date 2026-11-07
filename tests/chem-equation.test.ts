@@ -208,6 +208,21 @@ describe('parseEquation and balanceReport', () => {
     expect(parseEquation('0.5O_2 + H_2 \\to H_2O')!.left[0].coef).toBe(0.5);
   });
 
+  it('reads an equation broken across lines', () => {
+    for (const tex of [
+      '2\\mathrm{Na_3PO_4} + 3\\mathrm{BaCl_2} \\\\ \\to 6\\mathrm{NaCl} + \\mathrm{Ba_3(PO_4)_2}',
+      '\\begin{gathered} 2\\mathrm{Na_3PO_4} + 3\\mathrm{BaCl_2} \\\\ \\to 6\\mathrm{NaCl} + \\mathrm{Ba_3(PO_4)_2} \\end{gathered}',
+    ])
+      expect(balanceReport(parseEquation(tex)!).ok).toBe(true);
+    expect(
+      balanceReport(
+        parseEquation(
+          '\\mathrm{Na_3PO_4} + 3\\mathrm{BaCl_2} \\\\ \\to 6\\mathrm{NaCl} + \\mathrm{Ba_3(PO_4)_2}'
+        )!
+      ).ok
+    ).toBe(false);
+  });
+
   const NOT_EQUATIONS = [
     '',
     'Fe_2O_3',
