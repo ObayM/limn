@@ -44,7 +44,9 @@ const INLINE = String.raw`\$\$([^$]+)\$\$|\$([^$]+)\$|\*\*([^*]+)\*\*|\*([^*]+)\
 const LINK_INLINE = `${INLINE}|\\[([^\\]\\n]+)\\]\\(([^)\\s]*)\\)`;
 
 const internalHref = (href) =>
-  /^\/courses\/[\w\-./?=&%]*$/.test(href) && !href.includes('..') && !href.includes('//');
+  (/^\/courses\/[\w\-./?=&%]*$/.test(href) || /^\/topics\/[a-z0-9-]+(\?[\w\-=&%]*)?$/.test(href)) &&
+  !href.includes('..') &&
+  !href.includes('//');
 
 const POPOVER_WIDTH = 320;
 const EDGE = 8;

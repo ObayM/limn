@@ -19,6 +19,12 @@ describe('links in tutor replies', () => {
     expect(a.getAttribute('href')).toBe('/courses/pure/rules?slide=laws');
   });
 
+  it('links a topic, with or without a slide query', () => {
+    const a = tutor('[Fractions](/topics/ar-topic-fractions?slide=add)').querySelector('a')!;
+    expect(a.getAttribute('href')).toBe('/topics/ar-topic-fractions?slide=add');
+    expect(tutor('[Fractions](/topics/topic-fractions)').querySelector('a')).not.toBeNull();
+  });
+
   it('renders math inside the link text', () => {
     const a = tutor('[the $x^2$ rule](/courses/pure/rules)').querySelector('a')!;
     expect(a.querySelector('.katex')).not.toBeNull();
@@ -30,6 +36,8 @@ describe('links in tutor replies', () => {
     ['javascript:', '[click](javascript:alert)'],
     ['/admin', '[click](/admin)'],
     ['a dot dot escape', '[click](/courses/../admin)'],
+    ['a topic dot dot escape', '[click](/topics/../admin)'],
+    ['a topic with a nested path', '[click](/topics/x/y)'],
     ['a double slash inside', '[click](/courses//evil.example)'],
     ['a relative path', '[click](courses/pure/rules)'],
     ['an empty href', '[click]()'],
