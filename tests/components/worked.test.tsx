@@ -1,5 +1,5 @@
 import React from 'react';
-import { describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { compileLesson } from '@/engine/lang';
@@ -117,5 +117,70 @@ describe('a worked solution on a slide', () => {
     expect(screen.getByText('Take 3 from both sides').closest('[dir]')!.getAttribute('dir')).toBe(
       'rtl'
     );
+  });
+});
+
+describe('a ladder wider than its box', () => {
+  const LADDER = slideOf(`    worked {
+      step "aaaaaaaaaa = bbbbbbbbbb"
+      step "cccccccccccccccccccccccc = dddddddddddddddddddddddd + eeeeeeeeeeeeeeeeeeee"
+      step "x = 4"
+    }`);
+
+  const sized = (room: number) => {
+    class Watch {
+      constructor(private run: () => void) {}
+      observe() {
+        this.run();
+      }
+      disconnect() {}
+    }
+    vi.stubGlobal('ResizeObserver', Watch);
+    const fitOf = (el: HTMLElement) =>
+      Number(el.closest('ol')!.style.getPropertyValue('--ladder-fit') || 1);
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(room);
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (
+      this: HTMLElement
+    ) {
+      const cell = this.dataset.cell;
+      if (!cell) return 0;
+      const letters = (this.querySelector('.katex-html')?.textContent ?? '').replace(
+        /[^a-z]/g,
+        ''
+      ).length;
+      return (cell === 'rel' ? 10 : letters * 10) * fitOf(this);
+    });
+    const { container } = render(view(LADDER));
+    fireEvent.click(screen.getByRole('button', { name: 'Show all steps' }));
+    return container;
+  };
+
+  const lines = (c: HTMLElement) => [...c.querySelectorAll<HTMLElement>('[data-line]')];
+  const fit = (c: HTMLElement) => c.querySelector('ol')!.style.getPropertyValue('--ladder-fit');
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('keeps every step lined up when they fit', () => {
+    const c = sized(1000);
+    expect(fit(c)).toBe('');
+    expect(lines(c).some((line) => 'stack' in line.dataset)).toBe(false);
+  });
+
+  it('shrinks the math a little before anything stacks', () => {
+    const c = sized(620);
+    const scale = Number(fit(c));
+    expect(scale).toBeLessThan(1);
+    expect(scale).toBeGreaterThanOrEqual(0.85);
+    expect(lines(c).some((line) => 'stack' in line.dataset)).toBe(false);
+  });
+
+  it('stacks the widest step, and only as many as it takes, once shrinking is not enough', () => {
+    const c = sized(560);
+    expect(fit(c)).toBe('0.850');
+    const stacked = lines(c).map((line) => 'stack' in line.dataset);
+    expect(stacked).toEqual([false, true, false]);
   });
 });

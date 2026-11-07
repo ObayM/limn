@@ -80,7 +80,7 @@ function opensFence(n: PNode | undefined): boolean {
   return n.type === 'delimsizing' && n.mclass === 'mopen';
 }
 
-function unaryAfter(nodes: PNode[], i: number): boolean {
+export function unaryAfter(nodes: PNode[], i: number): boolean {
   let j = i - 1;
   while (j >= 0 && (nodes[j].type === 'kern' || nodes[j].type === 'spacing')) j--;
   const prev = nodes[j];

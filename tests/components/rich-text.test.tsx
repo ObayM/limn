@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import { render } from '@testing-library/react';
 import RichText from '@/components/lesson/RichText';
 import { MathNotationProvider } from '@/engine/artex/context';
@@ -98,5 +98,46 @@ describe('math in arabic notation', () => {
   it('leaves latin courses on katex', () => {
     expect(html('$y = f(x)$')).toContain('katex');
     expect(html('$y = f(x)$')).not.toContain('<math dir="rtl"');
+  });
+});
+
+describe('a display formula wider than its box', () => {
+  const sized = (room: number, natural: number) => {
+    class Watch {
+      constructor(private run: () => void) {}
+      observe() {
+        this.run();
+      }
+      disconnect() {}
+    }
+    vi.stubGlobal('ResizeObserver', Watch);
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(room);
+    vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(natural);
+    return render(<RichText blocks>{'before\n\n$$a + b = c$$'}</RichText>).container.querySelector(
+      '.math-display'
+    ) as HTMLElement;
+  };
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('is left alone when it fits', () => {
+    const box = sized(300, 300);
+    expect(box.style.getPropertyValue('--fit')).toBe('');
+    expect(box.dataset.wrap).toBeUndefined();
+  });
+
+  it('shrinks to fit, down to 85%', () => {
+    const box = sized(300, 330);
+    expect(Number(box.style.getPropertyValue('--fit'))).toBeCloseTo(300 / 330, 2);
+    expect(box.dataset.wrap).toBeUndefined();
+  });
+
+  it('wraps at 85% when shrinking is not enough', () => {
+    const box = sized(300, 600);
+    expect(box.style.getPropertyValue('--fit')).toBe('0.85');
+    expect(box.dataset.wrap).toBe('');
   });
 });

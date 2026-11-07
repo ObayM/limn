@@ -1,6 +1,6 @@
 import katex from 'katex';
 import { texColors, themeTex } from '@/engine/colors';
-import { newReport, toMathML, type PNode, type Report } from './emit';
+import { newReport, toMathML, unaryAfter, type PNode, type Report } from './emit';
 
 type Parse = (src: string, settings: Record<string, unknown>) => PNode[];
 
@@ -15,12 +15,17 @@ export function parseTex(src: string): PNode[] {
 }
 
 // a <math> element never wraps, so a formula that may run past the column is
-// cut after each top-level relation, which is where katex breaks latin math
-function afterRelations(nodes: PNode[]): PNode[][] {
+// cut after each top-level relation and binary operator, which is where katex
+// breaks latin math
+function breakPoints(nodes: PNode[]): PNode[][] {
   const pieces: PNode[][] = [[]];
   nodes.forEach((n, i) => {
     pieces[pieces.length - 1].push(n);
-    if (n.type === 'atom' && n.family === 'rel' && i < nodes.length - 1) pieces.push([]);
+    const breaks =
+      n.type === 'atom' &&
+      (n.family === 'rel' || (n.family === 'bin' && !unaryAfter(nodes, i))) &&
+      i < nodes.length - 1;
+    if (breaks) pieces.push([]);
   });
   return pieces;
 }
@@ -29,8 +34,8 @@ export function arabicMath(src: string, display: boolean, breakable = false): Ar
   const report = newReport();
   try {
     const nodes = parseTex(src);
-    const mode = display ? ' display="block"' : '';
-    const pieces = breakable && !display ? afterRelations(nodes) : [nodes];
+    const pieces = breakable ? breakPoints(nodes) : [nodes];
+    const mode = display ? (pieces.length > 1 ? ' displaystyle="true"' : ' display="block"') : '';
     const html = pieces
       .map((piece) => `<math dir="rtl" class="artex"${mode}>${toMathML(piece, report)}</math>`)
       .join('<wbr>');

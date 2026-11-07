@@ -61,7 +61,7 @@ export default function GoalBanner({
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-1.5">
               <RichText
-                className={`font-medium leading-7 ${met ? 'text-success-700' : 'text-neutral-900'}`}
+                className={`scroll-quiet block font-medium leading-7 ${met ? 'text-success-700' : 'text-neutral-900'}`}
               >
                 {goal.prompt}
               </RichText>
@@ -71,7 +71,7 @@ export default function GoalBanner({
               {!met && stuck && (
                 <div className="animate-fade-in-up flex flex-col items-start gap-1.5">
                   {visible.map((hint, h) => (
-                    <RichText key={h} className="read-md block text-neutral-800">
+                    <RichText key={h} className="read-md scroll-quiet block text-neutral-800">
                       {hint}
                     </RichText>
                   ))}

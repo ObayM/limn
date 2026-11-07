@@ -42,7 +42,7 @@ export default function Callout({ block, reveal = undefined }) {
           className="flex min-h-14 w-full items-center gap-3 rounded-xl px-5 text-start font-medium text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
         >
           <Icon className={`h-5 w-5 shrink-0 ${icon}`} aria-hidden="true" />
-          <RichText className="flex-1">{title}</RichText>
+          <RichText className="scroll-quiet block flex-1">{title}</RichText>
           <ChevronDown
             className={`h-5 w-5 shrink-0 text-neutral-500 transition-transform ${open ? 'rotate-180' : ''}`}
             aria-hidden="true"
@@ -66,7 +66,9 @@ export default function Callout({ block, reveal = undefined }) {
       )}
     >
       <Icon className={`mt-1 h-5 w-5 ${icon}`} aria-hidden="true" />
-      <RichText className="font-semibold leading-7 text-neutral-900">{title}</RichText>
+      <RichText className="scroll-quiet block font-semibold leading-7 text-neutral-900">
+        {title}
+      </RichText>
       {text}
       {source}
     </aside>

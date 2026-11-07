@@ -12,14 +12,16 @@ export default function Law({ law, reveal = undefined }) {
       )}
     >
       <Sigma className="mt-1 h-5 w-5 text-primary-500" aria-hidden="true" />
-      <figcaption>
-        <RichText className="font-semibold leading-7 text-neutral-900">{law.name}</RichText>
+      <figcaption className="min-w-0">
+        <RichText className="scroll-quiet block font-semibold leading-7 text-neutral-900">
+          {law.name}
+        </RichText>
       </figcaption>
       <RichText blocks className="read scroll-quiet col-span-full block text-neutral-900">
         {`$$${law.tex}$$`}
       </RichText>
       {law.units && (
-        <RichText className="read-sm col-span-full block text-center text-neutral-500">
+        <RichText className="read-sm scroll-quiet col-span-full block text-center text-neutral-500">
           {law.units}
         </RichText>
       )}

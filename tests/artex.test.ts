@@ -228,18 +228,31 @@ describe('axis lines', () => {
 describe('a long formula in running text', () => {
   const pieces = (html: string) => html.match(/<math /g)?.length ?? 0;
 
-  it('can break after each relation, the way katex does in latin', () => {
+  it('can break after each relation and binary operator, the way katex does in latin', () => {
     const r = arabicMath(String.raw`y = \frac{1}{2} + x \le 3`, false, true);
     expect(r.fallback).toBe(false);
-    expect(pieces(r.html)).toBe(3);
-    expect(r.html.match(/<wbr>/g)).toHaveLength(2);
+    expect(pieces(r.html)).toBe(4);
+    expect(r.html.match(/<wbr>/g)).toHaveLength(3);
     expect(r.html).toMatch(/<mo>=<\/mo><\/math><wbr><math /);
   });
 
-  it('stays one piece unless asked, and always in display', () => {
-    const tex = 'y = 2x';
-    expect(pieces(arabicMath(tex, false).html)).toBe(1);
-    expect(pieces(arabicMath(tex, true, true).html)).toBe(1);
+  it('breaks after a binary operator too, but not at a sign', () => {
+    expect(pieces(arabicMath('a + b - c', false, true).html)).toBe(3);
+    expect(pieces(arabicMath('y = -x', false, true).html)).toBe(2);
+    expect(pieces(arabicMath('-x', false, true).html)).toBe(1);
+  });
+
+  it('stays one piece unless asked', () => {
+    expect(pieces(arabicMath('y = 2x', false).html)).toBe(1);
+    expect(pieces(arabicMath('y = 2x', true).html)).toBe(1);
+  });
+
+  it('breaks display math into pieces that keep display style', () => {
+    const r = arabicMath('y = 2x + 1', true, true);
+    expect(pieces(r.html)).toBe(3);
+    expect(r.html).toContain('displaystyle="true"');
+    expect(r.html).not.toContain('display="block"');
+    expect(arabicMath('y', true, true).html).toContain('display="block"');
   });
 
   it('does not break inside a group or at a closing relation', () => {

@@ -84,9 +84,9 @@ export default function SortExercise({ slide, value, checked, onChange, revealAn
             onClick={() => setArmed(armed === i ? null : i)}
             disabled={checked}
             aria-pressed={armed === i}
-            className={`read-md min-h-12 rounded-xl border-[1.5px] px-4 leading-normal text-neutral-900 transition-colors disabled:cursor-default ${chipClass(i, false)}`}
+            className={`read-md min-h-12 max-w-full rounded-xl border-[1.5px] px-4 leading-normal text-neutral-900 transition-colors disabled:cursor-default ${chipClass(i, false)}`}
           >
-            <RichText>{items[i].text}</RichText>
+            <RichText className="scroll-quiet block">{items[i].text}</RichText>
           </button>
         ))}
         {tray.length === 0 && !checked && (
@@ -118,7 +118,7 @@ export default function SortExercise({ slide, value, checked, onChange, revealAn
                 aria-label={t('exercise.binAria', { bin: bin.label, n: mine.length })}
                 className="text-start text-sm font-medium text-neutral-500 disabled:cursor-default"
               >
-                <RichText>{bin.label}</RichText>
+                <RichText className="scroll-quiet block">{bin.label}</RichText>
               </button>
               <div className="flex flex-wrap gap-2 min-h-12">
                 {mine.map((i) => (
@@ -131,9 +131,9 @@ export default function SortExercise({ slide, value, checked, onChange, revealAn
                     }}
                     disabled={checked}
                     aria-label={t('exercise.inBin', { item: items[i].text, bin: bin.label })}
-                    className={`read-md flex min-h-10 items-center gap-2 rounded-xl border-[1.5px] px-3 leading-normal text-neutral-900 transition-colors disabled:cursor-default ${chipClass(i, true)}`}
+                    className={`read-md flex min-h-10 max-w-full items-center gap-2 rounded-xl border-[1.5px] px-3 leading-normal text-neutral-900 transition-colors disabled:cursor-default ${chipClass(i, true)}`}
                   >
-                    <RichText>{items[i].text}</RichText>
+                    <RichText className="scroll-quiet block">{items[i].text}</RichText>
                     {checked &&
                       (placed[i] === items[i].bin ? (
                         <CheckCircle2 className="w-4 h-4 shrink-0 text-success-500" />
@@ -166,7 +166,7 @@ export default function SortExercise({ slide, value, checked, onChange, revealAn
 
       {checked && revealAnswer && ex.explanation && (
         <RichText
-          className="read-md block rounded-xl bg-neutral-50 px-5 py-4 text-center text-neutral-800"
+          className="read-md scroll-quiet block rounded-xl bg-neutral-50 px-5 py-4 text-center text-neutral-800"
           fullFractions
         >
           {ex.explanation}

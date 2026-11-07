@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { createPortal } from 'react-dom';
 import katex from 'katex';
@@ -23,10 +23,13 @@ const LATIN = {
     themeTex(katex.renderToString(texColors(src), { throwOnError: false, displayMode })),
 };
 
+const WRAP_FROM = 20;
+
 const ARABIC = {
   dir: undefined,
   numerals: 'arabic-indic',
-  html: (src, displayMode, breakable) => arabicMath(src, displayMode, breakable).html,
+  html: (src, displayMode, breakable) =>
+    arabicMath(src, displayMode, breakable ?? src.length > WRAP_FROM).html,
 };
 
 const CELL_ALIGN = { start: 'text-start', center: 'text-center', end: 'text-end' };
@@ -173,6 +176,57 @@ function Drag({ param, name, children }) {
   );
 }
 
+const MIN_FIT = 0.85;
+
+function DisplayMath({ as: Tag, tex, math, className }) {
+  const ref = useRef(null);
+  const html = math.html(tex, true);
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let width = -1;
+    const fit = () => {
+      el.style.removeProperty('--fit');
+      delete el.dataset.wrap;
+      const room = el.clientWidth;
+      const natural = el.scrollWidth;
+      if (natural <= room + 1) return;
+      const scale = room / natural;
+      if (scale >= MIN_FIT) {
+        el.style.setProperty('--fit', scale.toFixed(3));
+      } else {
+        el.style.setProperty('--fit', MIN_FIT);
+        el.dataset.wrap = '';
+      }
+    };
+    if (typeof ResizeObserver === 'undefined') return;
+    const watch = new ResizeObserver(() => {
+      if (el.clientWidth === width) return;
+      width = el.clientWidth;
+      fit();
+    });
+    watch.observe(el);
+    document.fonts?.ready.then(fit);
+    document.fonts?.addEventListener('loadingdone', fit);
+    el.addEventListener('refit', fit);
+    return () => {
+      watch.disconnect();
+      document.fonts?.removeEventListener('loadingdone', fit);
+      el.removeEventListener('refit', fit);
+    };
+  }, [html]);
+
+  return (
+    <Tag
+      ref={ref}
+      dir={math.dir}
+      className={className}
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
+  );
+}
+
 function renderInline(text, math) {
   const re = new RegExp(math.links ? LINK_INLINE : INLINE, 'g');
   const parts = [];
@@ -184,12 +238,7 @@ function renderInline(text, math) {
     if (m.index > last) parts.push(text.slice(last, m.index));
     if (m[1] != null) {
       parts.push(
-        <span
-          key={key++}
-          dir={math.dir}
-          className="math-display"
-          dangerouslySetInnerHTML={{ __html: math.html(m[1], true) }}
-        />
+        <DisplayMath key={key++} as="span" tex={m[1]} math={math} className="math-display" />
       );
     } else if (m[2] != null) {
       parts.push(
@@ -273,14 +322,15 @@ function renderBlock(block, i, math, shown) {
 
   if (block.kind === 'math') {
     return (
-      <div
+      <DisplayMath
         key={i}
-        dir={math.dir}
+        as="div"
+        tex={block.tex}
+        math={math}
         className={cued(
           i > 0 ? 'math-display mt-5 text-center' : 'math-display text-center',
           shown
         )}
-        dangerouslySetInnerHTML={{ __html: math.html(block.tex, true) }}
       />
     );
   }
