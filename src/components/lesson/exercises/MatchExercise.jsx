@@ -2,6 +2,7 @@
 import { useMemo, useState } from 'react';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import RichText from '../RichText';
+import { useT } from '@/components/i18n/LocaleProvider';
 import { hashStr, seededShuffle } from './shuffle';
 import { sameAnswer } from './answers';
 import { useTokenDrag, DragGhost } from './dnd';
@@ -49,6 +50,7 @@ export default function MatchExercise({
   onChange,
   revealAnswer = true,
 }) {
+  const t = useT();
   const ex = slide.exercise;
   const matches = Array.isArray(value) ? value : new Array(ex.pairs.length).fill(null);
   const misses = (ex.misses ?? []).filter((m) =>
@@ -109,12 +111,7 @@ export default function MatchExercise({
         {ex.prompt}
       </RichText>
 
-      {!checked && (
-        <p className="read-sm mb-4 text-neutral-500">
-          Tap one on the left, then its partner on the right. They turn the same color. Tap either
-          one again to undo.
-        </p>
-      )}
+      {!checked && <p className="read-sm mb-4 text-neutral-500">{t('exercise.matchHelp')}</p>}
 
       <div className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${checked ? 'mt-4' : ''}`}>
         <div className="flex flex-col gap-2">
@@ -152,7 +149,9 @@ export default function MatchExercise({
         </div>
 
         <div className="flex flex-col gap-2">
-          <p className="text-sm font-medium text-neutral-500 sm:hidden">Match with</p>
+          <p className="text-sm font-medium text-neutral-500 sm:hidden">
+            {t('exercise.matchWith')}
+          </p>
           {rightItems.map((text) => {
             const owner = matches.findIndex((m) => m === text);
             const used = owner !== -1;
