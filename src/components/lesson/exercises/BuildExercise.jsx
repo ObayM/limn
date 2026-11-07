@@ -5,6 +5,10 @@ import RichText from '../RichText';
 import { useTokenDrag, DragGhost } from './dnd';
 import { useT } from '@/components/i18n/LocaleProvider';
 import { hashStr, shuffledOrder } from './shuffle';
+import { useMathNotation } from '@/engine/artex/context';
+
+const isFormula = (seg) =>
+  'slot' in seg || !/[\u0600-\u06FF]/.test(seg.text.replace(/\$[^$]*\$/g, ''));
 
 export default function BuildExercise({
   slide,
@@ -15,6 +19,7 @@ export default function BuildExercise({
   revealAnswer = true,
 }) {
   const t = useT();
+  const notation = useMathNotation();
   const ex = slide.exercise;
   const placed = Array.isArray(value) ? value : [];
   const misses = (ex.misses ?? []).filter((m) => placed.includes(m.token));
@@ -81,7 +86,10 @@ export default function BuildExercise({
   const renderTemplate = () => {
     let slotIndex = -1;
     return (
-      <div className="read mx-auto flex w-fit flex-wrap items-baseline gap-y-3 leading-[2] text-neutral-900 max-md:w-full max-md:justify-center">
+      <div
+        dir={notation === 'latin' && ex.template.every(isFormula) ? 'ltr' : undefined}
+        className="read mx-auto flex w-fit flex-wrap items-baseline gap-y-3 leading-[2] text-neutral-900 max-md:w-full max-md:justify-center"
+      >
         {ex.template.map((seg, i) => {
           if (!('slot' in seg)) {
             return (
