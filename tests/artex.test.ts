@@ -149,6 +149,13 @@ describe('arabic notation', () => {
   it('escapes what it emits', () => {
     expect(body('a < b')).toBe('<mi>أ</mi><mo>&lt;</mo><mi>ب</mi>');
   });
+
+  it('marks aligned tables so only matrices get cell padding', () => {
+    expect(body('\\begin{aligned} x &= 1 \\\\ y &= 2 \\end{aligned}')).toContain(
+      '<mtable class="align">'
+    );
+    expect(body('\\begin{vmatrix} 1 & 2 \\\\ 3 & 4 \\end{vmatrix}')).toContain('<mtable>');
+  });
 });
 
 describe('what artex cannot do', () => {

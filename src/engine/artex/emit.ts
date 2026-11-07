@@ -40,6 +40,7 @@ export type PNode = {
   leftDelim?: string | null;
   rightDelim?: string | null;
   cols?: { type: string; align?: string }[];
+  colSeparationType?: string;
 };
 
 export class Unsupported extends Error {}
@@ -325,7 +326,8 @@ export function toMathML(nodes: PNode[], report: Report): string {
               })
               .join('')}</mtr>`
         );
-        return `<mtable>${cells.join('')}</mtable>`;
+        const align = n.colSeparationType === 'align' || n.colSeparationType === 'alignat';
+        return `<mtable${align ? ' class="align"' : ''}>${cells.join('')}</mtable>`;
       }
       case 'internal':
         return '';
