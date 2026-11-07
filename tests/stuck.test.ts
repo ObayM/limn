@@ -138,7 +138,14 @@ describe('verify reads the ladder', () => {
   });
 
   it('reads a last step that carries its unit', () => {
-    for (const end of ['y = 12\\ \\Omega', 'y = 12\\,\\text{A}', 'y = 12\\ \\text{m/s}'])
+    for (const end of [
+      'y = 12\\ \\Omega',
+      'y = 12\\,\\text{A}',
+      'y = 12\\ \\text{m/s}',
+      'y = 12^\\circ',
+      'y = 12^{\\circ}',
+      'y = 12°',
+    ])
       expect(codes(numeric(steps('a', "y' = 3x^2", end)))).not.toContain('V_STUCK_NO_ANSWER');
     expect(codes(numeric(steps('a', "y' = 3x^2", 'y = 12x')))).toContain('V_STUCK_NO_ANSWER');
   });

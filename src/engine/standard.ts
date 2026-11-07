@@ -272,7 +272,7 @@ const texForm = (tex: string) =>
     .replace(/[{}]/g, '')
     .replace(/[.,،]+$/, '');
 
-const UNIT_TAIL = /(?:\\(?:Omega|mu|text|mathrm)[A-Za-zΩµ/^0-9]*)+$/;
+const UNIT_TAIL = /(?:\\(?:Omega|mu|text|mathrm)[A-Za-zΩµ/^0-9]*|\^\\circ|°)+$/;
 
 const numberOf = (side: string) => parseNumber(texForm(side).replace(UNIT_TAIL, ''));
 
