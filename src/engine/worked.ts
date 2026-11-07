@@ -17,6 +17,20 @@ const RELATION_CMDS = new Set([
 
 export type Relation = { lhs: string; rel: string; rhs: string };
 
+const TRAILING_SPACE = /\\(?:[ ,;:!]|q?quad(?![a-zA-Z]))\s*$/;
+
+function trimSpacing(tex: string): string {
+  let out = tex.trimStart();
+  for (;;) {
+    const m = TRAILING_SPACE.exec(out);
+    if (!m) return out.trimEnd();
+    let slashes = 0;
+    while (out[m.index - 1 - slashes] === '\\') slashes++;
+    if (slashes % 2) return out.trimEnd();
+    out = out.slice(0, m.index);
+  }
+}
+
 export function splitRelation(tex: string): Relation | null {
   let depth = 0;
   for (let i = 0; i < tex.length; i++) {
@@ -31,7 +45,7 @@ export function splitRelation(tex: string): Relation | null {
       else if (name === 'end') depth--;
       else if (depth === 0 && RELATION_CMDS.has(name))
         return {
-          lhs: tex.slice(0, i).trim(),
+          lhs: trimSpacing(tex.slice(0, i)),
           rel: `\\${name}`,
           rhs: tex.slice(i + 1 + name.length).trim(),
         };
@@ -39,7 +53,7 @@ export function splitRelation(tex: string): Relation | null {
     } else if (c === '{') depth++;
     else if (c === '}') depth--;
     else if (depth === 0 && (c === '=' || c === '<' || c === '>'))
-      return { lhs: tex.slice(0, i).trim(), rel: c, rhs: tex.slice(i + 1).trim() };
+      return { lhs: trimSpacing(tex.slice(0, i)), rel: c, rhs: tex.slice(i + 1).trim() };
   }
   return null;
 }

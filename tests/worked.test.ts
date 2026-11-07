@@ -165,6 +165,12 @@ describe('splitRelation', () => {
       { lhs: '\\begin{cases} x = 1 \\end{cases}', rel: '\\iff', rhs: 'y' },
     ],
     ['\\left(x\\right) = 2', { lhs: '\\left(x\\right)', rel: '=', rhs: '2' }],
+    ['+6\\ \\Rightarrow +4', { lhs: '+6', rel: '\\Rightarrow', rhs: '+4' }],
+    ['a\\, = b', { lhs: 'a', rel: '=', rhs: 'b' }],
+    ['a\\; \\le b', { lhs: 'a', rel: '\\le', rhs: 'b' }],
+    ['a \\quad \\Rightarrow b', { lhs: 'a', rel: '\\Rightarrow', rhs: 'b' }],
+    ['a\\qquad\\ \\iff b', { lhs: 'a', rel: '\\iff', rhs: 'b' }],
+    ['a \\\\ = b', { lhs: 'a \\\\', rel: '=', rhs: 'b' }],
   ])('splits %j', (tex, parts) => {
     expect(splitRelation(tex)).toEqual(parts);
   });
