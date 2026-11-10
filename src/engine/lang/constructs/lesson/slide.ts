@@ -185,7 +185,7 @@ export function emitSlide(
   const id = slideIdFor(s.props, s.title, i);
   const body: BlockIR[] = [];
   const sceneGroups: Extract<Stmt, { k: 'scene' }>[][] = [];
-  const tinted = (text: string, ln: number) => {
+  const declared = (text: string, ln: number) => {
     const marks = new RegExp(TERM_REF.source, 'g');
     for (let ref = marks.exec(text); ref; ref = marks.exec(text)) {
       if (!terms.has(ref[1]))
@@ -194,6 +194,9 @@ export function emitSlide(
           ln
         );
     }
+  };
+  const tinted = (text: string, ln: number) => {
+    declared(text, ln);
     return applyRoles(text, roles, (name) => {
       throw new CompileError(
         `[...]{${name}}: "${name}" is not a colour role or a colour${suggest(name, [...Object.keys(roles), ...COLOR_TOKENS])}`,
@@ -411,9 +414,10 @@ export function emitSlide(
       s.ln
     );
 
-  if (JSON.stringify([exercise, stuck, goals]).includes(']{term:'))
+  if (exercise) declared(exercise.prompt, s.ln);
+  if (JSON.stringify([exercise && { ...exercise, prompt: '' }, stuck, goals]).includes(']{term:'))
     throw new CompileError(
-      'a glossary word only opens from the text of a slide, so take [...]{term:...} out of the exercise or goal',
+      'a glossary word opens from the text of a slide or from the question of an exercise, so take [...]{term:...} out of the rest of the exercise or the goal',
       s.ln
     );
 

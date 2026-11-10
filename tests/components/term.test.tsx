@@ -102,6 +102,25 @@ describe('a slide that carries its own glossary', () => {
     expect(screen.getByRole('note').textContent).toContain('Drift velocity');
   });
 
+  it('opens the word from the question of an exercise', () => {
+    show({
+      id: 's',
+      body: [],
+      terms: TERMS,
+      exercise: {
+        kind: 'quiz',
+        prompt: 'What is the [drift velocity]{term:drift}?',
+        hints: [],
+        options: [
+          { text: 'slow', correct: true },
+          { text: 'fast', correct: false },
+        ],
+      },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'drift velocity' }));
+    expect(screen.getByRole('note').textContent).toContain('Drift velocity');
+  });
+
   it('leaves the word plain without it', () => {
     show({ ...slide, terms: undefined });
     expect(screen.queryByRole('button', { name: 'drift velocity' })).toBeNull();

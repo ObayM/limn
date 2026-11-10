@@ -124,7 +124,7 @@ describe('essay exercise compile', () => {
         '    essay {\n      ask "Why?"\n      > The [drift]{term:drift}.\n    }',
         '  term drift "Drift" {\n    > Slow.\n  }'
       )
-    ).toThrow(/take \[\.\.\.\]\{term:\.\.\.\} out of the exercise/);
+    ).toThrow(/take \[\.\.\.\]\{term:\.\.\.\} out of the rest of the exercise/);
   });
 
   it('refuses a second exercise on the slide', () => {

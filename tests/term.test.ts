@@ -98,19 +98,39 @@ describe('term', () => {
     ).toThrow(/term amp: a meaning can't lean on another term/);
   });
 
-  it('keeps a glossary word out of an exercise and out of a goal', () => {
+  it('can be marked in the question of an exercise', () => {
+    const lesson = lessonOf(
+      DRIFT,
+      '    quiz {\n      ask "What is the [drift]{term:drift}?"\n      * "a"\n      - "b"\n    }'
+    );
+    expect(lesson.slides[0].exercise?.prompt).toBe('What is the [drift]{term:drift}?');
     expect(
       failing(
         DRIFT,
-        '    quiz {\n      ask "What is the [drift]{term:drift}?"\n      * "a"\n      - "b"\n    }'
+        '    quiz {\n      ask "What is the [drift]{term:drif}?"\n      * "a"\n      - "b"\n    }'
       )
-    ).toThrow(/a glossary word only opens from the text of a slide/);
+    ).toThrow(/declares no term "drif"/);
+  });
+
+  it('keeps a glossary word out of the options and hints of an exercise and out of a goal', () => {
+    expect(
+      failing(
+        DRIFT,
+        '    quiz {\n      ask "What is it?"\n      * "the [drift]{term:drift}"\n      - "b"\n    }'
+      )
+    ).toThrow(/a glossary word opens from the text of a slide or from the question/);
+    expect(
+      failing(
+        DRIFT,
+        '    quiz {\n      ask "What is it?"\n      * "a"\n      - "b"\n      hint "the [drift]{term:drift}"\n    }'
+      )
+    ).toThrow(/a glossary word opens from the text of a slide or from the question/);
     expect(
       failing(
         DRIFT,
         `    scene plane {\n      x: [0, 1]\n      y: [0, 1]\n      param h = 0 { range: [0, 1], step: 0.1 }\n      slider h\n    }\n    goal "Raise the [drift]{term:drift}" { when: h > 0.5 }`
       )
-    ).toThrow(/a glossary word only opens from the text of a slide/);
+    ).toThrow(/a glossary word opens from the text of a slide or from the question/);
   });
 
   it('reads to the content checks like the same sentence unmarked', () => {
