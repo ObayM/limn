@@ -1,8 +1,8 @@
 'use client';
 import type { DocEntry, DocSection } from '@/engine/lang/docs';
-import InlineMd from '@/components/prism/InlineMd';
-import LiveSnippet from '@/components/prism/LiveSnippet';
-import SyntaxPre from '@/components/prism/SyntaxPre';
+import InlineMd from '@/components/limn/InlineMd';
+import LiveSnippet from '@/components/limn/LiveSnippet';
+import SyntaxPre from '@/components/limn/SyntaxPre';
 
 function PropTable({ props }: { props: NonNullable<DocEntry['props']> }) {
   return (
@@ -38,7 +38,7 @@ function PropTable({ props }: { props: NonNullable<DocEntry['props']> }) {
 
 function Entry({ entry }: { entry: DocEntry }) {
   return (
-    <div id={`entry-${entry.keyword}`} className="prism-entry">
+    <div id={`entry-${entry.keyword}`} className="limn-entry">
       <h3 className="entry-keyword">
         {entry.keyword}
         <a
@@ -68,7 +68,7 @@ function Entry({ entry }: { entry: DocEntry }) {
   );
 }
 
-export default function PrismSectionView({
+export default function LimnSectionView({
   section,
   chapter,
   chapterCount,
@@ -78,7 +78,7 @@ export default function PrismSectionView({
   chapterCount?: number;
 }) {
   return (
-    <section id={section.id} className="prism-section">
+    <section id={section.id} className="limn-section">
       {chapter != null && (
         <p className="section-eyebrow">
           Guide · {String(chapter).padStart(2, '0')}

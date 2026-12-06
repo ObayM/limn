@@ -66,7 +66,7 @@ describe('axisLetterOffsets', () => {
 });
 
 describe('an axis letter gives way to a label3 (SSR, #232)', () => {
-  const src = readFileSync('tests/fixtures/axis-letter-labels.prism', 'utf8');
+  const src = readFileSync('tests/fixtures/axis-letter-labels.limn', 'utf8');
   const at = src.indexOf('id: "sg1-name"');
   const end = src.lastIndexOf('\n}');
   const lettersOf = (lesson: string) => {

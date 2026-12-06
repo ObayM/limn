@@ -9,12 +9,12 @@ import { LESSON_IR_VERSION } from '@/engine/ir/lesson';
 
 const differentiation1 = compileLesson(
   readFileSync(
-    fileURLToPath(new URL('./fixtures/lessons/differentiation-1.prism', import.meta.url)),
+    fileURLToPath(new URL('./fixtures/lessons/differentiation-1.limn', import.meta.url)),
     'utf8'
   )
 );
 
-describe('differentiation-1.prism (flagship)', () => {
+describe('differentiation-1.limn (flagship)', () => {
   it('is a valid lesson with 11 slides', () => {
     expect(differentiation1.version).toBe(LESSON_IR_VERSION);
     expect(differentiation1.title).toBe('The Derivative & the Power Rule');

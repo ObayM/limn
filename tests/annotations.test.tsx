@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest';
 import { compile } from '@/engine/lang';
 import { sceneSchema } from '@/engine/ir/schema';
 import { Scene } from '@/engine';
-import { PRISM_DOCS, contextFor } from '@/engine/lang/docs';
+import { LIMN_DOCS, contextFor } from '@/engine/lang/docs';
 
 const plane = (body: string) => compile(`scene plane {\n  x: [0, 10]\n  y: [0, 10]\n${body}\n}`);
 const only = (body: string) => plane(body).objects[plane(body).objects.length - 1];
@@ -219,7 +219,7 @@ describe('where annotations are allowed', () => {
 });
 
 describe('annotation docs', () => {
-  const section = PRISM_DOCS.sections.find((s) => s.id === 'annotations')!;
+  const section = LIMN_DOCS.sections.find((s) => s.id === 'annotations')!;
 
   it('are on the reference site', () => {
     expect(section.entries.map((e) => e.keyword)).toEqual([

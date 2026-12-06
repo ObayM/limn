@@ -166,7 +166,7 @@ describe('the numeric registry with a leftover letter', () => {
 describe('derivative-meaning', () => {
   const lesson = compileLesson(
     readFileSync(
-      fileURLToPath(new URL('./fixtures/derivative-meaning.prism', import.meta.url)),
+      fileURLToPath(new URL('./fixtures/derivative-meaning.limn', import.meta.url)),
       'utf8'
     )
   );

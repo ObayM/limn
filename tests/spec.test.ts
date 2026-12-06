@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import type { z } from 'zod';
 import { SPEC, docEntry, propsOf } from '@/engine/lang/spec';
-import { PRISM_DOCS } from '@/engine/lang/docs';
+import { LIMN_DOCS } from '@/engine/lang/docs';
 import { sceneSchema } from '@/engine/ir/schema';
-import { compileAny } from '@/components/prism/compileAny';
+import { compileAny } from '@/components/limn/compileAny';
 
 const fieldsBy = (options: z.ZodObject[], key: string) =>
   new Map(options.map((o) => [(o.shape[key] as z.ZodLiteral<string>).value, Object.keys(o.shape)]));
@@ -37,7 +37,7 @@ describe('the spec', () => {
   for (const spec of SPEC) {
     describe(spec.keyword, () => {
       it('is in the docs as the spec says', () => {
-        const entries = PRISM_DOCS.sections.flatMap((s) => s.entries);
+        const entries = LIMN_DOCS.sections.flatMap((s) => s.entries);
         expect(entries.find((e) => e.keyword === spec.keyword)).toEqual(docEntry(spec));
       });
 

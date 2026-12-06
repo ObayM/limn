@@ -14,7 +14,7 @@ import { MathNotationProvider } from '@/engine/artex/context';
 
 const differentiation1 = compileLesson(
   readFileSync(
-    fileURLToPath(new URL('./fixtures/lessons/differentiation-1.prism', import.meta.url)),
+    fileURLToPath(new URL('./fixtures/lessons/differentiation-1.limn', import.meta.url)),
     'utf8'
   )
 );
@@ -224,7 +224,7 @@ describe('curve breaks its stroke across a vertical asymptote', () => {
 
 describe('circuit render (SSR smoke)', () => {
   const ir = compile(
-    readFileSync(fileURLToPath(new URL('./fixtures/circuit.prism', import.meta.url)), 'utf8')
+    readFileSync(fileURLToPath(new URL('./fixtures/circuit.limn', import.meta.url)), 'utf8')
   );
   const html = renderToStaticMarkup(<Scene ir={ir} />);
 
@@ -486,7 +486,7 @@ describe('space3 angle arcs and fixed readouts (SSR)', () => {
 
 describe('linked views render both panes under one state (SSR smoke)', () => {
   const slide = compileLesson(
-    readFileSync(fileURLToPath(new URL('./fixtures/panes.prism', import.meta.url)), 'utf8')
+    readFileSync(fileURLToPath(new URL('./fixtures/panes.limn', import.meta.url)), 'utf8')
   ).slides[0];
   const html = renderToStaticMarkup(<Scene ir={slide.scene!} pane={slide.pane} />);
 

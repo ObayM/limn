@@ -6,12 +6,12 @@ export interface DocError {
   good: string;
 }
 
-// curated, not exhaustive — the ~10 mistakes new Prism authors (human or AI)
+// curated, not exhaustive — the ~10 mistakes new Limn authors (human or AI)
 // actually make. `code` is a docs-only mnemonic for linking/citing; it isn't
 // threaded onto CompileError itself (message + line/col already identify the
 // error precisely — a formal code system would mean touching every throw
 // site in the compiler for no reader-facing benefit over this curated list).
-export const PRISM_ERRORS: DocError[] = [
+export const LIMN_ERRORS: DocError[] = [
   {
     code: 'E_UNKNOWN_ID',
     title: 'Unknown identifier',
@@ -96,7 +96,7 @@ export const PRISM_ERRORS: DocError[] = [
     code: 'E_DOT',
     title: 'Member access ("a.b") is unsupported',
     explanation:
-      "Prism is state-centric, not object-centric — there's no `point.x`. Give each coordinate its own state variable instead.",
+      "Limn is state-centric, not object-centric — there's no `point.x`. Give each coordinate its own state variable instead.",
     bad: 'param p = 0\ncurve f = p.x',
     good: 'param px = 0\ncurve f = px',
   },

@@ -5,7 +5,7 @@ import MiniPlayer from './MiniPlayer';
 
 // client-compiled, editable code sample: a Code tab (plain textarea — edits
 // recompile live) and a Preview tab (MiniPlayer over whatever the source
-// compiles to). used across /prism reference, /prism/cookbook, /prism/play.
+// compiles to). used across /limn reference, /limn/cookbook, /limn/play.
 export default function LiveSnippet({ code: initialCode }: { code: string }) {
   const [code, setCode] = useState(initialCode);
   const [tab, setTab] = useState<'code' | 'preview'>('code');

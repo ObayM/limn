@@ -6,7 +6,7 @@ import { exerciseVisible } from '@/engine/runtime/flow';
 import { emptyMemory, keepFromScope, keptInitial } from '@/engine/runtime/memory';
 import { checkStandard } from '@/engine/standard';
 import { verifyLesson } from '@/engine/verify';
-import { compileAny } from '@/components/prism/compileAny';
+import { compileAny } from '@/components/limn/compileAny';
 
 const lesson = (body: string) => lessonSchema.parse(compileLesson(`lesson "L" {\n${body}\n}`));
 const slide = (body: string) => lesson(`  slide "S" { id: "s"\n${body}\n  }`).slides[0];

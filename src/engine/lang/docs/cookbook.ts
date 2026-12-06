@@ -8,7 +8,7 @@ export interface CookbookEntry {
 // six pedagogical patterns, each a full runnable lesson — the highest-ROI
 // docs item for AI-generated lesson quality, since these are the shapes an
 // author (human or model) actually reaches for, not just syntax reference.
-export const PRISM_COOKBOOK: CookbookEntry[] = [
+export const LIMN_COOKBOOK: CookbookEntry[] = [
   {
     id: 'predict-then-reveal',
     title: 'Predict, then reveal',

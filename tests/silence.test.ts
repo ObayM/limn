@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { compile, compileLesson, CompileError } from '@/engine/lang';
 import { CONSTS } from '@/engine/expr';
 import { SPEC, propsOf, type PropSpec } from '@/engine/lang/spec';
-import { wrapSnippet } from '@/components/prism/compileAny';
+import { wrapSnippet } from '@/components/limn/compileAny';
 
 const FAMILIES = ['object', 'object3', 'annotation', 'circuit', 'control', 'state', 'timeline'];
 const specs = SPEC.filter((s) => FAMILIES.includes(s.family) && s.example);

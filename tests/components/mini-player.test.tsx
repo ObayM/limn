@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { compileLesson } from '@/engine/lang';
 import { lessonSchema } from '@/engine/ir/lesson';
-import MiniPlayer from '@/components/prism/MiniPlayer';
+import MiniPlayer from '@/components/limn/MiniPlayer';
 
 const lesson = lessonSchema.parse(
   compileLesson(`lesson "L" {

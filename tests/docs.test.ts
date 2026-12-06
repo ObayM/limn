@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { PRISM_DOCS, toAIContext, topicsFor, contextFor } from '@/engine/lang/docs';
+import { LIMN_DOCS, toAIContext, topicsFor, contextFor } from '@/engine/lang/docs';
 import { AI_TOPICS } from '@/engine/lang/docs/types';
 
 const GRAMMAR_KEYWORDS = [
@@ -14,7 +14,7 @@ const GRAMMAR_KEYWORDS = [
 ];
 
 describe('docs completeness', () => {
-  const documented = new Set(PRISM_DOCS.sections.flatMap((s) => s.entries.map((e) => e.keyword)));
+  const documented = new Set(LIMN_DOCS.sections.flatMap((s) => s.entries.map((e) => e.keyword)));
 
   for (const kw of GRAMMAR_KEYWORDS) {
     it(`documents "${kw}"`, () => {
@@ -23,7 +23,7 @@ describe('docs completeness', () => {
   }
 
   it('every entry has a syntax and description', () => {
-    for (const s of PRISM_DOCS.sections) {
+    for (const s of LIMN_DOCS.sections) {
       for (const e of s.entries) {
         expect(e.syntax, `${s.id}/${e.keyword} syntax`).toBeTruthy();
         expect(e.description, `${s.id}/${e.keyword} description`).toBeTruthy();
@@ -63,7 +63,7 @@ describe('toAIContext', () => {
 
   it('carries every entry exactly once across the core and all topics', () => {
     const all = toAIContext({ topics: AI_TOPICS });
-    for (const section of PRISM_DOCS.sections.filter((s) => s.ai !== false))
+    for (const section of LIMN_DOCS.sections.filter((s) => s.ai !== false))
       for (const entry of section.entries)
         expect(all.split(`\n### ${entry.keyword}\n`).length - 1, entry.keyword).toBe(1);
   });

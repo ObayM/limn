@@ -15,10 +15,10 @@ const fixture = (name: string) =>
   readFileSync(fileURLToPath(new URL(`./fixtures/${name}`, import.meta.url)), 'utf8');
 
 const lesson = (name: string) =>
-  readFileSync(fileURLToPath(new URL(`./fixtures/lessons/${name}.prism`, import.meta.url)), 'utf8');
+  readFileSync(fileURLToPath(new URL(`./fixtures/lessons/${name}.limn`, import.meta.url)), 'utf8');
 
-describe('kitchen-sink.prism (plane coverage fixture)', () => {
-  const ir = compile(fixture('kitchen-sink.prism'));
+describe('kitchen-sink.limn (plane coverage fixture)', () => {
+  const ir = compile(fixture('kitchen-sink.limn'));
 
   it('compiles to a valid v2 scene IR', () => {
     expect(ir.version).toBe(2);
@@ -65,8 +65,8 @@ describe('kitchen-sink.prism (plane coverage fixture)', () => {
   });
 });
 
-describe('numberline.prism (space-type coverage fixture)', () => {
-  const ir = compile(fixture('numberline.prism'));
+describe('numberline.limn (space-type coverage fixture)', () => {
+  const ir = compile(fixture('numberline.limn'));
 
   it('compiles to a valid 1D numberline scene', () => {
     expect(ir.version).toBe(2);

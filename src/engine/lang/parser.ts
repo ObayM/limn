@@ -44,7 +44,7 @@ function parseFile(p: ParserCtx): Stmt[] {
   if (!p.at('scene')) {
     const t = p.peek();
     throw new CompileError(
-      'a Prism file must start with a "scene <type> { ... }", "lesson", or "video" block',
+      'a Limn file must start with a "scene <type> { ... }", "lesson", or "video" block',
       t.line,
       t.col
     );

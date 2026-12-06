@@ -11,12 +11,12 @@ const fixture = (name: string) =>
 
 describe('scene compiler goldens', () => {
   for (const name of [
-    'basics.prism',
-    'shapes.prism',
-    'logic.prism',
-    'timeline.prism',
-    'circuit.prism',
-    'annotations.prism',
+    'basics.limn',
+    'shapes.limn',
+    'logic.limn',
+    'timeline.limn',
+    'circuit.limn',
+    'annotations.limn',
   ]) {
     it(`compiles ${name} to stable IR`, () => {
       expect(compile(fixture(name))).toMatchSnapshot();
@@ -24,12 +24,12 @@ describe('scene compiler goldens', () => {
   }
 });
 
-describe('unified Prism lesson grammar (v2)', () => {
-  it('compiles lesson.prism to a stable Lesson IR', () => {
-    expect(compileLesson(fixture('lesson.prism'))).toMatchSnapshot();
+describe('unified Limn lesson grammar (v2)', () => {
+  it('compiles lesson.limn to a stable Lesson IR', () => {
+    expect(compileLesson(fixture('lesson.limn'))).toMatchSnapshot();
   });
 
-  it('compiles panes.prism, two linked scenes sharing one state, to a stable Lesson IR', () => {
-    expect(compileLesson(fixture('panes.prism'))).toMatchSnapshot();
+  it('compiles panes.limn, two linked scenes sharing one state, to a stable Lesson IR', () => {
+    expect(compileLesson(fixture('panes.limn'))).toMatchSnapshot();
   });
 });

@@ -1,4 +1,4 @@
-import { KEYWORDS, MATH_FNS } from './prismKeywords';
+import { KEYWORDS, MATH_FNS } from './limnKeywords';
 
 export function highlight(code: string): string {
   return code
@@ -33,7 +33,7 @@ export function highlight(code: string): string {
 export default function SyntaxPre({ code, className = '' }: { code: string; className?: string }) {
   return (
     <pre
-      className={`prism-pre syntax ${className}`}
+      className={`limn-pre syntax ${className}`}
       dangerouslySetInnerHTML={{ __html: highlight(code) }}
     />
   );

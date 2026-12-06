@@ -1,16 +1,16 @@
 import { describe, it, expect } from 'vitest';
-import { PRISM_DOCS } from '@/engine/lang/docs';
-import { PRISM_COOKBOOK } from '@/engine/lang/docs/cookbook';
-import { PRISM_ERRORS } from '@/engine/lang/docs/errors';
+import { LIMN_DOCS } from '@/engine/lang/docs';
+import { LIMN_COOKBOOK } from '@/engine/lang/docs/cookbook';
+import { LIMN_ERRORS } from '@/engine/lang/docs/errors';
 import { EXAMPLES } from '@/engine/lang/docs/examples';
-import { compileAny } from '@/components/prism/compileAny';
+import { compileAny } from '@/components/limn/compileAny';
 
 // every docs example, gallery entry, and cookbook source must actually
 // compile — a doc that doesn't compile is a build failure, permanently.
 // mirrors `npm run dsl docs-check`, but also runs under `npm test`.
 
 describe('docs examples all compile', () => {
-  for (const section of PRISM_DOCS.sections) {
+  for (const section of LIMN_DOCS.sections) {
     for (const entry of section.entries) {
       if (!entry.example) continue;
       it(`${section.id}/${entry.keyword}`, () => {
@@ -31,7 +31,7 @@ describe('example gallery all compile', () => {
 });
 
 describe('cookbook entries all compile', () => {
-  for (const entry of PRISM_COOKBOOK) {
+  for (const entry of LIMN_COOKBOOK) {
     it(entry.id, () => {
       const { error } = compileAny(entry.source);
       expect(error, error ?? undefined).toBeNull();
@@ -40,7 +40,7 @@ describe('cookbook entries all compile', () => {
 });
 
 describe('error index bad/good pairs', () => {
-  for (const err of PRISM_ERRORS) {
+  for (const err of LIMN_ERRORS) {
     it(`${err.code}: bad example actually fails`, () => {
       const { error } = compileAny(err.bad);
       expect(error).not.toBeNull();

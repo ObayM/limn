@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`scene compiler goldens > compiles annotations.prism to stable IR 1`] = `
+exports[`scene compiler goldens > compiles annotations.limn to stable IR 1`] = `
 {
   "controls": [
     {
@@ -262,7 +262,7 @@ exports[`scene compiler goldens > compiles annotations.prism to stable IR 1`] = 
 }
 `;
 
-exports[`scene compiler goldens > compiles basics.prism to stable IR 1`] = `
+exports[`scene compiler goldens > compiles basics.limn to stable IR 1`] = `
 {
   "controls": [
     {
@@ -463,7 +463,7 @@ exports[`scene compiler goldens > compiles basics.prism to stable IR 1`] = `
 }
 `;
 
-exports[`scene compiler goldens > compiles circuit.prism to stable IR 1`] = `
+exports[`scene compiler goldens > compiles circuit.limn to stable IR 1`] = `
 {
   "controls": [
     {
@@ -696,7 +696,7 @@ exports[`scene compiler goldens > compiles circuit.prism to stable IR 1`] = `
 }
 `;
 
-exports[`scene compiler goldens > compiles logic.prism to stable IR 1`] = `
+exports[`scene compiler goldens > compiles logic.limn to stable IR 1`] = `
 {
   "objects": [
     {
@@ -815,7 +815,7 @@ exports[`scene compiler goldens > compiles logic.prism to stable IR 1`] = `
 }
 `;
 
-exports[`scene compiler goldens > compiles shapes.prism to stable IR 1`] = `
+exports[`scene compiler goldens > compiles shapes.limn to stable IR 1`] = `
 {
   "controls": [
     {
@@ -1030,7 +1030,7 @@ exports[`scene compiler goldens > compiles shapes.prism to stable IR 1`] = `
 }
 `;
 
-exports[`scene compiler goldens > compiles timeline.prism to stable IR 1`] = `
+exports[`scene compiler goldens > compiles timeline.limn to stable IR 1`] = `
 {
   "controls": [
     {
@@ -1118,7 +1118,7 @@ exports[`scene compiler goldens > compiles timeline.prism to stable IR 1`] = `
 }
 `;
 
-exports[`unified Prism lesson grammar (v2) > compiles lesson.prism to a stable Lesson IR 1`] = `
+exports[`unified Limn lesson grammar (v2) > compiles lesson.limn to a stable Lesson IR 1`] = `
 {
   "course": "algebra",
   "skills": [
@@ -1371,7 +1371,7 @@ Drag the point and watch it ride the curve.",
 }
 `;
 
-exports[`unified Prism lesson grammar (v2) > compiles panes.prism, two linked scenes sharing one state, to a stable Lesson IR 1`] = `
+exports[`unified Limn lesson grammar (v2) > compiles panes.limn, two linked scenes sharing one state, to a stable Lesson IR 1`] = `
 {
   "slides": [
     {

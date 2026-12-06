@@ -14,18 +14,18 @@ import { timelineSection } from './sections/timeline';
 import { logicSection } from './sections/logic';
 import { expressionsSection } from './sections/expressions';
 import { videoSection } from './sections/video';
-import { PRISM_COOKBOOK } from './cookbook';
-import { PRISM_ERRORS } from './errors';
+import { LIMN_COOKBOOK } from './cookbook';
+import { LIMN_ERRORS } from './errors';
 
 export type { DocProp, DocEntry, DocSection } from './types';
 
-export const PRISM_DOCS = {
+export const LIMN_DOCS = {
   tagline: 'A language for interactive math lessons.',
-  intro: `Prism compiles to the IR that powers Mathly's interactive lesson engine.
+  intro: `Limn compiles to the IR that powers Mathly's interactive lesson engine.
 The compiler runs at seed-time or on the server, and its output is validated data —
 it never executes code, so it is safe to compile AI-generated source.
 
-A Prism file is one of two things:
+A Limn file is one of two things:
   • a bare "scene <type> { ... }" block — a single interactive visualization, or
   • a "lesson \\"Title\\" { ... }" block — a full lesson of composed slides.
 
@@ -75,7 +75,7 @@ scene plane {
 }`;
 
 export function docsToCompletions() {
-  return PRISM_DOCS.sections.flatMap((section) =>
+  return LIMN_DOCS.sections.flatMap((section) =>
     section.entries.map((entry) => ({
       label: entry.keyword,
       type: 'keyword',
@@ -93,17 +93,17 @@ const tierOf = (entry: DocEntry, section: DocSection): AiTier =>
 export function toAIContext({ topics = [] }: { topics?: readonly AiTopic[] } = {}): string {
   const wanted = new Set<AiTier>(['core', ...topics]);
   const lines: string[] = [
-    `Prism — ${PRISM_DOCS.tagline}`,
+    `Limn — ${LIMN_DOCS.tagline}`,
     '',
-    PRISM_DOCS.intro,
+    LIMN_DOCS.intro,
     '',
-    'IMPORTANT: Return ONLY valid Prism source. No markdown fences, no explanation.',
+    'IMPORTANT: Return ONLY valid Limn source. No markdown fences, no explanation.',
     '',
     '# LANGUAGE REFERENCE',
     '',
   ];
 
-  for (const section of PRISM_DOCS.sections) {
+  for (const section of LIMN_DOCS.sections) {
     if (section.ai === false) continue;
     const entries = section.entries.filter((e) => wanted.has(tierOf(e, section)));
     if (!entries.length) continue;
@@ -142,7 +142,7 @@ export function toAIContext({ topics = [] }: { topics?: readonly AiTopic[] } = {
   if (wanted.has('patterns')) {
     lines.push('# COOKBOOK — reach for these patterns, not just raw syntax');
     lines.push('');
-    for (const entry of PRISM_COOKBOOK) {
+    for (const entry of LIMN_COOKBOOK) {
       lines.push(`## ${entry.title}`);
       lines.push(entry.description);
       lines.push(entry.source);
@@ -153,7 +153,7 @@ export function toAIContext({ topics = [] }: { topics?: readonly AiTopic[] } = {
   if (wanted.has('errors')) {
     lines.push('# COMMON ERRORS — if you get one of these, here is the fix');
     lines.push('');
-    for (const err of PRISM_ERRORS) {
+    for (const err of LIMN_ERRORS) {
       lines.push(`## ${err.code}: ${err.title}`);
       lines.push(err.explanation);
       lines.push('bad:');
@@ -184,7 +184,7 @@ const EXTRA_SIGNS: Partial<Record<AiTopic, RegExp>> = {
 export function topicsFor(text: string): AiTopic[] {
   const words = new Set(text.toLowerCase().match(/[a-z][a-z0-9]*/g) ?? []);
   const found = new Set<AiTopic>();
-  for (const section of PRISM_DOCS.sections) {
+  for (const section of LIMN_DOCS.sections) {
     if (section.ai === false) continue;
     for (const entry of section.entries) {
       const tier = tierOf(entry, section);

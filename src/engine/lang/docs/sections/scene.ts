@@ -6,7 +6,7 @@ export const sceneSection: DocSection = {
   id: 'scene',
   title: 'Scene & State',
   description:
-    'A Prism file is exactly one `scene <type> { ... }` block. Everything else — space config, state, objects, controls, timeline — lives inside it.',
+    'A Limn file is exactly one `scene <type> { ... }` block. Everything else — space config, state, objects, controls, timeline — lives inside it.',
   entries: [
     docEntry(specOf('scene')),
     {

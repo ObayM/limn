@@ -17,7 +17,7 @@ export const videoSection: DocSection = {
   title: 'Videos',
   ai: false,
   description:
-    'A `video` file is a talk over a board, played in the video studio (`/admin/studio/video`) one Space press at a time. It lives in `content/videos/<slug>.prism`. Words pop in with no fade, a scene keeps moving on a real clock while you talk, and nothing on the board is a lesson widget. The electron gas and its cut also work in any lesson scene.',
+    'A `video` file is a talk over a board, played in the video studio (`/admin/studio/video`) one Space press at a time. It lives in `content/videos/<slug>.limn`. Words pop in with no fade, a scene keeps moving on a real clock while you talk, and nothing on the board is a lesson widget. The electron gas and its cut also work in any lesson scene.',
   entries: [
     docEntry(specOf('video')),
     docEntry(specOf('shot')),
