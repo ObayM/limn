@@ -11,7 +11,7 @@ import GoalBanner from '@/components/lesson/GoalBanner';
 const lesson = lessonSchema.parse(
   compileLesson(
     readFileSync(
-      fileURLToPath(new URL('../prisma/lessons/differentiation-1.prism', import.meta.url)),
+      fileURLToPath(new URL('./fixtures/lessons/differentiation-1.prism', import.meta.url)),
       'utf8'
     )
   )

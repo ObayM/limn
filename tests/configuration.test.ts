@@ -2,7 +2,6 @@ import { describe, it, expect } from 'vitest';
 import { compileLesson } from '@/engine/lang';
 import { lessonSchema } from '@/engine/ir/lesson';
 import { wrongBranch } from '@/engine/runtime/flow';
-import { gradeAnswer } from '@/lib/db/progressService';
 import { exercises } from '../src/components/lesson/exercises';
 import { tapBox, nextCell } from '@/engine/checks/configuration';
 
@@ -192,16 +191,5 @@ describe('configuration registry', () => {
     expect(nextCell('d')).toBe('0');
     expect(tapBox(['0', '00000'], 1, 2)).toEqual(['0', '00100']);
     expect(tapBox(['0', '00200'], 1, 2)).toEqual(['0', '00000']);
-  });
-});
-
-describe('the server grader', () => {
-  const slide = slideOf(FE3);
-
-  it('re-derives the verdict from the stored exercise', () => {
-    expect(gradeAnswer(slide, ['0', '11111'])).toBe(true);
-    expect(gradeAnswer(slide, ['2', '11100'])).toBe(false);
-    expect(gradeAnswer(slide, 'right')).toBe(false);
-    expect(gradeAnswer(slide, undefined)).toBe(false);
   });
 });

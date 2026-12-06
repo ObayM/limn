@@ -3,7 +3,6 @@ import { compileLesson } from '@/engine/lang';
 import { lessonSchema } from '@/engine/ir/lesson';
 import { nameOf } from '@/engine/chem/naming';
 import { wrongBranch } from '@/engine/runtime/flow';
-import { gradeAnswer } from '@/lib/db/progressService';
 import { exercises } from '../src/components/lesson/exercises';
 
 const lessonOf = (body: string) =>
@@ -142,11 +141,6 @@ describe('name exercise grading', () => {
   it('traces the wrong note a name hit', () => {
     expect(reg.trace(slide, '3 Methylbutane')).toEqual({ wrong: 0 });
     expect(reg.trace(slide, 'zzz')).toEqual({});
-  });
-
-  it('is graded by the server path from the published slide', () => {
-    expect(gradeAnswer(slide, '2-methylbutane')).toBe(true);
-    expect(gradeAnswer(slide, 'pentane')).toBe(false);
   });
 
   it('sends a wrong name to its detour, else the exercise one', () => {

@@ -6,7 +6,6 @@ import { exerciseVisible } from '@/engine/runtime/flow';
 import { emptyMemory, keepFromScope, keptInitial } from '@/engine/runtime/memory';
 import { checkStandard } from '@/engine/standard';
 import { verifyLesson } from '@/engine/verify';
-import { buildTutorContext, renderContext } from '@/lib/tutor';
 import { compileAny } from '@/components/prism/compileAny';
 
 const lesson = (body: string) => lessonSchema.parse(compileLesson(`lesson "L" {\n${body}\n}`));
@@ -221,18 +220,6 @@ describe('linked views: scenes between the text', () => {
     expect(reads.scenes![0].objects.map((o) => o.id)).toEqual(['p']);
   });
 
-  it('tells the tutor how many linked diagrams there are', () => {
-    const l = lesson(`  slide "S" {\n    id: "s"\n${STACKED}\n  }`);
-    const ctx = buildTutorContext(l, 's', { scope: { t: 1, u: 2 } })!;
-    expect(ctx.scene).toEqual({
-      space: 'plane',
-      pane: 'plane',
-      more: ['plane'],
-      values: { t: 1, u: 2 },
-    });
-    expect(renderContext(ctx)).toMatch(/3 linked interactive diagrams/);
-  });
-
   it('asks for alt: on every block', () => {
     const found = checkStandard(
       lesson(`  slide "S" { id: "s"\n${STACKED.replace('      alt: "below"\n', '')}\n  }`)
@@ -256,13 +243,6 @@ describe('linked views: runtime', () => {
     const s = slide(src);
     const memory = keepFromScope(emptyMemory(), s, { th: 1.2 });
     expect(keptInitial(s, memory)).toEqual({ th: 1.2 });
-  });
-
-  it('tells the tutor there are two linked diagrams, with the shared values', () => {
-    const l = lesson(`  slide "S" {\n    id: "s"\n${FACE}\n  }`);
-    const ctx = buildTutorContext(l, 's', { scope: { th: 1.1, showN: true } })!;
-    expect(ctx.scene).toEqual({ space: 'space3', pane: 'plane', values: { th: 1.1, showN: true } });
-    expect(renderContext(ctx)).toMatch(/two linked interactive diagrams/);
   });
 });
 

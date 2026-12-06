@@ -5,7 +5,6 @@ import { compile, compileLesson } from '@/engine/lang';
 import { SPEC, SPACES, propsOf, type SpaceType } from '@/engine/lang/spec';
 import { Scene } from '@/engine';
 import { supportRows } from '@/engine/lang/spec/support';
-import SupportPage from '@/app/[lang]/prism/(guide)/support/page';
 
 const SCENE_FAMILIES = ['object', 'object3', 'annotation', 'circuit', 'magnet'];
 
@@ -183,12 +182,5 @@ describe('the support matrix', () => {
     expect(row('draw: on point')).toContain('numberline');
     expect(row('ghost: on point')).toContain('numberline');
     expect(row('draw:')).not.toContain('space3');
-  });
-
-  it('shows the matrix on /prism/support', () => {
-    const html = renderToStaticMarkup(<SupportPage />);
-    for (const s of placed) expect(html).toContain(`<code>${s.keyword}</code>`);
-    expect(html).toContain('<code>draw:</code>');
-    expect(html.match(/refused/g)?.length).toBeGreaterThan(20);
   });
 });

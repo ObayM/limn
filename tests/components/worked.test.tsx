@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { compileLesson } from '@/engine/lang';
 import { lessonSchema, type SlideIR } from '@/engine/ir/lesson';
 import SlideView from '@/components/lesson/SlideView';
-import LessonNotation from '@/components/lesson/LessonNotation';
+import { MathNotationProvider } from '@/engine/artex/context';
 import { LocaleProvider } from '@/components/i18n/LocaleProvider';
 
 const slideOf = (body: string) =>
@@ -95,9 +95,7 @@ describe('a worked solution on a slide', () => {
   it('runs the math right to left in book notation', () => {
     const { container } = render(
       <LocaleProvider lang="ar">
-        <LessonNotation lang="ar" subject="math">
-          {view(SOLVE)}
-        </LessonNotation>
+        <MathNotationProvider notation="ar">{view(SOLVE)}</MathNotationProvider>
       </LocaleProvider>
     );
     expect(container.querySelector('figure div[dir="rtl"] math.artex')).not.toBeNull();
@@ -107,9 +105,7 @@ describe('a worked solution on a slide', () => {
   it('keeps latin math left to right on an arabic page, and its notes right to left', () => {
     const { container } = render(
       <LocaleProvider lang="ar">
-        <LessonNotation lang="ar" subject="physics">
-          {view(SOLVE)}
-        </LessonNotation>
+        <MathNotationProvider notation="latin">{view(SOLVE)}</MathNotationProvider>
       </LocaleProvider>
     );
     fireEvent.click(screen.getByRole('button', { name: 'اعرض كل الخطوات' }));

@@ -1,0 +1,214 @@
+lesson "Mixed Differentiation Drill" {
+  course: "calculus"
+  unit: "Derivatives & Rules"
+  difficulty: "Advanced"
+  icon: "Dumbbell"
+  summary: "Choose the right rule under pressure, a mixed workout spanning power, product, quotient, chain, trig, implicit, exponential, and log derivatives."
+  unit: "Derivatives & Rules"
+  difficulty: "Advanced"
+  icon: "Dumbbell"
+  summary: "Choose the right rule under pressure, a mixed workout spanning power, product, quotient, chain, trig, implicit, exponential, and log derivatives."
+  skills: ["deriv-power-rule", "deriv-product-rule", "deriv-quotient-rule", "deriv-chain-rule", "deriv-trig-sin-cos", "deriv-implicit", "deriv-exp", "deriv-log"]
+
+  slide "Read the Structure First" {
+    id: "d5-intro"
+    cat: "Strategy"
+    > You now have every core rule: **power, sum/difference, product, quotient,
+    > chain, trig, implicit, exponential**, and **logarithmic** derivatives. The
+    > skill now is choosing the right one.
+    >
+    > Before differentiating, ask: *what is the outermost operation?* A sum? Handle
+    > each term. A product or quotient? Reach for that rule. Something raised to a
+    > power or a trig function of an expression? That's a chain. Then work
+    > **outside-in**. Let's drill.
+  }
+
+  slide "Match Rule to Result" {
+    id: "d5-match"
+    cat: "Strategy"
+    match {
+      ask "Match each derivative rule to what it produces."
+      skill: "deriv-power-rule"
+      pair "d/dx[x^n]" -> "n·x^(n-1)"
+      pair "d/dx[u·v]" -> "u'v + uv'"
+      pair "d/dx[u/v]" -> "(u'v - uv')/v²"
+      pair "d/dx[f(g(x))]" -> "f'(g(x))·g'(x)"
+      pair "d/dx[sin x]" -> "cos x"
+      decoy "u'v'"
+      ! "That last one, u'v', is the trap: the derivative of a product is never just the product of the derivatives."
+    }
+  }
+
+  slide "Which Rule?" {
+    id: "d5-quiz-which"
+    cat: "Strategy"
+    sort {
+      ask "Which rule do you reach for **first** on each of these?"
+      skill: "deriv-product-rule"
+      bin "Product rule": ["$x^{2}\sin x$", "$\ln(x)\,e^{x}$"]
+      bin "Chain rule": ["$(x^{2}+1)^{3}$", "$\sin(3x)$"]
+      bin "Quotient rule": ["$\dfrac{\sin x}{x}$", "$\dfrac{x^{2}}{x+1}$"]
+      hint "Look at the outermost operation: is it a multiply, a divide, or one function stuffed inside another?"
+      ! "The outermost operation names the rule. Multiply gives the product rule, divide gives the quotient rule, and a function inside a function gives the chain rule."
+    }
+  }
+
+  slide "Product Drill" {
+    id: "d5-num-product"
+    cat: "Drills"
+    numeric {
+      ask "Let $f(x) = x^{2}(x + 3)$. Find $f'(2)$."
+      skill: "deriv-product-rule"
+      answer: 24
+      hint "$f'(x) = 2x(x+3) + x^2 = 3x^2 + 6x$."
+      ! "$f'(x) = 3x^2 + 6x$, so $f'(2) = 12 + 12 = 24$."
+    }
+  }
+
+  slide "Chain Drill" {
+    id: "d5-num-chain"
+    cat: "Drills"
+    numeric {
+      ask "Let $f(x) = (x^{2} + 1)^{4}$. Find $f'(1)$."
+      skill: "deriv-chain-rule"
+      answer: 64
+      hint "$f'(x) = 4(x^2+1)^3 \cdot 2x = 8x(x^2+1)^3$."
+      ! "$f'(x) = 8x(x^2+1)^3$, so $f'(1) = 8 \cdot 8 = 64$."
+    }
+  }
+
+  slide "Quotient Drill" {
+    id: "d5-num-quotient"
+    cat: "Drills"
+    numeric {
+      ask "Let $f(x) = \dfrac{x + 2}{x - 2}$. Find $f'(0)$."
+      skill: "deriv-quotient-rule"
+      answer: -1
+      tolerance: 0.001
+      hint "$f'(x) = \dfrac{(1)(x-2) - (x+2)(1)}{(x-2)^2} = \dfrac{-4}{(x-2)^2}$."
+      ! "$f'(x) = \dfrac{-4}{(x-2)^2}$, so $f'(0) = \dfrac{-4}{4} = -1$."
+    }
+  }
+
+  slide "Product Meets Trig" {
+    id: "d5-num-trig"
+    cat: "Drills"
+    numeric {
+      ask "Let $f(x) = x\cos x$. Find $f'(0)$."
+      skill: "deriv-product-rule"
+      answer: 1
+      hint "Product rule: $f'(x) = \cos x - x\sin x$."
+      ! "$f'(x) = \cos x - x\sin x$, so $f'(0) = 1 - 0 = 1$."
+    }
+  }
+
+  slide "Chain Meets Trig" {
+    id: "d5-quiz-chaintrig"
+    cat: "Drills"
+    quiz {
+      ask "What is $\frac{d}{dx}\left[\sin(x^{2})\right]$?"
+      skill: "deriv-chain-rule"
+      - "$\cos(x^2)$" { why: "Multiply by the derivative of the inside, 2x." }
+      * "$2x\cos(x^2)$"
+      - "$2x\cos x$" { why: "The inside x² stays inside the cosine." }
+      - "$\cos(2x)$"
+      hint "Outer: cos(inside). Inner derivative: 2x."
+      ! "$\cos(x^2)\cdot 2x = 2x\cos(x^2)$."
+    }
+  }
+
+  slide "Build a Product Derivative" {
+    id: "d5-build"
+    cat: "Drills"
+    build {
+      ask "Assemble $\frac{d}{dx}\left[x\sin x\right]$."
+      skill: "deriv-product-rule"
+      bank: ["sin x", "+", "x", "·", "cos x", "-"]
+      answer: ["sin x", "+", "x", "·", "cos x"]
+      hint "Product rule: (derivative of x)·sin x + x·(derivative of sin x)."
+      ! "$\frac{d}{dx}[x\sin x] = \sin x + x\cos x$."
+    }
+  }
+
+  slide "Implicit Drill" {
+    id: "d5-num-implicit"
+    cat: "Drills"
+    numeric {
+      ask "For $x^{2} + y^{2} = 169$, find $\dfrac{dy}{dx}$ at the point (5, 12)."
+      skill: "deriv-implicit"
+      answer: -5 / 12
+      tolerance: 0.001
+      hint "Differentiate both sides: 2x + 2y·dy/dx = 0."
+      ! "2x + 2y·dy/dx = 0 gives dy/dx = -x/y. At (5, 12), that's -5/12 ≈ -0.417."
+    }
+  }
+
+  slide "Exponential Drill" {
+    id: "d5-num-exp"
+    cat: "Drills"
+    numeric {
+      ask "Let $f(x) = e^{x} + x^{3}$. Find $f'(0)$."
+      skill: "deriv-exp"
+      answer: 1
+      hint "f'(x) = e^x + 3x²."
+      ! "f'(x) = e^x + 3x², so f'(0) = 1 + 0 = 1."
+    }
+  }
+
+  slide "Logarithm Drill" {
+    id: "d5-num-log"
+    cat: "Drills"
+    numeric {
+      ask "Let $f(x) = \ln(x) + x^{2}$. Find $f'(1)$."
+      skill: "deriv-log"
+      answer: 3
+      hint "f'(x) = 1/x + 2x."
+      ! "f'(x) = 1/x + 2x, so f'(1) = 1 + 2 = 3."
+    }
+  }
+
+  slide "Which Rule, Reprise" {
+    id: "d5-quiz-mixed"
+    cat: "Drills"
+    quiz {
+      ask "Which rule handles $\dfrac{d}{dx}\left[\ln(x)\cdot e^{x}\right]$?"
+      skill: "deriv-product-rule"
+      - "Chain rule" { why: "Neither factor is a function stuffed inside another here." }
+      * "Product rule"
+      - "Quotient rule" { why: "Nothing is being divided; ln(x) and e^x are multiplied." }
+      - "Just the exponential rule alone" { why: "That handles e^x by itself, but ln(x) is multiplying it, so the product rule has to come first." }
+      hint "Two functions of x, multiplied together."
+      ! "ln(x) and e^x are multiplied, so this needs the product rule: (1/x)·e^x + ln(x)·e^x."
+    }
+  }
+
+  slide "Capstone" {
+    id: "d5-capstone"
+    cat: "Drills"
+    > One last one, tying it all together: the derivative as a **rate-of-change
+    > vector**, pointing in the direction $(1, f'(a))$. Drag the point and watch
+    > the arrow tilt with the slope.
+
+    scene plane {
+      x: [-1, 9.5]
+      y: [-1, 10]
+      grid
+      axes
+      param a = 4 { range: [-3, 8], step: 0.1 }
+      curve f = sqrt(x^2 + 9) { color: primary, width: 3 }
+      point P = (a, sqrt(a^2 + 9)) { color: primary, r: 7, drag: x -> a }
+      vector rate = (a, sqrt(a^2 + 9)) -> (a + 1, sqrt(a^2 + 9) + a / sqrt(a^2 + 9)) { color: accent, width: 2 }
+      slider a { label: "a" }
+    }
+
+    numeric {
+      ask "Let $f(x) = \sqrt{x^{2} + 9}$. Find $f'(4)$. (Chain + power together.)"
+      skill: "deriv-chain-rule"
+      answer: 0.8
+      expect: 4/sqrt(4^2+9)
+      tolerance: 0.001
+      hint "$(x^2+9)^{1/2}$ gives $f'(x) = \dfrac{x}{\sqrt{x^2+9}}$."
+      ! "$f'(4) = \dfrac{4}{\sqrt{25}} = \dfrac{4}{5} = 0.8$. You've got the toolkit."
+    }
+  }
+}

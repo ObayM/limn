@@ -9,7 +9,7 @@ import { LESSON_IR_VERSION } from '@/engine/ir/lesson';
 
 const differentiation1 = compileLesson(
   readFileSync(
-    fileURLToPath(new URL('../prisma/lessons/differentiation-1.prism', import.meta.url)),
+    fileURLToPath(new URL('./fixtures/lessons/differentiation-1.prism', import.meta.url)),
     'utf8'
   )
 );

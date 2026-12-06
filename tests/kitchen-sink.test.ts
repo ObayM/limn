@@ -15,7 +15,7 @@ const fixture = (name: string) =>
   readFileSync(fileURLToPath(new URL(`./fixtures/${name}`, import.meta.url)), 'utf8');
 
 const lesson = (name: string) =>
-  readFileSync(fileURLToPath(new URL(`../prisma/lessons/${name}.prism`, import.meta.url)), 'utf8');
+  readFileSync(fileURLToPath(new URL(`./fixtures/lessons/${name}.prism`, import.meta.url)), 'utf8');
 
 describe('kitchen-sink.prism (plane coverage fixture)', () => {
   const ir = compile(fixture('kitchen-sink.prism'));

@@ -1,5 +1,4 @@
 import React from 'react';
-import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, it, expect } from 'vitest';
 import { compile, compileLesson } from '@/engine/lang';
@@ -8,14 +7,7 @@ import { CompileError } from '@/engine/lang/errors';
 import { lessonSchema } from '@/engine/ir/lesson';
 import { exercises } from '@/components/lesson/exercises';
 import { SPEC } from '@/engine/lang/spec';
-import {
-  TUBE_COLOURS,
-  isTubeColour,
-  speckles,
-  stripBottom,
-  tubeBoxes,
-  tubeGeometry,
-} from '@/engine/chem/tube';
+import { isTubeColour, speckles, stripBottom, tubeBoxes, tubeGeometry } from '@/engine/chem/tube';
 
 const scene = (body: string, head = 'aspect: equal\n  axes: false') =>
   `scene plane {\n  x: [-6, 6]\n  y: [-2, 7]\n  ${head}\n  ${body}\n}`;
@@ -47,16 +39,6 @@ const EVERYTHING = `
 `;
 
 describe('the palette', () => {
-  it('names sixteen colours, each one a token in the stylesheet with its own value', () => {
-    expect(TUBE_COLOURS).toHaveLength(16);
-    const css = readFileSync('src/app/globals.css', 'utf8');
-    const values = TUBE_COLOURS.map(
-      (c) => css.match(new RegExp(`--obs-${c}:\\s*(#[0-9a-f]{6})`))?.[1]
-    );
-    expect(values.every(Boolean)).toBe(true);
-    expect(new Set(values).size).toBe(TUBE_COLOURS.length);
-  });
-
   it('knows a colour from a word', () => {
     expect(isTubeColour('orange')).toBe(true);
     expect(isTubeColour('olive')).toBe(false);

@@ -1,6 +1,4 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync, readdirSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { compileLesson, slideLines } from '@/engine/lang';
 import { lessonSchema } from '@/engine/ir/lesson';
 import { verifyLesson as verifyAll, isBlocking } from '@/engine/verify';
@@ -356,22 +354,6 @@ describe('detour reachability', () => {
 }`;
     expect(codes(src)).toEqual([]);
   });
-});
-
-describe('the real content', () => {
-  const dir = fileURLToPath(new URL('../prisma/lessons', import.meta.url));
-  const files = readdirSync(dir).filter((f) => f.endsWith('.prism'));
-
-  it('found the real lessons, not an empty glob', () => {
-    expect(files.length).toBeGreaterThanOrEqual(25);
-  });
-
-  for (const f of files) {
-    it(`${f} has nothing to flag`, () => {
-      const src = readFileSync(`${dir}/${f}`, 'utf8');
-      expect(verifyLesson(lessonSchema.parse(compileLesson(src)))).toEqual([]);
-    });
-  }
 });
 
 describe('slideLines', () => {

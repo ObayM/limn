@@ -1,6 +1,5 @@
 'use client';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import { createPortal } from 'react-dom';
 import katex from 'katex';
 import { texColors, themeTex } from '@/engine/colors';
@@ -12,6 +11,7 @@ import { COLOR_TOKENS } from '@/engine/roles';
 import { useLive } from '@/engine/runtime/LiveText';
 import { proseShown } from '@/engine/runtime/beats';
 import { useTerm } from './Terms';
+import { useLink } from './LinkProvider';
 import { cue, cued } from './reveal';
 
 export const proseClass = 'read scroll-quiet block text-neutral-800';
@@ -301,13 +301,13 @@ function renderInline(text, math) {
     } else if (m[14] != null) {
       parts.push(
         internalHref(m[15]) ? (
-          <Link
+          <math.Link
             key={key++}
             href={m[15]}
             className="font-semibold text-primary-600 underline decoration-2 underline-offset-4"
           >
             {renderInline(m[14], math)}
-          </Link>
+          </math.Link>
         ) : (
           <span key={key++}>{renderInline(m[14], math)}</span>
         )
@@ -439,7 +439,8 @@ function Rich({
     ? { ...notation, html: (src, display) => notation.html(displayFractions(src), display, true) }
     : notation;
   const withLive = live ? { ...sized, live } : sized;
-  const math = links ? { ...withLive, links } : withLive;
+  const Link = useLink();
+  const math = links ? { ...withLive, links, Link } : withLive;
   const base = fullFractions ? 'rich-text full-fractions' : 'rich-text';
   const cls = className ? `${base} ${className}` : base;
 

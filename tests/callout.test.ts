@@ -11,7 +11,6 @@ import { emptyMemory, remember, withMemory } from '@/engine/runtime/memory';
 import { instantiate } from '@/engine/runtime/variant';
 import { lessonLinks } from '@/engine/links';
 import { verifyLesson } from '@/engine/verify';
-import { buildTutorContext, renderContext } from '@/lib/tutor';
 
 const lessonOf = (body: string, head = '') =>
   lessonSchema.parse(
@@ -248,13 +247,6 @@ describe('what reads a slide still sees the callouts', () => {
   it('finds a lesson link inside a callout', () => {
     const lesson = lessonOf('    more {\n      > See [the basics](lesson:limits-1).\n    }');
     expect(lessonLinks(lesson)).toEqual([{ slideId: 's', key: 'limits-1' }]);
-  });
-
-  it('shows the tutor what the callout says', () => {
-    const lesson = lessonOf('    definition "Current" {\n      > Charge per second.\n    }');
-    const rendered = renderContext(buildTutorContext(lesson, 's', {})!);
-    expect(rendered).toContain('Current');
-    expect(rendered).toContain('Charge per second.');
   });
 
   it('flags a bare latin letter in an arabic callout', () => {

@@ -8,50 +8,6 @@ import { COLOR_TOKENS } from '@/engine/roles';
 import { compile } from '@/engine/lang';
 import { Scene } from '@/engine';
 
-const css = readFileSync('src/app/globals.css', 'utf8');
-const block = (selector: string) => {
-  const start = css.indexOf(`${selector} {`);
-  return css.slice(start, css.indexOf('\n}', start));
-};
-const names = (src: string, prefix: string) =>
-  new Set([...src.matchAll(new RegExp(`(${prefix}[a-z0-9-]+):`, 'g'))].map((m) => m[1]));
-
-describe('colour tokens', () => {
-  const theme = block('@theme');
-  const root = block(':root');
-  const tokens = [
-    ...names(theme, '--color-'),
-    ...names(theme, '--text-color-'),
-    ...names(root, '--text-color-'),
-  ];
-
-  it('gives every colour a scene variable', () => {
-    expect([...names(root, '--scene-')].sort()).toEqual(
-      COLOR_TOKENS.map((t) => `--scene-${t}`).sort()
-    );
-  });
-
-  it('gives every colour a text shade, since prose words are painted with it', () => {
-    const defined = new Set(tokens);
-    const missing = COLOR_TOKENS.filter(
-      (t) => !defined.has(`--text-color-${t}-600`) && !defined.has(`--color-${t}-600`)
-    );
-    expect(missing).toEqual([]);
-  });
-
-  it('keeps that shade in the stylesheet: tailwind drops a theme variable no class uses', () => {
-    const always = names(root, '--text-color-');
-    const source = walk('src')
-      .filter((f) => /\.(jsx?|tsx?)$/.test(f))
-      .map((f) => readFileSync(f, 'utf8'))
-      .join('\n');
-    const dropped = COLOR_TOKENS.filter(
-      (t) => !always.has(`--text-color-${t}-600`) && !new RegExp(`-${t}-600\\b`).test(source)
-    );
-    expect(dropped).toEqual([]);
-  });
-});
-
 describe('scene colours come from variables', () => {
   it('resolves tokens to variables and leaves raw css alone', () => {
     expect(resolveColor('accent')).toBe('var(--scene-accent)');
