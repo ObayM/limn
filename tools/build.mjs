@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -69,3 +69,5 @@ await build({
   logLevel: 'warning',
   plugins: [tailwindCss],
 });
+
+copyFileSync(join(root, 'src/styles/fonts/OFL.txt'), join(dist, 'fonts/OFL.txt'));
