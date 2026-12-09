@@ -1,8 +1,35 @@
 {
   "name": "@limn-lang/limn",
   "version": "0.1.0",
-  "private": true,
+  "description": "A language for explaining things: write a lesson as text, get interactive scenes and checked exercises.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ObayM/limn.git"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "default": "./dist/react.js"
+    },
+    "./*": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
   "scripts": {
+    "build": "node tools/build.mjs",
+    "prepack": "node tools/build.mjs",
     "test": "vitest run",
     "typecheck": "node node_modules/typescript7/bin/tsc --noEmit --incremental false"
   },
