@@ -316,7 +316,7 @@ export default function SvgRenderer({
           y2={PLOT_PAD}
           stroke={AXIS_LINE}
           strokeWidth={1.5}
-          markerEnd="url(#mathly-axis-arrow)"
+          markerEnd="url(#limn-axis-arrow)"
         />
       );
     if (yMin <= 0 && yMax >= 0)
@@ -329,7 +329,7 @@ export default function SvgRenderer({
           y2={cx.toY(0)}
           stroke={AXIS_LINE}
           strokeWidth={1.5}
-          markerEnd="url(#mathly-axis-arrow)"
+          markerEnd="url(#limn-axis-arrow)"
         />
       );
   }
@@ -346,7 +346,7 @@ export default function SvgRenderer({
       >
         <defs>
           <marker
-            id="mathly-axis-arrow"
+            id="limn-axis-arrow"
             markerUnits="userSpaceOnUse"
             markerWidth={12}
             markerHeight={12}

@@ -1,1 +1,1 @@
-export const ROLE_EVENT = 'mathly:role';
+export const ROLE_EVENT = 'limn:role';
