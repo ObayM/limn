@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -52,7 +52,7 @@ const tailwindCss = {
   name: 'tailwind',
   setup(b) {
     b.onLoad({ filter: /src[\\/]styles[\\/]limn\.css$/ }, async (args) => {
-      const css = await readFile(args.path, 'utf8');
+      const css = `@import 'tailwindcss' source(none);\n${await readFile(args.path, 'utf8')}`;
       const result = await postcss([tailwind({ base: root })]).process(css, { from: args.path });
       return { contents: result.css, loader: 'css', resolveDir: dirname(args.path) };
     });
@@ -75,3 +75,5 @@ await build({
 });
 
 copyFileSync(join(root, 'src/styles/fonts/OFL.txt'), join(dist, 'fonts/OFL.txt'));
+mkdirSync(join(dist, 'styles'), { recursive: true });
+copyFileSync(join(root, 'src/styles/limn.css'), join(dist, 'styles/limn.css'));

@@ -55,6 +55,13 @@ import '@limn-lang/limn/styles.css';
 </LocaleProvider>
 ```
 
+Already on Tailwind v4? Import the source stylesheet into yours instead, so there's one Tailwind build. It leaves out the reset, KaTeX's CSS and the fonts, so load `katex/dist/katex.min.css` yourself and set `--font-head`, `--font-body`, `--font-code` and `--font-math` if you want the same faces.
+
+```css
+@import 'tailwindcss';
+@import '@limn-lang/limn/tailwind.css';
+```
+
 ## How it works
 
 The compiler checks plain text and turns it into plain JSON validated against a Zod schema. The runtime handles scene state, drags, and answer checking with no React dependency, and the SVG renderer draws the slides inside React components.

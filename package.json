@@ -1,6 +1,6 @@
 {
   "name": "@limn-lang/limn",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "A language for explaining things: write a lesson as text, get interactive scenes and checked exercises.",
   "license": "MIT",
   "repository": {
@@ -19,6 +19,7 @@
       "default": "./dist/react.js"
     },
     "./styles.css": "./dist/styles.css",
+    "./tailwind.css": "./dist/styles/limn.css",
     "./*": {
       "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
