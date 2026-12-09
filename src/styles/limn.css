@@ -169,6 +169,7 @@
   --text-color-resistance-600: #047857;
   --text-color-charge-600: #a21caf;
   --text-color-field-600: #be185d;
+  --text-color-warning-600: #dc6803;
   --grid-size: 32px;
   --font-scene: var(--font-mono);
   --font-readout: var(--font-mono);
