@@ -8,7 +8,6 @@ import '@limn-lang/limn/styles.css';
 import './site.css';
 import { Code, Editor } from './Editor';
 import hero from './snippets/hero.limn?raw';
-import heroAr from './snippets/hero-ar.limn?raw';
 import mistake from './snippets/mistake.limn?raw';
 import circle from './snippets/circle.limn?raw';
 import circuit from './snippets/circuit.limn?raw';
@@ -22,11 +21,11 @@ function useLive(source: string) {
   return { lesson: good.current, error: result.error };
 }
 
-function Slide({ lesson, lang = 'en' }: { lesson: LessonIR | null; lang?: 'en' | 'ar' }) {
+function Slide({ lesson }: { lesson: LessonIR | null }) {
   if (!lesson) return null;
   return (
-    <LocaleProvider lang={lang}>
-      <div className="slide" dir={lang === 'ar' ? 'rtl' : 'ltr'} lang={lang}>
+    <LocaleProvider lang="en">
+      <div className="slide">
         <MiniPlayer lesson={lesson} />
       </div>
     </LocaleProvider>
@@ -41,17 +40,17 @@ function Hero() {
       <div className="hero-copy">
         <h1>Limn</h1>
         <p className="lede">
-          A language for explaining things. Write a lesson as plain text and get slides with diagrams
-          you can drag and questions that check the answer.
+          A small language for explaining things. Turn plain text into slides with diagrams you can
+          drag and questions that check your answer.
         </p>
         <div className="actions">
           <a className="button" href="#install">Install</a>
-          <a className="text-link" href="#how">How it works</a>
+          <a className="text-link" href="#how">See how it works</a>
         </div>
       </div>
       <div className="hero-source">
         <Editor value={source} onChange={setSource} label="Limn source of the slide" />
-        {error ? <pre className="error">{error}</pre> : <p className="caption">This is the whole slide. Change any of it and the slide redraws.</p>}
+        {error ? <pre className="error">{error}</pre> : <p className="caption">That's the whole slide. Edit any line above and it updates right away.</p>}
       </div>
       <div className="hero-slide card" data-ui>
         <Slide lesson={lesson} />
@@ -65,16 +64,16 @@ const tinyLesson = compileAny(tiny).lesson;
 
 const STEPS = [
   {
-    title: 'You write text.',
-    body: 'Prose is prose. A diagram is a few lines. A question is a block with its answer. People write it, and so do AI agents.',
+    title: 'Write in plain text',
+    body: 'Keep your prose, diagrams, and questions with their answers in one readable file. People write it by hand, and AI agents can generate it too.',
   },
   {
-    title: 'Limn checks it and turns it into data.',
-    body: 'Every name, number and answer key is checked first. What comes out is plain JSON, never code, so it is safe to show something an AI wrote.',
+    title: 'Turn text into JSON',
+    body: "The compiler checks every name, number, and answer key first. Because the output is plain data with no code to run, it's safe to display lessons an AI wrote.",
   },
   {
-    title: 'The renderer draws the data.',
-    body: 'Points you can drag, readouts that follow, questions that grade themselves. In React on the web today, and natively next.',
+    title: 'Render the slides',
+    body: 'A renderer turns that data into interactive diagrams with live readouts and questions that grade themselves. It runs in React on the web today, and a native one comes later.',
   },
 ];
 
@@ -137,10 +136,10 @@ function Mistakes() {
       <div className="row-copy">
         <h2>Mistakes don't compile</h2>
         <p>
-          A typo or a wrong answer key is an error with a line number, never a broken page. The message
-          says what to fix, so an agent can fix its own work.
+          Typos, unknown names, and wrong answer keys give you a line number and often a did-you-mean
+          hint. An AI agent can read that message and repair its own draft.
         </p>
-        <p>This one has the wrong answer. Make it 6.</p>
+        <p>This example has the wrong answer. Change it to 6 to see the slide.</p>
       </div>
       <div className="row-fragment">
         <Editor value={source} onChange={setSource} label="Limn source of a question" />
@@ -170,10 +169,10 @@ function Subjects() {
       <div className="row-copy">
         <h2>Every subject, one look</h2>
         <p>
-          Graphs, geometry, circuits that solve themselves, molecules. Whatever the subject, it looks like
-          it came out of the same good textbook.
+          One language covers graphs, geometry, circuits that solve themselves, and chemistry. Each
+          diagram looks like it came from the same good textbook.
         </p>
-        <div className="segmented" role="group" aria-label="Subject">
+        <div className="segmented" role="group" aria-label="Example subject">
           {SUBJECTS.map((s, i) => (
             <button key={s.name} aria-pressed={i === pick} onClick={() => setPick(i)}>
               {s.name}
@@ -183,25 +182,6 @@ function Subjects() {
       </div>
       <div className="row-fragment card" data-ui>
         <Slide key={pick} lesson={subjectLessons[pick]} />
-      </div>
-    </section>
-  );
-}
-
-const arLesson = compileAny(heroAr).lesson;
-
-function Arabic() {
-  return (
-    <section className="row grid">
-      <div className="row-copy">
-        <h2>Arabic from day one</h2>
-        <p>
-          Text runs right to left, diagrams stay the right way round, and math is set the way Arabic school
-          books print it. The source stays the same plain Limn.
-        </p>
-      </div>
-      <div className="row-fragment card" data-ui>
-        <Slide lesson={arLesson} lang="ar" />
       </div>
     </section>
   );
@@ -227,10 +207,9 @@ function Install() {
       <div className="install-copy">
         <h2>Install</h2>
         <p>
-          The compiler runs anywhere JavaScript does and needs no React. React is only there to draw the
-          slides.
+          The compiler runs anywhere JavaScript does, without React. You only need the React renderer
+          to draw the slides.
         </p>
-        <p>Version 0.1, MIT licensed. Limn grew up inside Mathly, where it runs every lesson.</p>
       </div>
       <div className="install-code">
         <pre className="code">npm install @limn-lang/limn</pre>
@@ -243,12 +222,12 @@ function Install() {
 function Footer() {
   return (
     <footer className="footer">
-      <p>limn: to draw something, and to describe it clearly</p>
-      <nav aria-label="Links">
+      <p>limn: to draw something and describe it clearly</p>
+      <nav aria-label="Project links">
         <a href="https://github.com/ObayM/limn">GitHub</a>
         <a href="https://www.npmjs.com/package/@limn-lang/limn">npm</a>
       </nav>
-      <p>MIT, 2026</p>
+      <p>MIT license, 2026</p>
     </footer>
   );
 }
@@ -260,7 +239,6 @@ function Page() {
       <HowItWorks />
       <Mistakes />
       <Subjects />
-      <Arabic />
       <Install />
       <Footer />
     </main>
