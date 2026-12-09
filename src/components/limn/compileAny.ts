@@ -16,7 +16,7 @@ function firstWord(src: string): string {
   return m ? m[0] : '';
 }
 
-// the id sits on the opening line so a wrapped snippet keeps its line numbers
+// the id sits on the opening line so the wrapper adds as few lines as it can
 const PREVIEW_SLIDE = 'slide "Preview" { id: "preview"';
 
 export function wrapSnippet(src: string): string {
@@ -39,7 +39,13 @@ export function compileAny(src: string): CompileAnyResult {
   try {
     return { lesson: compileLesson(wrapped), error: null };
   } catch (e) {
-    const message = e instanceof CompileError ? formatCompileError(wrapped, e) : String(e);
-    return { lesson: null, error: message };
+    if (!(e instanceof CompileError)) return { lesson: null, error: String(e) };
+    const offset = wrapped.slice(0, wrapped.indexOf(src)).split('\n').length - 1;
+    const line = e.line == null ? null : e.line - offset;
+    const inSnippet = line != null && line >= 1 && line <= src.split('\n').length;
+    const error = inSnippet
+      ? formatCompileError(src, new CompileError(e.raw, line, e.col, e.hint))
+      : formatCompileError(wrapped, e);
+    return { lesson: null, error };
   }
 }
