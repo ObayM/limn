@@ -18,6 +18,7 @@
       "types": "./dist/react.d.ts",
       "default": "./dist/react.js"
     },
+    "./styles.css": "./dist/styles.css",
     "./*": {
       "types": "./dist/*.d.ts",
       "default": "./dist/*.js"

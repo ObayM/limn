@@ -1,7 +1,11 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { build } from 'esbuild';
+import postcss from 'postcss';
+import tailwind from '@tailwindcss/postcss';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const dist = join(root, 'dist');
@@ -39,3 +43,29 @@ for (const file of walk(dist)) {
   if (file.endsWith('.d.ts')) out = out.replace(TYPE_IMPORT, fix);
   if (out !== text) writeFileSync(file, out);
 }
+
+const tailwindCss = {
+  name: 'tailwind',
+  setup(b) {
+    b.onLoad({ filter: /src[\\/]styles[\\/]limn\.css$/ }, async (args) => {
+      const css = await readFile(args.path, 'utf8');
+      const result = await postcss([tailwind({ base: root })]).process(css, { from: args.path });
+      return { contents: result.css, loader: 'css', resolveDir: dirname(args.path) };
+    });
+    b.onLoad({ filter: /katex[\\/]dist[\\/]katex\.min\.css$/ }, async (args) => {
+      const css = (await readFile(args.path, 'utf8')).replace(/,url\([^)]*\.(?:woff|ttf)\)\s*format\("[^"]*"\)/g, '');
+      return { contents: css, loader: 'css', resolveDir: dirname(args.path) };
+    });
+  },
+};
+
+await build({
+  entryPoints: [join(root, 'src/styles/index.css')],
+  bundle: true,
+  minify: true,
+  outfile: join(dist, 'styles.css'),
+  assetNames: 'fonts/[name]-[hash]',
+  loader: { '.woff2': 'file' },
+  logLevel: 'warning',
+  plugins: [tailwindCss],
+});
