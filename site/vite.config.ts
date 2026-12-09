@@ -11,6 +11,7 @@ export default defineConfig({
       { find: /^@limn-lang\/limn$/, replacement: dist('index.js') },
       { find: /^@limn-lang\/limn\/react$/, replacement: dist('react.js') },
       { find: /^@limn-lang\/limn\/styles\.css$/, replacement: dist('styles.css') },
+      { find: /^@limn-lang\/limn\/(.+)$/, replacement: dist('$1.js') },
     ],
   },
 });

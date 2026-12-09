@@ -1,0 +1,16 @@
+scene plane {
+  x: [-2.5, 2.5]
+  y: [-1.6, 1.6]
+  aspect: equal
+  grid
+  axes
+  param t = 40 { range: [0, 360] }
+  circle unit = (0, 0) { r: 1, color: neutral, style: dashed }
+  point p = (cos(t*PI/180), sin(t*PI/180)) { color: accent }
+  line xproj = (0, 0) -> (cos(t*PI/180), 0) { color: primary, style: dashed }
+  line yproj = (cos(t*PI/180), 0) -> (cos(t*PI/180), sin(t*PI/180)) { color: accent, style: dashed }
+  vector rad = (0, 0) -> (cos(t*PI/180), sin(t*PI/180)) { color: primary }
+  label at (0.5, -0.2) = "cos = ${cos(t*PI/180)}"
+  label at (1.4, 0.4) = "sin = ${sin(t*PI/180)}"
+  slider t { label: "angle in degrees" }
+}

@@ -1,0 +1,6 @@
+numeric {
+  ask "What is the slope of $x^2$ at $x = 3$?"
+  answer: 7
+  expect: 2*3
+  hint "The slope of $x^2$ at any $x$ is $2x$."
+}

@@ -1,8 +1,9 @@
 lesson "The slope of a curve" {
   slide "Touch the curve" {
     id: "touch"
-    > Drag the point. The dashed line touches $f(x) = x^2$ at one spot,
-    > and its slope is the derivative there.
+    > Drag the point. The dashed line touches
+    > $f(x) = x^2$ at one spot, and its slope
+    > is the derivative there.
 
     scene plane {
       x: [-4, 4]
@@ -20,8 +21,8 @@ lesson "The slope of a curve" {
       ask "What is the slope at $x = 3$?"
       answer: 6
       expect: 2*3
-      hint "Drag the point to $x = 3$ and read the label."
-      ! "The slope of $x^2$ is $2x$, so at $x = 3$ it's $6$."
+      hint "Drag the point to $x = 3$."
+      ! "The slope of $x^2$ is $2x$, so it's $6$."
     }
   }
 }

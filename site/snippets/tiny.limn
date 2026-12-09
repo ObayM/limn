@@ -1,0 +1,8 @@
+scene plane {
+  x: [-3, 3]
+  y: [-1, 5]
+  axes
+  param t = 1 { range: [-2, 2] }
+  curve f = x^2 { color: primary }
+  point p = (t, t^2) { drag: x -> t }
+}
