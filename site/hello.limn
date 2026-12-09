@@ -1,0 +1,27 @@
+lesson "The slope of a curve" {
+  slide "Touch the curve" {
+    id: "touch"
+    > Drag the point. The dashed line touches $f(x) = x^2$ at one spot,
+    > and its slope is the derivative there.
+
+    scene plane {
+      x: [-4, 4]
+      y: [-2, 10]
+      grid
+      axes
+      param t = 1 { range: [-3, 3] }
+      curve f = x^2 { color: primary }
+      point p = (t, t^2) { drag: x -> t, color: accent }
+      line tangent { through: p, slope: 2*t, style: dashed }
+      label at (t, t^2 + 1) = "slope = ${2*t}"
+    }
+
+    numeric {
+      ask "What is the slope at $x = 3$?"
+      answer: 6
+      expect: 2*3
+      hint "Drag the point to $x = 3$ and read the label."
+      ! "The slope of $x^2$ is $2x$, so at $x = 3$ it's $6$."
+    }
+  }
+}

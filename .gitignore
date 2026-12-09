@@ -2,3 +2,5 @@ node_modules
 coverage
 *.tsbuildinfo
 dist
+.vercel
+.env*

@@ -1,0 +1,26 @@
+lesson "ميل المنحنى" {
+  slide "المماس" {
+    id: "touch"
+    > اسحب النقطة. الخط المتقطع يمس المنحنى $f(x) = x^2$ عند نقطة واحدة، وميله هو المشتقة عندها.
+
+    scene plane {
+      x: [-4, 4]
+      y: [-2, 10]
+      grid
+      axes
+      param t = 1 { range: [-3, 3] }
+      curve f = x^2 { color: primary }
+      point p = (t, t^2) { drag: x -> t, color: accent }
+      line tangent { through: p, slope: 2*t, style: dashed }
+      label at (t, t^2 + 1) = "الميل = ${2*t}"
+    }
+
+    numeric {
+      ask "ما ميل المماس عند $x = 3$؟"
+      answer: 6
+      expect: 2*3
+      hint "اسحب النقطة إلى $x = 3$ واقرأ الميل."
+      ! "ميل $x^2$ هو $2x$، إذن عند $x = 3$ يساوي $6$."
+    }
+  }
+}

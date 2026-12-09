@@ -31,6 +31,8 @@
   "scripts": {
     "build": "node tools/build.mjs",
     "prepack": "node tools/build.mjs",
+    "site": "node tools/build.mjs && node tools/site.mjs",
+    "deploy:site": "npm run site && vercel deploy --prebuilt --prod",
     "test": "vitest run",
     "typecheck": "node node_modules/typescript7/bin/tsc --noEmit --incremental false"
   },
