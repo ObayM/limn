@@ -1,6 +1,6 @@
 {
   "name": "@limn-lang/limn",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A language for explaining things: write a lesson as text, get interactive scenes and checked exercises.",
   "license": "MIT",
   "repository": {

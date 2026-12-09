@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
 import postcss from 'postcss';
 import tailwind from '@tailwindcss/postcss';
@@ -24,9 +24,10 @@ const walk = (dir) =>
 
 // Node ESM needs full file paths, so the `@/` alias and extensionless imports become ./x.js or ./x/index.js.
 const resolveSpecifier = (file, spec) => {
-  if (!spec.startsWith('@/') && !spec.startsWith('./') && !spec.startsWith('../')) return spec;
+  if (!spec.startsWith('@/') && !spec.startsWith('.')) return spec;
   const base = spec.startsWith('@/') ? join(dist, spec.slice(2)) : join(dirname(file), spec);
-  const target = existsSync(`${base}.js`) ? `${base}.js` : existsSync(join(base, 'index.js')) ? join(base, 'index.js') : null;
+  const folder = spec === '.' || spec === '..' || spec.endsWith('/');
+  const target = !folder && existsSync(`${base}.js`) ? `${base}.js` : existsSync(join(base, 'index.js')) ? join(base, 'index.js') : null;
   if (!target) throw new Error(`${relative(root, file)}: can't resolve "${spec}"`);
   const rel = relative(dirname(file), target);
   return rel.startsWith('.') ? rel : `./${rel}`;
@@ -43,6 +44,9 @@ for (const file of walk(dist)) {
   if (file.endsWith('.d.ts')) out = out.replace(TYPE_IMPORT, fix);
   if (out !== text) writeFileSync(file, out);
 }
+
+// Bundlers forgive imports that plain Node can't resolve, so every module has to load here.
+for (const file of walk(dist)) if (file.endsWith('.js')) await import(pathToFileURL(file).href);
 
 const tailwindCss = {
   name: 'tailwind',
