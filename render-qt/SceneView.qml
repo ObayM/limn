@@ -12,6 +12,8 @@ Rectangle {
 
     implicitWidth: 780
     implicitHeight: column.implicitHeight
+    LayoutMirroring.enabled: false
+    LayoutMirroring.childrenInherit: true
     color: SceneTheme.card
     radius: SceneTheme.radiusCard
     border.color: SceneTheme.cardLine
