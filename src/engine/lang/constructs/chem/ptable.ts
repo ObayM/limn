@@ -9,7 +9,7 @@ import type { Block } from '@/engine/chem/elements';
 
 const INK = 'var(--color-neutral-800)';
 const EDGE = 'var(--color-neutral-400)';
-const TINT: Record<Block, string> = { s: 'charge', p: 'success', d: 'voltage', f: 'primary' };
+const TINT: Record<Block, string> = { s: 'charge', p: 'success', d: 'primary', f: 'neutral' };
 const SYMBOL_UNIT = 1.05;
 const NUMBER_UNIT = 0.5;
 const HEADER = 0.8;
