@@ -7,6 +7,7 @@ import { instantiate, randomSeed } from '@/engine/runtime/variant';
 import { evalGoals } from '@/engine/runtime/goals';
 import type { Scope } from '@/engine/ir/types';
 import type { LessonIR } from '@/engine/ir/lesson';
+import { LimnRoot } from './root';
 
 // a trimmed-down LessonPlayer for docs/cookbook/playground previews — slide
 // nav if there's more than one slide, Check/Continue for the one exercise a
@@ -46,7 +47,7 @@ export default function MiniPlayer({ lesson }: { lesson: LessonIR }) {
   };
 
   return (
-    <div className="mini-player">
+    <LimnRoot className="mini-player">
       {lesson.slides.length > 1 && (
         <div className="mini-player-tabs">
           {lesson.slides.map((s, i) => (
@@ -103,6 +104,6 @@ export default function MiniPlayer({ lesson }: { lesson: LessonIR }) {
           )}
         </div>
       )}
-    </div>
+    </LimnRoot>
   );
 }

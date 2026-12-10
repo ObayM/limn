@@ -116,7 +116,7 @@ function Term({ id, children }) {
             role="note"
             dir={at.dir}
             style={at.style}
-            className="fixed z-50 block rounded-xl border border-neutral-300 bg-card px-4 py-3 text-start"
+            className="limn-root fixed z-50 block rounded-xl border border-neutral-300 bg-card px-4 py-3 text-start"
           >
             <strong className="block text-[0.9375rem] font-semibold leading-7 text-neutral-900">
               {term.label}

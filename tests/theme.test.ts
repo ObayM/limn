@@ -18,7 +18,7 @@ const names = (src: string, prefix: string) =>
 
 describe('colour tokens', () => {
   const theme = block('@theme');
-  const root = block(':root');
+  const root = block('.limn-root');
   const tokens = [
     ...names(theme, '--color-'),
     ...names(theme, '--text-color-'),

@@ -1,6 +1,7 @@
 'use client';
 import { useMemo, useRef, useState } from 'react';
 import { SceneRoot, SceneView } from '@/engine/runtime/Scene';
+import { LimnRoot } from '@/components/limn/root';
 import { LiveText } from '@/engine/runtime/LiveText';
 import { sceneViews, wholeScene } from '@/engine/ir/lesson';
 import { exerciseVisible } from '@/engine/runtime/flow';
@@ -208,7 +209,7 @@ export default function SlideView({
 
   const text =
     split && whole ? (
-      <div ref={root} className="grid grid-cols-2 items-start gap-x-10" data-role-scope>
+      <LimnRoot ref={root} className="grid grid-cols-2 items-start gap-x-10" data-role-scope>
         <div className="flex min-w-0 flex-col gap-[26px]" data-column="text">
           {blocks.filter((_, i) => body[i].kind !== 'scene')}
           {tail}
@@ -216,12 +217,12 @@ export default function SlideView({
         <div className="sticky top-0 flex min-w-0 flex-col gap-[26px]" data-column="scenes">
           {blocks.filter((_, i) => body[i].kind === 'scene')}
         </div>
-      </div>
+      </LimnRoot>
     ) : (
-      <div ref={root} className="flex flex-col gap-[26px]" data-role-scope>
+      <LimnRoot ref={root} className="flex flex-col gap-[26px]" data-role-scope>
         {blocks}
         {tail}
-      </div>
+      </LimnRoot>
     );
 
   const content = source.terms ? <TermsProvider terms={source.terms}>{text}</TermsProvider> : text;

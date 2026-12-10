@@ -51,7 +51,7 @@
   src: url('./fonts/noto-sans-math.woff2') format('woff2');
 }
 
-:root {
+.limn-root {
   --font-head: 'Alexandria';
   --font-body: 'Markazi Text';
   --font-code: 'JetBrains Mono';

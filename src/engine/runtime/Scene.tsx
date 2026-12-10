@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SceneProvider, useOptionalScene, useScene } from './SceneProvider';
+import { LimnRoot } from '@/components/limn/root';
 import Timeline from './Timeline';
 import SvgRenderer from '@/engine/renderers/svg/SvgRenderer';
 import NumberlineRenderer from '@/engine/renderers/svg/NumberlineRenderer';
@@ -102,7 +103,11 @@ export function SceneView({
       />
     );
   return (
-    <figure ref={figure} className="overflow-hidden rounded-xl border border-neutral-200 bg-paper">
+    <LimnRoot
+      as="figure"
+      ref={figure}
+      className="overflow-hidden rounded-xl border border-neutral-200 bg-paper"
+    >
       <div className="[--color-card:var(--color-paper)]">
         {second ? (
           <div className="@container">
@@ -129,7 +134,7 @@ export function SceneView({
           })}
         </div>
       )}
-    </figure>
+    </LimnRoot>
   );
 }
 

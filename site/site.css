@@ -1,3 +1,68 @@
+:root {
+  --color-paper: #fcfcfb;
+  --color-card: #ffffff;
+  --color-neutral-100: #eceef2;
+  --color-neutral-200: #e4e7ec;
+  --color-neutral-500: #697386;
+  --color-neutral-600: #4b5567;
+  --color-neutral-800: #2c3445;
+  --color-neutral-900: #1b2130;
+  --color-primary-500: oklch(0.52 0.19 262);
+  --color-primary-600: oklch(0.447 0.163 262);
+  --color-danger-50: #fef3f2;
+  --color-danger-700: #b42318;
+  --radius-xl: 0.75rem;
+  --font-sans: 'Limn Alexandria', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Limn Markazi Text', ui-serif, Georgia, serif;
+  --font-mono: 'Limn JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --grid-line: rgb(27 33 48 / 0.045);
+  --grid-size: 32px;
+}
+
+html {
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  tab-size: 4;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* unlayered, so it would beat Limn's layered styles if it reached inside .limn-root */
+:where(:not(.limn-root, .limn-root *)),
+:where(:not(.limn-root, .limn-root *))::before,
+:where(:not(.limn-root, .limn-root *))::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0 solid;
+}
+
+:where(a):where(:not(.limn-root *)) {
+  color: inherit;
+  text-decoration: inherit;
+}
+
+:where(h1, h2):where(:not(.limn-root *)) {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+:where(button, textarea):where(:not(.limn-root *)) {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  background-color: transparent;
+  border-radius: 0;
+}
+
+:where(pre):where(:not(.limn-root *)) {
+  font-family: var(--font-mono);
+  font-size: 1em;
+}
+
+:where(textarea):where(:not(.limn-root *)) {
+  resize: vertical;
+}
+
 body {
   background-color: var(--color-paper);
   background-image:

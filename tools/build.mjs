@@ -1,11 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { readFile } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { build } from 'esbuild';
-import postcss from 'postcss';
-import tailwind from '@tailwindcss/postcss';
+import { buildStyles } from './styles.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const dist = join(root, 'dist');
@@ -48,31 +45,12 @@ for (const file of walk(dist)) {
 // Bundlers forgive imports that plain Node can't resolve, so every module has to load here.
 for (const file of walk(dist)) if (file.endsWith('.js')) await import(pathToFileURL(file).href);
 
-const tailwindCss = {
-  name: 'tailwind',
-  setup(b) {
-    b.onLoad({ filter: /src[\\/]styles[\\/]limn\.css$/ }, async (args) => {
-      const css = `@import 'tailwindcss' source(none);\n${await readFile(args.path, 'utf8')}`;
-      const result = await postcss([tailwind({ base: root })]).process(css, { from: args.path });
-      return { contents: result.css, loader: 'css', resolveDir: dirname(args.path) };
-    });
-    b.onLoad({ filter: /katex[\\/]dist[\\/]katex\.min\.css$/ }, async (args) => {
-      const css = (await readFile(args.path, 'utf8')).replace(/,url\([^)]*\.(?:woff|ttf)\)\s*format\("[^"]*"\)/g, '');
-      return { contents: css, loader: 'css', resolveDir: dirname(args.path) };
-    });
-  },
-};
-
-await build({
-  entryPoints: [join(root, 'src/styles/index.css')],
-  bundle: true,
-  minify: true,
-  outfile: join(dist, 'styles.css'),
-  assetNames: 'fonts/[name]-[hash]',
-  loader: { '.woff2': 'file' },
-  logLevel: 'warning',
-  plugins: [tailwindCss],
-});
+const styles = await buildStyles(join(dist, 'styles.css'));
+writeFileSync(join(dist, 'styles.css'), styles.css);
+for (const asset of styles.assets) {
+  mkdirSync(dirname(asset.path), { recursive: true });
+  writeFileSync(asset.path, asset.contents);
+}
 
 copyFileSync(join(root, 'src/styles/fonts/OFL.txt'), join(dist, 'fonts/OFL.txt'));
 mkdirSync(join(dist, 'styles'), { recursive: true });
