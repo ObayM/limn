@@ -55,12 +55,7 @@ import '@limn-lang/limn/styles.css';
 </LocaleProvider>
 ```
 
-Already on Tailwind v4? Import the source stylesheet into yours instead, so there's one Tailwind build. It leaves out the reset, KaTeX's CSS and the fonts, so load `katex/dist/katex.min.css` yourself and set `--font-head`, `--font-body`, `--font-code` and `--font-math` if you want the same faces.
-
-```css
-@import 'tailwindcss';
-@import '@limn-lang/limn/tailwind.css';
-```
+The stylesheet only styles what Limn renders (everything inside `.limn-root`), so it leaves the rest of your page alone, Tailwind or not.
 
 ## How it works
 

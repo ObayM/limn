@@ -53,5 +53,3 @@ for (const asset of styles.assets) {
 }
 
 copyFileSync(join(root, 'src/styles/fonts/OFL.txt'), join(dist, 'fonts/OFL.txt'));
-mkdirSync(join(dist, 'styles'), { recursive: true });
-copyFileSync(join(root, 'src/styles/limn.css'), join(dist, 'styles/limn.css'));

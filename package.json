@@ -19,7 +19,6 @@
       "default": "./dist/react.js"
     },
     "./styles.css": "./dist/styles.css",
-    "./tailwind.css": "./dist/styles/limn.css",
     "./*": {
       "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
