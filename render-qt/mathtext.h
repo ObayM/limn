@@ -18,6 +18,7 @@ class LimnMathText : public QQuickPaintedItem {
     Q_PROPERTY(QFont font READ font WRITE setFont NOTIFY fontChanged)
     Q_PROPERTY(QColor color READ color WRITE setColor NOTIFY colorChanged)
     Q_PROPERTY(qreal lineHeight READ lineHeight WRITE setLineHeight NOTIFY lineHeightChanged)
+    Q_PROPERTY(QString notation READ notation WRITE setNotation NOTIFY notationChanged)
 
 public:
     explicit LimnMathText(QQuickItem *parent = nullptr);
@@ -31,6 +32,8 @@ public:
     void setColor(const QColor &color);
     qreal lineHeight() const { return lineFactor; }
     void setLineHeight(qreal factor);
+    QString notation() const { return mathNotation; }
+    void setNotation(const QString &notation);
 
     void paint(QPainter *painter) override;
 
@@ -39,6 +42,7 @@ signals:
     void fontChanged();
     void colorChanged();
     void lineHeightChanged();
+    void notationChanged();
 
 protected:
     void componentComplete() override;
@@ -52,6 +56,7 @@ private:
     QFont textFont;
     QColor ink = Qt::white;
     qreal lineFactor = 1.6;
+    QString mathNotation = QStringLiteral("latin");
     std::unique_ptr<QTextDocument> document;
     limn::MathLayout *layout = nullptr;
 };

@@ -17,10 +17,10 @@ constexpr qreal mathBesideInter = 1.06;
 
 class Formula {
 public:
-    Formula(const QString &tex, qreal pixelSize, QColor ink);
+    Formula(const QString &tex, qreal pixelSize, QColor ink, bool arabic = false);
     ~Formula();
 
-    static bool parsesStrictly(const QString &tex);
+    static bool parsesStrictly(const QString &tex, bool arabic = false);
 
     bool valid() const { return render != nullptr; }
     qreal width() const;
@@ -33,6 +33,7 @@ public:
 private:
     std::shared_ptr<microtex::Render> render;
     QColor ink;
+    bool arabic;
 };
 
 }

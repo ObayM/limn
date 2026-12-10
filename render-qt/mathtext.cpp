@@ -52,6 +52,15 @@ void LimnMathText::setLineHeight(qreal factor)
     emit lineHeightChanged();
 }
 
+void LimnMathText::setNotation(const QString &notation)
+{
+    if (notation == mathNotation)
+        return;
+    mathNotation = notation;
+    rebuild();
+    emit notationChanged();
+}
+
 void LimnMathText::componentComplete()
 {
     QQuickPaintedItem::componentComplete();
@@ -77,7 +86,7 @@ void LimnMathText::rebuild()
     for (const QRegularExpressionMatch &match : math.globalMatch(source)) {
         cursor.insertText(source.mid(from, match.capturedStart() - from));
         from = match.capturedEnd();
-        auto formula = std::make_unique<limn::Formula>(match.captured(1), pixelSize * limn::mathBesideInter, ink);
+        auto formula = std::make_unique<limn::Formula>(match.captured(1), pixelSize * limn::mathBesideInter, ink, mathNotation == u"ar");
         if (!formula->valid()) {
             cursor.insertText(match.captured());
             continue;

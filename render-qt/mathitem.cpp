@@ -44,9 +44,18 @@ void LimnMath::setSize(qreal size)
     emit sizeChanged();
 }
 
+void LimnMath::setNotation(const QString &notation)
+{
+    if (notation == mathNotation)
+        return;
+    mathNotation = notation;
+    relayout();
+    emit notationChanged();
+}
+
 void LimnMath::relayout()
 {
-    formula = std::make_unique<limn::Formula>(source, pixelSize, ink);
+    formula = std::make_unique<limn::Formula>(source, pixelSize, ink, mathNotation == u"ar");
     setImplicitSize(formula->width(), formula->height());
     setBaselineOffset(formula->ascent());
     update();

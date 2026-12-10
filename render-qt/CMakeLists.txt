@@ -42,6 +42,7 @@ qt_add_qml_module(limn
         objects.h objects.cpp
         tube.h tube.cpp
         scene.h scene.cpp
+        artex.h artex.cpp
         formula.h formula.cpp
         mathitem.h mathitem.cpp
         mathlayout.h mathlayout.cpp
