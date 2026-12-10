@@ -27,6 +27,7 @@ class LimnScene : public QAbstractListModel {
     Q_PROPERTY(int revision READ revision NOTIFY valuesChanged)
     Q_PROPERTY(int grabbed READ grabbed NOTIFY grabbedChanged)
     Q_PROPERTY(bool turnable READ turnable NOTIFY loaded)
+    Q_PROPERTY(QString notation READ notation WRITE setNotation NOTIFY notationChanged)
 
 public:
     explicit LimnScene(QObject *parent = nullptr);
@@ -53,6 +54,8 @@ public:
     int revision() const { return rev; }
     int grabbed() const { return grabbedIndex; }
     bool turnable() const { return !turnAz.isEmpty() || !turnEl.isEmpty(); }
+    QString notation() const { return mathNotation; }
+    void setNotation(const QString &notation);
 
     Q_INVOKABLE qreal heightFor(qreal width) const;
     Q_INVOKABLE QVariant value(const QString &name) const;
@@ -71,6 +74,7 @@ signals:
     void frameChanged();
     void valuesChanged();
     void grabbedChanged();
+    void notationChanged();
 
 private:
     struct StateVar {
@@ -101,8 +105,10 @@ private:
     void tick();
     QHash<QString, QPointF> pointPositions() const;
     const StateVar *stateVar(const QString &name) const;
+    QString sceneText(const QString &text) const;
 
     QString source;
+    QString mathNotation = QStringLiteral("latin");
     qreal w = 0;
     qreal h = 0;
     QString spaceType;

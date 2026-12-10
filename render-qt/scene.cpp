@@ -1,5 +1,7 @@
 #include "scene.h"
 
+#include "artex.h"
+
 #include <QJsonDocument>
 #include <QLineF>
 #include <cmath>
@@ -164,6 +166,21 @@ void LimnScene::setJson(const QString &json)
     load();
 }
 
+void LimnScene::setNotation(const QString &notation)
+{
+    if (notation == mathNotation)
+        return;
+    mathNotation = notation;
+    if (!source.isEmpty())
+        load();
+    emit notationChanged();
+}
+
+QString LimnScene::sceneText(const QString &text) const
+{
+    return mathNotation == u"ar" ? limn::arabicSceneText(text) : text;
+}
+
 void LimnScene::setWidth(qreal width)
 {
     if (width <= 0 || qFuzzyCompare(width, w))
@@ -201,7 +218,7 @@ QVariantList LimnScene::ticks() const
 {
     QVariantList out;
     for (const Tick &t : frameAxes.ticks)
-        out.append(QVariantMap{{"x", t.at.x()}, {"y", t.at.y()}, {"text", t.text}, {"anchor", t.anchor}, {"title", t.title}});
+        out.append(QVariantMap{{"x", t.at.x()}, {"y", t.at.y()}, {"text", sceneText(t.text)}, {"anchor", t.anchor}, {"title", t.title}});
     return out;
 }
 
@@ -338,7 +355,7 @@ void LimnScene::parseControls(const QJsonArray &controls)
         const QString as = c["as"].toString();
         const QString bind = c["bind"].toString();
         const StateVar *v = stateVar(bind);
-        QVariantMap m{{"as", as}, {"bind", bind}, {"label", c["label"].toString(bind)}, {"index", i}};
+        QVariantMap m{{"as", as}, {"bind", bind}, {"label", sceneText(c["label"].toString(bind))}, {"index", i}};
         const double declaredStep = v && v->step > 0 ? v->step : 0;
         if (as == "slider") {
             const double min = c["min"].toDouble(v && std::isfinite(v->min) ? v->min : 0);
@@ -386,7 +403,7 @@ void LimnScene::refresh(bool all)
         rebuildFrame();
     const QHash<QString, QPointF> points = pointPositions();
     const QPointF centre = frame.space3 ? frame.project(figureCentre(objects, scope, frame)) : QPointF();
-    const Context context{frame, scope, points, xSlot, tSlot, readoutObject >= 0 ? &objects[readoutObject] : nullptr, centre, showAxes};
+    const Context context{frame, scope, points, xSlot, tSlot, readoutObject >= 0 ? &objects[readoutObject] : nullptr, centre, showAxes, mathNotation == u"ar"};
     std::vector<Item> next;
     next.reserve(objects.size());
     for (const Object &o : objects)
@@ -409,7 +426,7 @@ void LimnScene::refresh(bool all)
     readoutText.clear();
     if (readoutObject >= 0) {
         const Object &o = objects[readoutObject];
-        readoutText = isolated(withMinus((o.label.isEmpty() ? o.text : o.label).eval(scope)));
+        readoutText = isolated(withMinus(sceneText((o.label.isEmpty() ? o.text : o.label).eval(scope))));
     }
     rev++;
     emit valuesChanged();

@@ -1,5 +1,6 @@
 #include "objects.h"
 
+#include "artex.h"
 #include "palette.h"
 #include "tube.h"
 
@@ -1074,7 +1075,7 @@ Item buildItem(const Object &o, const Context &c)
     it.fillColor = o.fill.isEmpty() ? it.color : paletteColor(o.fill);
     it.labelShift = o.labelOffset;
     if (!it.tex)
-        it.text = isolated(withMinus(it.text));
+        it.text = isolated(withMinus(c.arabic && o.type != "atom" ? arabicSceneText(it.text) : it.text));
     return it;
 }
 

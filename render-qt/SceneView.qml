@@ -5,6 +5,7 @@ Rectangle {
     id: card
 
     property alias json: scene.json
+    property alias notation: scene.notation
     property string title
     property string unsupportedText: qsTr("This scene cannot be drawn yet.")
     readonly property alias scene: scene

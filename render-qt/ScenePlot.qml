@@ -91,13 +91,17 @@ Item {
             DelegateChoice {
                 roleValue: "text"
 
-                SceneLabel {}
+                SceneLabel {
+                    notation: plot.scene.notation
+                }
             }
 
             DelegateChoice {
                 roleValue: "mark"
 
-                SceneMark {}
+                SceneMark {
+                    notation: plot.scene.notation
+                }
             }
 
             DelegateChoice {

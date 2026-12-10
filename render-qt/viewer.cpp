@@ -18,6 +18,7 @@ struct Options {
     QString scene;
     QString shot;
     QString title;
+    QString notation = QStringLiteral("latin");
     int width = 780;
     bool dragTest = false;
 };
@@ -31,6 +32,8 @@ Options parse(const QStringList &args)
             o.shot = args[++i];
         else if (a == "--title" && i + 1 < args.size())
             o.title = args[++i];
+        else if (a == "--notation" && i + 1 < args.size())
+            o.notation = args[++i];
         else if (a == "--width" && i + 1 < args.size())
             o.width = args[++i].toInt();
         else if (a == "--drag-test")
@@ -50,7 +53,7 @@ int main(int argc, char **argv)
     QTextStream out(stdout);
     QFile file(options.scene);
     if (options.scene.isEmpty() || !file.open(QIODevice::ReadOnly)) {
-        out << "usage: limnview <scene.json | prose.txt> [--shot out.png] [--title text] [--width px] [--drag-test]\n";
+        out << "usage: limnview <scene.json | prose.txt> [--shot out.png] [--title text] [--notation latin|ar] [--width px] [--drag-test]\n";
         return 2;
     }
     for (const char *weight : {"Regular", "Medium", "SemiBold"})
@@ -61,7 +64,7 @@ int main(int argc, char **argv)
     QQmlApplicationEngine engine;
     const QString content = QString::fromUtf8(file.readAll());
     const bool prose = !options.scene.endsWith(QStringLiteral(".json"));
-    engine.setInitialProperties({{prose ? "prose" : "json", content.trimmed()}, {"sceneTitle", options.title}, {"columnWidth", options.width}});
+    engine.setInitialProperties({{prose ? "prose" : "json", content.trimmed()}, {"sceneTitle", options.title}, {"notation", options.notation}, {"columnWidth", options.width}});
     engine.loadFromModule("LimnViewer", "Viewer");
     if (engine.rootObjects().isEmpty())
         return 1;

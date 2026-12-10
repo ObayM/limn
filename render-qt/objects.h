@@ -129,6 +129,7 @@ struct Context {
     const Object *readout;
     QPointF centre;
     bool axes;
+    bool arabic;
 };
 
 Vec3 figureCentre(const std::vector<Object> &objects, const Scope &s, const Frame &f);

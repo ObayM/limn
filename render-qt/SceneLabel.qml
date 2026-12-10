@@ -5,6 +5,7 @@ Item {
     id: label
 
     required property var model
+    property string notation
     readonly property bool math: model.tex && formula.status === Loader.Ready && formula.item.valid
 
     anchors.fill: parent
@@ -38,6 +39,7 @@ Item {
             tex: label.model.label
             color: label.model.ink
             size: label.model.size
+            notation: label.notation
         }
     }
 }

@@ -7,6 +7,7 @@ Window {
     property string json
     property string prose
     property string sceneTitle
+    property string notation
     property int columnWidth: 780
 
     width: columnWidth + 48
@@ -24,6 +25,7 @@ Window {
         visible: !window.prose
         json: window.json
         title: window.sceneTitle
+        notation: window.notation
     }
 
     Rectangle {
@@ -44,6 +46,7 @@ Window {
             y: 24
             width: parent.width - 48
             text: window.prose
+            notation: window.notation
             color: SceneTheme.text
             font.pixelSize: 16
         }
