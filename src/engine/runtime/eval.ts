@@ -17,12 +17,6 @@ export function evaluate(expr: string | number | ExprIR, scope: Scope): number |
       return 0;
     }
   }
-  // legacy string IR — no longer evaluated. reseed to get v2 trees.
-  if (typeof expr === 'string' && expr.trim() !== '') {
-    if (process.env.NODE_ENV !== 'production') {
-      console.warn(`[engine] stale v1 string expression "${expr}" — run npm run db:seed`);
-    }
-  }
   return 0;
 }
 

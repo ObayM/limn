@@ -63,4 +63,15 @@ describe('legacy v1 string path is dead (P0.6)', () => {
     expect(evaluate('a + b * 2', { a: 1, b: 3 })).toBe(0);
     expect(evaluate('t^2', { t: 3 })).toBe(0);
   });
+
+  it('a string expression returns 0 where there is no process global', () => {
+    const g = globalThis as { process?: unknown };
+    const saved = g.process;
+    delete g.process;
+    try {
+      expect(evaluate('a + b', { a: 1, b: 2 })).toBe(0);
+    } finally {
+      g.process = saved;
+    }
+  });
 });
