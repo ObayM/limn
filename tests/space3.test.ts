@@ -19,6 +19,15 @@ describe('a space3 scene', () => {
     expect(() => compile('scene space3 {\n  x: [-1, 1]\n  y: [-1, 1]\n}')).toThrow(/needs z/);
   });
 
+  it('refuses an empty or reversed range', () => {
+    expect(() => compile('scene space3 {\n  x: [-1, 1]\n  y: [-1, 1]\n  z: [2, 1]\n}')).toThrow(
+      /z: \[min, max\] needs min below max/
+    );
+    expect(() => compile('scene plane {\n  x: [1, 1]\n  y: [-1, 1]\n}')).toThrow(
+      /x: \[min, max\] needs min below max/
+    );
+  });
+
   it('refuses z on a flat scene, so the mistake is caught not ignored', () => {
     expect(() => compile('scene plane {\n  x: [-1, 1]\n  y: [-1, 1]\n  z: [-1, 1]\n}')).toThrow(
       /space3/

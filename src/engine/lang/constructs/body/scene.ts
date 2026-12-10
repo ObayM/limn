@@ -55,6 +55,8 @@ export function emitSpace(
     zV && zV !== true && zV.k === 'list'
       ? (zV.items.map((e) => cNum(e, cScope, s.ln)) as [number, number])
       : undefined;
+  for (const [axis, d] of [['x', xD], ['y', yD], ['z', zD]] as const)
+    if (d && !(d[0] < d[1])) throw new CompileError(`${axis}: [min, max] needs min below max`, s.ln);
   const camRaw = s.props.get('camera');
   if (camRaw && !is3)
     throw new CompileError('camera: only means something in a space3 scene', s.ln);
