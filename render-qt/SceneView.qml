@@ -1,0 +1,85 @@
+import QtQuick
+import Limn
+
+Rectangle {
+    id: card
+
+    property alias json: scene.json
+    property string title
+    property string unsupportedText: qsTr("This scene cannot be drawn yet.")
+    readonly property alias scene: scene
+    readonly property bool hasHeader: title !== "" || scene.readout !== ""
+
+    implicitWidth: 780
+    implicitHeight: column.implicitHeight
+    color: SceneTheme.card
+    radius: SceneTheme.radiusCard
+    border.color: SceneTheme.cardLine
+
+    LimnScene {
+        id: scene
+    }
+
+    Column {
+        id: column
+
+        width: parent.width
+
+        Item {
+            width: parent.width
+            height: card.hasHeader ? 44 : 0
+            visible: card.hasHeader
+
+            Text {
+                anchors.left: parent.left
+                anchors.leftMargin: 16
+                anchors.right: readout.left
+                anchors.rightMargin: 12
+                anchors.verticalCenter: parent.verticalCenter
+                text: card.title
+                horizontalAlignment: Text.AlignLeft
+                elide: Text.ElideRight
+                color: SceneTheme.secondText
+                font.family: SceneTheme.font
+                font.pixelSize: 14
+            }
+
+            Text {
+                id: readout
+
+                anchors.right: parent.right
+                anchors.rightMargin: 16
+                anchors.verticalCenter: parent.verticalCenter
+                text: scene.readout
+                color: SceneTheme.text
+                font.family: SceneTheme.font
+                font.pixelSize: 14
+                font.weight: Font.Medium
+                font.features: SceneTheme.numbers
+            }
+        }
+
+        ScenePlot {
+            width: parent.width
+            scene: scene
+            visible: scene.error === ""
+        }
+
+        Text {
+            width: parent.width
+            visible: scene.error !== ""
+            padding: 16
+            text: card.unsupportedText
+            wrapMode: Text.Wrap
+            color: SceneTheme.secondText
+            font.family: SceneTheme.font
+            font.pixelSize: 14
+        }
+
+        SceneControls {
+            width: parent.width
+            scene: scene
+            visible: scene.error === "" && scene.controls.length > 0
+        }
+    }
+}

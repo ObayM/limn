@@ -1,0 +1,270 @@
+#include "frame.h"
+
+#include "text.h"
+
+#include <QLineF>
+#include <algorithm>
+#include <cmath>
+#include <numbers>
+
+namespace limn {
+
+namespace {
+
+const double plotPad = 16;
+const double linePad = 24;
+
+QString tickText(double v, double step)
+{
+    const int digits = std::clamp(int(-std::floor(std::log10(step))) + 1, 0, 12);
+    return withMinus(shortNum(QString::number(v, 'f', digits).toDouble()));
+}
+
+std::vector<double> stops(double lo, double hi, double step)
+{
+    std::vector<double> out;
+    for (double t = std::ceil(lo / step) * step; t <= hi + step * 1e-9; t += step)
+        out.push_back(std::abs(t) < step * 1e-6 ? 0 : t);
+    return out;
+}
+
+double niceStep(double lo, double hi, double most)
+{
+    const double pow = std::pow(10.0, std::floor(std::log10((hi - lo) / most)));
+    for (double m : {1.0, 2.0, 5.0, 10.0, 20.0, 50.0})
+        if (double(stops(lo, hi, m * pow).size()) <= most)
+            return m * pow;
+    return 100 * pow;
+}
+
+double crisp(double v)
+{
+    return std::round(v - 0.5) + 0.5;
+}
+
+double dot3(const Vec3 &a, const Vec3 &b)
+{
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+}
+
+std::vector<double> unitMarks(double lo, double hi)
+{
+    const double span = hi - lo, step = span > 12 ? 5 : span > 6 ? 2 : 1;
+    std::vector<double> out;
+    for (double v = std::ceil(lo / step) * step; v <= hi + 1e-9; v += step)
+        if (std::abs(v) > 1e-9)
+            out.push_back(v);
+    return out;
+}
+
+double labelEvery(double lo, double hi, double unitPx)
+{
+    const double span = hi - lo, step = span > 12 ? 5 : span > 6 ? 2 : 1;
+    for (double m : {1.0, 2.0, 5.0, 10.0})
+        if (m * step * unitPx >= 20)
+            return m * step;
+    return 0;
+}
+
+Axes axes3(const Frame &f, bool numbered)
+{
+    Axes out;
+    const double lo[] = {f.xMin, f.yMin, f.zMin}, hi[] = {f.xMax, f.yMax, f.zMax};
+    const double head = 9, spread = std::numbers::pi / 8;
+    QPointF from[3], to[3], along[3], letter[3];
+    for (int k = 0; k < 3; k++) {
+        Vec3 a{}, b{};
+        a[k] = lo[k];
+        b[k] = hi[k];
+        from[k] = f.project(a);
+        to[k] = f.project(b);
+        const QPointF d = to[k] - from[k];
+        const double len = std::hypot(d.x(), d.y());
+        along[k] = len > 0 ? d / len : QPointF(1, 0);
+        const QPointF past = to[k] + 12 * along[k] + QPointF(0, 4);
+        letter[k] = {std::clamp(past.x(), 8.0, f.W - 8), std::clamp(past.y(), 14.0, f.H - 5)};
+        out.ticks.push_back({letter[k], QString(QChar(u'x' + k)), 1, true});
+    }
+    auto nearLetter = [&](QPointF p) {
+        for (int j = 0; j < 3; j++)
+            if (QLineF(letter[j], p + QPointF(0, 4)).length() < 18)
+                return true;
+        return false;
+    };
+    for (int k = 0; k < 3; k++) {
+        if (QLineF(from[k], to[k]).length() < head)
+            continue;
+        const QPointF u = along[k], tip = to[k];
+        const double angle = std::atan2(u.y(), u.x());
+        auto back = [&](double turn) { return tip - head * QPointF(std::cos(angle + turn), std::sin(angle + turn)); };
+        out.lines.append(QPolygonF{from[k], tip - head * std::cos(spread) * u});
+        out.heads.append(QPolygonF{tip, back(-spread), back(spread), tip});
+        const double unitPx = std::hypot(tip.x() - from[k].x(), tip.y() - from[k].y()) / (hi[k] - lo[k]);
+        const double every = numbered ? labelEvery(lo[k], hi[k], unitPx) : 0;
+        const QPointF n(-u.y(), u.x());
+        const double side = 2 * n.y() - n.x() >= 0 ? 1 : -1;
+        for (double v : unitMarks(lo[k], hi[k])) {
+            Vec3 p{};
+            p[k] = v;
+            const QPointF at = f.project(p);
+            out.heads.append(disc(at, 2));
+            if (!(every > 0) || std::abs(v / every - std::round(v / every)) > 1e-9 || (hi[k] - v) * unitPx < 14)
+                continue;
+            const QPointF place = at + side * 12 * n;
+            if (!nearLetter(place))
+                out.ticks.push_back({place + QPointF(0, 4), withMinus(shortNum(v)), 1, false});
+        }
+    }
+    return out;
+}
+
+}
+
+Frame Frame::plane(double W, double H, double xMin, double xMax, double yMin, double yMax, bool equal, bool grid)
+{
+    Frame f;
+    f.W = W;
+    f.H = H;
+    f.xMin = xMin;
+    f.xMax = xMax;
+    f.yMin = yMin;
+    f.yMax = yMax;
+    f.left = grid && xMin >= 0 ? 40 : plotPad;
+    f.top = plotPad;
+    f.right = W - plotPad;
+    f.bottom = H - (grid && yMin >= 0 ? 28 : plotPad);
+    const double innerW = f.right - f.left, innerH = f.bottom - f.top;
+    f.sx = equal ? std::min(innerW / (xMax - xMin), innerH / (yMax - yMin)) : innerW / (xMax - xMin);
+    f.sy = equal ? f.sx : innerH / (yMax - yMin);
+    f.padX = f.left + (innerW - f.sx * (xMax - xMin)) / 2;
+    f.padY = H - f.bottom + (innerH - f.sy * (yMax - yMin)) / 2;
+    return f;
+}
+
+Frame Frame::line(double W, double H, double xMin, double xMax)
+{
+    Frame f;
+    f.numberline = true;
+    f.W = W;
+    f.H = H;
+    f.xMin = xMin;
+    f.xMax = xMax;
+    f.padX = linePad;
+    f.sx = (W - 2 * linePad) / (xMax - xMin);
+    return f;
+}
+
+Frame Frame::space(double W, double H, const Vec3 &lo, const Vec3 &hi, double azimuth, double elevation)
+{
+    Frame f;
+    f.space3 = true;
+    f.W = W;
+    f.H = H;
+    f.xMin = lo[0];
+    f.xMax = hi[0];
+    f.yMin = lo[1];
+    f.yMax = hi[1];
+    f.zMin = lo[2];
+    f.zMax = hi[2];
+    f.azimuth = azimuth;
+    f.elevation = elevation;
+    const double a = azimuth * std::numbers::pi / 180, e = elevation * std::numbers::pi / 180;
+    f.across = {-std::sin(a), std::cos(a), 0};
+    f.up = {-std::cos(a) * std::sin(e), -std::sin(a) * std::sin(e), std::cos(e)};
+    f.toward = {std::cos(a) * std::cos(e), std::sin(a) * std::cos(e), std::sin(e)};
+    f.uMin = f.vMin = qInf();
+    double uMax = -qInf(), vMax = -qInf();
+    for (double x : {lo[0], hi[0]})
+        for (double y : {lo[1], hi[1]})
+            for (double z : {lo[2], hi[2]}) {
+                const double u = dot3({x, y, z}, f.across), v = dot3({x, y, z}, f.up);
+                f.uMin = std::min(f.uMin, u);
+                f.vMin = std::min(f.vMin, v);
+                uMax = std::max(uMax, u);
+                vMax = std::max(vMax, v);
+            }
+    const double innerW = W - 2 * plotPad, innerH = H - 2 * plotPad;
+    const double spanU = uMax - f.uMin > 0 ? uMax - f.uMin : 1, spanV = vMax - f.vMin > 0 ? vMax - f.vMin : 1;
+    f.sx = f.sy = std::min(innerW / spanU, innerH / spanV);
+    f.padX = plotPad + (innerW - f.sx * spanU) / 2;
+    f.padY = plotPad + (innerH - f.sy * spanV) / 2;
+    return f;
+}
+
+QPointF Frame::project(const Vec3 &p) const
+{
+    return {padX + (dot3(p, across) - uMin) * sx, H - padY - (dot3(p, up) - vMin) * sy};
+}
+
+double Frame::depth(const Vec3 &p) const
+{
+    return std::round(dot3(p, toward) * 1e6) / 1e6;
+}
+
+QPolygonF disc(QPointF center, double radius)
+{
+    QPolygonF out;
+    for (int i = 0; i <= 12; i++)
+        out.append(center + radius * QPointF(std::cos(i * std::numbers::pi / 6), std::sin(i * std::numbers::pi / 6)));
+    return out;
+}
+
+double Frame::axisX() const { return toX(std::clamp(0.0, xMin, xMax)); }
+
+double Frame::axisY() const { return toY(std::clamp(0.0, yMin, yMax)); }
+
+Axes drawAxes(const Frame &f, bool grid, bool axes, const QString &xTitle, const QString &yTitle)
+{
+    if (f.space3)
+        return axes ? axes3(f, grid) : Axes{};
+    Axes out;
+    if (f.numberline) {
+        const double mid = crisp(f.H / 2);
+        out.lines.append(QPolygonF{{0, mid}, {f.W, mid}});
+        const double step = niceStep(f.xMin, f.xMax, std::clamp(std::floor(f.W / 110), 4.0, 10.0));
+        for (double t : stops(f.xMin, f.xMax, step)) {
+            const double X = f.toX(t);
+            out.lines.append(QPolygonF{{crisp(X), mid - 5}, {crisp(X), mid + 5}});
+            out.ticks.push_back({{X, mid + 22}, tickText(t, step), 1, false});
+        }
+        if (!xTitle.isEmpty())
+            out.ticks.push_back({{f.W - 8, mid - 14}, xTitle, 2, true});
+        return out;
+    }
+
+    const double top = f.top, bottom = f.bottom, left = f.left, right = f.right;
+    const double ax = f.axisX(), ay = f.axisY();
+    if (grid) {
+        const double sx = niceStep(f.xMin, f.xMax, f.W < 420 ? 4 : 6);
+        const double sy = niceStep(f.yMin, f.yMax, f.H < 260 ? 4 : 6);
+        const bool xBelow = ay <= f.H - 22;
+        const bool yRight = ax < 30;
+        for (double t : stops(f.xMin, f.xMax, sx)) {
+            const double X = f.toX(t);
+            out.grid.append(QPolygonF{{crisp(X), top}, {crisp(X), bottom}});
+            if (t != 0)
+                out.ticks.push_back({{X, xBelow ? ay + 18 : ay - 8}, tickText(t, sx), 1, false});
+        }
+        for (double t : stops(f.yMin, f.yMax, sy)) {
+            const double Y = f.toY(t);
+            out.grid.append(QPolygonF{{left, crisp(Y)}, {right, crisp(Y)}});
+            if (t != 0)
+                out.ticks.push_back({{yRight ? ax + 8 : ax - 8, Y + 4}, tickText(t, sy), yRight ? 0 : 2, false});
+        }
+    }
+    if (axes) {
+        if (f.xMin <= 0 && f.xMax >= 0)
+            out.lines.append(QPolygonF{{crisp(f.toX(0)), bottom}, {crisp(f.toX(0)), top}});
+        if (f.yMin <= 0 && f.yMax >= 0)
+            out.lines.append(QPolygonF{{left, crisp(f.toY(0))}, {right, crisp(f.toY(0))}});
+    }
+    if (!xTitle.isEmpty())
+        out.ticks.push_back({{right - 4, ay - top >= 24 ? ay - 10 : ay + 24}, xTitle, 2, true});
+    if (!yTitle.isEmpty()) {
+        const bool titleRight = ax < right - 80;
+        out.ticks.push_back({{titleRight ? ax + 12 : ax - 12, top + 10}, yTitle, titleRight ? 0 : 2, true});
+    }
+    return out;
+}
+
+}
