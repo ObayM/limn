@@ -110,6 +110,25 @@ describe('arabic notation', () => {
     expect(body('\\pi r^2')).toBe('<mi>ط</mi><msup><mi>نق</mi><mn>٢</mn></msup>');
   });
 
+  it('writes counting formulas with ق ل ح and ر, as render-qt does', () => {
+    expect(body('{}^{n}C_{r}')).toBe(
+      '<msup><mrow></mrow><mi>ن</mi></msup><msub><mi>ق</mi><mi>ر</mi></msub>'
+    );
+    expect(body('^5P_3')).toContain('<mi>ل</mi>');
+    expect(body('T_{r+1} = {}^{n}C_{r} a^{n-r}')).toContain('<msub><mi>ح</mi>');
+    expect(body('\\vec{C} = C_x + C_y')).not.toContain('ق');
+    expect(body('\\binom{n}{r}')).toContain('<mi>ر</mi>');
+    expect(body('\\binom{n}{r}')).not.toContain('نق');
+    expect(body('2\\pi r')).toContain('<mi>نق</mi>');
+  });
+
+  it('writes a plain i as ت unless it counts', () => {
+    expect(body('i^2 = -1')).toContain('<msup><mi>ت</mi>');
+    expect(body('\\sum_{i=1}^{n} i')).not.toContain('ت');
+    expect(body('a_i + i')).not.toContain('ت');
+    expect(body('4\\mathbf{i} + 3\\mathbf{j}')).not.toContain('ت');
+  });
+
   it('leaves arabic already in the source alone', () => {
     expect(body('ص = 2')).toBe('<mi>ص</mi><mo>=</mo><mn>٢</mn>');
     expect(body('5\\text{ سم}')).toBe('<mn>٥</mn><mtext> سم</mtext>');

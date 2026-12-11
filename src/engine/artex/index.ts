@@ -1,6 +1,7 @@
 import katex from 'katex';
 import { texColors, themeTex } from '@/engine/colors';
 import { newReport, toMathML, unaryAfter, type PNode, type Report } from './emit';
+import { bookLetters } from './notation';
 
 type Parse = (src: string, settings: Record<string, unknown>) => PNode[];
 
@@ -35,9 +36,12 @@ export function arabicMath(src: string, display: boolean, breakable = false): Ar
   try {
     const nodes = parseTex(src);
     const pieces = breakable ? breakPoints(nodes) : [nodes];
+    const letters = bookLetters(src);
     const mode = display ? (pieces.length > 1 ? ' displaystyle="true"' : ' display="block"') : '';
     const html = pieces
-      .map((piece) => `<math dir="rtl" class="artex"${mode}>${toMathML(piece, report)}</math>`)
+      .map(
+        (piece) => `<math dir="rtl" class="artex"${mode}>${toMathML(piece, report, letters)}</math>`
+      )
       .join('<wbr>');
     return { html: themeTex(html), fallback: false, report };
   } catch {

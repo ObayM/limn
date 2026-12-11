@@ -33,6 +33,18 @@ export const LETTERS: Record<string, string> = {
   V: 'ح',
 };
 
+const COUNTING = /\\[dt]?binom|\^\s*(\{[^{}]*\}|\w)\s*[CP]_|(?<![A-Za-z\\])T_\{?r/;
+const INDEXED = /\\sum|\\prod|_\{?i|\\mathbf\{?i(?![a-z])/;
+const COUNTING_LETTERS: Record<string, string> = { C: 'ق', P: 'ل', T: 'ح', r: 'ر' };
+
+export function bookLetters(tex: string): Record<string, string> {
+  return {
+    ...LETTERS,
+    ...(!INDEXED.test(tex) && { i: 'ت' }),
+    ...(COUNTING.test(tex) && COUNTING_LETTERS),
+  };
+}
+
 export const UNIT_VECTORS: Record<string, string> = { i: 'س', j: 'ص', k: 'ع' };
 export const UNIT_VECTOR_OTHER = 'ى';
 

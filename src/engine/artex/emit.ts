@@ -102,9 +102,9 @@ function appliesFunction(n: PNode): boolean {
   return n.type === 'supsub' && n.base?.type === 'op' && !n.base.symbol;
 }
 
-export function toMathML(nodes: PNode[], report: Report): string {
+export function toMathML(nodes: PNode[], report: Report, letters = LETTERS): string {
   const letter = (latin: string): string => {
-    const ar = LETTERS[latin];
+    const ar = letters[latin];
     if (!ar) {
       report.latin.add(latin);
       return `<mi>${esc(latin)}</mi>`;
