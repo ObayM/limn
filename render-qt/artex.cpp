@@ -353,12 +353,12 @@ QString arabicSceneText(const QString &text)
     static const QRegularExpression latin(QStringLiteral("[A-Za-z]"));
     static const QRegularExpression digit(QStringLiteral(R"(\d)"));
     static const QRegularExpression mathish(QStringLiteral(R"(^[A-Za-z0-9\s().,+\-−=′'/[\]|°×·\x{0370}-\x{03ff}]+$)"));
-    static const QRegularExpression token(QStringLiteral("(?<![A-Za-z])(?:[A-Z]+|[a-z])(?![A-Za-z])"));
+    static const QRegularExpression name(QStringLiteral(R"((?<![A-Za-z\d])(?<![A-Za-z]{2}-)(?:[A-Z]+\d*|\d*[A-Za-z]\d*)(?![A-Za-z\d])(?!-[A-Za-z]{2}))"));
     static const QRegularExpression word(QStringLiteral("[A-Za-z]+"));
     if (!text.contains(digit) && !text.contains(latin))
         return text;
     if (std::any_of(text.begin(), text.end(), isArabic)) {
-        const QString out = isolatedNumbers(mappedLetters(text, token));
+        const QString out = isolatedNumbers(mappedLetters(text, name));
         return out == text ? text : rightToLeftIsolate + out + popIsolate;
     }
     if (!mathish.match(text).hasMatch())
