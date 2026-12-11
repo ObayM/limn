@@ -17,6 +17,7 @@ import { leftoverExpr, wrongHit } from '@/engine/checks/expression';
 import { isName, wrongNameHit } from '@/engine/checks/name';
 import { isConfiguration, wrongConfigurationHit } from '@/engine/checks/configuration';
 import { blankHit } from '@/engine/checks/table';
+import { isMark, missHit } from '@/engine/checks/mark';
 
 const sameSequence = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
 
@@ -230,6 +231,13 @@ export const exercises = {
         (st, i) => Array.isArray(v[i]) && v[i].length === 1 && v[i][0] === st.correct
       ),
     solution: (slide) => slide.exercise.steps.map((st) => [st.correct]),
+  },
+  mark: {
+    initial: () => [],
+    isComplete: (_slide, v) => Array.isArray(v) && v.length > 0,
+    check: (slide, v) => isMark(slide.exercise, v),
+    solution: (slide) => [...slide.exercise.right],
+    trace: (slide, v) => missesHit(slide.exercise.misses, missHit(slide.exercise, v)),
   },
   essay: {
     self: true,

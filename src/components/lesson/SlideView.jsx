@@ -25,6 +25,7 @@ import SketchExercise from './exercises/SketchExercise';
 import MatchExercise from './exercises/MatchExercise';
 import OrderExercise from './exercises/OrderExercise';
 import SortExercise from './exercises/SortExercise';
+import MarkExercise from './exercises/MarkExercise';
 import TableExercise from './exercises/TableExercise';
 import MovesExercise from './exercises/MovesExercise';
 import EssayExercise from './exercises/EssayExercise';
@@ -43,6 +44,7 @@ const exerciseRegistry = {
   match: MatchExercise,
   order: OrderExercise,
   sort: SortExercise,
+  mark: MarkExercise,
   table: TableExercise,
   moves: MovesExercise,
   essay: EssayExercise,
