@@ -5,6 +5,7 @@ import type { Molecule } from '@/engine/chem/smiles';
 import type { Species } from '@/engine/chem/orbitals';
 import type { Roles } from '@/engine/roles';
 import type { Attention, CompileScope, Macros, PaneLink } from './helpers';
+import type { Fns } from './fns';
 
 export interface EmitCtx {
   ir: any;
@@ -33,6 +34,8 @@ export interface EmitCtx {
   defs: Record<string, ExprIR>;
   tubeLinks: { obj: any; to: string; ln: number }[];
   atoms3: Map<string, [number, number, number]>;
+  fns: Fns;
+  zoom: { x: boolean; y: boolean };
   autoLabelId: number;
   domain: SpaceModule | undefined;
   inPart: boolean;

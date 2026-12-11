@@ -12,6 +12,7 @@ import { magnetSection } from './sections/magnet';
 import { controlsSection } from './sections/controls';
 import { timelineSection } from './sections/timeline';
 import { flowSection } from './sections/flow';
+import { chartsSection } from './sections/charts';
 import { datesSection } from './sections/dates';
 import { logicSection } from './sections/logic';
 import { expressionsSection } from './sections/expressions';
@@ -38,6 +39,7 @@ Block structure is brace-delimited. Object/control properties go in a trailing
     exercisesSection,
     sceneSection,
     objectsSection,
+    chartsSection,
     annotationsSection,
     space3Section,
     circuitSection,
@@ -175,6 +177,7 @@ const EXTRA_SIGNS: Partial<Record<AiTopic, RegExp>> = {
   space3: /\b3d\b|three[- ]dimension|ثلاثي|فراغ/i,
   circuit: /\b(current|voltage|resistance|ohm|electric\w*)\b|دائر|تيار|جهد|مقاوم/i,
   magnet: /\b(magnets?|magnetic|magnetism|flux|fields?|compass|tesla|solenoid)\b|مغناطيس|مجال|فيض/i,
+  charts: /\b(charts?|data|trends?|ctg|partograph|vitals|titration|measured)\b|رسم بياني|بيانات/i,
   'lesson-extras': /\{term:|\$\{|\bglossary\b/i,
   atoms:
     /\b(orbitals?|aufbau|hund|periodic|electrons?|cations?|unpaired|paramagnetic|tubes?|precipitates?|effervescence|reagents?|limewater)\b|كيمياء|الجدول الدوري|المدار|راسب|أنبوبة|انبوبة|كشف|أنيون/i,

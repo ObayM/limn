@@ -120,7 +120,12 @@ export function emitSpace(
             s.ln
           );
         title.color = c;
-      } else
+      } else if (k === 'label' || k === 'title')
+        throw new CompileError(
+          `an axis title goes on its own line in the scene: ${axis}label: "..."`,
+          s.ln
+        );
+      else
         throw new CompileError(
           `${axis}: { ${k} } is not an axis prop; an axis takes name, unit and quantity${suggest(k, AXIS_PROPS)}`,
           s.ln
@@ -130,6 +135,29 @@ export function emitSpace(
       throw new CompileError(`${axis}: { ... } needs a name: or a unit: to show`, s.ln);
     ctx.ir.space[`${axis}Axis`] = title;
   }
+  for (const axis of ['x', 'y'] as const) {
+    const v = s.props.get(`${axis}label`);
+    if (v === undefined) continue;
+    if (v === true || v.k !== 'str' || !v.v.trim())
+      throw new CompileError(
+        `${axis}label: takes the axis title in quotes, like ${axis}label: "${axis === 'x' ? 'time (s)' : 'rate (% of fastest)'}"`,
+        s.ln
+      );
+    if (s.spaceType !== 'plane' && !(isNumberline && axis === 'x'))
+      throw new CompileError(
+        isNumberline
+          ? 'a numberline has one axis, so only xlabel: names it'
+          : `${axis}label: names an axis of a scene plane, and a ${s.spaceType} has none to name`,
+        s.ln
+      );
+    if (ctx.ir.space[`${axis}Axis`])
+      throw new CompileError(
+        `the ${axis} axis has two titles, ${axis}label: and ${axis}: [...] { name }. Keep one`,
+        s.ln
+      );
+    ctx.ir.space[`${axis}Axis`] = { name: v.v.trim() };
+  }
+  ctx.zoom = { x: xLive, y: Boolean(yLive) };
   ctx.run(s.children, cScope);
   ctx.domain?.close(s, ctx);
   const viewOf = (list: Extract<Expr, { k: 'list' }>, axis: string) => {
@@ -185,6 +213,8 @@ export const SPACE_PROPS = new Set([
   'unit',
   'lines',
   'mu',
+  'xlabel',
+  'ylabel',
 ]);
 
 export function isSceneType(word: string): boolean {

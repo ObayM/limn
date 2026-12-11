@@ -10,13 +10,16 @@ import { MEMORY_REF } from '@/engine/runtime/memory';
 import { DRAG_MARK, LIVE_SPAN } from '@/engine/live';
 import { suggest, lowerShown, isClock } from './helpers';
 import { validateGoalIds } from '../constructs/body/goal';
+import { expandCalls } from './fns';
+import type { Fns } from './fns';
 
 export function emitLive(
   body: BlockIR[],
   scene: SceneIR | undefined,
   allowedIds: string[],
   vary: string[],
-  ln: number
+  ln: number,
+  fns: Fns = new Map()
 ): Record<string, ExprIR> | undefined {
   const live: Record<string, ExprIR> = {};
   const params = Object.entries(scene?.state ?? {})
@@ -58,8 +61,8 @@ export function emitLive(
       } catch {
         throw new CompileError(`bad expression in \${${inner}}`, ln);
       }
-      validateGoalIds(frag, allowedIds, ln);
-      live[inner] = lowerShown(frag, {});
+      validateGoalIds(frag, allowedIds, ln, fns);
+      live[inner] = expandCalls(lowerShown(frag, {}), fns, ln);
     }
     return text;
   });

@@ -18,6 +18,7 @@ import { emitStuck, emitWorkedStep, parseWorked } from '../body/worked';
 import { emitLive } from '../../emit/live';
 import type { ParserCtx } from '../../parse/ctx';
 import { parseScene } from '../body/scene';
+import type { Fns } from '../../emit/fns';
 import { parseCallout } from '../body/callout';
 import { parseLaw } from '../body/law';
 
@@ -43,11 +44,12 @@ function pBeat(props: PropMap, ln: number): (typeof SLIDE_BEATS)[number] | undef
 function emitScenes(
   groups: Extract<Stmt, { k: 'scene' }>[][],
   macros: Macros | undefined,
-  roles: Roles
+  roles: Roles,
+  fns: Fns
 ): { scene?: SceneIR; pane?: PaneIR; scenes?: SceneBlockIR[] } {
   const flat = groups.flat();
   if (!flat.length) return {};
-  if (flat.length === 1) return { scene: emit(flat, macros, roles) };
+  if (flat.length === 1) return { scene: emit(flat, macros, roles, { fns }) };
   const kinds = new Set(flat.map((item) => spaceModule(item.spaceType)?.space).filter(Boolean));
   const firstOther = flat.findIndex((item) => !spaceModule(item.spaceType));
   const late =
@@ -88,6 +90,7 @@ function emitScenes(
       derived,
       circuits,
       partIds,
+      fns,
     });
     const domain = spaceModule(sc.space.type);
     if (domain) {
@@ -315,7 +318,8 @@ export function emitSlide(
     }
   }
 
-  const { scene, pane, scenes } = emitScenes(sceneGroups, lessonMacros, roles);
+  const fns: Fns = new Map();
+  const { scene, pane, scenes } = emitScenes(sceneGroups, lessonMacros, roles, fns);
   if (exercise?.kind === 'hotspot' && exercise.target.kind === 'part') {
     const ln = s.items.find(isExercise)?.ln ?? s.ln;
     exercise = {
@@ -358,7 +362,7 @@ export function emitSlide(
   }
   const tint = (t: string) => applyRoles(t, roles, () => {});
   const goals = goalItems.map((g) => {
-    const goal = emitGoal(g, allowedIds, scene?.state ?? {});
+    const goal = emitGoal(g, allowedIds, scene?.state ?? {}, fns);
     return { ...goal, prompt: tint(goal.prompt) };
   });
   if (exercise && Object.keys(roles).length) {
@@ -406,7 +410,7 @@ export function emitSlide(
 
   const vary =
     exercise?.kind === 'numeric' && 'vary' in exercise ? exercise.vary.map((v) => v.name) : [];
-  const live = emitLive(body, scene, allowedIds, vary, s.ln);
+  const live = emitLive(body, scene, allowedIds, vary, s.ln, fns);
 
   if (JSON.stringify([exercise, stuck, goals]).includes(']{drag:'))
     throw new CompileError(

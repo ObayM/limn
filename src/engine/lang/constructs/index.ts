@@ -13,6 +13,8 @@ import { parseIf } from './logic/if';
 import { parseReveal } from './logic/reveal';
 import { parseGroup } from './logic/group';
 import { parseCurve } from './objects/curve';
+import { parsePlot, emitPlot } from './objects/plot';
+import { parseBand, emitBand } from './objects/band';
 import { parseArea } from './objects/area';
 import { parsePoint } from './objects/point';
 import { parseLine } from './objects/line';
@@ -117,6 +119,8 @@ export const EMITTERS: { [K in Stmt['k']]?: Emitter<K> } = {
   bool_d: emitBool,
   choice_d: emitChoice,
   curve: emitCurve,
+  plot: emitPlot,
+  band: emitBand,
   area: emitArea,
   point: emitPoint,
   line: emitLine,
@@ -166,6 +170,8 @@ export const PARSERS = new Map<string, (p: ParserCtx, ln: number) => Stmt>([
   ['reveal', parseReveal],
   ['group', parseGroup],
   ['curve', parseCurve],
+  ['plot', parsePlot],
+  ['band', parseBand],
   ['area', parseArea],
   ['point', parsePoint],
   ['line', parseLine],

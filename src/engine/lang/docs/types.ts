@@ -4,6 +4,7 @@ export const AI_TOPICS = [
   'magnet',
   'flow',
   'timeline',
+  'charts',
   'annotations',
   'exercises-advanced',
   'lesson-extras',

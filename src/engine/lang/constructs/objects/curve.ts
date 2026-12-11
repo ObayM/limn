@@ -1,5 +1,6 @@
 import type { Stmt } from '../../ast';
 import { MAX_CURVE_STEPS } from '@/engine/ir/schema';
+import { BUILTINS } from '@/engine/expr';
 import { CompileError } from '../../errors';
 import { cNum, asIR, evalId, known, propNum } from '../../emit/helpers';
 import type { CompileScope } from '../../emit/helpers';
@@ -36,6 +37,8 @@ export function emitCurve(
     }
   } else {
     obj.expr = ctx.lowerR(s.expr, cScope, s.ln, ['x']);
+    if (!ctx.repeatVars.length && !(id in BUILTINS) && !ctx.fns.has(id))
+      ctx.fns.set(id, { body: asIR(obj.expr), kind: 'curve' });
   }
   const where = s.props.get('where');
   if (where && where !== true) obj.where = asIR(ctx.lowerR(where, cScope, s.ln, ['x']));

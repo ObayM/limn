@@ -5,7 +5,7 @@ import { BUILTIN_NAMES } from './builtins';
 // zod schema for ExprIR — this is the AI-content safety boundary. a scene
 // that gets past this can only reference state + builtins, never run code.
 
-const MAX_NODES = 500;
+export const MAX_EXPR_NODES = 500;
 
 const unOp = z.enum(['-', '+', 'not']);
 const binOp = z.enum(['+', '-', '*', '/', '%', '^', '==', '!=', '<', '<=', '>', '>=', 'and', 'or']);
@@ -36,8 +36,8 @@ function countNodes(e: ExprIR): number {
 }
 
 export const exprIRSchema: z.ZodType<ExprIR> = exprNode.superRefine((e, ctx) => {
-  if (countNodes(e) > MAX_NODES) {
-    ctx.addIssue({ code: 'custom', message: `expression too large (> ${MAX_NODES} nodes)` });
+  if (countNodes(e) > MAX_EXPR_NODES) {
+    ctx.addIssue({ code: 'custom', message: `expression too large (> ${MAX_EXPR_NODES} nodes)` });
   }
 });
 

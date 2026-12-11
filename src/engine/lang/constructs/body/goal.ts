@@ -16,12 +16,15 @@ import {
   pStrList,
 } from '../../emit/helpers';
 import type { ParserCtx } from '../../parse/ctx';
+import { checkFnCall, expandCalls, fnAsName } from '../../emit/fns';
+import type { Fns } from '../../emit/fns';
 
-export function validateGoalIds(expr: Expr, allowed: string[], ln: number): void {
+export function validateGoalIds(expr: Expr, allowed: string[], ln: number, fns?: Fns): void {
   const walk = (e: Expr): void => {
     switch (e.k) {
       case 'id': {
         if (allowed.includes(e.name) || e.name in CONSTS) return;
+        fnAsName(e.name, fns, ln);
         const cands = [...allowed, ...Object.keys(CONSTS)];
         throw new CompileError(notDefined(e.name, cands), ln);
       }
@@ -32,7 +35,7 @@ export function validateGoalIds(expr: Expr, allowed: string[], ln: number): void
         walk(e.r);
         return;
       case 'call':
-        if (!(e.fn in BUILTINS)) {
+        if (!(fns && checkFnCall(e, fns, ln)) && !(e.fn in BUILTINS)) {
           throw new CompileError(unknownFunction(e.fn), ln);
         }
         e.args.forEach(walk);
@@ -58,12 +61,13 @@ export function validateGoalIds(expr: Expr, allowed: string[], ln: number): void
 export function emitGoal(
   s: Extract<Stmt, { k: 'goal' }>,
   allowedIds: string[],
-  state: NonNullable<SceneIR['state']>
+  state: NonNullable<SceneIR['state']>,
+  fns: Fns = new Map()
 ) {
   const whenExpr = s.props.get('when');
   if (!whenExpr || whenExpr === true) throw new CompileError('goal needs a when: condition', s.ln);
-  validateGoalIds(whenExpr, allowedIds, s.ln);
-  const when = asIR(lower(whenExpr, {}));
+  validateGoalIds(whenExpr, allowedIds, s.ln, fns);
+  const when = expandCalls(asIR(lower(whenExpr, {})), fns, s.ln);
   const clock = clockRead(when, state);
   if (clock)
     throw new CompileError(

@@ -30,6 +30,8 @@ const SNIPPETS: Record<string, [string, string]> = {
   area: ['area a = x^2 { from: 0, to: 1 }', 'a'],
   point: ['point P = (1, 0)', 'P'],
   line: ['line l = (0, 0) -> (1, 1)', 'l'],
+  plot: ['plot p = [(0, 0), (1, 1)]', 'p_line1'],
+  band: ['band b { y: [0, 1] }', 'b_fill'],
   label: ['label L at (1, 0) = "hi"', 'L'],
   rect: ['rect r = (0, 0) { w: 1, h: 1 }', 'r'],
   circle: ['circle c = (0, 0) { r: 1 }', 'c'],

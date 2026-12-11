@@ -15,6 +15,12 @@ function parseStmt(p: ParserCtx): Stmt | null {
   p.skipNL();
   const tok = p.tokens[p.pos];
   if (tok.type === 'EOF' || tok.type === 'RC') return null;
+  if (tok.type === 'NUM')
+    throw new CompileError(
+      'a line here starts with a word, not a number. Measured data goes in a plot: plot rate = [(10, 12), (20, 30)]',
+      tok.line,
+      tok.col
+    );
   if (tok.type !== 'IDENT') {
     throw new CompileError(`expected statement, got ${tok.type}`, tok.line, tok.col);
   }

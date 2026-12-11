@@ -29,7 +29,9 @@ import {
   DECLARING,
   notAConstant,
   isClock,
+  foldIR,
 } from './helpers';
+import { checkFnCall, expandCalls, fnAsName } from './fns';
 import type { EmitCtx } from './ctx';
 import { groupIds, leaves, reused } from './groups';
 import type { Leaf } from './groups';
@@ -37,6 +39,7 @@ import { specOf, propsOf, spaceWords } from '../spec';
 import { EMITTERS } from '../constructs';
 import { resolveTubes } from '../constructs/chem/tube';
 import { showAdded } from '../constructs/timeline/step';
+import { placeChartLabels } from '../constructs/objects/chart';
 import type { Emitter } from '../constructs';
 
 export function emit(
@@ -88,6 +91,8 @@ export function emit(
     defs,
     tubeLinks,
     atoms3,
+    fns: link.fns ?? new Map(),
+    zoom: { x: false, y: false },
     autoLabelId: 0,
     domain: undefined,
     inPart: false,
@@ -129,6 +134,7 @@ export function emit(
             return;
           }
           if (!ok) {
+            fnAsName(e.name, ctx.fns, ln);
             const cands = [
               ...Object.keys(cScope),
               ...Object.keys(ir.state),
@@ -146,7 +152,7 @@ export function emit(
           walk(e.r);
           return;
         case 'call':
-          if (!(e.fn in BUILTINS)) {
+          if (!checkFnCall(e, ctx.fns, ln) && !(e.fn in BUILTINS)) {
             throw new CompileError(unknownFunction(e.fn), ln);
           }
           e.args.forEach(walk);
@@ -171,7 +177,10 @@ export function emit(
 
   function lowerR(expr: Expr, cScope: CompileScope, ln: number, extra: string[] = []): NumExpr {
     checkRuntime(expr, cScope, ln, extra);
-    return lower(expr, cScope);
+    const out = lower(expr, cScope);
+    if (typeof out === 'number') return out;
+    const read = expandCalls(out, ctx.fns, ln);
+    return read === out ? out : foldIR(read);
   }
 
   function lowerPairR(expr: Expr, cScope: CompileScope, ln: number): [NumExpr, NumExpr] {
@@ -221,7 +230,7 @@ export function emit(
         throw new CompileError(`bad expression in \${${m[1]}}`, ln);
       }
       checkRuntime(frag, cScope, ln);
-      parts.push(lowerShown(frag, cScope));
+      parts.push(expandCalls(lowerShown(frag, cScope), ctx.fns, ln));
       last = m.index + m[0].length;
     }
     if (last < text.length) parts.push(text.slice(last));
@@ -232,7 +241,7 @@ export function emit(
     if (text.k === 'str')
       return liveText(text.fstr ? evalFstr(text.v, cScope) : text.v, cScope, ln);
     checkRuntime(text, cScope, ln);
-    return { parts: [lowerShown(text, cScope)] };
+    return { parts: [expandCalls(lowerShown(text, cScope), ctx.fns, ln)] };
   }
 
   function fits(keyword: string, props: PropMap, ln: number) {
@@ -334,6 +343,7 @@ export function emit(
 
   run(stmts, {});
   if (link.stateOnly) return ir;
+  placeChartLabels(ctx);
   ctx.domain?.check(ctx);
 
   for (const o of leaves(ir.objects))

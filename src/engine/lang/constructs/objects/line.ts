@@ -10,6 +10,17 @@ export function emitLine(
   cScope: CompileScope,
   ctx: EmitCtx
 ): void {
+  if (s.props.has('label'))
+    throw new CompileError(
+      'a line takes no label:. Name it with a label beside it: label at (x, y) = "alert line"',
+      s.ln
+    );
+  const through = s.props.get('through');
+  if (through && through !== true && through.k === 'tuple')
+    throw new CompileError(
+      'through: takes the id of a point, not (x, y). For a straight line from one spot to another, write line l = (x1, y1) -> (x2, y2)',
+      s.ln
+    );
   known('line', s.props, s.ln);
   ctx.fits('line', s.props, s.ln);
   const id = evalId(s.id, cScope, s.ln);

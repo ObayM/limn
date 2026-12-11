@@ -8,6 +8,7 @@ import { CompileError } from '../errors';
 import { OrbitalError, parseSpecies, unpaired, momentValue } from '@/engine/chem/orbitals';
 import { propNames, propsOf, shownType, specOf } from '../spec';
 import type { PropSpec } from '../spec';
+import type { Fns } from './fns';
 
 export type CompileScope = Record<string, number | boolean | ExprIR>;
 export type Macros = Map<string, { params: string[]; body: Stmt[] }>;
@@ -557,6 +558,7 @@ export type PaneLink = {
   derived?: string[];
   circuits?: number;
   partIds?: Map<string, number>;
+  fns?: Fns;
 };
 
 export const DECLARING = new Set([

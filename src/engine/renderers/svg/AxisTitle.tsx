@@ -43,7 +43,7 @@ export default function AxisTitle({
       {name && (
         <tspan
           fill={title.color ? resolveColor(title.color) : undefined}
-          fontStyle={/^[A-Za-z]/.test(name) ? 'italic' : undefined}
+          fontStyle={/^[A-Za-z]\S{0,2}$/.test(name) ? 'italic' : undefined}
         >
           {name}
         </tspan>

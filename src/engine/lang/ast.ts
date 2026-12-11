@@ -37,6 +37,8 @@ export type Stmt =
   | { k: 'group'; id: Expr; body: Stmt[]; props: PropMap; ln: number }
   | { k: 'call_s'; fn: string; args: Expr[]; ln: number }
   | { k: 'curve'; id: Expr; expr: Expr; props: PropMap; ln: number }
+  | { k: 'plot'; id: Expr; data: Expr; props: PropMap; ln: number }
+  | { k: 'band'; id: Expr; props: PropMap; ln: number }
   | { k: 'area'; id: Expr; expr: Expr; props: PropMap; ln: number }
   | { k: 'point'; id: Expr; pos: Expr | null; props: PropMap; ln: number }
   | { k: 'line'; id: Expr; seg: [Expr, Expr] | null; props: PropMap; ln: number }

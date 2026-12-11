@@ -26,7 +26,7 @@ export const OBJECTS: readonly ConstructSpec[] = [
     ir: 'curve',
     syntax:
       'curve <id> = <expr> { [props] }  OR  curve <id> = (x(t), y(t)) { t: [start, end], [steps: <n>] }',
-    doc: 'Plots f(x) across the domain. Give it a `(x, y)` pair instead to trace a parametric curve over the parameter `t` — supply `t: [start, end]`. State variables can appear in either form. A vertical asymptote (`tan(x)`, `1/x`, ...) breaks the stroke automatically — no special syntax needed, just let the domain span the pole.',
+    doc: 'Plots f(x) across the domain. Give it a `(x, y)` pair instead to trace a parametric curve over the parameter `t` — supply `t: [start, end]`. State variables can appear in either form. A vertical asymptote (`tan(x)`, `1/x`, ...) breaks the stroke automatically — no special syntax needed, just let the domain span the pole. `f(t)` is the curve at `t`, so `point p = (t, f(t))` stays on it.',
     props: [
       {
         name: 't',
