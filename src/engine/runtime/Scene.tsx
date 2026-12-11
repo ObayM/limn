@@ -24,6 +24,10 @@ function RunCommand({ command }: { command?: SceneCommand }) {
   useEffect(() => {
     if (!command || ran.current === command.id) return;
     ran.current = command.id;
+    if (command.duration === 0) {
+      setMany(command.set);
+      return;
+    }
     const tween: Record<string, number> = {};
     const flip: Record<string, boolean | string> = {};
     for (const [k, v] of Object.entries(command.set)) {

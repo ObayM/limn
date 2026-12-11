@@ -84,6 +84,11 @@ export default function MovesExercise({ slide, value, checked, onChange, revealA
               );
             })}
           </div>
+          {lastWrong?.then && (
+            <RichText className="read-md mt-3 block rounded-xl bg-danger-50 px-4 py-2 leading-normal text-danger-700">
+              {lastWrong.then}
+            </RichText>
+          )}
           {lastWrong?.why && (
             <RichText className="read-md mt-2 block px-1.5 text-danger-600">
               {lastWrong.why}

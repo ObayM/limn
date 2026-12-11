@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { SceneRoot, SceneView } from '@/engine/runtime/Scene';
 import { LimnRoot } from '@/components/limn/root';
 import { LiveText } from '@/engine/runtime/LiveText';
@@ -8,6 +8,7 @@ import { exerciseVisible } from '@/engine/runtime/flow';
 import { prefersReducedMotion } from '@/engine/runtime/frames';
 import { NO_BEAT, beatsOf, bodyOf, revealOf } from '@/engine/runtime/beats';
 import { emptyMemory, keptInitial, withMemory } from '@/engine/runtime/memory';
+import { movesSceneSet } from '@/engine/checks/moves';
 import RichText, { proseClass } from './RichText';
 import { TermsProvider } from './Terms';
 import Callout from './Callout';
@@ -59,6 +60,9 @@ const overlayOf = (ex, shown) =>
     ? { follows: ex.follows, over: ex.over, tol: ex.tol }
     : undefined;
 
+const initialValues = (ir) =>
+  Object.fromEntries(Object.entries(ir.state ?? {}).map(([k, sv]) => [k, sv.init]));
+
 export default function SlideView({
   slide: source,
   value,
@@ -80,6 +84,7 @@ export default function SlideView({
   const t = useT();
   const slide = withMemory(source, memory);
   const [command, setCommand] = useState(null);
+  const commands = useRef(Date.now());
   const root = useRef(null);
   const [step, setStep] = useState({ slideId: slide.id, idx: 0 });
   const stepIdx = step.slideId === slide.id ? step.idx : 0;
@@ -100,7 +105,7 @@ export default function SlideView({
         block: 'center',
         behavior: prefersReducedMotion() ? 'auto' : 'smooth',
       });
-    setCommand({ id: Date.now(), slideId: slide.id, ...showme });
+    setCommand({ id: ++commands.current, slideId: slide.id, ...showme });
     onShowMe(i);
   };
   const Exercise = slide.exercise && shown ? exerciseRegistry[slide.exercise.kind] : null;
@@ -134,6 +139,14 @@ export default function SlideView({
   const revealed = checked && revealAnswer;
   const { scene, pane, scenes } = source;
   const whole = useMemo(() => wholeScene({ scene, pane, scenes }), [scene, pane, scenes]);
+  const consequence =
+    slide.exercise?.kind === 'moves' && whole
+      ? JSON.stringify(movesSceneSet(slide.exercise, value, initialValues(whole)))
+      : 'null';
+  useEffect(() => {
+    const set = JSON.parse(consequence);
+    if (set) setCommand({ id: ++commands.current, slideId: slide.id, set, duration: 0 });
+  }, [consequence, slide.id]);
   const views = useMemo(() => sceneViews({ scene, pane, scenes }), [scene, pane, scenes]);
 
   const blocks = body.map((block, i) =>

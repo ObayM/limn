@@ -144,8 +144,8 @@ export const EXERCISES: readonly ConstructSpec[] = [
     family: 'exercise',
     tier: 'exercises-advanced',
     syntax:
-      'moves {\n  ask "..."\n  from "starting expression"\n  move "what it becomes" {\n    * "the right next move"\n    - "a tempting wrong move" { why: "..." }\n  }\n  [move ...]\n}',
-    doc: 'Pick the next move. The student sees an expression and chooses what to do to it; the right choice turns it into the next line, a wrong one shows its `why` and they choose again. It reads like a worked solution the student drives, which is where procedural fluency gets built. Every move needs one `*` right choice and at least one real wrong one, shuffled on screen. The exercise counts as correct only when every move was right first time.',
+      'moves {\n  ask "..."\n  from "starting expression"\n  move "what it becomes" {\n    * "the right next move" [{ set: { k: v } }]\n    - "a tempting wrong move" { why: "...", [then: "what happens"], [set: { k: v }] }\n  }\n  [move ...]\n}',
+    doc: 'Pick the next move. The student sees an expression and chooses what to do to it; the right choice turns it into the next line, a wrong one shows its `why` and they choose again. It reads like a worked solution the student drives, which is where procedural fluency gets built. Every move needs one `*` right choice and at least one real wrong one, shuffled on screen. The exercise counts as correct only when every move was right first time. As a clinical case or an experiment, a wrong choice\'s `then:` says what happens and `set:` on a choice changes the slide\'s scene (its params, bools, choices). A right choice\'s `set:` stays; a wrong one\'s shows until the next pick, then rolls back.',
     props: [
       { name: 'from', type: 'str', required: true, doc: 'the starting expression' },
       {
@@ -155,9 +155,20 @@ export const EXERCISES: readonly ConstructSpec[] = [
         shows: '"result" { * "right" - "wrong" }',
         doc: 'one step: what the expression becomes, and the choices (repeatable)',
       },
+      {
+        name: 'then',
+        type: 'str',
+        doc: 'on a wrong choice, in its braces: what happens, shown until the next pick',
+      },
+      {
+        name: 'set',
+        type: 'str',
+        shows: '{ k: v, ... }',
+        doc: "on a choice, in its braces: scene values it changes (a wrong choice's roll back)",
+      },
     ],
     example:
-      'moves {\n  ask "Solve for $x$."\n  from "$2x + 3 = 11$"\n  move "$2x = 8$" {\n    * "Subtract 3 from both sides"\n    - "Divide both sides by 2" { why: "You can, but then the 3 has to be halved too. Get rid of the + 3 first." }\n    - "Add 3 to both sides" { why: "That makes it $2x + 6$ on the left. Undo the + 3 instead." }\n  }\n  move "$x = 4$" {\n    * "Divide both sides by 2"\n    - "Subtract 2 from both sides" { why: "$2x$ means 2 times $x$, so undo the times." }\n  }\n}',
+      'scene plane {\n  x: [0, 10]\n  y: [0, 2]\n  axes: false\n  param hr = 118\n  bool firm = false\n  label at (0.5, 1) = "Pulse ${hr}"\n  label at (5, 1) = "Fundus soft" { show: not firm }\n  label at (5, 1) = "Fundus firm" { show: firm }\n}\nmoves {\n  ask "Two hours after birth she soaks a pad in 15 minutes. What do you do?"\n  from "Fundus soft, above the umbilicus."\n  move "The fundus firms, but sits high and to the right." {\n    * "Massage the fundus" { set: { firm: true, hr: 110 } }\n    - "Recheck vitals in 15 minutes" { why: "Waiting lets the bleeding go on.", then: "15 minutes later: pulse 132.", set: { hr: 132 } }\n  }\n  move "Back to the midline. Bleeding slows." {\n    * "Help her empty her bladder" { set: { hr: 100 } }\n    - "Massage harder" { why: "It is firm already. A full bladder pushes it aside." }\n  }\n}',
   },
   {
     keyword: 'essay',
@@ -298,7 +309,7 @@ export const EXERCISES: readonly ConstructSpec[] = [
     tier: 'exercises-advanced',
     syntax:
       'table {\n  ask "..."\n  [header: ["col", "col", ...]]\n  [rows: ["label", "label", ...]]\n  row: <value|"word"|blank(answer)|blank("word")>, ...\n  [row: ...]\n  [bank: ["word", "word", ...]]\n  [miss "word" "why"]\n  [tolerance: <n>]\n}\nvector [ijk]: <value|blank(answer)>, ...   (in place of the rows)\nblank(answer) { wrong <value> ["why"] [-> "detour-id" [retry]] }\nblank("word") { wrong "bank word" ["why"] [-> "detour-id" [retry]] }',
-    doc: 'Fill in the blanks of a function table. Each `row:` line lists one value per column — plain numbers are given, `blank(<answer>)` marks a cell the learner fills in (the argument is the expected value, and folds from an expression like any other answer). Every row needs the same number of cells; at least one cell across the whole table must be a `blank(...)`. `tolerance` applies to every blank. Correctness is shown per-blank plus an overall "X / N correct" count — partial credit is surfaced but never blocks Continue, same as every other exercise. One `vector:` line in place of the rows asks for a vector, shown as (□, □, □), or as □ î + □ ĵ + □ k̂ with `vector ijk:`, each component typed and graded like a blank. A blank takes `wrong` lines in braces after it, like a numeric\'s: the why shows when that blank holds that value, and the detour follows `onwrong`, the first blank in reading order winning. A cell can also be words in quotes, given as they are. `blank(\"word\")` is a word blank the learner fills from the `bank:` chips (tap a chip, then the cell, or drag it), so a table of words is a comparison grid or a conjugation drill. The bank lists every word answer once, plus any decoys; a word that answers several blanks gets that many chips, and an answer the bank leaves out is added (unless the bank holds a near spelling of it that no blank uses, which is a typo). `miss \"word\" \"why\"` explains that bank word put in a cell that isn\'t its own, the usual swap in a comparison; a word blank\'s `wrong` lines, in braces right after it, explain one word in that one cell. When every row starts with words and there is no `rows:`, those first cells are the row labels; the header may then give one name per column after the labels, or one more with the corner first (`\"\"` for none).',
+    doc: 'Fill in the blanks of a function table. Each `row:` line lists one value per column — plain numbers are given, `blank(<answer>)` marks a cell the learner fills in (the argument is the expected value, and folds from an expression like any other answer). Every row needs the same number of cells; at least one cell across the whole table must be a `blank(...)`. `tolerance` applies to every blank. Correctness is shown per-blank plus an overall "X / N correct" count — partial credit is surfaced but never blocks Continue, same as every other exercise. One `vector:` line in place of the rows asks for a vector, shown as (□, □, □), or as □ î + □ ĵ + □ k̂ with `vector ijk:`, each component typed and graded like a blank. A blank takes `wrong` lines in braces after it, like a numeric\'s: the why shows when that blank holds that value, and the detour follows `onwrong`, the first blank in reading order winning. A cell can also be words in quotes, given as they are, and `blank(\"word\")` is filled from the `bank:` chips. The bank lists every word answer once, plus any decoys; a word that answers several blanks gets that many chips, and an answer the bank leaves out is added (unless the bank holds a near spelling of it that no blank uses, which is a typo). `miss \"word\" \"why\"` explains that bank word put in a cell that isn\'t its own, the usual swap in a comparison; a word blank\'s `wrong` lines, in braces right after it, explain one word in that one cell. When every row starts with words and there is no `rows:`, those first cells are the row labels; the header may then give one name per column after the labels, or one more with the corner first (`\"\"` for none).',
     props: [
       { name: 'header', type: 'str', shows: 'string[]', doc: 'column headings (optional)' },
       {

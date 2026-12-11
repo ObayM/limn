@@ -212,7 +212,7 @@ export type Stmt =
   | {
       k: 'moves';
       start: string | null;
-      steps: { result: string; options: QuizOption[]; ln: number }[];
+      steps: { result: string; options: MoveOption[]; ln: number }[];
       common: ExerciseCommon;
       ln: number;
     }
@@ -303,6 +303,12 @@ export type WorkedStep = {
   tex: string;
   why: string | null;
   detail: WorkedStep[] | null;
+  ln: number;
+};
+
+export type MoveOption = QuizOption & {
+  then?: string;
+  set?: Extract<Expr, { k: 'dict' }>;
   ln: number;
 };
 

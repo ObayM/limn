@@ -12,6 +12,7 @@ import { spaceModule } from '../../emit/space';
 import { Macros, suggest, asIR, lower, Attention, pStr, pBool, slug } from '../../emit/helpers';
 import { isExercise, emitExercise, exerciseParser } from '../exercises';
 import { placeOnScene } from '../exercises/place';
+import { movesOnScene } from '../exercises/moves';
 import { partBox } from '../../emit/parts';
 import type { ExerciseOut } from '../exercises';
 import { emit, checkAttention } from '../../emit/scene';
@@ -411,6 +412,9 @@ export function emitSlide(
   }
   if (exercise?.kind === 'place')
     exercise = placeOnScene(exercise, scene, s.items.find(isExercise)?.ln ?? s.ln);
+  const movesItem = s.items.find((it) => it.k === 'moves');
+  if (exercise?.kind === 'moves' && movesItem?.k === 'moves')
+    exercise = movesOnScene(exercise, movesItem, scene);
 
   const vary =
     exercise?.kind === 'numeric' && 'vary' in exercise ? exercise.vary.map((v) => v.name) : [];

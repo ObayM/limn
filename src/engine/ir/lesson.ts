@@ -191,9 +191,7 @@ const tableCell = z.union([
     blank: z.literal(true),
     answerText: z.string(),
     wrong: z
-      .array(
-        z.object({ text: z.string(), why: z.string().optional(), onwrong: branch.optional() })
-      )
+      .array(z.object({ text: z.string(), why: z.string().optional(), onwrong: branch.optional() }))
       .optional(),
   }),
   z.object({
@@ -227,7 +225,16 @@ const movesExercise = z.object({
     .array(
       z.object({
         result: z.string(),
-        options: z.array(z.object({ text: z.string(), why: z.string().optional() })).min(2),
+        options: z
+          .array(
+            z.object({
+              text: z.string(),
+              why: z.string().optional(),
+              then: z.string().optional(),
+              set: z.record(z.string(), z.union([z.number(), z.boolean(), z.string()])).optional(),
+            })
+          )
+          .min(2),
         correct: z.number().int().nonnegative(),
       })
     )
