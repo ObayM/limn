@@ -798,6 +798,21 @@ void LimnScene::setNetwork(bool allowed)
     emit imagesChanged();
 }
 
+bool LimnScene::pictured() const
+{
+    return std::any_of(objects.begin(), objects.end(), [](const limn::Object &o) { return o.type == u"image"; });
+}
+
+QPointF LimnScene::toScene(qreal x, qreal y) const
+{
+    return {frame.fromX(x), frame.fromY(y)};
+}
+
+QPointF LimnScene::toPixel(qreal x, qreal y) const
+{
+    return {frame.toX(x), frame.toY(y)};
+}
+
 QUrl LimnScene::imageUrl(const QString &src) const
 {
     if (src.startsWith(QStringLiteral("data:image/"), Qt::CaseInsensitive))

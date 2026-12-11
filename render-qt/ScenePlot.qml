@@ -9,6 +9,9 @@ Item {
     id: plot
 
     required property LimnScene scene
+    property bool tappable
+
+    signal tapped(point at)
 
     objectName: "plot"
     implicitHeight: scene.heightFor(width)
@@ -93,6 +96,7 @@ Item {
 
                 SceneLabel {
                     notation: plot.scene.notation
+                    plated: plot.scene.pictured
                 }
             }
 
@@ -101,6 +105,7 @@ Item {
 
                 SceneMark {
                     notation: plot.scene.notation
+                    plated: plot.scene.pictured
                 }
             }
 
@@ -165,20 +170,33 @@ Item {
 
     MouseArea {
         property bool over: false
+        property bool tapping: false
 
         anchors.fill: parent
         hoverEnabled: true
         preventStealing: true
-        cursorShape: pressed ? Qt.ClosedHandCursor : over || plot.scene.turnable ? Qt.OpenHandCursor : Qt.ArrowCursor
-        onPressed: mouse => mouse.accepted = plot.scene.grab(mouse.x, mouse.y)
+        cursorShape: plot.tappable && !over ? Qt.CrossCursor : pressed ? Qt.ClosedHandCursor : over || plot.scene.turnable ? Qt.OpenHandCursor : Qt.ArrowCursor
+        onPressed: mouse => {
+            const grabbed = plot.scene.grab(mouse.x, mouse.y)
+            tapping = !grabbed && plot.tappable
+            mouse.accepted = grabbed || tapping
+        }
         onPositionChanged: mouse => {
             if (pressed)
                 plot.scene.drag(mouse.x, mouse.y)
             else
                 over = plot.scene.hit(mouse.x, mouse.y) >= 0
         }
-        onReleased: plot.scene.release()
-        onCanceled: plot.scene.release()
+        onReleased: mouse => {
+            plot.scene.release()
+            if (tapping && contains(Qt.point(mouse.x, mouse.y)))
+                plot.tapped(plot.scene.toScene(mouse.x, mouse.y))
+            tapping = false
+        }
+        onCanceled: {
+            plot.scene.release()
+            tapping = false
+        }
         onExited: over = false
     }
 }

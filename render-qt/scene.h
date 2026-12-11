@@ -28,6 +28,7 @@ class LimnScene : public QAbstractListModel {
     Q_PROPERTY(int revision READ revision NOTIFY valuesChanged)
     Q_PROPERTY(int grabbed READ grabbed NOTIFY grabbedChanged)
     Q_PROPERTY(bool turnable READ turnable NOTIFY loaded)
+    Q_PROPERTY(bool pictured READ pictured NOTIFY loaded)
     Q_PROPERTY(QString notation READ notation WRITE setNotation NOTIFY notationChanged)
     Q_PROPERTY(int steps READ steps NOTIFY loaded)
     Q_PROPERTY(int step READ step NOTIFY stepChanged)
@@ -65,6 +66,7 @@ public:
     int revision() const { return rev; }
     int grabbed() const { return grabbedIndex; }
     bool turnable() const { return !turnAz.isEmpty() || !turnEl.isEmpty(); }
+    bool pictured() const;
     QString notation() const { return mathNotation; }
     void setNotation(const QString &notation);
     int steps() const { return int(timeline.size()); }
@@ -94,6 +96,8 @@ public:
     Q_INVOKABLE void press(int control);
     Q_INVOKABLE void go(int step);
     Q_INVOKABLE QUrl imageUrl(const QString &src) const;
+    Q_INVOKABLE QPointF toScene(qreal x, qreal y) const;
+    Q_INVOKABLE QPointF toPixel(qreal x, qreal y) const;
 
 signals:
     void loaded();

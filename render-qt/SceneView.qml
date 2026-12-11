@@ -10,8 +10,12 @@ Rectangle {
     property alias network: scene.network
     property string title
     property string unsupportedText: qsTr("This scene cannot be drawn yet.")
+    property alias tappable: plot.tappable
     readonly property alias scene: scene
+    readonly property alias plot: plot
     readonly property bool hasHeader: title !== "" || scene.readout !== ""
+
+    signal tapped(point at)
 
     implicitWidth: 780
     implicitHeight: column.implicitHeight
@@ -67,8 +71,11 @@ Rectangle {
         }
 
         ScenePlot {
+            id: plot
+
             width: parent.width
             scene: scene
+            onTapped: at => card.tapped(at)
             visible: scene.error === ""
         }
 

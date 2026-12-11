@@ -6,6 +6,7 @@ Item {
 
     required property var model
     property string notation
+    property bool plated
     readonly property bool math: model.tex && formula.status === Loader.Ready && formula.item.valid
     readonly property int pixels: Math.round(model.size)
 
@@ -17,17 +18,34 @@ Item {
         model: label.model
     }
 
+    function inside(x, width) {
+        return plated ? Math.max(4, Math.min(x, label.width - width - 4)) : x
+    }
+
     FontMetrics {
         id: metrics
 
         font: plain.font
     }
 
+    Rectangle {
+        readonly property Item shown: label.model.mixed ? mixed : label.math ? formula : plain
+
+        visible: label.plated && label.model.label !== ""
+        x: shown.x - 6
+        y: shown.y - 3
+        width: shown.width + 12
+        height: shown.height + 6
+        radius: 4
+        color: SceneTheme.card
+        opacity: 0.9
+    }
+
     Text {
         id: plain
 
         visible: !label.math && !label.model.mixed
-        x: label.model.at.x - implicitWidth * label.model.anchor / 2
+        x: label.inside(label.model.at.x - implicitWidth * label.model.anchor / 2, implicitWidth)
         y: label.model.at.y - baselineOffset
         text: label.model.label
         color: label.model.ink
@@ -42,7 +60,7 @@ Item {
 
         active: label.model.tex
         visible: label.math
-        x: label.model.at.x - width * label.model.anchor / 2
+        x: label.inside(label.model.at.x - width * label.model.anchor / 2, width)
         y: label.model.at.y - (item?.baselineOffset ?? 0)
 
         sourceComponent: LimnMath {
@@ -56,8 +74,10 @@ Item {
     }
 
     Loader {
+        id: mixed
+
         active: label.model.mixed
-        x: label.model.at.x - width * label.model.anchor / 2
+        x: label.inside(label.model.at.x - width * label.model.anchor / 2, width)
         y: label.model.at.y + (metrics.descent - metrics.ascent - height) / 2
 
         sourceComponent: LimnMathText {
