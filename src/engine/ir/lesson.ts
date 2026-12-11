@@ -247,6 +247,34 @@ const markExercise = z.object({
   ...exerciseBase,
 });
 
+const placeExercise = z.object({
+  kind: z.literal('place'),
+  pins: z
+    .array(
+      z.object({
+        text: z.string(),
+        x: z.number(),
+        y: z.number(),
+        w: z.number().nonnegative().optional(),
+        h: z.number().nonnegative().optional(),
+      })
+    )
+    .min(2)
+    .max(8),
+  decoys: z.array(z.string()).optional(),
+  misses: z
+    .array(
+      z.object({
+        chip: z.string(),
+        pin: z.number().int().nonnegative(),
+        why: z.string(),
+        onwrong: branch.optional(),
+      })
+    )
+    .optional(),
+  ...exerciseBase,
+});
+
 const exercise = z.discriminatedUnion('kind', [
   quizExercise,
   numericExercise,
@@ -262,6 +290,7 @@ const exercise = z.discriminatedUnion('kind', [
   movesExercise,
   essayExercise,
   markExercise,
+  placeExercise,
 ]);
 
 export const goal = z.object({

@@ -266,6 +266,33 @@ export const EXERCISES: readonly ConstructSpec[] = [
       'mark {\n  ask "Mrs. Salma gave birth 2 hours ago. Tap every finding that needs action now."\n  > BP [[88/50]], pulse [[124]], temperature 37.2 °C.\n  > Fundus [[soft, 2 cm above the umbilicus]], lochia [[soaking a pad in 15 minutes]].\n  > She says she feels [[cold and dizzy]]. She asks for her baby.\n  miss "37.2 °C" "37.2 °C is normal in the first day after birth."\n  hint "Which of these point to blood loss?"\n  ! "Low BP with a fast pulse, a soft high fundus and heavy lochia: postpartum haemorrhage."\n}',
   },
   {
+    keyword: 'place',
+    family: 'exercise',
+    tier: 'exercises-advanced',
+    spaces: FLAT,
+    syntax:
+      'place {\n  ask "..."\n  pin "<name>" -> (x, y)\n  pin "<name>" -> <part id>\n  [decoy "<name>"]\n  [miss "<name>" -> "<another pin\'s name>" "why" [-> "detour-id" [retry]]]\n  [hint "..."]\n  [! "explanation"]\n}',
+    doc: "The learner puts names on spots of the slide's scene: labels on a figure, the empty boxes of a `scene flow`, the bars of a `scene timeline`. The slide needs a scene, and the names go on it. Each `pin` is one name and its spot, 2 to 8 of them. A spot is a point in scene coordinates, `(x, y)` (never pixels), or a part of the scene by its id: a flow box (`box b1 = ?` is an empty one, made for this), an arrow (`a_b`), a timeline span or event, a band, a `ptable` cell, a `rect`, a `point` that doesn't move, a `line` or `vector` (its middle), or a group. Keep spots at least a fingertip apart. `decoy` adds a name that belongs nowhere. `miss \"A\" -> \"B\" \"why\"` explains putting the name A on B's spot. The learner taps a name, then its spot (or drags it there); a placed name sits beside its spot, so a finished exercise reads as a labelled figure. After a check every name shows right or wrong and the count right; Continue never waits on a partial score.",
+    props: [
+      {
+        name: 'pin',
+        type: 'str',
+        required: true,
+        shows: '"name" -> (x, y) | <part id>',
+        doc: 'a name and its spot (2 to 8)',
+      },
+      { name: 'decoy', type: 'str', doc: 'a name that belongs on no spot (repeatable)' },
+      {
+        name: 'miss',
+        type: 'str',
+        shows: '"name" -> "pin name" "why" [-> "detour-id"]',
+        doc: "feedback for one name put on another pin's spot (repeatable)",
+      },
+    ],
+    example:
+      'scene flow {\n  box dna = "DNA in the nucleus"\n  box b1 = ?\n  box b2 = ?\n  box chain = "A chain of amino acids"\n  dna -> b1 { label: "transcription" }\n  b1 -> b2 -> chain\n}\nplace {\n  ask "Fill the two empty boxes."\n  pin "mRNA carries a copy out" -> b1\n  pin "A ribosome reads it" -> b2\n  decoy "DNA leaves the nucleus"\n  miss "DNA leaves the nucleus" -> "mRNA carries a copy out" "DNA stays in the nucleus. Only a copy leaves."\n  ! "The copy, mRNA, leaves the nucleus and a ribosome reads it into a chain."\n}',
+  },
+  {
     keyword: 'table',
     family: 'exercise',
     tier: 'exercises-advanced',

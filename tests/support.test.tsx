@@ -155,6 +155,7 @@ describe('the support matrix', () => {
   const ASKS: Record<string, string> = {
     hotspot: 'hotspot {\n    ask "where?"\n    target circle (0, 0) { r: 1 }\n  }',
     sketch: 'sketch curve {\n    ask "draw it"\n    follows: x^2\n    over: [-1, 1]\n  }',
+    place: 'place {\n    ask "name them"\n    pin "P" -> P\n    pin "Q" -> (1, 4)\n  }',
   };
   for (const s of inputs) {
     for (const space of SPACES) {

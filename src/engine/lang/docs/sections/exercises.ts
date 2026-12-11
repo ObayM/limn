@@ -72,5 +72,6 @@ export const exercisesSection: DocSection = {
     docEntry(specOf('sort')),
     docEntry(specOf('table')),
     docEntry(specOf('mark')),
+    docEntry(specOf('place')),
   ],
 };

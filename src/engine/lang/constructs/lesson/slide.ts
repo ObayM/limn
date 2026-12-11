@@ -11,14 +11,16 @@ import { SLIDE_BEATS } from '../../icons';
 import { spaceModule } from '../../emit/space';
 import { Macros, suggest, asIR, lower, Attention, pStr, pBool, slug } from '../../emit/helpers';
 import { isExercise, emitExercise, exerciseParser } from '../exercises';
+import { placeOnScene } from '../exercises/place';
+import { partBox } from '../../emit/parts';
 import type { ExerciseOut } from '../exercises';
 import { emit, checkAttention } from '../../emit/scene';
 import { validateGoalIds, emitGoal, emitReadingAt, exerciseShowme, parseGoal } from '../body/goal';
 import { emitStuck, emitWorkedStep, parseWorked } from '../body/worked';
 import { emitLive } from '../../emit/live';
+import type { Fns } from '../../emit/fns';
 import type { ParserCtx } from '../../parse/ctx';
 import { parseScene } from '../body/scene';
-import type { Fns } from '../../emit/fns';
 import { parseCallout } from '../body/callout';
 import { parseLaw } from '../body/law';
 
@@ -407,6 +409,8 @@ export function emitSlide(
       s.ln
     );
   }
+  if (exercise?.kind === 'place')
+    exercise = placeOnScene(exercise, scene, s.items.find(isExercise)?.ln ?? s.ln);
 
   const vary =
     exercise?.kind === 'numeric' && 'vary' in exercise ? exercise.vary.map((v) => v.name) : [];
@@ -516,20 +520,11 @@ function partRegion(
   objects: { id: string; type: string; group?: string[]; [k: string]: unknown }[],
   ln: number
 ) {
-  const boxes = objects.filter(
-    (o) =>
-      o.type === 'rect' &&
-      (o.id === part || o.group?.includes(part)) &&
-      [o.x, o.y, o.w, o.h].every((v) => typeof v === 'number')
-  ) as unknown as { x: number; y: number; w: number; h: number }[];
-  if (!boxes.length)
+  const box = partBox(part, objects);
+  if (!box)
     throw new CompileError(
       `hotspot target part "${part}": no rectangle of that name on this slide's scene (a ptable cell, row, column or block, or a rect)`,
       ln
     );
-  const x0 = Math.min(...boxes.map((b) => b.x));
-  const y0 = Math.min(...boxes.map((b) => b.y));
-  const x1 = Math.max(...boxes.map((b) => b.x + b.w));
-  const y1 = Math.max(...boxes.map((b) => b.y + b.h));
-  return { kind: 'rect' as const, x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+  return { kind: 'rect' as const, ...box };
 }

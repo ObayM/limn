@@ -229,6 +229,14 @@ export type Stmt =
       ln: number;
     }
   | {
+      k: 'place';
+      pins: PlacePin[];
+      decoys: { text: string; ln: number }[];
+      misses: PlaceMiss[];
+      common: ExerciseCommon;
+      ln: number;
+    }
+  | {
       k: 'video';
       slug: string;
       props: PropMap;
@@ -315,6 +323,10 @@ export type MatchMiss = { left: string; right: string; why: string; onwrong?: Br
 export type PassageLine = { text: string; ln: number; col: number };
 
 export type MarkMiss = { words: string; why?: string; onwrong?: Branch; ln: number; col: number };
+
+export type PlacePin = { text: string; at: Expr; ln: number; col: number };
+
+export type PlaceMiss = { chip: string; pin: string; why: string; onwrong?: Branch; ln: number };
 
 export type TableCell = { expr: Expr; wrong: WrongAnswer[]; ln: number };
 

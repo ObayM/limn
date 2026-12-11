@@ -18,6 +18,7 @@ import { isName, wrongNameHit } from '@/engine/checks/name';
 import { isConfiguration, wrongConfigurationHit } from '@/engine/checks/configuration';
 import { blankHit } from '@/engine/checks/table';
 import { isMark, missHit } from '@/engine/checks/mark';
+import { isPlaceComplete, isPlaced, missHit as placeMissHit } from '@/engine/checks/place';
 
 const sameSequence = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
 
@@ -238,6 +239,13 @@ export const exercises = {
     check: (slide, v) => isMark(slide.exercise, v),
     solution: (slide) => [...slide.exercise.right],
     trace: (slide, v) => missesHit(slide.exercise.misses, missHit(slide.exercise, v)),
+  },
+  place: {
+    initial: (slide) => new Array(slide.exercise.pins.length).fill(null),
+    isComplete: (slide, v) => isPlaceComplete(slide.exercise, v),
+    check: (slide, v) => isPlaced(slide.exercise, v),
+    solution: (slide) => slide.exercise.pins.map((p) => p.text),
+    trace: (slide, v) => missesHit(slide.exercise.misses, placeMissHit(slide.exercise, v)),
   },
   essay: {
     self: true,
