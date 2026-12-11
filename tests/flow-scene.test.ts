@@ -40,6 +40,28 @@ function inside(out: any) {
   return boxes(out).every((r: any) => r.x >= x0 && r.x + r.w <= x1 && r.y >= y0 && r.y + r.h <= y1);
 }
 
+function crossings(out: any) {
+  const hits: string[] = [];
+  const segments = out.objects.filter((o: any) => /_[sc]\d+$/.test(o.id));
+  for (const seg of segments) {
+    const ends = seg.group[0].split('_').map((id: string) => `${id}_box`);
+    for (const r of boxes(out)) {
+      if (ends.includes(r.id)) continue;
+      for (let t = 0; t <= 1; t += 0.02) {
+        const x = seg.x1 + (seg.x2 - seg.x1) * t;
+        const y = seg.y1 + (seg.y2 - seg.y1) * t;
+        if (x > r.x + 1 && x < r.x + r.w - 1 && y > r.y + 1 && y < r.y + r.h - 1) {
+          hits.push(`${seg.id} through ${r.id}`);
+          break;
+        }
+      }
+    }
+  }
+  return hits;
+}
+
+const LONG = 'box a = "Vessel wall is injured"\nbox b = "Collagen is exposed"\nbox c = "Platelets stick to the wall"\nbox d = "Platelets release ADP"\nbox e = "More platelets gather: a plug"\nbox f = "Tissue factor starts the cascade"\nbox g = "Prothrombin becomes thrombin"\nbox h = "Fibrinogen becomes fibrin"\nbox i = "Fibrin mesh traps red cells"\nbox j = "A stable clot"\na -> b -> c -> d -> e -> f -> g -> h -> i -> j';
+
 const RH = `bool given = false
 box mum = "Rh− mother, Rh+ baby"
 box mix = "Baby's red cells reach her blood at birth"
@@ -97,6 +119,29 @@ describe('scene flow', () => {
   ])('lays out %s with no box on another, inside the scene', (_, body) => {
     const out = ir(body);
     expect(overlaps(out)).toBeNull();
+    expect(inside(out)).toBe(true);
+  });
+
+  it.each([
+    ['down', ''],
+    ['right', 'direction: right\n'],
+  ])('wraps a long chain %s into a snake with short turns', (_, head) => {
+    const out = ir(LONG, head);
+    const arrows = out.objects.filter((o: any) => o.type === 'vector');
+    expect(arrows.every((a: any) => a.x1 === a.x2 || a.y1 === a.y2)).toBe(true);
+    const [w, h] = [boxes(out)[0].w, boxes(out)[0].h];
+    expect(arrows.every((a: any) => Math.hypot(a.x2 - a.x1, a.y2 - a.y1) < Math.max(w, h))).toBe(true);
+    expect(new Set(boxes(out).map((r: any) => r.x)).size).toBeGreaterThan(1);
+    expect(new Set(boxes(out).map((r: any) => r.y)).size).toBeGreaterThan(1);
+    expect(overlaps(out)).toBeNull();
+    expect(inside(out)).toBe(true);
+  });
+
+  it('takes a turn around a box in its way', () => {
+    const out = ir(
+      'box a = "Strep throat"\nbox b = "Antibodies are made against the bacteria"\nbox c = "They also bind heart proteins"\nbox d = "Rheumatic fever"\nbox e = "Valves scar"\nbox f = "Mitral stenosis"\nbox g = "Joint pain"\nbox h = "Heart failure"\na -> b -> c -> d -> e -> f -> h\nd -> g'
+    );
+    expect(crossings(out)).toEqual([]);
     expect(inside(out)).toBe(true);
   });
 

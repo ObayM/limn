@@ -11,6 +11,7 @@ const BOX_GAP = 28;
 const LANE_GAP = 14;
 export const BAND_GAP = 56;
 const CLEAR = 3;
+const TURN_GAP = 8;
 
 export function clip(c: Pt, toward: Pt, w: number, h: number, margin = CLEAR): Pt {
   const dx = toward[0] - c[0];
@@ -210,13 +211,44 @@ export function layered(
     edge += hi - lo + BAND_GAP;
   }
   const at = (v: number): Pt => {
-    const main = (layerOf[v] - bandOf(v) * per) * (along + gap) + along / 2;
+    const step = layerOf[v] - bandOf(v) * per;
+    const row = bandOf(v) % 2 ? per - 1 - step : step;
+    const main = row * (along + gap) + along / 2;
     const side = x[v] + (shift[bandOf(v)] ?? 0);
     return dir === 'down' ? [side, main] : [main, side];
   };
   const centers = Array.from({ length: n }, (_, v) => at(v));
+  const mainOf = (p: Pt) => (dir === 'down' ? p[1] : p[0]);
+  const sideOf = (p: Pt) => (dir === 'down' ? p[0] : p[1]);
+  const blocked = (a: Pt, b: Pt) =>
+    centers.some(
+      (c) =>
+        mainOf(c) === mainOf(a) &&
+        Math.min(sideOf(a), sideOf(b)) < sideOf(c) &&
+        sideOf(c) < Math.max(sideOf(a), sideOf(b))
+    );
+  const nudge = (p: Pt, k: number): Pt =>
+    dir === 'down' ? [p[0] + k * TURN_GAP, p[1]] : [p[0], p[1] + k * TURN_GAP];
+  const away = (p: Pt, band: number, k: number): Pt => {
+    const reach = (band % 2 ? -1 : 1) * ((along + gap) / 2 + k * TURN_GAP);
+    return dir === 'down' ? [p[0], p[1] + reach] : [p[0] + reach, p[1]];
+  };
+  const turns = new Map<number, number>();
   const paths = chains.map((chain, i) => {
-    const pts = chain.map(at);
+    const pts: Pt[] = [at(chain[0])];
+    chain.slice(1).forEach((v, j) => {
+      const u = chain[j];
+      if (bandOf(u) === bandOf(v) || !blocked(at(u), at(v))) {
+        pts.push(at(v));
+        return;
+      }
+      const k = turns.get(bandOf(u)) ?? 0;
+      turns.set(bandOf(u), k + 1);
+      const from = u < n ? nudge(at(u), k) : at(u);
+      const to = v < n ? nudge(at(v), k) : at(v);
+      pts[pts.length - 1] = from;
+      pts.push(away(from, bandOf(u), k), away(to, bandOf(u), k), to);
+    });
     if (rev[i]) pts.reverse();
     return ends(pts, box);
   });

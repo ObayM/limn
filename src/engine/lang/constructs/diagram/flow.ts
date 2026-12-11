@@ -519,15 +519,20 @@ export function emitFlow(s: SceneStmt, cScope: CompileScope, ctx: EmitCtx): void
     : dir === 'down'
       ? sized(widest(layers, 0, depth))
       : sized(depth, (depth - 1) * (gap - 36));
-  if (!circular && dir === 'down') {
+  if (!circular) {
     let best = -1;
     for (let b = 1; b <= Math.min(3, Math.floor(depth / 2)); b++) {
       const per = Math.ceil(depth / b);
       let across = 0;
       for (let l = 0; l < depth; l += per) across += widest(layers, l, l + per);
-      const option = sized(across, (b - 1) * BAND_GAP);
-      const width = across * option.box.w + (across - b) * 28 + (b - 1) * BAND_GAP;
-      const height = per * option.box.h + (per - 1) * gap;
+      const option =
+        dir === 'down' ? sized(across, (b - 1) * BAND_GAP) : sized(per, (per - 1) * (gap - 36));
+      const stacked = across * option.box[dir === 'down' ? 'w' : 'h'] + (across - b) * 28;
+      const lined = per * option.box[dir === 'down' ? 'h' : 'w'] + (per - 1) * gap;
+      const [width, height] =
+        dir === 'down'
+          ? [stacked + (b - 1) * BAND_GAP, lined]
+          : [lined, stacked + (b - 1) * BAND_GAP];
       const scale = Math.min(1, REF_WIDTH / width, HEIGHT / height);
       if (scale > best + 0.04) {
         best = scale;
@@ -552,6 +557,10 @@ export function emitFlow(s: SceneStmt, cScope: CompileScope, ctx: EmitCtx): void
   for (const [x, y] of placed.centers) {
     xs.push(x - box.w / 2, x + box.w / 2);
     ys.push(y - box.h / 2, y + box.h / 2);
+  }
+  for (const [x, y] of placed.paths.flat()) {
+    xs.push(x);
+    ys.push(y);
   }
   for (const m of marks) {
     if (!m) continue;
