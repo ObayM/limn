@@ -947,7 +947,7 @@ QRectF textBox(const QString &text, bool tex, QPointF baseline, double size, int
 
 QRectF bounds(const Item &it)
 {
-    if (it.kind == "image")
+    if (it.kind == "image" || it.kind == "tube")
         return it.box;
     QRectF box;
     for (const QPolygonF &p : it.strokes)
