@@ -52,7 +52,8 @@ export type Family =
   | 'exercise'
   | 'body'
   | 'lesson'
-  | 'video';
+  | 'video'
+  | 'diagram';
 
 export interface ConstructSpec {
   keyword: string;

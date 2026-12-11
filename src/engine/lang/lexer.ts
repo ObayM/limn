@@ -1,5 +1,6 @@
 import type { Token, TT } from './tokens';
 import { CompileError } from './errors';
+import { MERMAID, mermaidLine } from './constructs/diagram/mermaid';
 
 // block structure is fully brace-delimited (no indentation sensitivity), so the
 // lexer only tracks () / [] to let expressions and arg lists wrap across lines —
@@ -192,6 +193,7 @@ function lexLine(line: string, ln: number, startCol: number): Token[] {
       ':': 'COLON',
       '.': 'DOT',
       '!': 'BANG',
+      '?': 'QMARK',
     };
     if (single[c]) {
       emit(single[c], c);
@@ -199,6 +201,7 @@ function lexLine(line: string, ln: number, startCol: number): Token[] {
       continue;
     }
 
+    if (mermaidLine(line)) throw new CompileError(MERMAID, ln);
     throw new CompileError(`unexpected character: ${JSON.stringify(c)}`, ln);
   }
 

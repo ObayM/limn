@@ -8,12 +8,16 @@ import type { CompileScope } from '../../emit/helpers';
 import type { EmitCtx } from '../../emit/ctx';
 import { SPACE_MODULES, spaceModule } from '../../emit/space';
 import type { ParserCtx } from '../../parse/ctx';
+import { DIAGRAMS } from '../diagram';
+import { SPACES } from '../../spec/types';
 
 export function emitSpace(
   s: Extract<Stmt, { k: 'scene' }>,
   cScope: CompileScope,
   ctx: EmitCtx
 ): void {
+  const diagram = DIAGRAMS[s.spaceType];
+  if (diagram) return diagram.emit(s, cScope, ctx);
   if (ctx.link.stateOnly) {
     ctx.run(s.children, cScope);
     return;
@@ -183,16 +187,35 @@ export const SPACE_PROPS = new Set([
   'mu',
 ]);
 
+export function isSceneType(word: string): boolean {
+  return (SPACES as readonly string[]).includes(word) || DIAGRAMS[word] !== undefined;
+}
+
 export function parseScene(p: ParserCtx, ln: number): Stmt {
   p.eat('IDENT', 'scene');
+  if (p.check('STR'))
+    throw new CompileError(
+      'a scene has no title. It starts with its type: scene plane { ... }, scene flow { ... }',
+      ln
+    );
+  const typeTok = p.peek();
   const spaceType = p.eatIdent();
+  if (!isSceneType(spaceType))
+    throw new CompileError(
+      `"${spaceType}" isn't a scene type. The word after scene is the type, not a name: scene plane, numberline, space3, circuit, magnet, flow or timeline`,
+      typeTok.line,
+      typeTok.col
+    );
   p.eat('LC');
   p.skipNL();
   const props: PropMap = new Map();
   const children: Stmt[] = [];
+  const diagram = DIAGRAMS[spaceType];
   while (!p.check('RC') && !p.check('EOF')) {
     const probeObject = p.at('probe') && p.tokens[p.pos + 1]?.type === 'IDENT';
-    if (p.check('IDENT') && SPACE_PROPS.has(p.peek().raw) && !probeObject) {
+    const word = p.peek().raw;
+    const isProp = SPACE_PROPS.has(word) || (diagram?.props.includes(word) ?? false);
+    if (p.check('IDENT') && isProp && !probeObject) {
       const key = p.eatIdent();
       if (p.check('COLON')) {
         p.pos++;
@@ -201,9 +224,14 @@ export function parseScene(p: ParserCtx, ln: number): Stmt {
       } else {
         props.set(key, true);
       }
+      if (p.check('COMMA'))
+        throw new CompileError(
+          `scene settings go one per line, with no commas: ${key} on one line, the next setting on the next`,
+          p.peek().line
+        );
       p.endStmt();
     } else {
-      const s = p.parseStmt();
+      const s = diagram ? diagram.parse(p) : p.parseStmt();
       if (s) children.push(s);
       p.skipNL();
     }

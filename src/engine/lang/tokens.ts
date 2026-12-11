@@ -27,6 +27,7 @@ export type TT =
   | 'COLON'
   | 'DOT'
   | 'BANG'
+  | 'QMARK'
   | 'PROSE'
   | 'BIG'
   | 'NL'

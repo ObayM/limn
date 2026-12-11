@@ -10,6 +10,7 @@ import { CONTROLS } from './controls';
 import { STATE } from './state';
 import { LOGIC } from './logic';
 import { TIMELINE } from './timeline';
+import { FLOW, TIMELINE_SPEC } from './diagram';
 import { VIDEO } from './video';
 import { LESSON } from './lesson';
 import { SCENE } from './scene';
@@ -30,6 +31,8 @@ export const SPEC: readonly ConstructSpec[] = [
   ...STATE,
   ...LOGIC,
   ...TIMELINE,
+  ...FLOW,
+  ...TIMELINE_SPEC,
   ...VIDEO,
   ...LESSON,
   ...SCENE,

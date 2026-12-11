@@ -255,7 +255,7 @@ export function emit(
   function bindTo(name: string, what: string, ln: number): string {
     if (!(name in ir.state)) {
       throw new CompileError(
-        `${what} binds "${name}" but there is no such state${suggest(name, Object.keys(ir.state))}`,
+        `${what} binds "${name}" but there is no such state${suggest(name, Object.keys(ir.state)) || declareHint(what, name)}`,
         ln
       );
     }
@@ -444,6 +444,13 @@ export function emit(
     throw new CompileError(`invalid scene IR: ${first.path.join('.')} - ${first.message}`);
   }
   return result.data;
+}
+
+function declareHint(what: string, name: string): string {
+  if (what === 'toggle') return `. Declare it first: bool ${name} = false`;
+  if (what === 'slider' || what === 'stepper')
+    return `. Declare it first: param ${name} = 1 { range: [0, 5] }`;
+  return '';
 }
 
 export function checkAttention(attention: Attention[], objects: { id: string }[]) {

@@ -7,7 +7,7 @@ import { PARSERS } from './constructs';
 import { parseCallStmt } from './constructs/logic/call';
 import { parseLesson } from './constructs/lesson/lesson';
 import { parseVideo } from './constructs/video/video';
-import { parseScene } from './constructs/body/scene';
+import { isSceneType, parseScene } from './constructs/body/scene';
 
 export { parseExprTokens } from './parse/core';
 
@@ -43,6 +43,12 @@ function parseFile(p: ParserCtx): Stmt[] {
   }
   if (!p.at('scene')) {
     const t = p.peek();
+    if (isSceneType(t.raw))
+      throw new CompileError(
+        `a scene starts with the word scene: write scene ${t.raw} { ... }`,
+        t.line,
+        t.col
+      );
     throw new CompileError(
       'a Limn file must start with a "scene <type> { ... }", "lesson", or "video" block',
       t.line,
@@ -53,7 +59,11 @@ function parseFile(p: ParserCtx): Stmt[] {
   p.skipNL();
   if (!p.check('EOF')) {
     const t = p.peek();
-    throw new CompileError('unexpected content after the scene block', t.line, t.col);
+    throw new CompileError(
+      "this comes after the scene's closing }. Everything in a scene goes inside its braces, one statement per line",
+      t.line,
+      t.col
+    );
   }
   return [scene];
 }

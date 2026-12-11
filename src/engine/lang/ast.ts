@@ -81,6 +81,11 @@ export type Stmt =
   | { k: 'button'; label: string; props: PropMap; ln: number }
   | { k: 'step'; narrate: string | null; props: PropMap; ln: number }
   | { k: 'morph'; from: string; to: string; props: PropMap; ln: number }
+  | { k: 'box'; id: string; text: string | null; props: PropMap; ln: number }
+  | { k: 'arrow'; ids: string[]; props: PropMap; ln: number }
+  | { k: 'tspan'; id: string; from: Expr; to: Expr; props: PropMap; ln: number }
+  | { k: 'event'; id: string; at: Expr; props: PropMap; ln: number }
+  | { k: 'marker'; id: string; at: Expr; props: PropMap; ln: number }
   // lesson-level nodes
   | {
       k: 'lesson';

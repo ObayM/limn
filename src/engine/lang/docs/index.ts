@@ -11,6 +11,8 @@ import { atomsSection, organicSection } from './sections/chem';
 import { magnetSection } from './sections/magnet';
 import { controlsSection } from './sections/controls';
 import { timelineSection } from './sections/timeline';
+import { flowSection } from './sections/flow';
+import { datesSection } from './sections/dates';
 import { logicSection } from './sections/logic';
 import { expressionsSection } from './sections/expressions';
 import { videoSection } from './sections/video';
@@ -40,6 +42,8 @@ Block structure is brace-delimited. Object/control properties go in a trailing
     space3Section,
     circuitSection,
     magnetSection,
+    flowSection,
+    datesSection,
     atomsSection,
     organicSection,
     controlsSection,
