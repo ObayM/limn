@@ -7,7 +7,7 @@ export const chartsSection: DocSection = {
   tier: 'charts',
   title: 'Charts',
   description:
-    'Charts are a `scene plane` with data in it: `plot` draws measured points joined by straight lines, `band` marks a labelled range such as a normal baseline, and `xlabel:`/`ylabel:` say what each axis measures. Use them when the learner should read a value or a pattern off data: a CTG, a partograph, a vitals trend, a growth chart, rate against temperature, a titration curve. Add `grid` so the tick numbers show, and pick `x:` and `y:` to hold every point.',
+    'Charts are a `scene plane` with data in it: `plot` draws measured points joined by straight lines, `bars` draws one bar per category (falls per month, cases per ward), `band` marks a labelled range such as a normal baseline, and `xlabel:`/`ylabel:` say what each axis measures. Use them when the learner should read a value or a pattern off data: a CTG, a partograph, a vitals trend, a growth chart, rate against temperature, a titration curve. Add `grid` so the tick numbers show, and pick `x:` and `y:` to hold every point; `bars` do both for you.',
   entries: [
     {
       keyword: 'chart',

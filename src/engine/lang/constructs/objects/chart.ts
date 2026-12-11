@@ -12,11 +12,16 @@ function niceStep(span: number): number {
   return (n > 5 ? 10 : n > 2 ? 5 : n > 1 ? 2 : 1) * pow;
 }
 
-export function window(lo: number, hi: number): string {
+export function span(lo: number, hi: number): [number, number] {
   const step = niceStep(hi - lo || Math.abs(hi) || 1);
   const a = Math.floor(lo / step) * step;
   const b = Math.ceil(hi / step) * step;
-  return `[${niceNum(a)}, ${niceNum(b === a ? a + step : b)}]`;
+  return [a, b === a ? a + step : b];
+}
+
+export function window(lo: number, hi: number): string {
+  const [a, b] = span(lo, hi);
+  return `[${niceNum(a)}, ${niceNum(b)}]`;
 }
 
 export function outside(
@@ -44,6 +49,12 @@ const PLOT_W = 580;
 const PLOT_H = 260;
 const GLYPH = 0.6;
 const spots = new WeakMap<object, Spot[]>();
+const solids = new WeakSet<object>();
+
+export function solid<T extends object>(o: T): T {
+  solids.add(o);
+  return o;
+}
 
 export function chartLabel(label: Record<string, unknown>, options: Spot[]) {
   spots.set(label, options);
@@ -91,6 +102,8 @@ export function placeChartLabels(ctx: EmitCtx): void {
   const taken: Box[] = objects
     .filter((o) => o.type === 'label' && !spots.has(o) && typeof o.x === 'number' && typeof o.y === 'number')
     .map((o) => boxOf(o, { x: o.x, y: o.y, anchor: o.anchor ?? 'start' }));
+  for (const o of objects)
+    if (solids.has(o)) taken.push({ left: o.x, right: o.x + o.w, bottom: o.y, top: o.y + o.h });
   const ay = Math.min(y1, Math.max(y0, 0));
   const ax = Math.min(x1, Math.max(x0, 0));
   const { xAxis, yAxis } = ctx.ir.space;

@@ -12,19 +12,21 @@ export function planeCoords(
   W: number,
   H: number,
   aspect?: 'equal',
-  pad = PLOT_PAD
+  pad = PLOT_PAD,
+  left = pad,
+  bottom = pad
 ): CoordSystem {
   const [xMin, xMax] = xDomain;
   const [yMin, yMax] = yDomain;
-  const innerW = W - 2 * pad;
-  const innerH = H - 2 * pad;
+  const innerW = W - left - pad;
+  const innerH = H - pad - bottom;
   const equal = aspect === 'equal';
   const sx = equal
     ? Math.min(innerW / (xMax - xMin), innerH / (yMax - yMin))
     : innerW / (xMax - xMin);
   const sy = equal ? sx : innerH / (yMax - yMin);
-  const padX = pad + (innerW - sx * (xMax - xMin)) / 2;
-  const padY = pad + (innerH - sy * (yMax - yMin)) / 2;
+  const padX = left + (innerW - sx * (xMax - xMin)) / 2;
+  const padY = bottom + (innerH - sy * (yMax - yMin)) / 2;
 
   return {
     toX: (x) => px(padX + (x - xMin) * sx),

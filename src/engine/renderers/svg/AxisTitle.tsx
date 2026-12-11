@@ -21,7 +21,7 @@ export default function AxisTitle({
   title: Title;
   x: number;
   y: number;
-  anchor: 'start' | 'end';
+  anchor: 'start' | 'middle' | 'end';
   baseline?: 'hanging' | 'auto';
 }) {
   const sceneText = useSceneText();

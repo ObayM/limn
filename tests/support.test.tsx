@@ -32,6 +32,7 @@ const SNIPPETS: Record<string, [string, string]> = {
   line: ['line l = (0, 0) -> (1, 1)', 'l'],
   plot: ['plot p = [(0, 0), (1, 1)]', 'p_line1'],
   band: ['band b { y: [0, 1] }', 'b_fill'],
+  bars: ['bars b { "A": 1, "B": 2 }', 'b_1'],
   label: ['label L at (1, 0) = "hi"', 'L'],
   rect: ['rect r = (0, 0) { w: 1, h: 1 }', 'r'],
   circle: ['circle c = (0, 0) { r: 1 }', 'c'],

@@ -26,6 +26,13 @@ export const CTG = `scene plane {
   plot fhr = [(0, 140), (2, 144), (4, 138), (6, 142), (8, 140), (10, 136), (11, 128), (12, 112), (13, 104), (14, 110), (15, 124), (16, 136), (18, 140), (20, 142)]
 }`;
 
+export const FALLS = `scene plane {
+  xlabel: "month"
+  ylabel: "falls on the ward"
+  band target { y: [0, 4], label: "target" }
+  bars falls { "Jan": 9, "Feb": 7, "Mar": 5, "Apr": 3 }
+}`;
+
 export const CHARTS: readonly ConstructSpec[] = [
   {
     keyword: 'plot',
@@ -62,5 +69,19 @@ export const CHARTS: readonly ConstructSpec[] = [
       { name: 'alpha', type: 'expr' },
     ],
     example: CTG,
+  },
+  {
+    keyword: 'bars',
+    family: 'object',
+    spaces: ['plane'],
+    tier: 'charts',
+    syntax: 'bars <id> { "category": <number>, "category": <number>, ..., [color], [show] }',
+    doc: "A bar chart in a `scene plane`, one bar per category, left to right, its name under it. Leave out the scene's `x:` and `y:` and the bars set them; `xlabel`, `ylabel`, `band` and `grid` work as on any plane. Bar k from the left is the part `<id>_k` (`falls_2`), for `hotspot { target part falls_2 }`, `path:` and `place` pins; the id alone is every bar.",
+    props: [
+      { name: 'color', type: 'color', doc: '`primary` unless set' },
+      { name: 'show', type: 'expr', doc: 'draw them only while this is true' },
+      { name: 'alpha', type: 'expr' },
+    ],
+    example: FALLS,
   },
 ];

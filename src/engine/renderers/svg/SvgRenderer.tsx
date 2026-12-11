@@ -41,6 +41,10 @@ const MIN_H = 220;
 
 const ABS_MIN_H = 150;
 const VIEWPORT_SHARE = 0.42;
+const TICKS_LEFT = 40;
+const TICKS_BOTTOM = 28;
+const TICK_ROW = 14;
+const TICK_CHAR = 7;
 
 const DEFAULT_TAP_LABEL =
   'Tap the diagram to answer, or use the arrow keys to move the crosshair and Enter to drop it. Hold shift to move faster.';
@@ -109,6 +113,14 @@ export default function SvgRenderer({
   const yDomain = liveDomain(ir.space.yView, ir.space.yDomain, scope);
   const [xMin, xMax] = xDomain;
   const [yMin, yMax] = yDomain;
+  const { xTicks } = ir.space;
+  const slot = (W - TICKS_LEFT - PLOT_PAD) / (xMax - xMin);
+  const tickRows = xTicks?.some((t) => t.label.length * TICK_CHAR > slot - 6) ? 2 : 1;
+  const tickRoom = TICKS_BOTTOM + (tickRows - 1) * TICK_ROW + (ir.space.xAxis ? TICK_ROW + 4 : 0);
+  const tickText = (label: string) => {
+    const most = Math.max(2, Math.floor((tickRows * slot - 6) / TICK_CHAR));
+    return label.length > most ? `${label.slice(0, most - 1)}…` : label;
+  };
 
   const cx: CoordSystem = planeCoords(
     xDomain,
@@ -116,8 +128,12 @@ export default function SvgRenderer({
     W,
     H,
     ir.space.aspect,
-    frame ? 0 : PLOT_PAD
+    frame ? 0 : PLOT_PAD,
+    xTicks ? TICKS_LEFT : undefined,
+    xTicks ? tickRoom : undefined
   );
+  const plotLeft = xTicks ? TICKS_LEFT : PLOT_PAD;
+  const plotBottom = H - (xTicks ? tickRoom : PLOT_PAD);
 
   const objects = expandObjects(ir.objects, scope);
   const overlays = drawOverlays.map((draw) => draw(cx));
@@ -232,7 +248,7 @@ export default function SvgRenderer({
     const yClear = yAxis && yLabelRight === yTitleRight ? PLOT_PAD + 28 : -Infinity;
     const yLabelX = yLabelRight ? axisXpx + 9 : axisXpx - 9;
     const yLabelAnchor = yLabelRight ? 'start' : 'end';
-    for (let t = Math.ceil(xMin / sx) * sx, k = 0; t <= xMax + 1e-9; t += sx, k++) {
+    for (let t = Math.ceil(xMin / sx) * sx, k = 0; !xTicks && t <= xMax + 1e-9; t += sx, k++) {
       const X = cx.toX(t);
       grid.push(
         <line key={`gx${k}`} x1={X} y1={PLOT_PAD} x2={X} y2={H - PLOT_PAD} stroke={GRID_LINE} />
@@ -259,7 +275,7 @@ export default function SvgRenderer({
     for (let t = Math.ceil(yMin / sy) * sy, k = 0; t <= yMax + 1e-9; t += sy, k++) {
       const Y = cx.toY(t);
       grid.push(
-        <line key={`gy${k}`} x1={PLOT_PAD} y1={Y} x2={W - PLOT_PAD} y2={Y} stroke={GRID_LINE} />
+        <line key={`gy${k}`} x1={plotLeft} y1={Y} x2={W - PLOT_PAD} y2={Y} stroke={GRID_LINE} />
       );
       if (Math.abs(t) > sy * 1e-6 && Y >= yClear)
         ticks.push(
@@ -283,16 +299,43 @@ export default function SvgRenderer({
     }
   }
 
+  xTicks?.forEach(({ x, label }, k) =>
+    ticks.push(
+      <text
+        key={`cx${k}`}
+        x={cx.toX(x)}
+        y={cx.toY(yMin) + 17 + (k % tickRows) * TICK_ROW}
+        textAnchor="middle"
+        fontSize={AXIS_LABEL_SIZE}
+        fontWeight={AXIS_LABEL_WEIGHT}
+        fill={AXIS_LABEL}
+        style={{ fontFamily: SCENE_FONT }}
+      >
+        {sceneText(tickText(label))}
+      </text>
+    )
+  );
+
   const titles: React.ReactNode[] = [];
   if (xAxis)
     titles.push(
-      <AxisTitle
-        key="xt"
-        title={xAxis}
-        x={W - PLOT_PAD - 4}
-        y={xTitleAbove ? axisYpx - 10 : axisYpx + 24}
-        anchor="end"
-      />
+      xTicks ? (
+        <AxisTitle
+          key="xt"
+          title={xAxis}
+          x={(plotLeft + W - PLOT_PAD) / 2}
+          y={H - 6}
+          anchor="middle"
+        />
+      ) : (
+        <AxisTitle
+          key="xt"
+          title={xAxis}
+          x={W - PLOT_PAD - 4}
+          y={xTitleAbove ? axisYpx - 10 : axisYpx + 24}
+          anchor="end"
+        />
+      )
     );
   if (yAxis)
     titles.push(
@@ -313,7 +356,7 @@ export default function SvgRenderer({
         <line
           key="ay"
           x1={cx.toX(0)}
-          y1={H - PLOT_PAD}
+          y1={plotBottom}
           x2={cx.toX(0)}
           y2={PLOT_PAD}
           stroke={AXIS_LINE}
@@ -325,7 +368,7 @@ export default function SvgRenderer({
       axes.push(
         <line
           key="ax"
-          x1={PLOT_PAD}
+          x1={plotLeft}
           y1={cx.toY(0)}
           x2={W - PLOT_PAD}
           y2={cx.toY(0)}

@@ -15,6 +15,7 @@ import { parseGroup } from './logic/group';
 import { parseCurve } from './objects/curve';
 import { parsePlot, emitPlot } from './objects/plot';
 import { parseBand, emitBand } from './objects/band';
+import { parseBars, emitBars } from './objects/bars';
 import { parseArea } from './objects/area';
 import { parsePoint } from './objects/point';
 import { parseLine } from './objects/line';
@@ -121,6 +122,7 @@ export const EMITTERS: { [K in Stmt['k']]?: Emitter<K> } = {
   curve: emitCurve,
   plot: emitPlot,
   band: emitBand,
+  bars: emitBars,
   area: emitArea,
   point: emitPoint,
   line: emitLine,
@@ -172,6 +174,7 @@ export const PARSERS = new Map<string, (p: ParserCtx, ln: number) => Stmt>([
   ['curve', parseCurve],
   ['plot', parsePlot],
   ['band', parseBand],
+  ['bars', parseBars],
   ['area', parseArea],
   ['point', parsePoint],
   ['line', parseLine],

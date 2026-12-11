@@ -9,6 +9,7 @@ import type { EmitCtx } from '../../emit/ctx';
 import { SPACE_MODULES, spaceModule } from '../../emit/space';
 import type { ParserCtx } from '../../parse/ctx';
 import { DIAGRAMS } from '../diagram';
+import { barsRoom } from '../objects/bars';
 import { SPACES } from '../../spec/types';
 
 export function emitSpace(
@@ -22,8 +23,9 @@ export function emitSpace(
     ctx.run(s.children, cScope);
     return;
   }
-  const xV = s.props.get('x');
-  const yV = s.props.get('y');
+  const room = s.spaceType === 'plane' ? barsRoom(s.children, cScope) : undefined;
+  const xV = s.props.get('x') ?? room?.x;
+  const yV = s.props.get('y') ?? room?.y;
   if (!xV || xV === true || xV.k !== 'list')
     throw new CompileError('scene needs x: [min, max]', s.ln);
   const isNumberline = s.spaceType === 'numberline';

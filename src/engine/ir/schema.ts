@@ -61,6 +61,7 @@ const space = z
     xAxis: axisTitle.optional(),
     yAxis: axisTitle.optional(),
     grid: z.boolean().optional(),
+    xTicks: z.array(z.object({ x: z.number(), label: z.string() })).optional(),
     axes: z.boolean().optional(),
     aspect: z.literal('equal').optional(),
     probe: z.boolean().optional(),
