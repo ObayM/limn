@@ -40,6 +40,7 @@ const MAX_H = 460;
 const MIN_H = 220;
 
 const ABS_MIN_H = 150;
+const FIT_MIN_H = 96;
 const VIEWPORT_SHARE = 0.42;
 const TICKS_LEFT = 40;
 const TICKS_BOTTOM = 28;
@@ -99,10 +100,12 @@ export default function SvgRenderer({
   const W = frame?.[0] ?? Math.max(240, Math.round(measuredW ?? DEFAULT_W));
   const H =
     frame?.[1] ??
-    Math.max(
-      ABS_MIN_H,
-      Math.min(Math.max(MIN_H, Math.min(Math.round(W * ASPECT), MAX_H)), roomH ?? MAX_H)
-    );
+    (ir.space.fitHeight
+      ? domainHeight(ir.space, W, roomH)
+      : Math.max(
+          ABS_MIN_H,
+          Math.min(Math.max(MIN_H, Math.min(Math.round(W * ASPECT), MAX_H)), roomH ?? MAX_H)
+        ));
 
   useLayoutEffect(() => {
     if (svgRef.current) layoutLabels(svgRef.current, W, H);
@@ -552,6 +555,13 @@ function liveDomain(
   const lo = evalNumber(view[0] as never, scope);
   const hi = evalNumber(view[1] as never, scope);
   return Number.isFinite(lo) && Number.isFinite(hi) && hi > lo ? [lo, hi] : fallback;
+}
+
+function domainHeight(space: SceneIR['space'], W: number, roomH: number | null) {
+  const [x0, x1] = space.xDomain;
+  const [y0, y1] = space.yDomain!;
+  const fit = Math.round(((W - 2 * PLOT_PAD) * (y1 - y0)) / (x1 - x0) + 2 * PLOT_PAD);
+  return Math.max(FIT_MIN_H, Math.min(fit, MAX_H, roomH ?? MAX_H));
 }
 
 const FADES = new Set(['point', 'label', 'image']);

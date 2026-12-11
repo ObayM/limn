@@ -452,7 +452,14 @@ export function emitFlow(s: SceneStmt, cScope: CompileScope, ctx: EmitCtx): void
       );
   }
 
-  ctx.ir.space = { type: 'plane', xDomain: [0, 1], yDomain: [0, 1], aspect: 'equal', axes: false };
+  ctx.ir.space = {
+    type: 'plane',
+    xDomain: [0, 1],
+    yDomain: [0, 1],
+    aspect: 'equal',
+    fitHeight: true,
+    axes: false,
+  };
   const alt = s.props.get('alt');
   if (alt !== undefined) {
     if (alt === true || alt.k !== 'str' || !alt.v.trim())

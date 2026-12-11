@@ -321,6 +321,7 @@ export function emitTimeline(s: SceneStmt, cScope: CompileScope, ctx: EmitCtx): 
     xDomain: [at(-SIDE), at(px(end) + SIDE)],
     yDomain: [sy(bottom + MARGIN), sy(-MARGIN - (marker ? VALUE + 4 : 0))],
     aspect: 'equal',
+    fitHeight: true,
     axes: false,
   };
   const alt = s.props.get('alt');

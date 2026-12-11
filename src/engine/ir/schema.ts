@@ -64,6 +64,7 @@ const space = z
     xTicks: z.array(z.object({ x: z.number(), label: z.string() })).optional(),
     axes: z.boolean().optional(),
     aspect: z.literal('equal').optional(),
+    fitHeight: z.boolean().optional(),
     probe: z.boolean().optional(),
     height: z.boolean().optional(),
     carriers: z.union([z.enum(CARRIERS), z.object({ bind: z.string() })]).optional(),
