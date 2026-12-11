@@ -151,6 +151,7 @@ export function emitPlot(s: Extract<Stmt, { k: 'plot' }>, cScope: CompileScope, 
     if (miss) throw new CompileError(`plot ${id} ${miss}`, s.ln);
   }
   own(ctx, id, s.ln);
+  ctx.ir.space.chart = true;
 
   const common: any = {};
   ctx.applyCommon(common, s.props, cScope, s.ln);

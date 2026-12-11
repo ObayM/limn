@@ -42,8 +42,9 @@ const MIN_H = 220;
 const ABS_MIN_H = 150;
 const FIT_MIN_H = 96;
 const VIEWPORT_SHARE = 0.42;
-const TICKS_LEFT = 40;
+const TICKS_LEFT = 28;
 const TICKS_BOTTOM = 28;
+const CHART_TOP = 42;
 const TICK_ROW = 14;
 const TICK_CHAR = 7;
 
@@ -116,10 +117,15 @@ export default function SvgRenderer({
   const yDomain = liveDomain(ir.space.yView, ir.space.yDomain, scope);
   const [xMin, xMax] = xDomain;
   const [yMin, yMax] = yDomain;
-  const { xTicks } = ir.space;
-  const slot = (W - TICKS_LEFT - PLOT_PAD) / (xMax - xMin);
+  const { xTicks, xAxis, yAxis } = ir.space;
+  const chart = Boolean(ir.space.chart || xTicks);
+  const stepX = niceStep(xMax - xMin, clamp(Math.floor(W / 120), 3, 8));
+  const stepY = niceStep(yMax - yMin, clamp(Math.floor(H / 90), 2, 6));
+  const widestY = Math.max(...stops(yMin, yMax, stepY).map((t) => fmt(t, stepY).length));
+  const yGutter = Math.max(TICKS_LEFT, Math.ceil(widestY * TICK_CHAR) + 14);
+  const slot = (W - yGutter - PLOT_PAD) / (xMax - xMin);
   const tickRows = xTicks?.some((t) => t.label.length * TICK_CHAR > slot - 6) ? 2 : 1;
-  const tickRoom = TICKS_BOTTOM + (tickRows - 1) * TICK_ROW + (ir.space.xAxis ? TICK_ROW + 4 : 0);
+  const tickRoom = TICKS_BOTTOM + (tickRows - 1) * TICK_ROW + (xAxis ? TICK_ROW + 4 : 0);
   const tickText = (label: string) => {
     const most = Math.max(2, Math.floor((tickRows * slot - 6) / TICK_CHAR));
     return label.length > most ? `${label.slice(0, most - 1)}…` : label;
@@ -132,11 +138,13 @@ export default function SvgRenderer({
     H,
     ir.space.aspect,
     frame ? 0 : PLOT_PAD,
-    xTicks ? TICKS_LEFT : undefined,
-    xTicks ? tickRoom : undefined
+    chart ? yGutter : undefined,
+    chart ? tickRoom : undefined,
+    chart && yAxis ? CHART_TOP : undefined
   );
-  const plotLeft = xTicks ? TICKS_LEFT : PLOT_PAD;
-  const plotBottom = H - (xTicks ? tickRoom : PLOT_PAD);
+  const plotLeft = chart ? yGutter : PLOT_PAD;
+  const plotTop = chart && yAxis ? CHART_TOP : PLOT_PAD;
+  const plotBottom = H - (chart ? tickRoom : PLOT_PAD);
 
   const objects = expandObjects(ir.objects, scope);
   const overlays = drawOverlays.map((draw) => draw(cx));
@@ -217,18 +225,6 @@ export default function SvgRenderer({
     setKeyCursor(next);
   };
 
-  // pick a "nice" tick spacing (1/2/5 × 10^k) so grid + numbers aren't cramped
-  const niceStep = (range: number, target: number) => {
-    const raw = range / target;
-    const pow = Math.pow(10, Math.floor(Math.log10(raw)));
-    const n = raw / pow;
-    return (n >= 5 ? 5 : n >= 2 ? 2 : 1) * pow;
-  };
-  const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
-  const fmt = (v: number, step: number) =>
-    String(Number(v.toFixed(Math.min(12, Math.max(0, -Math.floor(Math.log10(step)) + 1)))));
-
-  const { xAxis, yAxis } = ir.space;
   const axisXpx = cx.toX(clamp(0, xMin, xMax));
   const axisYpx = cx.toY(clamp(0, yMin, yMax));
   const xTitleAbove = axisYpx - PLOT_PAD >= 24;
@@ -238,25 +234,32 @@ export default function SvgRenderer({
 
   const grid: React.ReactNode[] = [];
   const ticks: React.ReactNode[] = [];
-  if (ir.space.grid) {
-    // fewer ticks on narrow screens so labels never crowd
-    const sx = niceStep(xMax - xMin, clamp(Math.floor(W / 120), 3, 8));
-    const sy = niceStep(yMax - yMin, clamp(Math.floor(H / 90), 2, 6));
-    const xLabelY = axisYpx <= H - PLOT_PAD - 22 ? axisYpx + 17 : axisYpx - 10;
-    const yLabelRight = axisXpx <= PLOT_PAD + 22;
+  if (ir.space.grid || chart) {
+    const xLabelY = chart
+      ? plotBottom + 17
+      : axisYpx <= H - PLOT_PAD - 22
+        ? axisYpx + 17
+        : axisYpx - 10;
+    const yLabelRight = !chart && axisXpx <= PLOT_PAD + 22;
     const xClear =
-      xAxis && xLabelY < axisYpx === xTitleAbove
+      !chart && xAxis && xLabelY < axisYpx === xTitleAbove
         ? W - PLOT_PAD - 4 - titleWidth(xAxis) - 12
         : Infinity;
-    const yClear = yAxis && yLabelRight === yTitleRight ? PLOT_PAD + 28 : -Infinity;
-    const yLabelX = yLabelRight ? axisXpx + 9 : axisXpx - 9;
+    const yClear = !chart && yAxis && yLabelRight === yTitleRight ? PLOT_PAD + 28 : -Infinity;
+    const yLabelX = chart ? plotLeft - 9 : yLabelRight ? axisXpx + 9 : axisXpx - 9;
     const yLabelAnchor = yLabelRight ? 'start' : 'end';
-    for (let t = Math.ceil(xMin / sx) * sx, k = 0; !xTicks && t <= xMax + 1e-9; t += sx, k++) {
+    const numbered = (t: number, step: number) => chart || Math.abs(t) > step * 1e-6;
+    for (
+      let t = Math.ceil(xMin / stepX) * stepX, k = 0;
+      !xTicks && t <= xMax + 1e-9;
+      t += stepX, k++
+    ) {
       const X = cx.toX(t);
-      grid.push(
-        <line key={`gx${k}`} x1={X} y1={PLOT_PAD} x2={X} y2={H - PLOT_PAD} stroke={GRID_LINE} />
-      );
-      if (Math.abs(t) > sx * 1e-6 && X <= xClear)
+      if (ir.space.grid)
+        grid.push(
+          <line key={`gx${k}`} x1={X} y1={plotTop} x2={X} y2={plotBottom} stroke={GRID_LINE} />
+        );
+      if (numbered(t, stepX) && X <= xClear)
         ticks.push(
           <text
             key={`tx${k}`}
@@ -271,16 +274,17 @@ export default function SvgRenderer({
             paintOrder="stroke"
             style={{ fontVariantNumeric: 'tabular-nums', fontFamily: SCENE_FONT }}
           >
-            {sceneText(fmt(t, sx))}
+            {sceneText(fmt(t, stepX))}
           </text>
         );
     }
-    for (let t = Math.ceil(yMin / sy) * sy, k = 0; t <= yMax + 1e-9; t += sy, k++) {
+    for (let t = Math.ceil(yMin / stepY) * stepY, k = 0; t <= yMax + 1e-9; t += stepY, k++) {
       const Y = cx.toY(t);
-      grid.push(
-        <line key={`gy${k}`} x1={plotLeft} y1={Y} x2={W - PLOT_PAD} y2={Y} stroke={GRID_LINE} />
-      );
-      if (Math.abs(t) > sy * 1e-6 && Y >= yClear)
+      if (ir.space.grid)
+        grid.push(
+          <line key={`gy${k}`} x1={plotLeft} y1={Y} x2={W - PLOT_PAD} y2={Y} stroke={GRID_LINE} />
+        );
+      if (numbered(t, stepY) && Y >= yClear)
         ticks.push(
           <text
             key={`ty${k}`}
@@ -296,7 +300,7 @@ export default function SvgRenderer({
             paintOrder="stroke"
             style={{ fontVariantNumeric: 'tabular-nums', fontFamily: SCENE_FONT }}
           >
-            {sceneText(fmt(t, sy))}
+            {sceneText(fmt(t, stepY))}
           </text>
         );
     }
@@ -322,7 +326,7 @@ export default function SvgRenderer({
   const titles: React.ReactNode[] = [];
   if (xAxis)
     titles.push(
-      xTicks ? (
+      chart ? (
         <AxisTitle
           key="xt"
           title={xAxis}
@@ -342,39 +346,50 @@ export default function SvgRenderer({
     );
   if (yAxis)
     titles.push(
-      <AxisTitle
-        key="yt"
-        title={yAxis}
-        x={yTitleRight ? axisXpx + 12 : axisXpx - 12}
-        y={PLOT_PAD - 2}
-        anchor={yTitleRight ? 'start' : 'end'}
-        baseline="hanging"
-      />
+      chart ? (
+        <AxisTitle
+          key="yt"
+          title={yAxis}
+          x={8}
+          y={PLOT_PAD - 6}
+          anchor="start"
+          baseline="hanging"
+        />
+      ) : (
+        <AxisTitle
+          key="yt"
+          title={yAxis}
+          x={yTitleRight ? axisXpx + 12 : axisXpx - 12}
+          y={PLOT_PAD - 2}
+          anchor={yTitleRight ? 'start' : 'end'}
+          baseline="hanging"
+        />
+      )
     );
 
   const axes: React.ReactNode[] = [];
   if (ir.space.axes !== false) {
-    if (xMin <= 0 && xMax >= 0)
+    if (chart || (xMin <= 0 && xMax >= 0))
       axes.push(
         <line
           key="ay"
-          x1={cx.toX(0)}
+          x1={axisXpx}
           y1={plotBottom}
-          x2={cx.toX(0)}
-          y2={PLOT_PAD}
+          x2={axisXpx}
+          y2={plotTop}
           stroke={AXIS_LINE}
           strokeWidth={1.5}
           markerEnd="url(#limn-axis-arrow)"
         />
       );
-    if (yMin <= 0 && yMax >= 0)
+    if (chart || (yMin <= 0 && yMax >= 0))
       axes.push(
         <line
           key="ax"
           x1={plotLeft}
-          y1={cx.toY(0)}
+          y1={axisYpx}
           x2={W - PLOT_PAD}
-          y2={cx.toY(0)}
+          y2={axisYpx}
           stroke={AXIS_LINE}
           strokeWidth={1.5}
           markerEnd="url(#limn-axis-arrow)"
@@ -544,6 +559,27 @@ export default function SvgRenderer({
       </svg>
     </div>
   );
+}
+
+function niceStep(range: number, target: number) {
+  const raw = range / target;
+  const pow = Math.pow(10, Math.floor(Math.log10(raw)));
+  const n = raw / pow;
+  return (n >= 5 ? 5 : n >= 2 ? 2 : 1) * pow;
+}
+
+function clamp(v: number, lo: number, hi: number) {
+  return Math.max(lo, Math.min(hi, v));
+}
+
+function fmt(v: number, step: number) {
+  return String(Number(v.toFixed(Math.min(12, Math.max(0, -Math.floor(Math.log10(step)) + 1)))));
+}
+
+function stops(lo: number, hi: number, step: number) {
+  const out: number[] = [];
+  for (let t = Math.ceil(lo / step) * step; t <= hi + 1e-9; t += step) out.push(t);
+  return out;
 }
 
 function liveDomain(

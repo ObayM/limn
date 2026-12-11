@@ -14,12 +14,13 @@ export function planeCoords(
   aspect?: 'equal',
   pad = PLOT_PAD,
   left = pad,
-  bottom = pad
+  bottom = pad,
+  top = pad
 ): CoordSystem {
   const [xMin, xMax] = xDomain;
   const [yMin, yMax] = yDomain;
   const innerW = W - left - pad;
-  const innerH = H - pad - bottom;
+  const innerH = H - top - bottom;
   const equal = aspect === 'equal';
   const sx = equal
     ? Math.min(innerW / (xMax - xMin), innerH / (yMax - yMin))

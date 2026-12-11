@@ -149,6 +149,7 @@ export function emitBars(s: Bars, cScope: CompileScope, ctx: EmitCtx) {
   const cut = outside([0, ...values], yDomain, 'y');
   if (cut) throw new CompileError(`bars ${id} ${cut}, or leave y: out and the bars set it`, s.ln);
   own(ctx, id, s.ln);
+  ctx.ir.space.chart = true;
 
   const common: any = {};
   ctx.applyCommon(common, s.props, cScope, s.ln);

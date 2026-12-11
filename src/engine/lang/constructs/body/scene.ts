@@ -158,6 +158,7 @@ export function emitSpace(
         s.ln
       );
     ctx.ir.space[`${axis}Axis`] = { name: v.v.trim() };
+    if (!isNumberline) ctx.ir.space.chart = true;
   }
   ctx.zoom = { x: xLive, y: Boolean(yLive) };
   ctx.run(s.children, cScope);

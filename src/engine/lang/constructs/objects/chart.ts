@@ -104,11 +104,6 @@ export function placeChartLabels(ctx: EmitCtx): void {
     .map((o) => boxOf(o, { x: o.x, y: o.y, anchor: o.anchor ?? 'start' }));
   for (const o of objects)
     if (solids.has(o)) taken.push({ left: o.x, right: o.x + o.w, bottom: o.y, top: o.y + o.h });
-  const ay = Math.min(y1, Math.max(y0, 0));
-  const ax = Math.min(x1, Math.max(x0, 0));
-  const { xAxis, yAxis } = ctx.ir.space;
-  if (xAxis) taken.push({ left: x1 - (xAxis.name?.length ?? 0) * 8.6 * px, right: x1, bottom: ay, top: ay + 24 * py });
-  if (yAxis) taken.push({ left: ax, right: ax + (12 + (yAxis.name?.length ?? 0) * 8.6) * px, bottom: y1 - 22 * py, top: y1 });
   const overlaps = (a: Box, b: Box) =>
     a.left < b.right && b.left < a.right && a.bottom < b.top && b.bottom < a.top;
   const crossed = (b: Box) =>

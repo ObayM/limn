@@ -81,6 +81,7 @@ export function emitBand(s: Extract<Stmt, { k: 'band' }>, cScope: CompileScope, 
       s.ln
     );
   own(ctx, id, s.ln);
+  ctx.ir.space.chart = true;
   const [lo, hi] = [Math.max(a, onAxis[0]), Math.min(b, onAxis[1])];
 
   const common: any = {};
