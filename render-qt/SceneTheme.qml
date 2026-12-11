@@ -20,6 +20,7 @@ QtObject {
     readonly property color rail: Qt.rgba(1, 1, 1, 0.45)
     readonly property color blue: "#346bf1"
     readonly property color blueLight: "#5a91ff"
+    readonly property color warning: "#f2b45a"
     readonly property color halo: Qt.rgba(0.204, 0.42, 0.945, 0.25)
 
     readonly property string font: "Inter"

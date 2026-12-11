@@ -12,6 +12,9 @@ Item {
     z: model.layer
     visible: model.shown
     opacity: model.alpha
+    transform: ScenePulse {
+        model: tube.model
+    }
 
     Repeater {
         model: tube.parts.length

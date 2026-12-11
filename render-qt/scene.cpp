@@ -13,6 +13,13 @@ namespace {
 
 const double hitRadius = 26;
 const double turnPerPixel = 0.5;
+const double focusDim = 0.18;
+const double dimMs = 300;
+const double pulseMs = 900;
+const int pulses = 2;
+const double pulseGrowth = 0.12;
+const double ringPad = 8;
+const QString stepKey = QStringLiteral("#step");
 
 double snapRound(double v, double step)
 {
@@ -86,6 +93,19 @@ void fadeFarFaces(std::vector<Item> &items, const std::vector<Object> &objects)
             items[i].opacity *= 0.4 + 0.6 * (items[i].depth - farthest) / (nearest - farthest);
 }
 
+QStringList idList(const QJsonValue &v)
+{
+    QStringList out;
+    for (const QJsonValue &id : v.toArray())
+        out.append(id.toString());
+    return out;
+}
+
+Value fromJson(const QJsonValue &v)
+{
+    return v.isBool() ? Value::of(v.toBool()) : Value::of(v.toDouble());
+}
+
 Value fromVariant(const QVariant &v)
 {
     if (v.typeId() == QMetaType::Bool)
@@ -141,6 +161,10 @@ QVariant LimnScene::data(const QModelIndex &index, int role) const
     case LabelShiftRole: return it.labelShift;
     case LabelAtRole: return it.labelAt;
     case PartsRole: return it.parts;
+    case SourceRole: return it.source;
+    case BoxRole: return it.box;
+    case PulseRole: return it.pulse;
+    case MixedRole: return it.mixed;
     }
     return {};
 }
@@ -154,7 +178,8 @@ QHash<int, QByteArray> LimnScene::roleNames() const
         {DraggableRole, "draggable"}, {HaloRole, "halo"}, {GuidesRole, "guides"}, {TextRole, "label"},
         {TexRole, "tex"}, {AnchorRole, "anchor"}, {SizeRole, "size"}, {LayerRole, "layer"},
         {FillColorRole, "fillInk"}, {LabelShiftRole, "labelShift"},
-        {LabelAtRole, "labelAt"}, {PartsRole, "parts"},
+        {LabelAtRole, "labelAt"}, {PartsRole, "parts"}, {SourceRole, "source"},
+        {BoxRole, "box"}, {PulseRole, "pulse"}, {MixedRole, "mixed"},
     };
 }
 
@@ -233,6 +258,11 @@ void LimnScene::load()
     items.clear();
     tweens.clear();
     tweenTimer.stop();
+    timeline.clear();
+    spotlights.clear();
+    stepIndex = 0;
+    surroundIds.clear();
+    ringList.clear();
     controlList.clear();
     controlJson = {};
     skippedTypes.clear();
@@ -257,6 +287,7 @@ void LimnScene::load()
         endResetModel();
         emit loaded();
         emit frameChanged();
+        emit stepChanged();
         return;
     }
 
@@ -270,6 +301,7 @@ void LimnScene::load()
         v.min = def["min"].toDouble(-qInf());
         v.max = def["max"].toDouble(qInf());
         v.step = def["step"].toDouble(0);
+        v.kept = def["keep"].toBool() || def.contains("clock");
         const QJsonValue init = def["init"];
         v.init = init.isBool() ? Value::of(init.toBool()) : init.isString() ? Value{Value::Text, 0, init.toString()} : Value::of(init.toDouble());
         state.push_back(v);
@@ -329,6 +361,7 @@ void LimnScene::load()
         if (objects[i].type == "label3" && objects[i].fixed)
             readoutObject = int(i);
     parseControls(root["controls"].toArray());
+    parseTimeline(root["timeline"].toArray());
 
     scope.assign(names.count(), Value::of(std::nan("")));
     for (const StateVar &v : state)
@@ -336,6 +369,11 @@ void LimnScene::load()
     for (const StateVar &v : state)
         if (!v.boolean && v.init.kind == Value::Number)
             assign(v.name, v.init);
+    spotlights.assign(objects.size(), {});
+    if (!timeline.empty()) {
+        setMany(foldTo(0));
+        attend(timeline.front());
+    }
     recomputeDefs();
     if (w > 0) {
         h = heightFor(w);
@@ -345,6 +383,26 @@ void LimnScene::load()
     }
     endResetModel();
     emit loaded();
+    emit stepChanged();
+}
+
+void LimnScene::parseTimeline(const QJsonArray &steps)
+{
+    for (const QJsonValue &v : steps) {
+        const QJsonObject s = v.toObject();
+        Step step;
+        step.narrate = s["narrate"].toString();
+        step.hint = s["hint"].toString();
+        step.ease = s["ease"].toString(QStringLiteral("easeInOut"));
+        step.duration = s["duration"].toDouble(600);
+        step.set = s["set"].toObject();
+        step.animate = s["animate"].toObject();
+        step.wait = Expr::compile(s["wait"], names);
+        step.indicate = idList(s["indicate"]);
+        step.focus = idList(s["focus"]);
+        step.surround = idList(s["surround"]);
+        timeline.push_back(step);
+    }
 }
 
 void LimnScene::parseControls(const QJsonArray &controls)
@@ -412,6 +470,7 @@ void LimnScene::refresh(bool all)
         stack(next);
         fadeFarFaces(next, objects);
     }
+    spotlight(next);
     for (size_t i = 0; i < objects.size(); i++) {
         if (all) {
             items[i] = std::move(next[i]);
@@ -423,6 +482,7 @@ void LimnScene::refresh(bool all)
         items[i] = std::move(next[i]);
         emit dataChanged(index(int(i)), index(int(i)), roles);
     }
+    surround();
     readoutText.clear();
     if (readoutObject >= 0) {
         const Object &o = objects[readoutObject];
@@ -507,11 +567,18 @@ QVariantMap LimnScene::values() const
     QVariantMap out;
     for (const StateVar &v : state)
         out.insert(v.name, value(v.name));
+    if (!timeline.empty())
+        out.insert(stepKey, stepIndex);
     return out;
 }
 
 void LimnScene::restore(const QVariantMap &saved)
 {
+    if (saved.contains(stepKey) && !timeline.empty()) {
+        stepIndex = std::clamp(saved[stepKey].toInt(), 0, steps() - 1);
+        attend(timeline[stepIndex]);
+        emit stepChanged();
+    }
     for (auto it = saved.begin(); it != saved.end(); ++it)
         assign(it.key(), fromVariant(it.value()));
     recomputeDefs();
@@ -683,8 +750,213 @@ void LimnScene::tick()
         assign(it.key(), Value::of(t.from + (t.to - t.from) * eased(t.ease, p)));
         it = p >= 1 ? tweens.erase(it) : std::next(it);
     }
-    if (tweens.isEmpty())
+    if (tweens.isEmpty() && !spotlightMoving(now))
         tweenTimer.stop();
     recomputeDefs();
     refresh(false);
+}
+
+QString LimnScene::narration() const
+{
+    return timeline.empty() ? QString() : timeline[stepIndex].narrate;
+}
+
+QString LimnScene::hint() const
+{
+    return timeline.empty() ? QString() : timeline[stepIndex].hint;
+}
+
+bool LimnScene::waiting() const
+{
+    if (stepIndex >= steps() - 1)
+        return false;
+    const Expr &wait = timeline[stepIndex].wait;
+    return wait.valid() && !wait.truthy(scope);
+}
+
+void LimnScene::setMotion(bool motion)
+{
+    if (motion == moving)
+        return;
+    moving = motion;
+    emit motionChanged();
+}
+
+void LimnScene::setImageFolder(const QUrl &folder)
+{
+    if (folder == imageBase)
+        return;
+    imageBase = folder;
+    emit imagesChanged();
+}
+
+void LimnScene::setNetwork(bool allowed)
+{
+    if (allowed == networkImages)
+        return;
+    networkImages = allowed;
+    emit imagesChanged();
+}
+
+QUrl LimnScene::imageUrl(const QString &src) const
+{
+    if (src.startsWith(QStringLiteral("data:image/"), Qt::CaseInsensitive))
+        return QUrl(src);
+    auto remote = [](const QUrl &url) { return url.scheme() == u"http" || url.scheme() == u"https"; };
+    if (!src.startsWith('/')) {
+        const QUrl url(src);
+        return remote(url) && networkImages ? url : QUrl();
+    }
+    if (imageBase.isEmpty())
+        return {};
+    QUrl folder = imageBase;
+    if (!folder.path().endsWith('/'))
+        folder.setPath(folder.path() + '/');
+    QUrl relative;
+    relative.setPath(src.mid(1));
+    const QUrl url = folder.resolved(relative);
+    const bool inside = url.scheme() == folder.scheme() && url.host() == folder.host() && url.path().startsWith(folder.path());
+    return inside && (!remote(url) || networkImages) ? url : QUrl();
+}
+
+void LimnScene::go(int target)
+{
+    if (timeline.empty())
+        return;
+    const int next = std::clamp(target, 0, steps() - 1);
+    playTo(stepIndex, next);
+    stepIndex = next;
+    recomputeDefs();
+    refresh(false);
+    emit stepChanged();
+}
+
+QHash<QString, Value> LimnScene::foldTo(int step) const
+{
+    QHash<QString, Value> out;
+    for (const StateVar &v : state)
+        if (v.boolean || (v.init.kind == Value::Number && !v.kept))
+            out.insert(v.name, v.init);
+    for (int i = 0; i <= step && i < steps(); i++)
+        for (const QJsonObject &values : {timeline[i].set, timeline[i].animate})
+            for (auto it = values.begin(); it != values.end(); ++it)
+                out.insert(it.key(), fromJson(it.value()));
+    return out;
+}
+
+void LimnScene::setMany(const QHash<QString, Value> &values)
+{
+    for (auto it = values.begin(); it != values.end(); ++it) {
+        tweens.remove(it.key());
+        assign(it.key(), it.value());
+    }
+}
+
+void LimnScene::animate(const QHash<QString, double> &targets, double duration, const QString &ease)
+{
+    const qint64 now = clock.elapsed();
+    for (auto it = targets.begin(); it != targets.end(); ++it) {
+        const StateVar *v = stateVar(it.key());
+        if (!moving || !v) {
+            tweens.remove(it.key());
+            assign(it.key(), Value::of(it.value()));
+            continue;
+        }
+        const Value &current = scope[v->slot];
+        tweens.insert(it.key(), {current.kind == Value::Number ? current.number : 0, it.value(), now, duration, ease});
+    }
+    if (!tweens.isEmpty())
+        tweenTimer.start();
+}
+
+void LimnScene::playTo(int from, int next)
+{
+    const QHash<QString, Value> target = foldTo(next);
+    if (std::abs(next - from) != 1) {
+        setMany(target);
+    } else {
+        const Step &by = timeline[next > from ? next : from];
+        QHash<QString, Value> flips;
+        QHash<QString, double> numbers;
+        for (auto it = target.begin(); it != target.end(); ++it) {
+            if (it.value().kind == Value::Number)
+                numbers.insert(it.key(), it.value().number);
+            else
+                flips.insert(it.key(), it.value());
+        }
+        setMany(flips);
+        animate(numbers, by.duration, by.ease);
+    }
+    attend(timeline[next]);
+}
+
+void LimnScene::attend(const Step &step)
+{
+    const qint64 now = clock.elapsed();
+    spotlights.resize(objects.size());
+    for (size_t i = 0; i < objects.size(); i++) {
+        Spotlight &s = spotlights[i];
+        const bool lit = objects[i].named(step.indicate);
+        const double dim = !lit && !step.focus.isEmpty() && !objects[i].named(step.focus) ? focusDim : 1;
+        if (lit && !s.lit)
+            s.litAt = now;
+        s.lit = lit;
+        if (dim != s.dimTo) {
+            s.dimFrom = shade(s, now);
+            s.dimTo = dim;
+            s.dimAt = now;
+        }
+    }
+    surroundIds = step.surround;
+    if (moving && spotlightMoving(now))
+        tweenTimer.start();
+}
+
+double LimnScene::shade(const Spotlight &s, qint64 now) const
+{
+    const double p = (now - s.dimAt) / dimMs;
+    if (!moving || p >= 1)
+        return s.dimTo;
+    return s.dimFrom + (s.dimTo - s.dimFrom) * eased(QStringLiteral("easeInOut"), p);
+}
+
+double LimnScene::pulse(const Spotlight &s, qint64 now) const
+{
+    const double t = (now - s.litAt) / pulseMs;
+    if (!moving || !s.lit || t >= pulses)
+        return 1;
+    const double phase = 2 * (t - std::floor(t));
+    const double grow = eased(QStringLiteral("easeOut"), phase < 1 ? phase : phase - 1);
+    return 1 + pulseGrowth * (phase < 1 ? grow : 1 - grow);
+}
+
+bool LimnScene::spotlightMoving(qint64 now) const
+{
+    if (!moving)
+        return false;
+    for (const Spotlight &s : spotlights)
+        if ((s.lit && now - s.litAt < pulseMs * pulses) || (s.dimFrom != s.dimTo && now - s.dimAt < dimMs))
+            return true;
+    return false;
+}
+
+void LimnScene::spotlight(std::vector<Item> &next) const
+{
+    const qint64 now = clock.elapsed();
+    for (size_t i = 0; i < next.size() && i < spotlights.size(); i++) {
+        next[i].opacity *= shade(spotlights[i], now);
+        next[i].pulse = pulse(spotlights[i], now);
+    }
+}
+
+void LimnScene::surround()
+{
+    ringList.clear();
+    for (const QString &id : surroundIds) {
+        QRectF box;
+        for (size_t i = 0; i < items.size(); i++)
+            if (items[i].visible && objects[i].named({id}))
+                box |= items[i].box;
+        ringList.append(box.isNull() ? QRectF() : box.adjusted(-ringPad, -ringPad, ringPad, ringPad));
+    }
 }

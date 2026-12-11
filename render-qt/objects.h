@@ -36,6 +36,10 @@ enum ItemRole {
     LabelShiftRole,
     LabelAtRole,
     PartsRole,
+    SourceRole,
+    BoxRole,
+    PulseRole,
+    MixedRole,
 };
 
 struct Item {
@@ -57,11 +61,15 @@ struct Item {
     QList<QPolygonF> guides;
     QString text;
     bool tex = false;
+    bool mixed = false;
     int anchor = 0;
     double size = 14;
     QPointF labelShift;
     QPointF labelAt;
     QVariantList parts;
+    QString source;
+    QRectF box;
+    double pulse = 1;
     int layer = 0;
     double depth = 0;
 };
@@ -95,6 +103,8 @@ struct Object {
     std::vector<std::pair<Expr, Expr>> points;
     std::vector<std::array<Expr, 3>> points3;
     QString through;
+    QString src;
+    QStringList group;
     LiveText label;
     LiveText text;
     bool tex = false;
@@ -109,6 +119,8 @@ struct Object {
     double pad = 0;
     double radius = 7;
     double fontSize = -1;
+    double fitWidth = 0;
+    double fitChars = 0;
     int anchor = 0;
     QPointF labelOffset;
     double tFrom = 0;
@@ -118,6 +130,7 @@ struct Object {
 
     static Object parse(const QJsonObject &json, Names &names);
     bool supported() const;
+    bool named(const QStringList &ids) const;
 };
 
 struct Context {

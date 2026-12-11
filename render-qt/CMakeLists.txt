@@ -29,6 +29,10 @@ qt_add_qml_module(limn
         SceneDot.qml
         SceneLabel.qml
         SceneTube.qml
+        ScenePulse.qml
+        SceneImage.qml
+        SceneSteps.qml
+        SceneIcon.qml
         SceneControls.qml
         SceneSlider.qml
         SceneToggle.qml

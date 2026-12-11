@@ -111,7 +111,54 @@ Item {
             }
 
             DelegateChoice {
+                roleValue: "image"
+
+                SceneImage {
+                    scene: plot.scene
+                }
+            }
+
+            DelegateChoice {
                 Item {}
+            }
+        }
+    }
+
+    Repeater {
+        model: plot.scene.surrounded
+
+        Shape {
+            id: ring
+
+            required property int index
+            readonly property rect box: plot.scene.rings[index] ?? Qt.rect(0, 0, 0, 0)
+
+            anchors.fill: parent
+            z: 1e6
+            visible: box.width > 0
+            preferredRendererType: Shape.CurveRenderer
+
+            NumberAnimation on opacity {
+                from: 0
+                to: 1
+                duration: SceneTheme.motion ? 300 : 0
+                easing.type: Easing.OutQuad
+            }
+
+            ShapePath {
+                strokeColor: SceneTheme.warning
+                strokeWidth: 2.5
+                fillColor: "transparent"
+                strokeStyle: ShapePath.DashLine
+                dashPattern: [6 / 2.5, 5 / 2.5]
+
+                PathRectangle {
+                    x: ring.box.x
+                    y: ring.box.y
+                    width: ring.box.width
+                    height: ring.box.height
+                    radius: 10
+                }
             }
         }
     }

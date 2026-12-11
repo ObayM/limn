@@ -4,6 +4,7 @@
 #include "palette.h"
 #include "tube.h"
 
+#include <QFontMetricsF>
 #include <QJsonArray>
 #include <QLineF>
 #include <QPainterPath>
@@ -11,6 +12,7 @@
 #include <algorithm>
 #include <cmath>
 #include <numbers>
+#include <unordered_map>
 
 namespace limn {
 
@@ -18,6 +20,9 @@ namespace {
 
 const double strokeScale = 0.72;
 const double defaultFill = 0.15;
+const double fitGlyph = 0.62;
+const double fitGap = 4;
+const double fitMin = 8;
 
 QString kindOf(const QString &type)
 {
@@ -29,6 +34,7 @@ QString kindOf(const QString &type)
         {"label3", "text"}, {"arc3", "mark"},
         {"angle", "mark"}, {"dimension", "mark"}, {"brace", "mark"}, {"callout", "mark"},
         {"slope", "mark"}, {"rise", "mark"}, {"highlight", "shape"}, {"tube", "tube"},
+        {"image", "image"},
     };
     return kinds.value(type);
 }
@@ -339,6 +345,10 @@ void label(const Object &o, const Context &c, Item &it)
     it.tex = o.tex;
     it.anchor = f.numberline ? 1 : o.anchor;
     it.size = o.fontSize > 0 ? o.fontSize : o.tex ? 18 : f.numberline ? 12 : 14;
+    if (o.fitChars > 0 && !o.tex) {
+        const double room = std::abs(f.toX(o.fitWidth) - f.toX(0)) - fitGap;
+        it.size = std::round(std::max(fitMin, std::min(it.size, room / (o.fitChars * fitGlyph))) * 1000) / 1000;
+    }
     if (o.color.isEmpty())
         it.color = o.tex ? QColor("#f5f5f5") : paletteColor("neutral");
 }
@@ -868,6 +878,78 @@ void callout(const Object &o, const Context &c, Item &it)
     it.anchor = !sideways ? 1 : dx < 0 ? 0 : 2;
 }
 
+void image(const Object &o, const Context &c, Item &it)
+{
+    const Frame &f = c.frame;
+    const double x = o.x.number(c.scope), y = o.y.number(c.scope);
+    const double w = o.w.number(c.scope), h = o.h.number(c.scope);
+    const QPointF corner(f.toX(x), f.toY(y + h));
+    const QSizeF size(std::abs(f.toX(x + w) - corner.x()), std::abs(f.toY(y) - corner.y()));
+    const double shown = drawn(o, c.scope);
+    if (!finite(corner) || !std::isfinite(size.width()) || !std::isfinite(size.height()) || shown <= 0) {
+        it.visible = false;
+        return;
+    }
+    it.at = corner;
+    it.box = {corner, size};
+    it.text = o.text.eval(c.scope);
+    it.source = o.src;
+    it.opacity *= shown * (o.opacity >= 0 ? o.opacity : 1);
+}
+
+QString texGlyphs(QString tex)
+{
+    static const QRegularExpression command(QStringLiteral("\\\\[A-Za-z]+"));
+    static const QRegularExpression markup(QStringLiteral("[{}^_\\\\]"));
+    return tex.replace(command, QStringLiteral("x")).remove(markup);
+}
+
+const QFontMetricsF &metricsFor(double size, bool medium)
+{
+    static std::unordered_map<int, QFontMetricsF> cache;
+    const int pixels = std::max(1, int(std::round(size)));
+    const int key = pixels * 2 + medium;
+    auto found = cache.find(key);
+    if (found == cache.end()) {
+        QFont font(QStringLiteral("Inter"));
+        font.setPixelSize(pixels);
+        if (medium)
+            font.setWeight(QFont::Medium);
+        found = cache.emplace(key, QFontMetricsF(font)).first;
+    }
+    return found->second;
+}
+
+QRectF textBox(const QString &text, bool tex, QPointF baseline, double size, int anchor, bool medium)
+{
+    const QFontMetricsF &metrics = metricsFor(size, medium);
+    const double width = metrics.horizontalAdvance(tex ? texGlyphs(text) : text);
+    return {baseline.x() - width * anchor / 2, baseline.y() - metrics.ascent(), width, metrics.ascent() + metrics.descent()};
+}
+
+QRectF bounds(const Item &it)
+{
+    if (it.kind == "image")
+        return it.box;
+    QRectF box;
+    for (const QPolygonF &p : it.strokes)
+        box |= p.boundingRect();
+    for (const QPolygonF &p : it.guides)
+        box |= p.boundingRect();
+    if (!it.fill.isEmpty())
+        box |= it.fill.boundingRect();
+    if (it.kind == "dot") {
+        const double r = it.draggable ? 16 : it.radius;
+        box |= QRectF(it.at.x() - r, it.at.y() - r, 2 * r, 2 * r);
+        if (!it.text.isEmpty())
+            box |= textBox(it.text, false, it.labelAt + it.labelShift, 13, it.anchor, false);
+    } else if (!it.text.isEmpty()) {
+        const bool plain = it.kind == "shape";
+        box |= textBox(it.text, it.tex || it.mixed, it.at, plain ? 14 : it.size, plain ? 0 : it.anchor, true);
+    }
+    return box;
+}
+
 void readSnap(const QJsonValue &snap, Drag &d)
 {
     if (snap.isDouble()) {
@@ -966,10 +1048,15 @@ Object Object::parse(const QJsonObject &json, Names &names)
     } else {
         o.through = json["through"].toString();
     }
+    o.src = json["src"].toString();
+    for (const QJsonValue &g : json["group"].toArray())
+        o.group.append(g.toString());
     if (json.contains("label"))
         o.label = LiveText::compile(json["label"], names);
     if (json.contains("text"))
         o.text = LiveText::compile(json["text"], names);
+    if (json.contains("alt"))
+        o.text = LiveText::compile(json["alt"], names);
     if (json.contains("run"))
         o.label = LiveText::compile(json["run"], names);
     if (json.contains("rise"))
@@ -989,6 +1076,9 @@ Object Object::parse(const QJsonObject &json, Names &names)
         o.labelOffset = {shift[0].toDouble(), shift[1].toDouble()};
     o.radius = json["r"].toDouble(o.type == "point3" ? 5 : 7);
     o.fontSize = json["fontSize"].toDouble(-1);
+    const QJsonObject fit = json["fit"].toObject();
+    o.fitWidth = fit["w"].toDouble();
+    o.fitChars = fit["chars"].toDouble();
     const QString anchor = json["anchor"].toString();
     o.anchor = anchor == "middle" ? 1 : anchor == "end" ? 2 : 0;
     const QJsonArray t = json["tDomain"].toArray();
@@ -1012,6 +1102,15 @@ Object Object::parse(const QJsonObject &json, Names &names)
 bool Object::supported() const
 {
     return !kindOf(type).isEmpty();
+}
+
+bool Object::named(const QStringList &ids) const
+{
+    const QString base = id.section('#', 0, 0);
+    for (const QString &n : ids)
+        if (n == base || group.contains(n))
+            return true;
+    return false;
 }
 
 Vec3 figureCentre(const std::vector<Object> &objects, const Scope &s, const Frame &f)
@@ -1065,6 +1164,7 @@ Item buildItem(const Object &o, const Context &c)
         {"plane3", plane3}, {"label3", label3}, {"arc3", arc3}, {"angle", angle},
         {"dimension", dimension}, {"brace", brace}, {"callout", callout},
         {"slope", slope}, {"rise", rise}, {"highlight", highlight}, {"tube", tube},
+        {"image", image},
     };
     builders.value(o.type)(o, c, it);
     if (!it.visible) {
@@ -1074,8 +1174,11 @@ Item buildItem(const Object &o, const Context &c)
     }
     it.fillColor = o.fill.isEmpty() ? it.color : paletteColor(o.fill);
     it.labelShift = o.labelOffset;
-    if (!it.tex)
+    static const QRegularExpression inlineMath(QStringLiteral("\\$[^$]+\\$"));
+    it.mixed = !it.tex && (it.kind == "text" || it.kind == "mark") && it.text.contains(inlineMath);
+    if (!it.tex && !it.mixed && it.kind != "image")
         it.text = isolated(withMinus(c.arabic && o.type != "atom" ? arabicSceneText(it.text) : it.text));
+    it.box = bounds(it);
     return it;
 }
 
@@ -1110,6 +1213,10 @@ QList<int> changedRoles(const Item &a, const Item &b)
     check(a.labelShift != b.labelShift, LabelShiftRole);
     check(a.labelAt != b.labelAt, LabelAtRole);
     check(a.parts != b.parts, PartsRole);
+    check(a.source != b.source, SourceRole);
+    check(a.box != b.box, BoxRole);
+    check(a.pulse != b.pulse, PulseRole);
+    check(a.mixed != b.mixed, MixedRole);
     return roles;
 }
 

@@ -6,6 +6,7 @@
 #include <QElapsedTimer>
 #include <QJsonArray>
 #include <QTimer>
+#include <QUrl>
 #include <QtQml/qqmlregistration.h>
 
 class LimnScene : public QAbstractListModel {
@@ -28,6 +29,16 @@ class LimnScene : public QAbstractListModel {
     Q_PROPERTY(int grabbed READ grabbed NOTIFY grabbedChanged)
     Q_PROPERTY(bool turnable READ turnable NOTIFY loaded)
     Q_PROPERTY(QString notation READ notation WRITE setNotation NOTIFY notationChanged)
+    Q_PROPERTY(int steps READ steps NOTIFY loaded)
+    Q_PROPERTY(int step READ step NOTIFY stepChanged)
+    Q_PROPERTY(QString narration READ narration NOTIFY stepChanged)
+    Q_PROPERTY(QString hint READ hint NOTIFY stepChanged)
+    Q_PROPERTY(bool waiting READ waiting NOTIFY valuesChanged)
+    Q_PROPERTY(QStringList surrounded READ surrounded NOTIFY stepChanged)
+    Q_PROPERTY(QVariantList rings READ rings NOTIFY valuesChanged)
+    Q_PROPERTY(bool motion READ motion WRITE setMotion NOTIFY motionChanged)
+    Q_PROPERTY(QUrl imageFolder READ imageFolder WRITE setImageFolder NOTIFY imagesChanged)
+    Q_PROPERTY(bool network READ network WRITE setNetwork NOTIFY imagesChanged)
 
 public:
     explicit LimnScene(QObject *parent = nullptr);
@@ -56,6 +67,19 @@ public:
     bool turnable() const { return !turnAz.isEmpty() || !turnEl.isEmpty(); }
     QString notation() const { return mathNotation; }
     void setNotation(const QString &notation);
+    int steps() const { return int(timeline.size()); }
+    int step() const { return stepIndex; }
+    QString narration() const;
+    QString hint() const;
+    bool waiting() const;
+    QStringList surrounded() const { return surroundIds; }
+    QVariantList rings() const { return ringList; }
+    bool motion() const { return moving; }
+    void setMotion(bool motion);
+    QUrl imageFolder() const { return imageBase; }
+    void setImageFolder(const QUrl &folder);
+    bool network() const { return networkImages; }
+    void setNetwork(bool allowed);
 
     Q_INVOKABLE qreal heightFor(qreal width) const;
     Q_INVOKABLE QVariant value(const QString &name) const;
@@ -68,6 +92,8 @@ public:
     Q_INVOKABLE void drag(qreal x, qreal y);
     Q_INVOKABLE void release();
     Q_INVOKABLE void press(int control);
+    Q_INVOKABLE void go(int step);
+    Q_INVOKABLE QUrl imageUrl(const QString &src) const;
 
 signals:
     void loaded();
@@ -75,12 +101,16 @@ signals:
     void valuesChanged();
     void grabbedChanged();
     void notationChanged();
+    void stepChanged();
+    void motionChanged();
+    void imagesChanged();
 
 private:
     struct StateVar {
         QString name;
         int slot = -1;
         bool boolean = false;
+        bool kept = false;
         double min = -qInf();
         double max = qInf();
         double step = 0;
@@ -93,6 +123,25 @@ private:
         double duration = 0;
         QString ease;
     };
+    struct Step {
+        QString narrate;
+        QString hint;
+        QString ease;
+        double duration = 600;
+        QJsonObject set;
+        QJsonObject animate;
+        limn::Expr wait;
+        QStringList indicate;
+        QStringList focus;
+        QStringList surround;
+    };
+    struct Spotlight {
+        bool lit = false;
+        qint64 litAt = 0;
+        double dimFrom = 1;
+        double dimTo = 1;
+        qint64 dimAt = 0;
+    };
 
     void load();
     void parseControls(const QJsonArray &controls);
@@ -103,6 +152,17 @@ private:
     bool assign(const QString &name, const limn::Value &value);
     void recomputeDefs();
     void tick();
+    void parseTimeline(const QJsonArray &steps);
+    QHash<QString, limn::Value> foldTo(int step) const;
+    void setMany(const QHash<QString, limn::Value> &values);
+    void animate(const QHash<QString, double> &targets, double duration, const QString &ease);
+    void playTo(int from, int next);
+    void attend(const Step &step);
+    double shade(const Spotlight &s, qint64 now) const;
+    double pulse(const Spotlight &s, qint64 now) const;
+    bool spotlightMoving(qint64 now) const;
+    void spotlight(std::vector<limn::Item> &next) const;
+    void surround();
     QHash<QString, QPointF> pointPositions() const;
     const StateVar *stateVar(const QString &name) const;
     QString sceneText(const QString &text) const;
@@ -147,4 +207,12 @@ private:
     QHash<QString, Tween> tweens;
     QTimer tweenTimer;
     QElapsedTimer clock;
+    std::vector<Step> timeline;
+    std::vector<Spotlight> spotlights;
+    int stepIndex = 0;
+    QStringList surroundIds;
+    QVariantList ringList;
+    bool moving = true;
+    QUrl imageBase;
+    bool networkImages = false;
 };

@@ -6,6 +6,8 @@ Rectangle {
 
     property alias json: scene.json
     property alias notation: scene.notation
+    property alias imageFolder: scene.imageFolder
+    property alias network: scene.network
     property string title
     property string unsupportedText: qsTr("This scene cannot be drawn yet.")
     readonly property alias scene: scene
@@ -21,6 +23,8 @@ Rectangle {
 
     LimnScene {
         id: scene
+
+        motion: SceneTheme.motion
     }
 
     Column {
@@ -66,6 +70,13 @@ Rectangle {
             width: parent.width
             scene: scene
             visible: scene.error === ""
+        }
+
+        SceneSteps {
+            width: parent.width
+            scene: scene
+            notation: card.notation
+            visible: scene.error === "" && scene.steps > 0
         }
 
         Text {

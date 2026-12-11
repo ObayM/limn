@@ -17,6 +17,9 @@ Item {
     z: model.layer
     visible: model.shown
     opacity: model.alpha
+    transform: ScenePulse {
+        model: dot.model
+    }
 
     Shape {
         anchors.fill: parent

@@ -5,15 +5,21 @@ Rectangle {
     id: button
 
     property alias text: label.text
+    property string icon
+    property bool solidIcon: false
+    property bool primary: false
     signal clicked
 
-    implicitWidth: Math.max(32, label.implicitWidth + 28)
+    implicitWidth: Math.max(32, content.implicitWidth + (label.text === "" ? 16 : 28))
     implicitHeight: 32
     radius: SceneTheme.radiusButton
-    color: input.containsMouse ? SceneTheme.hover : "transparent"
-    border.color: input.containsMouse ? SceneTheme.inputLineHover : SceneTheme.inputLine
+    color: !enabled ? "transparent" : primary ? (input.containsMouse ? SceneTheme.blueLight : SceneTheme.blue) : input.containsMouse ? SceneTheme.hover : "transparent"
+    border.color: primary && enabled ? color : input.containsMouse ? SceneTheme.inputLineHover : SceneTheme.inputLine
     scale: input.pressed && SceneTheme.motion ? SceneTheme.pressScale : 1
     activeFocusOnTab: true
+    Accessible.role: Accessible.Button
+    Accessible.name: label.text
+    Accessible.onPressAction: clicked()
     Keys.onSpacePressed: clicked()
     Keys.onReturnPressed: clicked()
 
@@ -31,14 +37,30 @@ Rectangle {
         }
     }
 
-    Text {
-        id: label
+    Row {
+        id: content
 
         anchors.centerIn: parent
-        color: SceneTheme.text
-        font.family: SceneTheme.font
-        font.pixelSize: 14
-        font.weight: Font.Medium
+        spacing: 6
+
+        SceneIcon {
+            visible: button.icon !== ""
+            anchors.verticalCenter: parent.verticalCenter
+            path: button.icon
+            color: label.color
+            solid: button.solidIcon
+        }
+
+        Text {
+            id: label
+
+            visible: text !== ""
+            anchors.verticalCenter: parent.verticalCenter
+            color: !button.enabled ? SceneTheme.faintText : button.primary ? "white" : SceneTheme.text
+            font.family: SceneTheme.font
+            font.pixelSize: 14
+            font.weight: Font.Medium
+        }
     }
 
     Rectangle {

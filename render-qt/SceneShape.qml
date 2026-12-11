@@ -12,6 +12,9 @@ Shape {
     z: model.layer
     visible: model.shown
     opacity: model.alpha
+    transform: ScenePulse {
+        model: shape.model
+    }
     preferredRendererType: Shape.CurveRenderer
 
     ShapePath {
