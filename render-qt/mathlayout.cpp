@@ -149,8 +149,8 @@ qreal MathLayout::arrange(qreal width)
         QTextLayout *text = block.layout();
         QTextOption option;
         option.setTextDirection(block.textDirection());
-        if (format.hasProperty(QTextFormat::BlockAlignment))
-            option.setAlignment(format.alignment());
+        const Qt::Alignment natural = Qt::AlignAbsolute | (block.textDirection() == Qt::RightToLeft ? Qt::AlignRight : Qt::AlignLeft);
+        option.setAlignment(format.hasProperty(QTextFormat::BlockAlignment) ? format.alignment() : natural);
         option.setWrapMode(QTextOption::WrapAtWordBoundaryOrAnywhere);
         text->setTextOption(option);
         text->beginLayout();
