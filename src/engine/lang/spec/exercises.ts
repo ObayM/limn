@@ -240,6 +240,32 @@ export const EXERCISES: readonly ConstructSpec[] = [
       'sort {\n  ask "Which rule opens each derivative?"\n  bin "Product rule": ["$x^{2}\\sin x$", "$e^{x}\\ln x$"]\n  bin "Chain rule": ["$(x^{2}+1)^{3}$", "$\\sin(3x)$"]\n  bin "Quotient rule": ["$\\frac{\\sin x}{x}$"]\n  hint "Look at the outermost operation: a product, a composition, or a division?"\n  ! "Read the outermost operation first, and that names the rule you start with."\n}',
   },
   {
+    keyword: 'mark',
+    family: 'exercise',
+    tier: 'exercises-advanced',
+    syntax:
+      'mark {\n  ask "..."\n  > a passage, with the right words wrapped in [[...]]\n  [> more lines ...]\n  [by: word | line]\n  [miss "<words>" "why" [-> "detour-id" [retry]]]\n  [hint "..."]\n  [! "explanation"]\n}',
+    doc: 'The learner taps the words that matter in a passage: the abnormal findings in a case note, the verbs in a sentence, the claim in a source. Write the passage as `>` lines and wrap each right answer in `[[...]]`. Every other word can be tapped too, and the answer is right when the taps are exactly the marked ones. A `[[...]]` group is one tap however many words it holds, punctuation around a word is never part of the tap, and `$...$` math is one word. Mark under half of what can be tapped, or tapping everything nearly wins, and keep the passage to about 120 words. `by: line` makes each `>` line one tap, for "find the wrong line" in a worked solution, a procedure or code: wrap the whole line, `> [[x = 3]]`. `miss "37.2" "why"` explains one tempting wrong tap, shown after a check that tapped it (in `by: line` mode, quote part of the line); `-> "detour-id"` sends it to its own detour. After a check, every tap shows right or wrong and the count of marked words found; Continue never waits on a partial score.',
+    props: [
+      {
+        name: '>',
+        type: 'str',
+        required: true,
+        shows: 'passage lines',
+        doc: 'the passage, with the right words in [[...]] (at least one line)',
+      },
+      { name: 'by', type: 'str', shows: 'word | line', doc: 'what one tap selects (default word)' },
+      {
+        name: 'miss',
+        type: 'str',
+        shows: '"words" "why" [-> "detour-id"]',
+        doc: 'feedback for one tempting wrong tap (repeatable)',
+      },
+    ],
+    example:
+      'mark {\n  ask "Mrs. Salma gave birth 2 hours ago. Tap every finding that needs action now."\n  > BP [[88/50]], pulse [[124]], temperature 37.2 °C.\n  > Fundus [[soft, 2 cm above the umbilicus]], lochia [[soaking a pad in 15 minutes]].\n  > She says she feels [[cold and dizzy]]. She asks for her baby.\n  miss "37.2 °C" "37.2 °C is normal in the first day after birth."\n  hint "Which of these point to blood loss?"\n  ! "Low BP with a fast pulse, a soft high fundus and heavy lochia: postpartum haemorrhage."\n}',
+  },
+  {
     keyword: 'table',
     family: 'exercise',
     tier: 'exercises-advanced',

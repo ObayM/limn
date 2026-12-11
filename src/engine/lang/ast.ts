@@ -214,6 +214,14 @@ export type Stmt =
       ln: number;
     }
   | {
+      k: 'mark';
+      by: { value: string; ln: number; col: number } | null;
+      lines: PassageLine[];
+      misses: MarkMiss[];
+      common: ExerciseCommon;
+      ln: number;
+    }
+  | {
       k: 'video';
       slug: string;
       props: PropMap;
@@ -296,6 +304,10 @@ export type WrongAnswer = ({ value: Expr } | { expr: string }) & {
 };
 
 export type MatchMiss = { left: string; right: string; why: string; onwrong?: Branch; ln: number };
+
+export type PassageLine = { text: string; ln: number; col: number };
+
+export type MarkMiss = { words: string; why?: string; onwrong?: Branch; ln: number; col: number };
 
 export type TableCell = { expr: Expr; wrong: WrongAnswer[]; ln: number };
 

@@ -3,6 +3,7 @@ import { wrongHit } from '@/engine/checks/expression';
 import { blankHit, tableBlanks } from '@/engine/checks/table';
 import { wrongNameHit } from '@/engine/checks/name';
 import { wrongConfigurationHit } from '@/engine/checks/configuration';
+import { missHit } from '@/engine/checks/mark';
 
 export interface Detour {
   slideId: string;
@@ -69,6 +70,10 @@ export function wrongBranch(slide: SlideIR, answer: unknown): Detour | null {
           p.left === left && typeof answer[i] === 'string' && answer[i].trim() === right.trim()
       );
     specific = ex.misses?.find((m) => m.onwrong && paired(m.left, m.right))?.onwrong;
+  }
+  if (ex.kind === 'mark') {
+    const hit = missHit(ex, answer);
+    specific = ex.misses?.find((m) => m.onwrong && hit(m))?.onwrong;
   }
   if (ex.kind === 'table' && Array.isArray(answer))
     specific = tableBlanks(ex)

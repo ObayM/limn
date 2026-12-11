@@ -228,6 +228,25 @@ export const essayExercise = z.object({
   ...exerciseBase,
 });
 
+const markSegment = z.object({ text: z.string(), unit: z.number().int().nonnegative().optional() });
+
+const markExercise = z.object({
+  kind: z.literal('mark'),
+  by: z.enum(['word', 'line']),
+  lines: z.array(z.array(markSegment)).min(1),
+  right: z.array(z.number().int().nonnegative()).min(1),
+  misses: z
+    .array(
+      z.object({
+        units: z.array(z.number().int().nonnegative()).min(1),
+        why: z.string().optional(),
+        onwrong: branch.optional(),
+      })
+    )
+    .optional(),
+  ...exerciseBase,
+});
+
 const exercise = z.discriminatedUnion('kind', [
   quizExercise,
   numericExercise,
@@ -242,6 +261,7 @@ const exercise = z.discriminatedUnion('kind', [
   tableExercise,
   movesExercise,
   essayExercise,
+  markExercise,
 ]);
 
 export const goal = z.object({

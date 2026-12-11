@@ -89,6 +89,11 @@ function studentText(slide: SlideIR): string[] {
     if (ex.kind === 'quiz') for (const o of ex.options) out.push(o.text, o.why ?? '');
     if (ex.kind === 'hotspot') out.push(ex.miss ?? '');
     if (ex.kind === 'essay') out.push(ex.model);
+    if (ex.kind === 'mark')
+      out.push(
+        ...ex.lines.map((l) => l.map((seg) => seg.text).join('')),
+        ...(ex.misses ?? []).map((m) => m.why ?? '')
+      );
     if (ex.stuck) out.push(...workedLines(ex.stuck.steps), ex.stuck.text ?? '');
   }
   out.push(...slideScenes(slide).flatMap(labelTexts));

@@ -13,6 +13,7 @@ import { emitSort, parseSort } from './sort';
 import { emitTable, parseTable } from './table';
 import { emitMoves, parseMoves } from './moves';
 import { emitEssay, parseEssay } from './essay';
+import { emitMark, parseMark } from './mark';
 
 export const EXERCISES = {
   quiz: { parse: parseQuiz, emit: emitQuiz },
@@ -28,6 +29,7 @@ export const EXERCISES = {
   table: { parse: parseTable, emit: emitTable },
   moves: { parse: parseMoves, emit: emitMoves },
   essay: { parse: parseEssay, emit: emitEssay },
+  mark: { parse: parseMark, emit: emitMark },
 };
 
 export type ExerciseStmt = Extract<Stmt, { k: keyof typeof EXERCISES }>;
