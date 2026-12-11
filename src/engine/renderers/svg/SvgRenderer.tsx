@@ -446,6 +446,7 @@ export default function SvgRenderer({
               data-attention={attentionOf(obj, attention, hoveredRole)}
               data-absent={absent ? '' : undefined}
               opacity={shown > 0.99 ? undefined : shown}
+              pointerEvents={onTap ? 'none' : undefined}
             >
               {drop === undefined ? (
                 prim
