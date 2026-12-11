@@ -251,12 +251,30 @@ void polygon(const Object &o, const Context &c, Item &it)
     outline(it, shape, o);
 }
 
+QPolygonF roundedBox(const QRectF &r)
+{
+    const double radius = std::min(4.0, std::min(r.width(), r.height()) * 0.12);
+    const QPointF centres[] = {r.topRight() + QPointF(-radius, radius), r.bottomRight() + QPointF(-radius, -radius),
+                               r.bottomLeft() + QPointF(radius, -radius), r.topLeft() + QPointF(radius, radius)};
+    QPolygonF out;
+    for (int k = 0; k < 4; k++)
+        for (int i = 0; i <= 4; i++) {
+            const double a = (k - 1 + i / 4.0) * std::numbers::pi / 2;
+            out.append(centres[k] + radius * QPointF(std::cos(a), std::sin(a)));
+        }
+    return out;
+}
+
 void rect(const Object &o, const Context &c, Item &it)
 {
     const Frame &f = c.frame;
     const double x = o.x.number(c.scope), y = o.y.number(c.scope);
     const double w = o.w.number(c.scope), h = o.h.number(c.scope);
     const double turn = o.rotate.valid() ? o.rotate.number(c.scope) : 0;
+    if (turn == 0) {
+        outline(it, roundedBox(QRectF(QPointF(f.toX(x), f.toY(y + h)), QPointF(f.toX(x + w), f.toY(y))).normalized()), o);
+        return;
+    }
     QPolygonF shape;
     for (const QPointF &p : {QPointF(x, y), QPointF(x + w, y), QPointF(x + w, y + h), QPointF(x, y + h)}) {
         const QPointF q = rotateAbout(p, {x, y}, turn);
