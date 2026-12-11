@@ -343,6 +343,9 @@ void LimnScene::load()
     };
     xTitle = title(space["xAxis"].toObject());
     yTitle = title(space["yAxis"].toObject());
+    xTicks.clear();
+    for (const QJsonValue &t : space["xTicks"].toArray())
+        xTicks.push_back({t["x"].toDouble(), t["label"].toString()});
 
     for (const QJsonValue &o : root["objects"].toArray()) {
         objects.push_back(Object::parse(o.toObject(), names));
@@ -437,7 +440,7 @@ void LimnScene::rebuildFrame()
         frame = Frame::space(w, h, {xMin, yMin, zMin}, {xMax, yMax, zMax}, cameraAngle(cameraAz, scope, 55), cameraAngle(cameraEl, scope, 26));
     else
         frame = spaceType == "numberline" ? Frame::line(w, h, xMin, xMax)
-                                          : Frame::plane(w, h, xMin, xMax, yMin, yMax, equalAspect, showGrid);
+                                          : Frame::plane(w, h, xMin, xMax, yMin, yMax, equalAspect, showGrid, xTicks, !xTitle.isEmpty());
     frameAxes = drawAxes(frame, showGrid, showAxes, xTitle, yTitle);
     emit frameChanged();
 }

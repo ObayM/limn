@@ -8,6 +8,11 @@
 
 namespace limn {
 
+struct CategoryTick {
+    double x;
+    QString label;
+};
+
 struct Tick {
     QPointF at;
     QString text;
@@ -28,8 +33,11 @@ struct Frame {
     double azimuth = 0, elevation = 0;
     Vec3 across{}, up{}, toward{};
     double uMin = 0, vMin = 0;
+    std::vector<CategoryTick> categories;
+    int categoryRows = 1;
 
-    static Frame plane(double W, double H, double xMin, double xMax, double yMin, double yMax, bool equal, bool grid);
+    static Frame plane(double W, double H, double xMin, double xMax, double yMin, double yMax, bool equal, bool grid,
+                       const std::vector<CategoryTick> &categories = {}, bool xTitled = false);
     static Frame line(double W, double H, double xMin, double xMax);
     static Frame space(double W, double H, const Vec3 &lo, const Vec3 &hi, double azimuth, double elevation);
 

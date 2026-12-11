@@ -2,6 +2,7 @@
 
 #include "text.h"
 
+#include <QFontMetricsF>
 #include <QLineF>
 #include <algorithm>
 #include <cmath>
@@ -13,6 +14,30 @@ namespace {
 
 const double plotPad = 16;
 const double linePad = 24;
+const double categoryLeft = 40;
+const double categoryBelow = 28;
+const double categoryRow = 14;
+const double categoryTitle = 18;
+
+const QFontMetricsF &tickMetrics()
+{
+    static const QFontMetricsF metrics = [] {
+        QFont font(QStringLiteral("Inter"));
+        font.setPixelSize(12);
+        return QFontMetricsF(font);
+    }();
+    return metrics;
+}
+
+double categorySlot(const Frame &f)
+{
+    return (f.W - categoryLeft - plotPad) / (f.xMax - f.xMin);
+}
+
+QString categoryText(const Frame &f, const QString &label)
+{
+    return tickMetrics().elidedText(label, Qt::ElideRight, f.categoryRows * categorySlot(f) - 6);
+}
 
 QString tickText(double v, double step)
 {
@@ -120,7 +145,8 @@ Axes axes3(const Frame &f, bool numbered)
 
 }
 
-Frame Frame::plane(double W, double H, double xMin, double xMax, double yMin, double yMax, bool equal, bool grid)
+Frame Frame::plane(double W, double H, double xMin, double xMax, double yMin, double yMax, bool equal, bool grid,
+                   const std::vector<CategoryTick> &categories, bool xTitled)
 {
     Frame f;
     f.W = W;
@@ -129,10 +155,14 @@ Frame Frame::plane(double W, double H, double xMin, double xMax, double yMin, do
     f.xMax = xMax;
     f.yMin = yMin;
     f.yMax = yMax;
-    f.left = grid && xMin >= 0 ? 40 : plotPad;
+    f.categories = categories;
+    const double slot = categorySlot(f);
+    f.categoryRows = std::any_of(categories.begin(), categories.end(), [&](const CategoryTick &t) { return tickMetrics().horizontalAdvance(t.label) > slot - 6; }) ? 2 : 1;
+    const double categoryRoom = categoryBelow + (f.categoryRows - 1) * categoryRow + (xTitled ? categoryTitle : 0);
+    f.left = !categories.empty() ? categoryLeft : grid && xMin >= 0 ? 40 : plotPad;
     f.top = plotPad;
     f.right = W - plotPad;
-    f.bottom = H - (grid && yMin >= 0 ? 28 : plotPad);
+    f.bottom = H - (!categories.empty() ? categoryRoom : grid && yMin >= 0 ? 28 : plotPad);
     const double innerW = f.right - f.left, innerH = f.bottom - f.top;
     f.sx = equal ? std::min(innerW / (xMax - xMin), innerH / (yMax - yMin)) : innerW / (xMax - xMin);
     f.sy = equal ? f.sx : innerH / (yMax - yMin);
@@ -239,7 +269,7 @@ Axes drawAxes(const Frame &f, bool grid, bool axes, const QString &xTitle, const
         const double sy = niceStep(f.yMin, f.yMax, f.H < 260 ? 4 : 6);
         const bool xBelow = ay <= f.H - 22;
         const bool yRight = ax < 30;
-        for (double t : stops(f.xMin, f.xMax, sx)) {
+        for (double t : f.categories.empty() ? stops(f.xMin, f.xMax, sx) : std::vector<double>{}) {
             const double X = f.toX(t);
             out.grid.append(QPolygonF{{crisp(X), top}, {crisp(X), bottom}});
             if (t != 0)
@@ -258,7 +288,11 @@ Axes drawAxes(const Frame &f, bool grid, bool axes, const QString &xTitle, const
         if (f.yMin <= 0 && f.yMax >= 0)
             out.lines.append(QPolygonF{{left, crisp(f.toY(0))}, {right, crisp(f.toY(0))}});
     }
-    if (!xTitle.isEmpty())
+    for (size_t k = 0; k < f.categories.size(); k++)
+        out.ticks.push_back({{f.toX(f.categories[k].x), f.toY(f.yMin) + 17 + double(k % f.categoryRows) * categoryRow}, categoryText(f, f.categories[k].label), 1, false});
+    if (!xTitle.isEmpty() && !f.categories.empty())
+        out.ticks.push_back({{(left + right) / 2, f.H - 6}, xTitle, 1, true});
+    else if (!xTitle.isEmpty())
         out.ticks.push_back({{right - 4, ay - top >= 24 ? ay - 10 : ay + 24}, xTitle, 2, true});
     if (!yTitle.isEmpty()) {
         const bool titleRight = ax < right - 80;

@@ -186,6 +186,7 @@ private:
     bool showAxes = true;
     bool equalAspect = false;
     QString xTitle, yTitle;
+    std::vector<limn::CategoryTick> xTicks;
 
     limn::Expr cameraAz, cameraEl;
     QString turnAz, turnEl;
