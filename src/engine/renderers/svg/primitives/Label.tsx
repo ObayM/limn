@@ -16,30 +16,38 @@ const FIT_MIN = 8;
 const ALIGN = { start: 'left', middle: 'center', end: 'right' } as const;
 
 export function TexLabel({
-  x,
-  y,
   text,
   scope,
+  ...box
+}: Omit<Parameters<typeof HtmlLabel>[0], 'html' | 'rtl'> & {
+  text: Parameters<typeof interpolate>[0];
+  scope: Scope;
+}) {
+  const arabic = useMathNotation() === 'ar';
+  return <HtmlLabel {...box} html={mathHtml(interpolate(text, scope), arabic)} rtl={arabic} />;
+}
+
+function HtmlLabel({
+  x,
+  y,
+  html,
   color,
   span,
   anchor = 'start',
   fontSize = 18,
+  rtl,
+  weight,
 }: {
   x: number;
   y: number;
-  text: Parameters<typeof interpolate>[0];
-  scope: Scope;
+  html: string;
   color: string;
   span: number;
   anchor?: keyof typeof ALIGN;
   fontSize?: number;
+  rtl?: boolean;
+  weight?: number;
 }) {
-  const arabic = useMathNotation() === 'ar';
-  const raw = interpolate(text, scope);
-  const html = arabic
-    ? arabicMath(raw, false).html
-    : themeTex(katex.renderToString(texColors(raw), { throwOnError: false }));
-
   return (
     <foreignObject
       data-label
@@ -51,9 +59,10 @@ export function TexLabel({
       pointerEvents="none"
     >
       <div
-        dir={arabic ? 'rtl' : 'ltr'}
+        dir={rtl ? 'rtl' : 'ltr'}
         style={{
           fontSize,
+          fontWeight: weight,
           color,
           textAlign: ALIGN[anchor],
           whiteSpace: 'nowrap',
@@ -70,8 +79,26 @@ export function TexLabel({
   );
 }
 
+const mathHtml = (tex: string, arabic: boolean) =>
+  arabic
+    ? arabicMath(tex, false).html
+    : themeTex(katex.renderToString(texColors(tex), { throwOnError: false }));
+
+const INLINE_MATH = /\$[^$]+\$/;
+const ARABIC = /[\u0600-\u06ff]/;
+
+const escapeHtml = (text: string) =>
+  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+const mixedHtml = (text: string, arabic: boolean) =>
+  text
+    .split(/(\$[^$]+\$)/)
+    .map((piece, i) => (i % 2 ? mathHtml(piece.slice(1, -1), arabic) : escapeHtml(piece)))
+    .join('');
+
 export default function Label({ obj, scope, cx }: PrimProps) {
   const sceneText = useSceneText();
+  const arabic = useMathNotation() === 'ar';
   const px = cx.toX(evalNumber(obj.x, scope));
   const py = cx.toY(evalNumber(obj.y, scope));
   if (!Number.isFinite(px) || !Number.isFinite(py)) return null;
@@ -103,7 +130,23 @@ export default function Label({ obj, scope, cx }: PrimProps) {
       />
     );
 
-  const shown = sceneText(interpolate(obj.text, scope));
+  const raw = interpolate(obj.text, scope);
+  if (INLINE_MATH.test(raw))
+    return (
+      <HtmlLabel
+        x={px}
+        y={py}
+        html={mixedHtml(raw, arabic)}
+        color={color}
+        span={2 * cx.W}
+        anchor={anchor}
+        fontSize={fontSize}
+        weight={600}
+        rtl={ARABIC.test(raw.replace(/\$[^$]+\$/g, ''))}
+      />
+    );
+
+  const shown = sceneText(raw);
   const lines = wrapWords(shown, fontSize, cx.W - 2 * EDGE);
 
   return (
