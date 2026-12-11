@@ -148,12 +148,15 @@ export default function Timeline({
   return (
     <div className="flex flex-col gap-3 border-t border-neutral-200 p-4">
       {current?.narrate && (
-        <RichText key={idx} className="read-md block animate-fade-in-up text-neutral-800">
+        <RichText
+          key={`narrate-${idx}`}
+          className="read-md block animate-fade-in-up text-neutral-800"
+        >
           {current.narrate}
         </RichText>
       )}
 
-      {current?.hint && <StepHint key={idx} hint={current.hint} />}
+      {current?.hint && <StepHint key={`hint-${idx}`} hint={current.hint} />}
 
       <div className="flex items-center gap-3 max-md:flex-wrap max-md:gap-y-2">
         <button
