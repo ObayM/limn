@@ -48,6 +48,7 @@ Item {
         x: label.inside(label.model.at.x - implicitWidth * label.model.anchor / 2, implicitWidth)
         y: label.model.at.y - baselineOffset
         text: label.model.label
+        horizontalAlignment: [Text.AlignLeft, Text.AlignHCenter, Text.AlignRight][label.model.anchor]
         color: label.model.ink
         font.family: SceneTheme.font
         font.pixelSize: label.pixels

@@ -23,6 +23,7 @@ const double defaultFill = 0.15;
 const double fitGlyph = 0.62;
 const double fitGap = 4;
 const double fitMin = 8;
+const double labelEdge = 3;
 
 QString kindOf(const QString &type)
 {
@@ -941,8 +942,32 @@ const QFontMetricsF &metricsFor(double size, bool medium)
 QRectF textBox(const QString &text, bool tex, QPointF baseline, double size, int anchor, bool medium)
 {
     const QFontMetricsF &metrics = metricsFor(size, medium);
-    const double width = metrics.horizontalAdvance(tex ? texGlyphs(text) : text);
-    return {baseline.x() - width * anchor / 2, baseline.y() - metrics.ascent(), width, metrics.ascent() + metrics.descent()};
+    const QStringList lines = (tex ? texGlyphs(text) : text).split(u'\n');
+    double width = 0;
+    for (const QString &line : lines)
+        width = std::max(width, metrics.horizontalAdvance(line));
+    return {baseline.x() - width * anchor / 2, baseline.y() - metrics.ascent(), width,
+            metrics.ascent() + metrics.descent() + double(lines.size() - 1) * metrics.lineSpacing()};
+}
+
+QString wrapped(const QString &text, double size, double room)
+{
+    const QFontMetricsF &metrics = metricsFor(size, true);
+    if (metrics.horizontalAdvance(text) <= room)
+        return text;
+    QStringList lines;
+    QString line;
+    for (const QString &word : text.split(u' ', Qt::SkipEmptyParts)) {
+        const QString next = line.isEmpty() ? word : line + u' ' + word;
+        if (!line.isEmpty() && metrics.horizontalAdvance(next) > room) {
+            lines.append(line);
+            line = word;
+        } else {
+            line = next;
+        }
+    }
+    lines.append(line);
+    return lines.join(u'\n');
 }
 
 QRectF bounds(const Item &it)
@@ -1194,8 +1219,10 @@ Item buildItem(const Object &o, const Context &c)
     it.labelShift = o.labelOffset;
     static const QRegularExpression inlineMath(QStringLiteral("\\$[^$]+\\$"));
     it.mixed = !it.tex && (it.kind == "text" || it.kind == "mark") && it.text.contains(inlineMath);
-    if (!it.tex && !it.mixed && it.kind != "image")
-        it.text = isolated(withMinus(c.arabic && o.type != "atom" ? arabicSceneText(it.text) : it.text));
+    if (!it.tex && !it.mixed && it.kind != "image") {
+        const QString shown = withMinus(c.arabic && o.type != "atom" ? arabicSceneText(it.text) : it.text);
+        it.text = isolated(o.type == "label" ? wrapped(shown, it.size, c.frame.W - 2 * labelEdge) : shown);
+    }
     it.box = bounds(it);
     return it;
 }
