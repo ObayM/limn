@@ -56,7 +56,7 @@ qt_add_qml_module(limn
 )
 
 target_include_directories(limn PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_compile_options(limn PRIVATE -Wall -Wextra -Wpedantic)
+target_compile_options(limn PRIVATE "$<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wall;-Wextra;-Wpedantic>")
 target_link_libraries(limn PRIVATE Qt6::Quick limn_microtex)
 
 qt_add_executable(limnview viewer.cpp dragtest.h dragtest.cpp)
@@ -76,5 +76,5 @@ qt_add_resources(limnview "inter"
         fonts/IBMPlexSansArabic-Regular.ttf
 )
 
-target_compile_options(limnview PRIVATE -Wall -Wextra -Wpedantic)
+target_compile_options(limnview PRIVATE "$<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wall;-Wextra;-Wpedantic>")
 target_link_libraries(limnview PRIVATE Qt6::Quick limnplugin)
