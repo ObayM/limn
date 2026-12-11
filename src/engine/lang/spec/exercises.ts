@@ -297,8 +297,8 @@ export const EXERCISES: readonly ConstructSpec[] = [
     family: 'exercise',
     tier: 'exercises-advanced',
     syntax:
-      'table {\n  ask "..."\n  [header: ["col", "col", ...]]\n  [rows: ["label", "label", ...]]\n  row: <value|blank(answer)>, <value|blank(answer)>, ...\n  [row: ...]\n  [tolerance: <n>]\n}\nvector [ijk]: <value|blank(answer)>, ...   (in place of the rows)\nblank(answer) { wrong <value> ["why"] [-> "detour-id" [retry]] }',
-    doc: 'Fill in the blanks of a function table. Each `row:` line lists one value per column — plain numbers are given, `blank(<answer>)` marks a cell the learner fills in (the argument is the expected value, and folds from an expression like any other answer). Every row needs the same number of cells; at least one cell across the whole table must be a `blank(...)`. `tolerance` applies to every blank. Correctness is shown per-blank plus an overall "X / N correct" count — partial credit is surfaced but never blocks Continue, same as every other exercise. One `vector:` line in place of the rows asks for a vector, shown as (□, □, □), or as □ î + □ ĵ + □ k̂ with `vector ijk:`, each component typed and graded like a blank. A blank takes `wrong` lines in braces after it, like a numeric\'s: the why shows when that blank holds that value, and the detour follows `onwrong`, the first blank in reading order winning.',
+      'table {\n  ask "..."\n  [header: ["col", "col", ...]]\n  [rows: ["label", "label", ...]]\n  row: <value|"word"|blank(answer)|blank("word")>, ...\n  [row: ...]\n  [bank: ["word", "word", ...]]\n  [miss "word" "why"]\n  [tolerance: <n>]\n}\nvector [ijk]: <value|blank(answer)>, ...   (in place of the rows)\nblank(answer) { wrong <value> ["why"] [-> "detour-id" [retry]] }\nblank("word") { wrong "bank word" ["why"] [-> "detour-id" [retry]] }',
+    doc: 'Fill in the blanks of a function table. Each `row:` line lists one value per column — plain numbers are given, `blank(<answer>)` marks a cell the learner fills in (the argument is the expected value, and folds from an expression like any other answer). Every row needs the same number of cells; at least one cell across the whole table must be a `blank(...)`. `tolerance` applies to every blank. Correctness is shown per-blank plus an overall "X / N correct" count — partial credit is surfaced but never blocks Continue, same as every other exercise. One `vector:` line in place of the rows asks for a vector, shown as (□, □, □), or as □ î + □ ĵ + □ k̂ with `vector ijk:`, each component typed and graded like a blank. A blank takes `wrong` lines in braces after it, like a numeric\'s: the why shows when that blank holds that value, and the detour follows `onwrong`, the first blank in reading order winning. A cell can also be words in quotes, given as they are. `blank(\"word\")` is a word blank the learner fills from the `bank:` chips (tap a chip, then the cell, or drag it), so a table of words is a comparison grid or a conjugation drill. The bank lists every word answer once, plus any decoys; a word that answers several blanks gets that many chips, and an answer the bank leaves out is added (unless the bank holds a near spelling of it that no blank uses, which is a typo). `miss \"word\" \"why\"` explains that bank word put in a cell that isn\'t its own, the usual swap in a comparison; a word blank\'s `wrong` lines, in braces right after it, explain one word in that one cell. When every row starts with words and there is no `rows:`, those first cells are the row labels; the header may then give one name per column after the labels, or one more with the corner first (`\"\"` for none).',
     props: [
       { name: 'header', type: 'str', shows: 'string[]', doc: 'column headings (optional)' },
       {
@@ -311,7 +311,19 @@ export const EXERCISES: readonly ConstructSpec[] = [
         name: 'row',
         type: 'str',
         shows: 'value, value, ...',
-        doc: 'one row — mix plain numbers and blank(answer) cells (repeatable)',
+        doc: 'one row: numbers, "words", blank(answer) and blank("word") cells (repeatable)',
+      },
+      {
+        name: 'bank',
+        type: 'str',
+        shows: 'string[]',
+        doc: 'the chips word blanks are filled from: every word answer once, and any decoys',
+      },
+      {
+        name: 'miss',
+        type: 'str',
+        shows: '"word" "why"',
+        doc: 'feedback for a bank word put in a cell that is not its own (repeatable)',
       },
       {
         name: 'vector',

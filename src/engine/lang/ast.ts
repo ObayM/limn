@@ -202,6 +202,8 @@ export type Stmt =
       header: string[] | null;
       rowLabels: string[] | null;
       rows: TableCell[][];
+      bank: string[] | null;
+      misses: { text: string; why: string; ln: number }[];
       vector: 'tuple' | 'ijk' | null;
       tolerance: Expr | null;
       common: ExerciseCommon;

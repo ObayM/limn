@@ -1,6 +1,6 @@
 import type { Stmt, Expr, WrongAnswer, TableCell, ExerciseCommon } from '../../ast';
 import { CompileError } from '../../errors';
-import { cNum, branchIR } from '../../emit/helpers';
+import { cNum, branchIR, suggest } from '../../emit/helpers';
 import type { ParserCtx } from '../../parse/ctx';
 import { parseCommonLine, parseWrong } from './common';
 
@@ -21,9 +21,6 @@ export function emitTable(s: Extract<Stmt, { k: 'table' }>) {
         s.ln
       );
   }
-  if (s.header && s.header.length !== width) {
-    throw new CompileError('table header length must match row length', s.ln);
-  }
   if (s.rowLabels && s.rowLabels.length !== s.rows.length) {
     throw new CompileError(
       `table rows: has ${s.rowLabels.length} labels for ${s.rows.length} rows`,
@@ -33,17 +30,35 @@ export function emitTable(s: Extract<Stmt, { k: 'table' }>) {
   const tolerance = s.tolerance ? cNum(s.tolerance, {}, s.ln) : 1e-6;
   if (tolerance < 0) throw new CompileError('tolerance must not be negative', s.ln);
   let hasBlank = false;
-  const rows = s.rows.map((row) => {
+  const wordBlanks: WordUse[] = [];
+  if (
+    s.vector &&
+    s.rows[0].some(
+      ({ expr }) => expr.k === 'str' || (expr.k === 'call' && expr.args[0]?.k === 'str')
+    )
+  )
+    throw new CompileError('a vector takes numbers; words go in row: lines', s.ln);
+  const cells = s.rows.map((row) => {
     if (row.length !== width) {
-      throw new CompileError('every table row must have the same number of cells', s.ln);
+      throw new CompileError(
+        `this row has ${row.length} cells and the first row has ${width}; every row needs one cell per column, so write "" for an empty one`,
+        row[0]?.ln ?? s.ln
+      );
     }
     return row.map(({ expr: cellExpr, wrong: wrongLines, ln }) => {
       if (cellExpr.k === 'call' && cellExpr.fn === 'blank') {
         if (cellExpr.args.length !== 1) {
-          throw new CompileError('blank(...) takes exactly one expected answer', s.ln);
+          throw new CompileError('blank(...) takes exactly one expected answer', ln);
         }
         hasBlank = true;
-        const answer = cNum(cellExpr.args[0], {}, s.ln);
+        const arg = cellExpr.args[0];
+        if (arg.k === 'str') return wordBlank(arg.v, wrongLines, ln, wordBlanks);
+        if (s.bank && arg.k === 'id')
+          throw new CompileError(
+            `a word blank puts its answer in quotes: blank("${arg.name}")`,
+            ln
+          );
+        const answer = cNum(arg, {}, ln);
         const wrong = wrongLines.map((w) => {
           if ('expr' in w)
             throw new CompileError(
@@ -63,16 +78,64 @@ export function emitTable(s: Extract<Stmt, { k: 'table' }>) {
       }
       if (wrongLines.length)
         throw new CompileError('only a blank(...) cell can carry wrong lines', ln);
-      return { value: cNum(cellExpr, {}, s.ln) };
+      if (cellExpr.k === 'str') return { text: cellExpr.v };
+      if (cellExpr.k === 'call' && cellExpr.args.length === 1 && cellExpr.args[0].k === 'str')
+        throw new CompileError(
+          `a given cell is just its words in quotes, "${cellExpr.args[0].v}", with no ${cellExpr.fn}(...); only blank("...") is filled in`,
+          ln
+        );
+      if (cellExpr.k === 'id')
+        throw new CompileError(
+          `a word in a table goes in quotes: "${cellExpr.name}", and a word blank is blank("${cellExpr.name}")`,
+          ln
+        );
+      return { value: cNum(cellExpr, {}, ln) };
     });
   });
+  const labelled = !s.rowLabels && !s.vector && width > 1 && cells.every((row) => 'text' in row[0]);
+  const rowLabels = labelled ? cells.map((row) => (row[0] as { text: string }).text) : s.rowLabels;
+  const rows = labelled ? cells.map((row) => row.slice(1)) : cells;
+  const columns = rows[0].length;
+  let header = s.header;
+  let corner: string | undefined;
+  if (header && rowLabels && header.length === columns + 1) {
+    corner = header[0] || undefined;
+    header = header.slice(1);
+  }
+  if (header && header.length !== columns) {
+    throw new CompileError(
+      rowLabels
+        ? `table header has ${header.length} names for ${columns} columns after the row labels; give ${columns}, or ${columns + 1} with the corner first`
+        : 'table header length must match row length',
+      s.ln
+    );
+  }
+  const bank = s.bank ? checkBank(s.bank, wordBlanks, s.ln) : null;
+  const misses = s.misses.map(({ text, why, ln }) => {
+    if (!bank)
+      throw new CompileError(
+        `miss "${text}" explains a bank word put in the wrong cell, and this table has no bank:`,
+        ln
+      );
+    if (!bank.includes(text))
+      throw new CompileError(`miss "${text}" isn't in the bank${suggest(text, bank)}`, ln);
+    return { text, why };
+  });
+  if (wordBlanks.length && !bank)
+    throw new CompileError(
+      `blank("${wordBlanks[0].text}") is words, so the table needs a bank: ["...", ...] listing every word answer, plus any decoys, to pick from`,
+      wordBlanks[0].ln
+    );
   if (!hasBlank) throw new CompileError('table needs at least one blank(...) cell', s.ln);
   return {
     kind: 'table' as const,
     prompt: s.common.ask,
-    ...(s.header && { header: s.header }),
-    ...(s.rowLabels && { rowLabels: s.rowLabels }),
+    ...(header && { header }),
+    ...(corner && { corner }),
+    ...(rowLabels && { rowLabels }),
     rows,
+    ...(bank && { bank }),
+    ...(misses.length && { misses }),
     ...(s.vector && { vector: s.vector }),
     tolerance,
     hints: s.common.hints,
@@ -87,12 +150,77 @@ export function emitTable(s: Extract<Stmt, { k: 'table' }>) {
   };
 }
 
+type WordUse = { text: string; ln: number; wrong?: true };
+
+function wordBlank(
+  answerText: string,
+  wrongLines: WrongAnswer[],
+  ln: number,
+  wordBlanks: WordUse[]
+) {
+  wordBlanks.push({ text: answerText, ln });
+  const wrong = wrongLines.map((w) => {
+    if ('expr' in w || w.value.k !== 'str')
+      throw new CompileError(
+        `blank("${answerText}") is filled from the bank, so its wrong lines name a bank word: wrong "..." "why"`,
+        w.ln
+      );
+    if (w.value.v === answerText)
+      throw new CompileError(
+        `wrong "${answerText}" is this blank's own answer. To explain "${answerText}" put in the wrong cell, write miss "${answerText}" "why" on its own line in the table`,
+        w.ln
+      );
+    wordBlanks.push({ text: w.value.v, ln: w.ln, wrong: true });
+    return {
+      text: w.value.v,
+      ...(w.why && { why: w.why }),
+      ...(w.onwrong && { onwrong: branchIR(w.onwrong) }),
+    };
+  });
+  return { blank: true as const, answerText, ...(wrong.length && { wrong }) };
+}
+
+function checkBank(bank: string[], wordBlanks: WordUse[], ln: number) {
+  if (!wordBlanks.length)
+    throw new CompileError(
+      'bank: is for word blanks, blank("..."), and this table has none; number blanks are typed',
+      ln
+    );
+  const answers = new Set(wordBlanks.filter((b) => !b.wrong).map((b) => b.text));
+  const spare = bank.filter((w) => !answers.has(w));
+  const chips = [...bank];
+  const need = new Map<string, number>();
+  for (const b of wordBlanks) {
+    if (b.wrong) {
+      if (!bank.includes(b.text))
+        throw new CompileError(
+          `wrong "${b.text}" isn't in the bank, so the learner can never pick it${suggest(b.text, bank)}`,
+          b.ln
+        );
+      continue;
+    }
+    if (!chips.includes(b.text)) {
+      const typo = suggest(b.text, spare);
+      if (typo) throw new CompileError(`blank("${b.text}") isn't in the bank${typo}`, b.ln);
+      chips.push(b.text);
+    }
+    need.set(b.text, (need.get(b.text) ?? 0) + 1);
+  }
+  for (const [text, n] of need) {
+    const have = chips.filter((w) => w === text).length;
+    if (have < n) chips.splice(chips.indexOf(text) + 1, 0, ...Array(n - have).fill(text));
+  }
+  return chips;
+}
+
 export function parseTable(p: ParserCtx, ln: number): Stmt {
   p.eat('IDENT', 'table');
   p.eat('LC');
   p.skipNL();
   let header: string[] | null = null;
   let rowLabels: string[] | null = null;
+  let bank: string[] | null = null;
+  const misses: { text: string; why: string; ln: number }[] = [];
   const rows: TableCell[][] = [];
   let vector: 'tuple' | 'ijk' | null = null;
   let tolerance: Expr | null = null;
@@ -108,6 +236,17 @@ export function parseTable(p: ParserCtx, ln: number): Stmt {
       p.pos++;
       p.eat('COLON');
       rowLabels = p.parseStrList();
+      p.endStmt();
+    } else if (p.at('miss')) {
+      const line = p.peek().line;
+      p.pos++;
+      const text = p.eatStr();
+      misses.push({ text, why: p.eatStr(), ln: line });
+      p.endStmt();
+    } else if (p.at('bank')) {
+      p.pos++;
+      p.eat('COLON');
+      bank = p.parseStrList();
       p.endStmt();
     } else if (p.at('row') || p.at('vector')) {
       if (p.at('vector')) {
@@ -135,14 +274,25 @@ export function parseTable(p: ParserCtx, ln: number): Stmt {
       const t = p.peek();
       const what = t.type === 'IDENT' ? `"${t.raw}"` : t.type;
       throw new CompileError(
-        `unexpected ${what} in table — use ask/header/rows/row/vector/tolerance/hint/!`,
+        `unexpected ${what} in table — use ask/header/rows/row/bank/miss/vector/tolerance/hint/!`,
         t.line,
         t.col
       );
     }
   }
   p.eat('RC');
-  return { k: 'table', header, rowLabels, rows, vector, tolerance, common, ln };
+  return {
+    k: 'table',
+    header,
+    rowLabels,
+    rows,
+    bank,
+    misses,
+    vector,
+    tolerance,
+    common,
+    ln,
+  };
 }
 
 export function parseTableCell(p: ParserCtx): TableCell {

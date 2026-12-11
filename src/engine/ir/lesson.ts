@@ -186,6 +186,16 @@ const sortExercise = z.object({
 
 const tableCell = z.union([
   z.object({ value: z.number() }),
+  z.object({ text: z.string() }),
+  z.object({
+    blank: z.literal(true),
+    answerText: z.string(),
+    wrong: z
+      .array(
+        z.object({ text: z.string(), why: z.string().optional(), onwrong: branch.optional() })
+      )
+      .optional(),
+  }),
   z.object({
     blank: z.literal(true),
     answer: z.number(),
@@ -200,8 +210,11 @@ const tableCell = z.union([
 const tableExercise = z.object({
   kind: z.literal('table'),
   header: z.array(z.string()).optional(),
+  corner: z.string().optional(),
   rowLabels: z.array(z.string()).optional(),
   rows: z.array(z.array(tableCell)).min(1),
+  bank: z.array(z.string()).optional(),
+  misses: z.array(z.object({ text: z.string(), why: z.string() })).optional(),
   vector: z.enum(['tuple', 'ijk']).optional(),
   tolerance: z.number().nonnegative(),
   ...exerciseBase,

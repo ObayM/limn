@@ -1,17 +1,33 @@
 'use client';
-import { useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import RichText from '../RichText';
 import AnswerKeys from './AnswerKeys';
 import { useMathNotation, useSceneText } from '@/engine/artex/context';
 import { useT } from '@/components/i18n/LocaleProvider';
-import { blankHit, tableBlanks } from '@/engine/checks/table';
+import { hashStr, seededShuffle } from './shuffle';
+import { useTokenDrag, DragGhost } from './dnd';
+import {
+  bankLeft,
+  blankAnswer,
+  blankHit,
+  blankWrongs,
+  isWordBlank,
+  putWord,
+  tableBlanks,
+  tableMissHit,
+  wrongTarget,
+} from '@/engine/checks/table';
 
 const UNIT_VECTORS = ['$\\hat{i}$', '$\\hat{j}$', '$\\hat{k}$'];
 
-// v2 table — a fill-in-the-blank function table. reads slide.exercise
-// (prompt, header?, rows[][{value}|{blank,answer}], tolerance, explanation).
-// value is a flat array of typed strings, one per blank cell in row-major
-// order — matches `flatBlanks` in the checkable registry.
+const WORD_CELL = {
+  empty: 'border-dashed border-neutral-300 bg-card',
+  open: 'border-primary-500 bg-primary-50',
+  placed: 'border-primary-500 bg-card text-neutral-900',
+  right: 'border-success-500 bg-success-50 text-success-700',
+  wrong: 'border-danger-600 bg-danger-50 text-danger-700',
+};
+
 export default function TableExercise({ slide, value, checked, onChange, revealAnswer = true }) {
   const t = useT();
   const ex = slide.exercise;
@@ -23,13 +39,24 @@ export default function TableExercise({ slide, value, checked, onChange, revealA
   const v = Array.isArray(value) ? value : new Array(totalBlanks).fill('');
   const correctCount = v.filter((s, i) => {
     const b = blanks[i];
-    return b && s !== '' && blankHit(ex, s, b.answer);
+    return b && s !== '' && blankHit(ex, s, blankAnswer(b));
   }).length;
   const whys = checked
-    ? blanks.flatMap(
-        (b, i) => b.wrong?.find((w) => w.why && blankHit(ex, v[i], w.value))?.why ?? []
-      )
+    ? [
+        ...blanks.flatMap(
+          (b, i) =>
+            blankWrongs(b).find((w) => w.why && blankHit(ex, v[i], wrongTarget(w)))?.why ?? []
+        ),
+        ...(ex.misses ?? []).filter(tableMissHit(ex, v)).map((m) => m.why),
+      ]
     : [];
+  const order = useMemo(
+    () => (ex.bank ? seededShuffle(ex.bank, hashStr(ex.bank.join('|'))) : []),
+    [ex.bank]
+  );
+  const [pick, setPick] = useState(null);
+  const picked = pick?.slideId === slide.id && !checked ? pick.word : null;
+  const choose = (word) => setPick(word == null ? null : { slideId: slide.id, word });
 
   const setBlank = (idx, text) => {
     const next = [...v];
@@ -37,7 +64,79 @@ export default function TableExercise({ slide, value, checked, onChange, revealA
     onChange(next);
   };
 
+  const put = (idx, word) => {
+    if (checked) return;
+    onChange(putWord(ex, v, idx, word));
+    choose(null);
+  };
+  const { drag, sourceProps } = useTokenDrag((word, key) => put(Number(key), word));
+  const left = bankLeft(ex, v);
+  const tray = order
+    .filter((word, i) => order.indexOf(word) === i)
+    .flatMap((word) => {
+      const n = left.filter((w) => w === word).length;
+      return n ? [{ word, n }] : [];
+    });
+  const tapChip = (word) => !checked && choose(picked === word ? null : word);
+  const tapWordCell = (idx) => {
+    if (checked) return;
+    if (picked != null) return put(idx, picked);
+    if (!v[idx]) return;
+    choose(v[idx]);
+    setBlank(idx, '');
+  };
+
+  const wordCell = (idx) => {
+    const filled = v[idx] ?? '';
+    const answer = blanks[idx].answerText;
+    const state = checked
+      ? filled === ''
+        ? 'empty'
+        : filled === answer
+          ? 'right'
+          : 'wrong'
+      : filled
+        ? 'placed'
+        : picked != null
+          ? 'open'
+          : 'empty';
+    const fix = state === 'wrong' && revealAnswer;
+    return (
+      <span
+        role="button"
+        tabIndex={checked ? -1 : 0}
+        aria-label={
+          filled
+            ? t('exercise.tableCellHolds', { n: idx + 1, word: filled })
+            : t('exercise.tableCell', { n: idx + 1 })
+        }
+        aria-disabled={checked || undefined}
+        data-word-blank={idx}
+        data-drop-key={String(idx)}
+        onClick={() => tapWordCell(idx)}
+        onKeyDown={(e) => {
+          if (e.key !== 'Enter' && e.key !== ' ') return;
+          e.preventDefault();
+          tapWordCell(idx);
+        }}
+        className={`tap-target-h inline-flex min-h-9 min-w-24 flex-col items-center justify-center rounded-lg border-[1.5px] px-3 py-1 text-center leading-snug outline-none transition-colors ${WORD_CELL[state]} ${checked ? '' : 'cursor-pointer'}`}
+      >
+        {fix && (
+          <s className="text-xs opacity-80">
+            <RichText>{filled}</RichText>
+          </s>
+        )}
+        {(fix || filled) && (
+          <span className={fix ? 'text-success-700' : undefined}>
+            <RichText>{fix ? answer : filled}</RichText>
+          </span>
+        )}
+      </span>
+    );
+  };
+
   const blankInput = (idx, label) => {
+    if (isWordBlank(blanks[idx])) return wordCell(idx);
     const filled = v[idx] ?? '';
     const isCorrect = checked && filled !== '' && blankHit(ex, filled, blanks[idx].answer);
     const isWrong = checked && filled !== '' && !isCorrect;
@@ -108,7 +207,11 @@ export default function TableExercise({ slide, value, checked, onChange, revealA
             {ex.header && (
               <thead>
                 <tr>
-                  {ex.rowLabels && <th />}
+                  {ex.rowLabels && (
+                    <th className="border-b border-neutral-200 px-4 py-2 text-start text-sm font-medium text-neutral-500">
+                      {ex.corner && <RichText>{ex.corner}</RichText>}
+                    </th>
+                  )}
                   {ex.header.map((h, i) => (
                     <th
                       key={i}
@@ -132,6 +235,16 @@ export default function TableExercise({ slide, value, checked, onChange, revealA
                     </th>
                   )}
                   {row.map((cell, c) => {
+                    if ('text' in cell) {
+                      return (
+                        <td
+                          key={c}
+                          className="read-md border-b border-neutral-100 px-4 py-2 text-neutral-900"
+                        >
+                          <RichText>{cell.text}</RichText>
+                        </td>
+                      );
+                    }
                     if (!cell.blank) {
                       return (
                         <td
@@ -156,7 +269,47 @@ export default function TableExercise({ slide, value, checked, onChange, revealA
         </div>
       )}
 
-      {!checked && (
+      {!checked && ex.bank && (
+        <div
+          role="group"
+          aria-label={t('exercise.tableBank')}
+          className="mt-4 flex flex-wrap gap-2"
+        >
+          {tray.map(({ word, n }) => (
+            <button
+              key={word}
+              {...sourceProps(word)}
+              onClick={() => tapChip(word)}
+              aria-pressed={picked === word}
+              data-chip={word}
+              className={`read-md min-h-11 max-w-full rounded-full border-[1.5px] px-4 leading-normal text-neutral-900 transition-colors ${
+                picked === word
+                  ? 'border-primary-500 bg-primary-50 ring-4 ring-primary-500/20'
+                  : 'border-neutral-300 bg-card hover:border-primary-300'
+              }`}
+            >
+              <RichText className="scroll-quiet block">{word}</RichText>
+              {n > 1 && <span className="ms-1.5 text-sm text-neutral-500">×{n}</span>}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {!checked && ex.bank && (
+        <p className="read-sm mt-3 text-neutral-500">
+          {picked != null ? t('exercise.tablePicked', { word: picked }) : t('exercise.tableHelp')}
+        </p>
+      )}
+
+      {drag && (
+        <DragGhost x={drag.x} y={drag.y}>
+          <span className="read-md inline-flex items-center rounded-full border-[1.5px] border-primary-500 bg-card px-4 py-2 leading-normal text-neutral-900">
+            <RichText>{drag.id}</RichText>
+          </span>
+        </DragGhost>
+      )}
+
+      {!checked && blanks.some((b) => !isWordBlank(b)) && (
         <AnswerKeys field={field} onType={(el, next) => setBlank(Number(el.dataset.blank), next)} />
       )}
 

@@ -1,6 +1,6 @@
 import type { SlideIR } from '@/engine/ir/lesson';
 import { wrongHit } from '@/engine/checks/expression';
-import { blankHit, tableBlanks } from '@/engine/checks/table';
+import { blankHit, blankWrongs, tableBlanks, wrongTarget } from '@/engine/checks/table';
 import { wrongNameHit } from '@/engine/checks/name';
 import { wrongConfigurationHit } from '@/engine/checks/configuration';
 import { missHit } from '@/engine/checks/mark';
@@ -82,7 +82,10 @@ export function wrongBranch(slide: SlideIR, answer: unknown): Detour | null {
   }
   if (ex.kind === 'table' && Array.isArray(answer))
     specific = tableBlanks(ex)
-      .map((b, i) => b.wrong?.find((w) => w.onwrong && blankHit(ex, answer[i], w.value))?.onwrong)
+      .map(
+        (b, i) =>
+          blankWrongs(b).find((w) => w.onwrong && blankHit(ex, answer[i], wrongTarget(w)))?.onwrong
+      )
       .find(Boolean);
   const b = specific ?? ex.onwrong;
   return b ? { slideId: b.slide, retry: Boolean(b.retry) } : null;

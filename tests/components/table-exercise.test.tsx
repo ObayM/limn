@@ -1,5 +1,6 @@
-import { describe, it, expect } from 'vitest';
-import { render } from '@testing-library/react';
+import React from 'react';
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen, fireEvent, within } from '@testing-library/react';
 import { compileLesson } from '@/engine/lang';
 import { lessonSchema } from '@/engine/ir/lesson';
 import TableExercise from '@/components/lesson/exercises/TableExercise';
@@ -76,5 +77,91 @@ describe('the score under a checked table', () => {
     expect(score('en')).toContain('1 / 1 correct');
     expect(score('ar')).toContain('صحيح: 1 من 1');
     expect(score('ar')).not.toContain('correct');
+  });
+});
+
+const WORDS = lessonSchema.parse(
+  compileLesson(`lesson "L" {
+  slide "t" {
+    id: "t"
+    table {
+      ask "Conjugate."
+      header: ["", "present", "past"]
+      bank: ["hablo", "hablé", "hablé", "habla"]
+      row: "yo", blank("hablo"), blank("hablé")
+      row: "él", blank("habla") { wrong "hablo" "Hablo is yo." }, blank("hablé")
+      miss "habla" "Habla is él."
+    }
+  }
+}`)
+).slides[0];
+
+function WordHarness({ start = ['', '', '', ''], checked = false, spy }: any) {
+  const [value, setValue] = React.useState(start);
+  return (
+    <TableExercise
+      slide={WORDS}
+      value={value}
+      checked={checked}
+      onChange={(v: string[]) => {
+        spy?.(v);
+        setValue(v);
+      }}
+    />
+  );
+}
+
+describe('a table of words', () => {
+  const cell = (n: number) => screen.getByRole('button', { name: new RegExp(`^Cell ${n}`) });
+  const tray = () => screen.getByRole('group', { name: 'Words to fill in' });
+
+  it('lays the labels down the side and the bank under the grid, a doubled word once with its count', () => {
+    const { container } = render(<WordHarness />);
+    expect([...container.querySelectorAll('tbody th')].map((th) => th.textContent)).toEqual([
+      'yo',
+      'él',
+    ]);
+    expect(
+      within(tray())
+        .getAllByRole('button')
+        .map((b) => b.textContent)
+        .sort()
+    ).toEqual(['habla', 'hablo', 'hablé×2']);
+    expect(screen.queryByLabelText('More keys')).toBeNull();
+  });
+
+  it('puts a tapped word in the next tapped cell and takes it out of the bank', () => {
+    const spy = vi.fn();
+    render(<WordHarness spy={spy} />);
+    fireEvent.click(within(tray()).getByText('hablo'));
+    fireEvent.click(cell(1));
+    expect(spy).toHaveBeenLastCalledWith(['hablo', '', '', '']);
+    expect(within(tray()).queryByText('hablo')).toBeNull();
+    fireEvent.click(within(tray()).getByText('hablé'));
+    fireEvent.click(cell(2));
+    expect(within(tray()).getByText('hablé').closest('button')!.textContent).toBe('hablé');
+  });
+
+  it('takes a placed word back into the hand when its cell is tapped', () => {
+    const spy = vi.fn();
+    render(<WordHarness start={['hablo', '', '', '']} spy={spy} />);
+    fireEvent.click(cell(1));
+    expect(spy).toHaveBeenLastCalledWith(['', '', '', '']);
+    expect(screen.getByText(/Now tap the cell for hablo/)).toBeTruthy();
+    fireEvent.click(cell(3));
+    expect(spy).toHaveBeenLastCalledWith(['', '', 'hablo', '']);
+  });
+
+  it('marks each cell after a check and shows the why of a wrong word', () => {
+    render(<WordHarness start={['habla', 'hablé', 'hablo', 'hablé']} checked />);
+    expect(cell(1).className).toMatch(/danger/);
+    expect(cell(2).className).toMatch(/success/);
+    expect(cell(3).className).toMatch(/danger/);
+    expect(cell(3).querySelector('s')!.textContent).toBe('hablo');
+    expect(cell(3).textContent).toContain('habla');
+    expect(screen.getByText('Hablo is yo.')).toBeTruthy();
+    expect(screen.getByText('Habla is él.')).toBeTruthy();
+    expect(screen.getByText('2 / 4 correct')).toBeTruthy();
+    expect(screen.queryByRole('group', { name: 'Words to fill in' })).toBeNull();
   });
 });

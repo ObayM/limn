@@ -16,7 +16,14 @@ import { sameAnswer, parseNumber, isNumberAnswer, withinTolerance } from './answ
 import { leftoverExpr, wrongHit } from '@/engine/checks/expression';
 import { isName, wrongNameHit } from '@/engine/checks/name';
 import { isConfiguration, wrongConfigurationHit } from '@/engine/checks/configuration';
-import { blankHit } from '@/engine/checks/table';
+import {
+  blankAnswer,
+  blankHit,
+  blankWrongs,
+  isWordBlank,
+  tableMissHit,
+  wrongTarget,
+} from '@/engine/checks/table';
 import { isMark, missHit } from '@/engine/checks/mark';
 import { isPlaceComplete, isPlaced, missHit as placeMissHit } from '@/engine/checks/place';
 
@@ -200,7 +207,11 @@ export const exercises = {
     initial: (slide) => new Array(flatBlanks(slide.exercise).length).fill(''),
     isComplete: (slide, v) => {
       const blanks = flatBlanks(slide.exercise);
-      return Array.isArray(v) && v.length === blanks.length && v.every(isNumberAnswer);
+      return (
+        Array.isArray(v) &&
+        v.length === blanks.length &&
+        v.every((s, i) => (isWordBlank(blanks[i]) ? s !== '' : isNumberAnswer(s)))
+      );
     },
     // full correctness (all blanks right); the component surfaces per-blank
     // partial credit for display, but Continue is gated by `checked` alone,
@@ -208,15 +219,20 @@ export const exercises = {
     check: (slide, v) => {
       const blanks = flatBlanks(slide.exercise);
       if (!Array.isArray(v) || v.length !== blanks.length) return false;
-      return blanks.every((b, i) => blankHit(slide.exercise, v[i], b.answer));
+      return blanks.every((b, i) => blankHit(slide.exercise, v[i], blankAnswer(b)));
     },
-    solution: (slide) => flatBlanks(slide.exercise).map((b) => String(b.answer)),
+    solution: (slide) => flatBlanks(slide.exercise).map((b) => String(blankAnswer(b))),
     trace: (slide, v) => {
       const hits = flatBlanks(slide.exercise).flatMap((b, i) => {
-        const w = (b.wrong ?? []).findIndex((line) => blankHit(slide.exercise, v?.[i], line.value));
+        const w = blankWrongs(b).findIndex((line) =>
+          blankHit(slide.exercise, v?.[i], wrongTarget(line))
+        );
         return w < 0 ? [] : [`${i}:${w}`];
       });
-      return hits.length ? { wrong: hits.join(',') } : {};
+      return {
+        ...(hits.length && { wrong: hits.join(',') }),
+        ...missesHit(slide.exercise.misses, tableMissHit(slide.exercise, v)),
+      };
     },
   },
   moves: {

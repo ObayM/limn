@@ -99,7 +99,7 @@ function checkTable(slide: SlideIR, out: Finding[]) {
     if (row.length !== 2) continue;
     const given = row[0];
     const blank = row[1];
-    if (!('value' in given) || !('blank' in blank)) continue;
+    if (!('value' in given) || !('answer' in blank)) continue;
     let actual: number;
     try {
       actual = evalNum(

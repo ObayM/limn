@@ -71,6 +71,16 @@ export const exercisesSection: DocSection = {
     docEntry(specOf('order')),
     docEntry(specOf('sort')),
     docEntry(specOf('table')),
+    {
+      keyword: 'table of words',
+      tier: 'exercises-advanced',
+      syntax:
+        'table {\n  ask "..."\n  header: ["", "col", "col"]\n  bank: ["word", "word", "decoy", ...]\n  row: "label", blank("word"), blank("word")\n  [miss "word" "why"]\n}',
+      description:
+        'A comparison grid or a paradigm drill: each row starts with its label in quotes, the cells are `blank("...")` words, and the learner fills them from the `bank:` chips. Every word answer goes in the bank once, even when it fills two cells; extra bank words are decoys. `miss \"word\" \"why\"` explains a word put in a cell that is not its own. Given cells can be words too.',
+      example:
+        'table {\n  ask "Tell engorgement from mastitis."\n  header: ["", "Engorgement", "Mastitis"]\n  bank: ["Day 3-4", "Usually week 2-3", "Both breasts", "One breast, one area", "Up to 37.8 °C", "38.3 °C or more"]\n  row: "When", blank("Day 3-4"), blank("Usually week 2-3")\n  row: "Where", blank("Both breasts"), blank("One breast, one area")\n  row: "Temperature", blank("Up to 37.8 °C"), blank("38.3 °C or more")\n  miss "Both breasts" "Mastitis is one red area, not both breasts."\n  ! "Engorgement is early, in both breasts, with at most a low fever. Mastitis is later, one red area, with a real fever."\n}',
+    },
     docEntry(specOf('mark')),
     docEntry(specOf('place')),
   ],

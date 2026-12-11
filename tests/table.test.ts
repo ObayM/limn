@@ -74,7 +74,7 @@ describe('table exercise compile', () => {
       compileLesson(
         'lesson "L" {\n  slide "s" { id: "s"\n    table {\n      ask "fill it"\n      row: 1, blank(1)\n      row: 2\n    }\n  }\n}'
       )
-    ).toThrow(/same number of cells/);
+    ).toThrow(/every row needs one cell per column/);
   });
 
   it('rejects a table with no rows', () => {

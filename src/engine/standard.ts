@@ -94,6 +94,15 @@ function studentText(slide: SlideIR): string[] {
         ...ex.lines.map((l) => l.map((seg) => seg.text).join('')),
         ...(ex.misses ?? []).map((m) => m.why ?? '')
       );
+    if (ex.kind === 'table')
+      out.push(
+        ...ex.rows.flat().flatMap((c) => ('text' in c ? [c.text] : [])),
+        ...(ex.bank ?? []),
+        ...(ex.misses ?? []).map((m) => m.why),
+        ...ex.rows
+          .flat()
+          .flatMap((c) => ('blank' in c ? (c.wrong ?? []).map((w) => w.why ?? '') : []))
+      );
     if (ex.kind === 'place')
       out.push(
         ...ex.pins.map((p) => p.text),
