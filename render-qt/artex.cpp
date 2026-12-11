@@ -25,6 +25,15 @@ const QHash<QChar, QString> &letters()
         {u'C', QStringLiteral("جـ")}, {u'D', QStringLiteral("ء")}, {u'E', QStringLiteral("هـ")}, {u'F', QStringLiteral("ق")},
         {u'H', QStringLiteral("ح")}, {u'K', QStringLiteral("ك")}, {u'L', QStringLiteral("ل")}, {u'M', QStringLiteral("م")},
         {u'N', QStringLiteral("ن")}, {u'O', QStringLiteral("و")}, {u'R', QStringLiteral("ر")}, {u'V', QStringLiteral("ح")},
+        {u'i', QStringLiteral("ت")},
+    };
+    return map;
+}
+
+const QHash<QChar, QString> &countingLetters()
+{
+    static const QHash<QChar, QString> map = {
+        {u'C', QStringLiteral("ق")}, {u'P', QStringLiteral("ل")}, {u'T', QStringLiteral("ح")}, {u'r', QStringLiteral("ر")},
     };
     return map;
 }
@@ -106,6 +115,10 @@ public:
     explicit Mapper(const QString &tex)
         : s(tex)
     {
+        static const QRegularExpression countingMarks(QStringLiteral(R"(\\[dt]?binom|(?<![A-Za-z\\])[CPT]_)"));
+        static const QRegularExpression indexMarks(QStringLiteral(R"(\\sum|\\prod|_\{?i)"));
+        counting = s.contains(countingMarks);
+        indexed = s.contains(indexMarks);
     }
 
     QString run(bool line)
@@ -150,8 +163,17 @@ private:
                 }
             }
         }
-        const auto found = letters().constFind(c);
-        return found == letters().cend() ? QString(c) : u'{' + *found + u'}';
+        const QString found = mapped(c);
+        return found.isEmpty() ? QString(c) : u'{' + found + u'}';
+    }
+
+    QString mapped(QChar c) const
+    {
+        if (counting && countingLetters().contains(c))
+            return countingLetters().value(c);
+        if (c == u'i' && indexed)
+            return {};
+        return letters().value(c);
     }
 
     QString command(bool line)
@@ -289,6 +311,8 @@ private:
 
     const QString s;
     qsizetype i = 0;
+    bool counting = false;
+    bool indexed = false;
 };
 
 QString isolatedNumbers(const QString &text)
