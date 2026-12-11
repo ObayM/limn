@@ -220,6 +220,12 @@ describe('place compile', () => {
     ).toMatch(/one decoy per line/);
   });
 
+  it('points a one-string miss at hint', () => {
+    expect(
+      errorOf(`${FIGURE}\n${place('pin "A" -> (1, 1)', 'pin "B" -> (5, 5)', 'miss "Look again."')}`)
+    ).toMatch(/miss names the chip and the pin.*write hint "\.\.\."/);
+  });
+
   it('refuses two pins with one name', () => {
     expect(errorOf(`${FIGURE}\n${place('pin "A" -> (1, 1)', 'pin "A" -> (5, 5)')}`)).toMatch(
       /two pins are named "A"/

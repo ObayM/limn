@@ -56,6 +56,12 @@ export function parsePlace(p: ParserCtx, ln: number): Stmt {
     } else if (p.at('miss')) {
       p.pos++;
       const e = p.parseExpr();
+      if (e.k === 'str')
+        throw new CompileError(
+          'in a place, miss names the chip and the pin it was wrongly put on: miss "<chip placed>" -> "<pin it was put on>" "why". For one line of help on any wrong spot, write hint "..."',
+          t.line,
+          t.col
+        );
       if (e.k !== 'arrow' || e.from.k !== 'str' || e.to.k !== 'str')
         throw new CompileError(
           'miss must be "<chip placed>" -> "<pin it was put on>" "why"',
