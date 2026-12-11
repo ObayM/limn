@@ -115,8 +115,8 @@ public:
     explicit Mapper(const QString &tex)
         : s(tex)
     {
-        static const QRegularExpression countingMarks(QStringLiteral(R"(\\[dt]?binom|(?<![A-Za-z\\])[CPT]_)"));
-        static const QRegularExpression indexMarks(QStringLiteral(R"(\\sum|\\prod|_\{?i)"));
+        static const QRegularExpression countingMarks(QStringLiteral(R"(\\[dt]?binom|\^\s*(\{[^{}]*\}|\w)\s*[CP]_|(?<![A-Za-z\\])T_\{?r)"));
+        static const QRegularExpression indexMarks(QStringLiteral(R"(\\sum|\\prod|_\{?i|\\mathbf\{?i(?![a-z]))"));
         counting = s.contains(countingMarks);
         indexed = s.contains(indexMarks);
     }
