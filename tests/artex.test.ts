@@ -222,6 +222,10 @@ describe('scene labels in arabic', () => {
 
   it('leaves words alone', () => {
     expect(arabicSceneText('max')).toBe('max');
+    expect(arabicSceneText('ATP')).toBe(n('ATP'));
+    expect(arabicSceneText('ADP + P')).toBe(n('ADP + P'));
+    expect(arabicSceneText('ATP في الميتوكوندريا')).toBe('ATP في الميتوكوندريا');
+    expect(arabicSceneText('AP')).toBe(n('أP'));
     expect(arabicSceneText('')).toBe('');
   });
 

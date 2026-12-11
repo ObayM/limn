@@ -16,7 +16,11 @@ const SCENE_LETTERS: Record<string, string> = { ...LETTERS, i: 'ت' };
 // number is its own run so a minus lands on its reading side, as in the math
 const number = (n: string) => RLI + indicDigits(n.replace('-', '−')) + PDI;
 
-const pointName = (w: string) => w.replace(/[A-Za-z]/g, (l) => SCENE_LETTERS[l] ?? l);
+const pointName = (w: string) => {
+  const letters = w.match(/[A-Za-z]/g) ?? [];
+  if (letters.length > 2 && letters.some((l) => !SCENE_LETTERS[l])) return w;
+  return w.replace(/[A-Za-z]/g, (l) => SCENE_LETTERS[l] ?? l);
+};
 
 export function arabicSceneText(s: string): string {
   if (!/[0-9]/.test(s) && !/[A-Za-z]/.test(s)) return s;
@@ -28,7 +32,7 @@ export function arabicSceneText(s: string): string {
   const words = s.match(/[A-Za-z]+/g) ?? [];
   if (words.some((w) => w.length > 1 && w !== w.toUpperCase())) return s;
   const out = s
-    .replace(/[A-Za-z]/g, pointName)
+    .replace(/[A-Za-z]+/g, pointName)
     .replace(/,/g, '،')
     .replace(NUMBER, number);
   return RLI + out + PDI;
