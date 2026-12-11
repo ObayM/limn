@@ -334,8 +334,11 @@ QString mappedLetters(const QString &text, const QRegularExpression &pattern)
     qsizetype from = 0;
     for (const QRegularExpressionMatch &match : pattern.globalMatch(text)) {
         out += text.mid(from, match.capturedStart() - from);
-        for (QChar c : match.capturedView())
-            out += letters().value(c, QString(c));
+        const QStringView run = match.capturedView();
+        const bool word = std::count_if(run.begin(), run.end(), isLatin) > 2
+                          && std::any_of(run.begin(), run.end(), [](QChar c) { return isLatin(c) && !letters().contains(c); });
+        for (QChar c : run)
+            out += word ? QString(c) : letters().value(c, QString(c));
         from = match.capturedEnd();
     }
     return out + text.mid(from);
@@ -368,7 +371,7 @@ QString arabicSceneText(const QString &text)
         if (w.size() > 1 && w != w.toUpper())
             return text;
     }
-    QString out = mappedLetters(text, latin);
+    QString out = mappedLetters(text, word);
     out.replace(u',', QChar(0x060C));
     return rightToLeftIsolate + isolatedNumbers(out) + popIsolate;
 }
