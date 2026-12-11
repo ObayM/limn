@@ -20,6 +20,10 @@ struct Options {
     QString title;
     QString notation = QStringLiteral("latin");
     int width = 780;
+    int step = 0;
+    QStringList sets;
+    QString images;
+    bool still = false;
     bool dragTest = false;
 };
 
@@ -36,6 +40,14 @@ Options parse(const QStringList &args)
             o.notation = args[++i];
         else if (a == "--width" && i + 1 < args.size())
             o.width = args[++i].toInt();
+        else if (a == "--step" && i + 1 < args.size())
+            o.step = args[++i].toInt();
+        else if (a == "--set" && i + 1 < args.size())
+            o.sets.append(args[++i]);
+        else if (a == "--images" && i + 1 < args.size())
+            o.images = args[++i];
+        else if (a == "--still")
+            o.still = true;
         else if (a == "--drag-test")
             o.dragTest = true;
         else
@@ -53,7 +65,7 @@ int main(int argc, char **argv)
     QTextStream out(stdout);
     QFile file(options.scene);
     if (options.scene.isEmpty() || !file.open(QIODevice::ReadOnly)) {
-        out << "usage: limnview <scene.json | prose.txt> [--shot out.png] [--title text] [--notation latin|ar] [--width px] [--drag-test]\n";
+        out << "usage: limnview <scene.json | prose.txt> [--shot out.png] [--title text] [--notation latin|ar] [--width px] [--step n] [--set name=value].. [--images folder] [--still] [--drag-test]\n";
         return 2;
     }
     for (const char *weight : {"Regular", "Medium", "SemiBold"})
@@ -75,6 +87,16 @@ int main(int argc, char **argv)
         if (!scene->skipped().isEmpty())
             out << "skipped: " << scene->skipped().join(", ") << "\n";
         out.flush();
+        if (options.still)
+            engine.singletonInstance<QObject *>("Limn", "SceneTheme")->setProperty("motion", false);
+        if (!options.images.isEmpty())
+            scene->setImageFolder(QUrl::fromLocalFile(options.images));
+        for (int i = 1; i <= options.step; i++)
+            scene->go(i);
+        for (const QString &assignment : options.sets) {
+            const QString value = assignment.section('=', 1);
+            scene->set(assignment.section('=', 0, 0), value == "true" || value == "false" ? QVariant(value == "true") : QVariant(value.toDouble()));
+        }
     }
     if (options.shot.isEmpty())
         return app.exec();
