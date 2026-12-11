@@ -205,6 +205,33 @@ describe('scene labels in arabic', () => {
     expect(arabicSceneText('max')).toBe('max');
     expect(arabicSceneText('')).toBe('');
   });
+
+  it('maps capital runs and single letters, with digits on them, as render-qt does', () => {
+    expect(arabicSceneText('AB')).toBe(n('أب'));
+    expect(arabicSceneText('ABC')).toBe(n('أبجـ'));
+    expect(arabicSceneText('x')).toBe(n('س'));
+    expect(arabicSceneText('i')).toBe(n('ت'));
+    expect(arabicSceneText('المثلث ABC')).toBe(n('المثلث أبجـ'));
+    expect(arabicSceneText('النقطة m1')).toBe(n(`النقطة م${n('١')}`));
+    expect(arabicSceneText('نصف القطر 2R')).toBe(n(`نصف القطر ${n('٢')}ر`));
+    expect(arabicSceneText('قيمة i')).toBe(n('قيمة ت'));
+  });
+
+  it('leaves words with small letters and hyphen-joined names latin', () => {
+    expect(arabicSceneText('Anti-D')).toBe('Anti-D');
+    expect(arabicSceneText('Na-K-Cl')).toBe('Na-K-Cl');
+    expect(arabicSceneText('HCl')).toBe('HCl');
+    expect(arabicSceneText('Take the number n')).toBe('Take the number n');
+    expect(arabicSceneText('فصيلة Anti-D')).toBe('فصيلة Anti-D');
+    expect(arabicSceneText('مضخة Na-K-Cl')).toBe('مضخة Na-K-Cl');
+    expect(arabicSceneText('حمض HCl')).toBe('حمض HCl');
+    expect(arabicSceneText('العمود ABC-D')).toBe(n('العمود أبجـ-D'));
+  });
+
+  it('keeps a typeset minus with its number', () => {
+    expect(arabicSceneText('x−2')).toBe(n(`س${n('−٢')}`));
+    expect(arabicSceneText('−3')).toBe(n(n('−٣')));
+  });
 });
 
 describe('unary signs', () => {
