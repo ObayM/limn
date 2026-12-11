@@ -91,6 +91,21 @@ describe('scene timeline', () => {
       expect(obj(out, 'day_handle').draggable).toEqual({ axis: 'x', bind: 'day', snap: 1 });
     });
 
+    it('keeps the handle and its value clear of a label above the top bar', () => {
+      for (const day of [0, 7, 14]) {
+        const out = ir(
+          `span colostrum = [0, 3] { label: "Colostrum: yellow, full of antibodies" }\nspan rest = [3, 14] { label: "Later milk" }\nmarker day = ${day}`
+        );
+        const unit = 14 / (600 - 48);
+        const handle = obj(out, 'day_handle');
+        const value = obj(out, 'day_value');
+        const label = obj(out, 'colostrum_label');
+        expect(handle.y - 16 * unit).toBeGreaterThan(label.y + 12 * unit);
+        expect(value.y - 3 * unit).toBeGreaterThan(handle.y + 16 * unit);
+        expect(value.y + 10 * unit).toBeLessThan(out.space.yDomain[1]);
+      }
+    });
+
     it('lights the span under it and dims the rest', () => {
       const out = ir(`${MILK}\nmarker day = 1`);
       const on = obj(out, 'colostrum_on');

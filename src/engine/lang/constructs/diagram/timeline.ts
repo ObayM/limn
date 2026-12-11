@@ -26,6 +26,8 @@ const MAX_EVENT_ROWS = 3;
 const SIDE = 24;
 const MARGIN = 10;
 const DIM = 0.35;
+const HANDLE = 20;
+const VALUE = 42;
 const DRAWS = new Set(['object', 'object3', 'annotation', 'circuit', 'magnet']);
 
 const width = (text: string, font: number) => text.length * font * GLYPH;
@@ -317,7 +319,7 @@ export function emitTimeline(s: SceneStmt, cScope: CompileScope, ctx: EmitCtx): 
   ctx.ir.space = {
     type: 'plane',
     xDomain: [at(-SIDE), at(px(end) + SIDE)],
-    yDomain: [sy(bottom + MARGIN), sy(-MARGIN - (marker ? 34 : 0))],
+    yDomain: [sy(bottom + MARGIN), sy(-MARGIN - (marker ? VALUE + 4 : 0))],
     aspect: 'equal',
     axes: false,
   };
@@ -496,13 +498,13 @@ export function emitTimeline(s: SceneStmt, cScope: CompileScope, ctx: EmitCtx): 
     ctx.applyCommon(common, marker.props, cScope, marker.ln);
     const color = common.color ?? 'primary';
     const here: ExprIR = { k: 'id', name: marker.id };
-    out.push({
+    out.unshift({
       id: `${marker.id}_line`,
       type: 'line',
       x1: here,
       y1: sy(axisY),
       x2: here,
-      y2: sy(-8),
+      y2: sy(-HANDLE),
       color,
       strokeWidth: 1.5,
       group: [marker.id],
@@ -511,7 +513,7 @@ export function emitTimeline(s: SceneStmt, cScope: CompileScope, ctx: EmitCtx): 
       id: `${marker.id}_value`,
       type: 'label',
       x: here,
-      y: sy(-30),
+      y: sy(-VALUE),
       text: {
         parts: [
           {
@@ -530,7 +532,7 @@ export function emitTimeline(s: SceneStmt, cScope: CompileScope, ctx: EmitCtx): 
       id: `${marker.id}_handle`,
       type: 'point',
       x: here,
-      y: sy(-8),
+      y: sy(-HANDLE),
       color,
       draggable: { axis: 'x', bind: marker.id, snap: markerStep(ctx, marker.id) },
       group: [marker.id],
