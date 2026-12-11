@@ -4,6 +4,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { compileLesson } from '@/engine/lang';
 import { lessonSchema } from '@/engine/ir/lesson';
 import MiniPlayer from '@/components/limn/MiniPlayer';
+import { LocaleProvider } from '@/components/i18n/LocaleProvider';
 
 const lesson = lessonSchema.parse(
   compileLesson(`lesson "L" {
@@ -58,5 +59,14 @@ describe('MiniPlayer', () => {
     expect(container.textContent).toContain('k is 2');
     fireEvent.click(container.querySelectorAll('.mini-player-tab')[1]);
     expect(container.textContent).toContain('k is 0');
+  });
+
+  it("speaks the lesson's language on its buttons", () => {
+    const { container } = render(
+      <LocaleProvider lang="ar">
+        <MiniPlayer lesson={lesson} />
+      </LocaleProvider>
+    );
+    expect(container.querySelector('.mini-player-check')?.textContent).toBe('تحقق');
   });
 });

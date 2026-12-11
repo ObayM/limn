@@ -14,6 +14,8 @@ const ar: Dictionary = {
   'exercise.movesMissed': 'وصلت. في المرة القادمة حاول بدون أي خطوة خاطئة.',
   'exercise.movesChoices': 'الخطوات الممكنة',
   'exercise.startOver': 'ابدأ من جديد',
+  'exercise.check': 'تحقق',
+  'exercise.tryAgain': 'حاول مرة أخرى',
   'exercise.slotEmpty': 'الخانة {n}، فارغة',
   'exercise.slotFilled': 'الخانة {n}، ممتلئة، اضغط للإزالة',
   'exercise.positionEmpty': 'الموضع {n}، فارغ',

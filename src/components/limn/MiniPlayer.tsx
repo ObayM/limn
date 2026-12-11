@@ -7,12 +7,14 @@ import { instantiate, randomSeed } from '@/engine/runtime/variant';
 import { evalGoals } from '@/engine/runtime/goals';
 import type { Scope } from '@/engine/ir/types';
 import type { LessonIR } from '@/engine/ir/lesson';
+import { useT } from '@/components/i18n/LocaleProvider';
 import { LimnRoot } from './root';
 
 // a trimmed-down LessonPlayer for docs/cookbook/playground previews — slide
 // nav if there's more than one slide, Check/Continue for the one exercise a
 // slide can have, no progress bar/tutor/backend calls.
 export default function MiniPlayer({ lesson }: { lesson: LessonIR }) {
+  const t = useT();
   const [idx, setIdx] = useState(0);
   const [seed, setSeed] = useState(randomSeed);
   const slide = instantiate(lesson.slides[Math.min(idx, lesson.slides.length - 1)], seed);
@@ -88,7 +90,7 @@ export default function MiniPlayer({ lesson }: { lesson: LessonIR }) {
                 disabled={!checker.isComplete(slide, value)}
                 onClick={() => setChecked(true)}
               >
-                Check
+                {t('exercise.check')}
               </button>
             )
           ) : (
@@ -99,7 +101,7 @@ export default function MiniPlayer({ lesson }: { lesson: LessonIR }) {
                 setSeed(randomSeed());
               }}
             >
-              Try again
+              {t('exercise.tryAgain')}
             </button>
           )}
         </div>

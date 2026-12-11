@@ -12,6 +12,8 @@ const en = {
   'exercise.movesMissed': 'You got there. Next time, see if you can do it with no wrong turns.',
   'exercise.movesChoices': 'Possible next moves',
   'exercise.startOver': 'Start over',
+  'exercise.check': 'Check',
+  'exercise.tryAgain': 'Try again',
   'exercise.slotEmpty': 'slot {n}, empty',
   'exercise.slotFilled': 'slot {n}, filled, tap to remove',
   'exercise.positionEmpty': 'position {n}, empty',
