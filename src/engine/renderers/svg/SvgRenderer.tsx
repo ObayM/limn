@@ -51,6 +51,7 @@ export default function SvgRenderer({
   marker,
   revealed,
   inputLayer,
+  layer,
   tapLabel = DEFAULT_TAP_LABEL,
   frame,
 }: {
@@ -59,6 +60,7 @@ export default function SvgRenderer({
   marker?: { x: number; y: number; correct?: boolean };
   revealed?: boolean;
   inputLayer?: InputLayerConfig;
+  layer?: (cx: CoordSystem) => React.ReactNode;
   tapLabel?: string;
   frame?: [number, number];
 }) {
@@ -491,6 +493,7 @@ export default function SvgRenderer({
         )}
         {keyCursor && !marker && <KeyboardCrosshair cx={cx} x={keyCursor.x} y={keyCursor.y} />}
         {inputLayer && <InputLayer cx={cx} svgRef={svgRef} {...inputLayer} />}
+        {layer?.(cx)}
       </svg>
     </div>
   );

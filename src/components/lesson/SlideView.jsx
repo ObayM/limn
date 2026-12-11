@@ -26,6 +26,7 @@ import MatchExercise from './exercises/MatchExercise';
 import OrderExercise from './exercises/OrderExercise';
 import SortExercise from './exercises/SortExercise';
 import MarkExercise from './exercises/MarkExercise';
+import PlaceExercise, { PlaceLayer, usePlace } from './exercises/PlaceExercise';
 import TableExercise from './exercises/TableExercise';
 import MovesExercise from './exercises/MovesExercise';
 import EssayExercise from './exercises/EssayExercise';
@@ -45,6 +46,7 @@ const exerciseRegistry = {
   order: OrderExercise,
   sort: SortExercise,
   mark: MarkExercise,
+  place: PlaceExercise,
   table: TableExercise,
   moves: MovesExercise,
   essay: EssayExercise,
@@ -110,6 +112,12 @@ export default function SlideView({
       ? { x: value[0], y: value[1], correct: checked ? correct : undefined }
       : undefined;
 
+  const place = usePlace(slide, value, checked, onChange);
+  const placeLayer =
+    place && Exercise
+      ? (cx) => <PlaceLayer place={place} cx={cx} revealed={checked && revealAnswer} />
+      : undefined;
+
   const isSketch = slide.exercise?.kind === 'sketch';
   const inputLayer = isSketch
     ? {
@@ -148,6 +156,7 @@ export default function SlideView({
           marker={marker}
           revealed={revealed}
           inputLayer={inputLayer}
+          layer={placeLayer}
           tapLabel={t('exercise.sceneAria')}
           onStepChange={handleStep}
           step={reveal && Math.max(0, count(i) - 1)}
@@ -187,6 +196,7 @@ export default function SlideView({
             correct={correct}
             onChange={onChange}
             revealAnswer={revealAnswer}
+            place={place}
           />
           <div className="mt-4 flex flex-col items-start gap-2">
             <HintLadder

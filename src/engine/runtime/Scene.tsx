@@ -10,6 +10,7 @@ import { ALT_VIEWS } from '@/engine/renderers/svg/views';
 import { controlRegistry } from '@/engine/controls/registry';
 import type { InputLayerConfig } from '@/engine/renderers/svg/InputLayer';
 import type { SceneIR, PaneIR, Scope } from '@/engine/ir/types';
+import type { CoordSystem } from '@/engine/renderers/svg/types';
 
 export type SceneCommand = {
   id: number;
@@ -48,6 +49,7 @@ type ViewProps = {
   marker?: { x: number; y: number; correct?: boolean };
   revealed?: boolean;
   inputLayer?: InputLayerConfig;
+  layer?: (cx: CoordSystem) => React.ReactNode;
   tapLabel?: string;
   onStepChange?: (idx: number) => void;
   step?: number;
@@ -77,6 +79,7 @@ export function SceneView({
   marker,
   revealed,
   inputLayer,
+  layer,
   tapLabel,
   onStepChange,
   step,
@@ -99,6 +102,7 @@ export function SceneView({
         marker={marker}
         revealed={revealed}
         inputLayer={inputLayer}
+        layer={layer}
         tapLabel={tapLabel}
       />
     );
