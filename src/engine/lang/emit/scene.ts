@@ -36,6 +36,7 @@ import type { Leaf } from './groups';
 import { specOf, propsOf, spaceWords } from '../spec';
 import { EMITTERS } from '../constructs';
 import { resolveTubes } from '../constructs/chem/tube';
+import { showAdded } from '../constructs/timeline/step';
 import type { Emitter } from '../constructs';
 
 export function emit(
@@ -76,6 +77,8 @@ export function emit(
     morphs,
     cuts,
     attention,
+    adds: [],
+    joins: new Map(),
     derivedRefs,
     partLines,
     lines,
@@ -347,6 +350,7 @@ export function emit(
     );
 
   if (!link.attention) checkAttention(attention, ir.objects);
+  showAdded(ctx);
 
   for (const m of morphs) {
     const own = (id: string): Leaf | undefined => ir.objects.find((o: any) => o.id === id);

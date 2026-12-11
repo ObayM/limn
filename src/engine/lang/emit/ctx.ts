@@ -22,6 +22,8 @@ export interface EmitCtx {
     ln: number;
   }[];
   attention: Attention[];
+  adds: { step: number; ids: string[]; ln: number }[];
+  joins: Map<string, string[]>;
   derivedRefs: { name: string; ln: number }[];
   partLines: Map<object, number>;
   lines: WeakMap<object, number>;

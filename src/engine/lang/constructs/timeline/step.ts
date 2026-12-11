@@ -4,6 +4,8 @@ import { asIR, known, propNum, propStr, propDict, clockRead } from '../../emit/h
 import type { CompileScope } from '../../emit/helpers';
 import type { EmitCtx } from '../../emit/ctx';
 import type { ParserCtx } from '../../parse/ctx';
+import type { ExprIR } from '@/engine/expr';
+import { leaves } from '../../emit/groups';
 
 export function emitStep(
   s: Extract<Stmt, { k: 'step' }>,
@@ -31,7 +33,7 @@ export function emitStep(
         s.ln
       );
   }
-  for (const key of ['indicate', 'focus', 'surround'] as const) {
+  for (const key of ['indicate', 'focus', 'surround', 'add'] as const) {
     const v = s.props.get(key);
     if (v === undefined) continue;
     const ids = v !== true && v.k === 'list' ? v.items : v !== true ? [v] : [];
@@ -41,8 +43,9 @@ export function emitStep(
       throw new CompileError(`${key}: takes object ids`, s.ln);
     });
     if (!names.length) throw new CompileError(`${key}: takes object ids`, s.ln);
-    obj[key] = names;
     ctx.attention.push({ ids: names, key, ln: s.ln });
+    if (key === 'add') ctx.adds.push({ step: ctx.ir.timeline.length, ids: names, ln: s.ln });
+    else obj[key] = names;
   }
   if (set) obj.set = set;
   if (animate) obj.animate = animate;
@@ -59,4 +62,33 @@ export function parseStep(p: ParserCtx, ln: number): Stmt {
   const props = p.parsePropsBlock();
   p.endStmt();
   return { k: 'step', narrate, props, ln };
+}
+
+export function showAdded(ctx: EmitCtx): void {
+  const shownBy = new Map<string, string>();
+  for (const { step, ids, ln } of ctx.adds) {
+    const flag = `__add${step}_${ids[0]}`;
+    for (const id of ids) {
+      if (shownBy.has(id) || (step === 0 && ctx.adds.some((a) => a.step > 0 && a.ids.includes(id))))
+        throw new CompileError(`add: "${id}" is added by two steps; add it once`, ln);
+      if (step > 0) shownBy.set(id, flag);
+    }
+    if (step === 0) continue;
+    ctx.declare(flag, { type: 'boolean', init: false }, ln);
+    const st = ctx.ir.timeline[step];
+    st.set = { ...st.set, [flag]: true };
+  }
+  if (!shownBy.size) return;
+  const flagsOf = (id: string): string[] => [
+    ...(shownBy.has(id) ? [shownBy.get(id)!] : []),
+    ...(ctx.joins.get(id) ?? []).flatMap((end) => (shownBy.has(end) ? [shownBy.get(end)!] : [])),
+  ];
+  for (const o of leaves(ctx.ir.objects)) {
+    const flags = [...new Set([o.id, ...(o.group ?? [])].flatMap(flagsOf))];
+    if (!flags.length) continue;
+    const when = flags
+      .map((name): ExprIR => ({ k: 'id', name }))
+      .reduce((l, r) => ({ k: 'bin', op: 'and', l, r }));
+    o.visibleIf = o.visibleIf ? { k: 'bin', op: 'and', l: when, r: o.visibleIf } : when;
+  }
 }
