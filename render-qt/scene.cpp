@@ -334,6 +334,7 @@ void LimnScene::load()
     zMin = zd.at(0).toDouble(-5);
     zMax = zd.at(1).toDouble(5);
     showGrid = space["grid"].toBool();
+    chart = space["chart"].toBool();
     showAxes = space["axes"].toBool(true);
     equalAspect = space["aspect"].toString() == "equal";
     altText = space["alt"].toString();
@@ -440,7 +441,7 @@ void LimnScene::rebuildFrame()
         frame = Frame::space(w, h, {xMin, yMin, zMin}, {xMax, yMax, zMax}, cameraAngle(cameraAz, scope, 55), cameraAngle(cameraEl, scope, 26));
     else
         frame = spaceType == "numberline" ? Frame::line(w, h, xMin, xMax)
-                                          : Frame::plane(w, h, xMin, xMax, yMin, yMax, equalAspect, showGrid, xTicks, !xTitle.isEmpty());
+                                          : Frame::plane(w, h, xMin, xMax, yMin, yMax, equalAspect, showGrid, xTicks, chart, !xTitle.isEmpty(), !yTitle.isEmpty());
     frameAxes = drawAxes(frame, showGrid, showAxes, xTitle, yTitle);
     emit frameChanged();
 }

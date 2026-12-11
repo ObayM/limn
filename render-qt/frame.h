@@ -25,6 +25,7 @@ using Vec3 = std::array<double, 3>;
 struct Frame {
     bool numberline = false;
     bool space3 = false;
+    bool chart = false;
     double W = 0, H = 0;
     double xMin = 0, xMax = 1, yMin = 0, yMax = 1;
     double padX = 0, padY = 0, sx = 1, sy = 1;
@@ -37,7 +38,8 @@ struct Frame {
     int categoryRows = 1;
 
     static Frame plane(double W, double H, double xMin, double xMax, double yMin, double yMax, bool equal, bool grid,
-                       const std::vector<CategoryTick> &categories = {}, bool xTitled = false);
+                       const std::vector<CategoryTick> &categories = {}, bool chart = false, bool xTitled = false,
+                       bool yTitled = false);
     static Frame line(double W, double H, double xMin, double xMax);
     static Frame space(double W, double H, const Vec3 &lo, const Vec3 &hi, double azimuth, double elevation);
 

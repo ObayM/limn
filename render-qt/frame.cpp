@@ -14,7 +14,8 @@ namespace {
 
 const double plotPad = 16;
 const double linePad = 24;
-const double categoryLeft = 40;
+const double chartLeft = 28;
+const double chartTop = 42;
 const double categoryBelow = 28;
 const double categoryRow = 14;
 const double categoryTitle = 18;
@@ -31,7 +32,7 @@ const QFontMetricsF &tickMetrics()
 
 double categorySlot(const Frame &f)
 {
-    return (f.W - categoryLeft - plotPad) / (f.xMax - f.xMin);
+    return (f.W - f.left - plotPad) / (f.xMax - f.xMin);
 }
 
 QString categoryText(const Frame &f, const QString &label)
@@ -60,6 +61,16 @@ double niceStep(double lo, double hi, double most)
         if (double(stops(lo, hi, m * pow).size()) <= most)
             return m * pow;
     return 100 * pow;
+}
+
+double xStep(const Frame &f)
+{
+    return niceStep(f.xMin, f.xMax, f.W < 420 ? 4 : 6);
+}
+
+double yStep(const Frame &f)
+{
+    return niceStep(f.yMin, f.yMax, f.H < 260 ? 4 : 6);
 }
 
 double crisp(double v)
@@ -146,7 +157,7 @@ Axes axes3(const Frame &f, bool numbered)
 }
 
 Frame Frame::plane(double W, double H, double xMin, double xMax, double yMin, double yMax, bool equal, bool grid,
-                   const std::vector<CategoryTick> &categories, bool xTitled)
+                   const std::vector<CategoryTick> &categories, bool chart, bool xTitled, bool yTitled)
 {
     Frame f;
     f.W = W;
@@ -156,13 +167,18 @@ Frame Frame::plane(double W, double H, double xMin, double xMax, double yMin, do
     f.yMin = yMin;
     f.yMax = yMax;
     f.categories = categories;
+    f.chart = chart || !categories.empty();
+    const double sy = yStep(f);
+    double widest = 0;
+    for (double t : stops(yMin, yMax, sy))
+        widest = std::max(widest, tickMetrics().horizontalAdvance(tickText(t, sy)));
+    f.left = f.chart ? std::max(chartLeft, std::ceil(widest) + 14) : grid && xMin >= 0 ? 40 : plotPad;
     const double slot = categorySlot(f);
     f.categoryRows = std::any_of(categories.begin(), categories.end(), [&](const CategoryTick &t) { return tickMetrics().horizontalAdvance(t.label) > slot - 6; }) ? 2 : 1;
-    const double categoryRoom = categoryBelow + (f.categoryRows - 1) * categoryRow + (xTitled ? categoryTitle : 0);
-    f.left = !categories.empty() ? categoryLeft : grid && xMin >= 0 ? 40 : plotPad;
-    f.top = plotPad;
+    const double chartRoom = categoryBelow + (f.categoryRows - 1) * categoryRow + (xTitled ? categoryTitle : 0);
+    f.top = f.chart && yTitled ? chartTop : plotPad;
     f.right = W - plotPad;
-    f.bottom = H - (!categories.empty() ? categoryRoom : grid && yMin >= 0 ? 28 : plotPad);
+    f.bottom = H - (f.chart ? chartRoom : grid && yMin >= 0 ? 28 : plotPad);
     const double innerW = f.right - f.left, innerH = f.bottom - f.top;
     f.sx = equal ? std::min(innerW / (xMax - xMin), innerH / (yMax - yMin)) : innerW / (xMax - xMin);
     f.sy = equal ? f.sx : innerH / (yMax - yMin);
@@ -264,37 +280,42 @@ Axes drawAxes(const Frame &f, bool grid, bool axes, const QString &xTitle, const
 
     const double top = f.top, bottom = f.bottom, left = f.left, right = f.right;
     const double ax = f.axisX(), ay = f.axisY();
-    if (grid) {
-        const double sx = niceStep(f.xMin, f.xMax, f.W < 420 ? 4 : 6);
-        const double sy = niceStep(f.yMin, f.yMax, f.H < 260 ? 4 : 6);
+    if (grid || f.chart) {
+        const double sx = xStep(f), sy = yStep(f);
         const bool xBelow = ay <= f.H - 22;
-        const bool yRight = ax < 30;
+        const bool yRight = !f.chart && ax < 30;
+        const double xAt = f.chart ? bottom + 18 : xBelow ? ay + 18 : ay - 8;
+        const double yAt = f.chart ? left - 8 : yRight ? ax + 8 : ax - 8;
         for (double t : f.categories.empty() ? stops(f.xMin, f.xMax, sx) : std::vector<double>{}) {
             const double X = f.toX(t);
-            out.grid.append(QPolygonF{{crisp(X), top}, {crisp(X), bottom}});
-            if (t != 0)
-                out.ticks.push_back({{X, xBelow ? ay + 18 : ay - 8}, tickText(t, sx), 1, false});
+            if (grid)
+                out.grid.append(QPolygonF{{crisp(X), top}, {crisp(X), bottom}});
+            if (t != 0 || f.chart)
+                out.ticks.push_back({{X, xAt}, tickText(t, sx), 1, false});
         }
         for (double t : stops(f.yMin, f.yMax, sy)) {
             const double Y = f.toY(t);
-            out.grid.append(QPolygonF{{left, crisp(Y)}, {right, crisp(Y)}});
-            if (t != 0)
-                out.ticks.push_back({{yRight ? ax + 8 : ax - 8, Y + 4}, tickText(t, sy), yRight ? 0 : 2, false});
+            if (grid)
+                out.grid.append(QPolygonF{{left, crisp(Y)}, {right, crisp(Y)}});
+            if (t != 0 || f.chart)
+                out.ticks.push_back({{yAt, Y + 4}, tickText(t, sy), yRight ? 0 : 2, false});
         }
     }
     if (axes) {
-        if (f.xMin <= 0 && f.xMax >= 0)
-            out.lines.append(QPolygonF{{crisp(f.toX(0)), bottom}, {crisp(f.toX(0)), top}});
-        if (f.yMin <= 0 && f.yMax >= 0)
-            out.lines.append(QPolygonF{{left, crisp(f.toY(0))}, {right, crisp(f.toY(0))}});
+        if (f.chart || (f.xMin <= 0 && f.xMax >= 0))
+            out.lines.append(QPolygonF{{crisp(ax), bottom}, {crisp(ax), top}});
+        if (f.chart || (f.yMin <= 0 && f.yMax >= 0))
+            out.lines.append(QPolygonF{{left, crisp(ay)}, {right, crisp(ay)}});
     }
     for (size_t k = 0; k < f.categories.size(); k++)
         out.ticks.push_back({{f.toX(f.categories[k].x), f.toY(f.yMin) + 17 + double(k % f.categoryRows) * categoryRow}, categoryText(f, f.categories[k].label), 1, false});
-    if (!xTitle.isEmpty() && !f.categories.empty())
+    if (!xTitle.isEmpty() && f.chart)
         out.ticks.push_back({{(left + right) / 2, f.H - 6}, xTitle, 1, true});
     else if (!xTitle.isEmpty())
         out.ticks.push_back({{right - 4, ay - top >= 24 ? ay - 10 : ay + 24}, xTitle, 2, true});
-    if (!yTitle.isEmpty()) {
+    if (!yTitle.isEmpty() && f.chart)
+        out.ticks.push_back({{8, 22}, yTitle, 0, true});
+    else if (!yTitle.isEmpty()) {
         const bool titleRight = ax < right - 80;
         out.ticks.push_back({{titleRight ? ax + 12 : ax - 12, top + 10}, yTitle, titleRight ? 0 : 2, true});
     }

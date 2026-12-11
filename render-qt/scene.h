@@ -183,6 +183,7 @@ private:
     QJsonArray controlJson;
     double xMin = -5, xMax = 5, yMin = -5, yMax = 5, zMin = -5, zMax = 5;
     bool showGrid = false;
+    bool chart = false;
     bool showAxes = true;
     bool equalAspect = false;
     QString xTitle, yTitle;
