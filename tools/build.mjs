@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { buildStyles } from './styles.mjs';
 
@@ -26,7 +26,7 @@ const resolveSpecifier = (file, spec) => {
   const folder = spec === '.' || spec === '..' || spec.endsWith('/');
   const target = !folder && existsSync(`${base}.js`) ? `${base}.js` : existsSync(join(base, 'index.js')) ? join(base, 'index.js') : null;
   if (!target) throw new Error(`${relative(root, file)}: can't resolve "${spec}"`);
-  const rel = relative(dirname(file), target);
+  const rel = relative(dirname(file), target).split(sep).join('/');
   return rel.startsWith('.') ? rel : `./${rel}`;
 };
 
