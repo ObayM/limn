@@ -158,6 +158,7 @@ export type Stmt =
   | {
       k: 'hotspot';
       target: HotspotTarget | null;
+      path: { names: string[]; ln: number } | null;
       miss: string | null;
       common: ExerciseCommon;
       ln: number;

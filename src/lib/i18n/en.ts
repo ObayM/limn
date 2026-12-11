@@ -102,6 +102,10 @@ const en = {
   'exercise.onTarget': 'Right on target.',
   'exercise.hotspotPrompt': 'Tap the scene above, or tab to it and aim with the arrow keys.',
   'exercise.hotspotMarked': "Marked. Hit Check when you're ready.",
+  'exercise.pathStart': 'Tap where it starts.',
+  'exercise.pathNext': 'Right. Tap where it goes next.',
+  'exercise.pathClean': 'Every tap right first time.',
+  'exercise.pathMissed': 'You traced it. Next time, see if you can do it with no wrong taps.',
   'exercise.sketchCurve': 'Draw on the scene above, or tab to it and use the arrow keys.',
   'exercise.sketchPoints':
     'Tap the scene above to place points, or tab to it and use the arrow keys.',

@@ -138,9 +138,18 @@ const hotspotTarget = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('circle'), x: z.number(), y: z.number(), r: z.number() }),
 ]);
 
+const pathPart = z.object({
+  part: z.string(),
+  x: z.number(),
+  y: z.number(),
+  w: z.number(),
+  h: z.number(),
+});
+
 const hotspotExercise = z.object({
   kind: z.literal('hotspot'),
-  target: hotspotTarget,
+  target: hotspotTarget.optional(),
+  path: z.array(pathPart).min(2).optional(),
   miss: z.string().optional(),
   ...exerciseBase,
 });

@@ -9,6 +9,7 @@ import { prefersReducedMotion } from '@/engine/runtime/frames';
 import { NO_BEAT, beatsOf, bodyOf, revealOf } from '@/engine/runtime/beats';
 import { emptyMemory, keptInitial, withMemory } from '@/engine/runtime/memory';
 import { movesSceneSet } from '@/engine/checks/moves';
+import { tracePath } from '@/engine/checks/hotspot';
 import RichText, { proseClass } from './RichText';
 import { TermsProvider } from './Terms';
 import Callout from './Callout';
@@ -21,7 +22,7 @@ import StuckLadder from './StuckLadder';
 import QuizExercise from './exercises/QuizExercise';
 import NumericExercise from './exercises/NumericExercise';
 import BuildExercise from './exercises/BuildExercise';
-import HotspotExercise from './exercises/HotspotExercise';
+import HotspotExercise, { PathLayer } from './exercises/HotspotExercise';
 import SketchExercise from './exercises/SketchExercise';
 import MatchExercise from './exercises/MatchExercise';
 import OrderExercise from './exercises/OrderExercise';
@@ -111,9 +112,19 @@ export default function SlideView({
   const Exercise = slide.exercise && shown ? exerciseRegistry[slide.exercise.kind] : null;
 
   const isHotspot = slide.exercise?.kind === 'hotspot';
-  const onTap = isHotspot && !checked ? (x, y) => onChange([x, y]) : undefined;
-  const marker =
-    isHotspot && Array.isArray(value)
+  const path = isHotspot ? slide.exercise.path : undefined;
+  const trace = path && tracePath(path, value);
+  const taps = path && Array.isArray(value) ? value : [];
+  const onTap =
+    isHotspot && !checked && !trace?.done
+      ? (x, y) => onChange(path ? [...taps, [x, y]] : [x, y])
+      : undefined;
+  const lastTap = taps.at(-1);
+  const marker = path
+    ? trace.lastMissed
+      ? { x: lastTap[0], y: lastTap[1], correct: false }
+      : undefined
+    : isHotspot && Array.isArray(value)
       ? { x: value[0], y: value[1], correct: checked ? correct : undefined }
       : undefined;
 
@@ -121,7 +132,9 @@ export default function SlideView({
   const placeLayer =
     place && Exercise
       ? (cx) => <PlaceLayer place={place} cx={cx} revealed={checked && revealAnswer} />
-      : undefined;
+      : trace?.reached
+        ? (cx) => <PathLayer path={path} reached={trace.reached} cx={cx} />
+        : undefined;
 
   const isSketch = slide.exercise?.kind === 'sketch';
   const inputLayer = isSketch

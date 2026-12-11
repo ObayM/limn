@@ -79,15 +79,20 @@ export const EXERCISES: readonly ConstructSpec[] = [
     tier: 'exercises-advanced',
     spaces: FLAT,
     syntax:
-      'hotspot {\n  ask "..."\n  target rect (x, y) { w: <n>, h: <n> }\n  [target circle (x, y) { r: <n> }]\n  [target part <object id>]\n  [miss "..."]\n}',
-    doc: "Tap the right spot directly on the slide's scene, rather than picking from a list or typing a value. `target` is a rect or circle region in scene (data) coordinates — a tap inside it is correct. `target part <id>` takes the region from an object on the scene instead: the box around the rect objects named `<id>` (a `rect`, or a `ptable` cell, row, column or block such as `t_Fe` or `t_series1`), so the question needs no coordinates. The tapped point is marked on the scene; `miss` is shown instead of the usual explanation when the tap lands outside the target.",
+      'hotspot {\n  ask "..."\n  target rect (x, y) { w: <n>, h: <n> }\n  [target circle (x, y) { r: <n> }]\n  [target part <object id>]\n  [path: [<part id>, <part id>, ...]]\n  [miss "..."]\n}',
+    doc: "Tap the right spot directly on the slide's scene, rather than picking from a list or typing a value. `target` is a rect or circle region in scene (data) coordinates — a tap inside it is correct. `target part <id>` takes the region from an object on the scene instead: the box around the rect objects named `<id>` (a `rect`, or a `ptable` cell, row, column or block such as `t_Fe` or `t_series1`), so the question needs no coordinates. The tapped point is marked on the scene; `miss` is shown instead of the usual explanation when the tap lands outside the target. `path: [a, b, c]` instead asks for parts (ids as `target part` takes) tapped in order; a wrong tap shows `miss` and keeps the taps so far, and it is right when traced with no wrong tap.",
     props: [
       {
         name: 'target',
         type: 'str',
-        required: true,
         shows: 'rect | circle | part',
         doc: 'the hit region, in scene coordinates',
+      },
+      {
+        name: 'path',
+        type: 'str',
+        shows: '[part id, part id, ...]',
+        doc: 'two or more parts to tap in order, in place of the target',
       },
       { name: 'miss', type: 'str', doc: 'feedback shown when the tap misses' },
     ],
@@ -309,7 +314,7 @@ export const EXERCISES: readonly ConstructSpec[] = [
     tier: 'exercises-advanced',
     syntax:
       'table {\n  ask "..."\n  [header: ["col", "col", ...]]\n  [rows: ["label", "label", ...]]\n  row: <value|"word"|blank(answer)|blank("word")>, ...\n  [row: ...]\n  [bank: ["word", "word", ...]]\n  [miss "word" "why"]\n  [tolerance: <n>]\n}\nvector [ijk]: <value|blank(answer)>, ...   (in place of the rows)\nblank(answer) { wrong <value> ["why"] [-> "detour-id" [retry]] }\nblank("word") { wrong "bank word" ["why"] [-> "detour-id" [retry]] }',
-    doc: 'Fill in the blanks of a function table. Each `row:` line lists one value per column — plain numbers are given, `blank(<answer>)` marks a cell the learner fills in (the argument is the expected value, and folds from an expression like any other answer). Every row needs the same number of cells; at least one cell across the whole table must be a `blank(...)`. `tolerance` applies to every blank. Correctness is shown per-blank plus an overall "X / N correct" count — partial credit is surfaced but never blocks Continue, same as every other exercise. One `vector:` line in place of the rows asks for a vector, shown as (□, □, □), or as □ î + □ ĵ + □ k̂ with `vector ijk:`, each component typed and graded like a blank. A blank takes `wrong` lines in braces after it, like a numeric\'s: the why shows when that blank holds that value, and the detour follows `onwrong`, the first blank in reading order winning. A cell can also be words in quotes, given as they are, and `blank(\"word\")` is filled from the `bank:` chips. The bank lists every word answer once, plus any decoys; a word that answers several blanks gets that many chips, and an answer the bank leaves out is added (unless the bank holds a near spelling of it that no blank uses, which is a typo). `miss \"word\" \"why\"` explains that bank word put in a cell that isn\'t its own, the usual swap in a comparison; a word blank\'s `wrong` lines, in braces right after it, explain one word in that one cell. When every row starts with words and there is no `rows:`, those first cells are the row labels; the header may then give one name per column after the labels, or one more with the corner first (`\"\"` for none).',
+    doc: 'Fill in the blanks of a function table. Each `row:` line lists one value per column — plain numbers are given, `blank(<answer>)` marks a cell the learner fills in (the argument is the expected value, and folds from an expression like any other answer). Every row needs the same number of cells; at least one cell across the whole table must be a `blank(...)`. `tolerance` applies to every blank. Correctness is shown per-blank plus an overall "X / N correct" count — partial credit is surfaced but never blocks Continue, same as every other exercise. One `vector:` line in place of the rows asks for a vector, shown as (□, □, □), or as □ î + □ ĵ + □ k̂ with `vector ijk:`, each component typed and graded like a blank. A blank takes `wrong` lines in braces after it, like a numeric\'s: the why shows when that blank holds that value, and the detour follows `onwrong`, the first blank in reading order winning. A cell can also be words in quotes, given as they are, and `blank(\"word\")` is filled from the `bank:` chips. The bank lists every word answer once, plus any decoys; a word that answers several blanks gets that many chips, and an answer the bank leaves out is added. `miss \"word\" \"why\"` explains that bank word put in a cell that isn\'t its own; a word blank\'s `wrong` lines, in braces right after it, explain one word in that one cell. When every row starts with words and there is no `rows:`, those first cells are the row labels; the header may then give one name per column after the labels, or one more with the corner first (`\"\"` for none).',
     props: [
       { name: 'header', type: 'str', shows: 'string[]', doc: 'column headings (optional)' },
       {

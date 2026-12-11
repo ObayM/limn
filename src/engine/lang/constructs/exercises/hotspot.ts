@@ -6,24 +6,29 @@ import { parseCommonLine } from './common';
 
 export function emitHotspot(s: Extract<Stmt, { k: 'hotspot' }>) {
   if (!s.common.ask) throw new CompileError('hotspot needs an ask "..."', s.ln);
-  if (!s.target) throw new CompileError('hotspot needs a target rect/circle', s.ln);
-  const t = s.target;
-  if (t.kind === 'part')
+  if (s.path && s.target)
+    throw new CompileError(
+      'a hotspot has one target or a path: of parts to tap in order, not both',
+      s.path.ln
+    );
+  if (s.path) {
+    if (s.path.names.length < 2)
+      throw new CompileError(
+        `a path: needs two or more parts in order; for one part write target part ${s.path.names[0] ?? '<id>'}`,
+        s.path.ln
+      );
     return {
-      kind: 'hotspot' as const,
-      prompt: s.common.ask,
-      target: { kind: 'part' as const, part: t.name },
-      ...(s.miss && { miss: s.miss }),
-      hints: s.common.hints,
-      ...(s.common.explanation && { explanation: s.common.explanation }),
-      ...(s.common.skill && { skill: s.common.skill }),
-      ...(s.common.onwrong && {
-        onwrong: {
-          slide: s.common.onwrong.slide,
-          ...(s.common.onwrong.retry && { retry: true }),
-        },
-      }),
+      ...rest(s),
+      path: s.path.names.map((part) => ({ part })),
     };
+  }
+  if (!s.target)
+    throw new CompileError(
+      'hotspot needs a target rect/circle/part, or a path: [ids] to tap in order',
+      s.ln
+    );
+  const t = s.target;
+  if (t.kind === 'part') return { ...rest(s), target: { kind: 'part' as const, part: t.name } };
   if (t.pos.k !== 'tuple' || t.pos.items.length < 2) {
     throw new CompileError('target needs a (x, y) position', s.ln);
   }
@@ -46,10 +51,13 @@ export function emitHotspot(s: Extract<Stmt, { k: 'hotspot' }>) {
     target = { kind: 'circle', x, y, r: cNum(r, {}, s.ln) };
   }
 
+  return { ...rest(s), target };
+}
+
+function rest(s: Extract<Stmt, { k: 'hotspot' }>) {
   return {
     kind: 'hotspot' as const,
     prompt: s.common.ask,
-    target,
     ...(s.miss && { miss: s.miss }),
     hints: s.common.hints,
     ...(s.common.explanation && { explanation: s.common.explanation }),
@@ -69,6 +77,7 @@ export function parseHotspot(p: ParserCtx, ln: number): Stmt {
   p.skipNL();
   let target: HotspotTarget | null = null;
   let miss: string | null = null;
+  let path: { names: string[]; ln: number } | null = null;
   const common: ExerciseCommon = { ask: '', hints: [] };
   while (!p.check('RC') && !p.check('EOF')) {
     if (parseCommonLine(p, common)) continue;
@@ -94,6 +103,21 @@ export function parseHotspot(p: ParserCtx, ln: number): Stmt {
       const props = p.parsePropsBlock();
       target = { kind, pos: shapePos, props };
       p.endStmt();
+    } else if (p.at('path')) {
+      const pln = p.peek().line;
+      p.pos++;
+      p.eat('COLON');
+      const list = p.parseExpr();
+      if (list.k !== 'list' || list.items.some((it) => it.k !== 'id' && it.k !== 'str'))
+        throw new CompileError(
+          'path: lists the part ids to tap in order, like path: [ra, rv, lungs]',
+          pln
+        );
+      path = {
+        names: list.items.map((it) => (it.k === 'id' ? it.name : (it as { v: string }).v)),
+        ln: pln,
+      };
+      p.endStmt();
     } else if (p.at('miss')) {
       p.pos++;
       miss = p.eatStr();
@@ -102,12 +126,12 @@ export function parseHotspot(p: ParserCtx, ln: number): Stmt {
       const t = p.peek();
       const what = t.type === 'IDENT' ? `"${t.raw}"` : t.type;
       throw new CompileError(
-        `unexpected ${what} in hotspot — use ask/target/miss/hint/!`,
+        `unexpected ${what} in hotspot — use ask/target/path/miss/hint/!`,
         t.line,
         t.col
       );
     }
   }
   p.eat('RC');
-  return { k: 'hotspot', target, miss, common, ln };
+  return { k: 'hotspot', target, path, miss, common, ln };
 }

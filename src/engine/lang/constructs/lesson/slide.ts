@@ -323,7 +323,15 @@ export function emitSlide(
 
   const fns: Fns = new Map();
   const { scene, pane, scenes } = emitScenes(sceneGroups, lessonMacros, roles, fns);
-  if (exercise?.kind === 'hotspot' && exercise.target.kind === 'part') {
+  if (exercise?.kind === 'hotspot' && 'path' in exercise) {
+    const ln = s.items.find(isExercise)?.ln ?? s.ln;
+    const objects = slideScenes({ scene, pane, scenes }).flatMap((sc) => sc.objects);
+    exercise = {
+      ...exercise,
+      path: exercise.path.map(({ part }) => ({ part, ...pathBox(part, objects, ln) })),
+    };
+  }
+  if (exercise?.kind === 'hotspot' && 'target' in exercise && exercise.target.kind === 'part') {
     const ln = s.items.find(isExercise)?.ln ?? s.ln;
     exercise = {
       ...exercise,
@@ -517,6 +525,24 @@ export function parseProse(p: ParserCtx): Stmt {
     p.skipNL();
   }
   return { k: 'prose', text: parts.join('\n'), ln };
+}
+
+function pathBox(
+  part: string,
+  objects: { id: string; type: string; group?: string[]; [k: string]: unknown }[],
+  ln: number
+) {
+  const box = partBox(part, objects);
+  if (box) return box;
+  const ids = [
+    ...new Set(objects.filter((o) => o.type === 'rect').flatMap((o) => [o.id, ...(o.group ?? [])])),
+  ];
+  throw new CompileError(
+    objects.length
+      ? `path: no part "${part}" on this slide's scene to tap (a flow box, a rect, or a ptable cell)${suggest(part, ids)}`
+      : "path: taps parts of the slide's scene, and this slide has none. Send the scene with the hotspot",
+    ln
+  );
 }
 
 function partRegion(

@@ -104,6 +104,10 @@ const ar: Dictionary = {
   'exercise.onTarget': 'في الهدف تمامًا.',
   'exercise.hotspotPrompt': 'اضغط على الرسم بالأعلى، أو انتقل إليه بمفتاح Tab وصوّب بالأسهم.',
   'exercise.hotspotMarked': 'تم التحديد. اضغط "تحقق" لما تكون جاهزًا.',
+  'exercise.pathStart': 'اضغط على نقطة البداية.',
+  'exercise.pathNext': 'صحيح. اضغط على المكان التالي.',
+  'exercise.pathClean': 'كل ضغطة صحيحة من أول مرة.',
+  'exercise.pathMissed': 'أكملت المسار. في المرة القادمة حاول بدون أي ضغطة خاطئة.',
   'exercise.sketchCurve': 'ارسم على الرسم بالأعلى، أو انتقل إليه بمفتاح Tab واستخدم الأسهم.',
   'exercise.sketchPoints':
     'اضغط على الرسم بالأعلى لتضع النقاط، أو انتقل إليه بمفتاح Tab واستخدم الأسهم.',

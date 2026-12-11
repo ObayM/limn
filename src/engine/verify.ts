@@ -173,7 +173,7 @@ function checkTargetsInDomain(slide: SlideIR, out: Finding[]) {
   const inside = (x: number, y: number) =>
     x >= dom.x[0] && x <= dom.x[1] && y >= dom.y[0] && y <= dom.y[1];
 
-  if (ex.kind === 'hotspot') {
+  if (ex.kind === 'hotspot' && ex.target) {
     const t = ex.target;
     if (!inside(t.x, t.y)) {
       out.push({

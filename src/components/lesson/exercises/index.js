@@ -25,6 +25,7 @@ import {
   wrongTarget,
 } from '@/engine/checks/table';
 import { isMark, missHit } from '@/engine/checks/mark';
+import { tracePath } from '@/engine/checks/hotspot';
 import { isPlaceComplete, isPlaced, missHit as placeMissHit } from '@/engine/checks/place';
 
 const sameSequence = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
@@ -132,10 +133,19 @@ export const exercises = {
       missesHit(slide.exercise.misses, (m) => Array.isArray(v) && v.includes(m.token)),
   },
   hotspot: {
-    initial: () => null,
-    isComplete: (_slide, v) => Array.isArray(v),
-    check: (slide, v) => Array.isArray(v) && pointInRegion(v, slide.exercise.target),
-    solution: (slide) => regionCentre(slide.exercise.target),
+    initial: (slide) => (slide?.exercise.path ? [] : null),
+    isComplete: (slide, v) =>
+      slide.exercise.path ? tracePath(slide.exercise.path, v).done : Array.isArray(v),
+    check: (slide, v) => {
+      const { path, target } = slide.exercise;
+      if (!path) return Array.isArray(v) && pointInRegion(v, target);
+      const trace = tracePath(path, v);
+      return trace.done && trace.misses === 0;
+    },
+    solution: (slide) =>
+      slide.exercise.path
+        ? slide.exercise.path.map((b) => regionCentre({ kind: 'rect', ...b }))
+        : regionCentre(slide.exercise.target),
   },
   sketch: {
     initial: () => null,
