@@ -369,7 +369,7 @@ export default function NumberlineRenderer({
           return null;
         })}
         {attention.surround?.map((id) => (
-          <Surround key={`surround-${id}`} id={id} svgRef={svgRef} scope={scope} />
+          <Surround key={`surround-${id}`} id={id} svgRef={svgRef} />
         ))}
       </svg>
     </div>

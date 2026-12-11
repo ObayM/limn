@@ -227,7 +227,7 @@ export default function Space3Renderer({ ir, revealed }: { ir: SceneIR; revealed
           );
         })}
         {attention.surround?.map((id) => (
-          <Surround key={`surround-${id}`} id={id} svgRef={svgRef} scope={scope} />
+          <Surround key={`surround-${id}`} id={id} svgRef={svgRef} />
         ))}
       </svg>
     </div>

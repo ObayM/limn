@@ -3,7 +3,6 @@ import React, { useRef, useState, useEffect, useLayoutEffect } from 'react';
 import type { Attention } from '@/engine/runtime/SceneProvider';
 import { ROLE_EVENT } from '@/engine/runtime/roleEvent';
 import { resolveColor } from '@/engine/colors';
-import type { Scope } from '@/engine/ir/types';
 
 export function useHoveredRole(svgRef: React.RefObject<SVGSVGElement | null>) {
   const [hoveredRole, setHoveredRole] = useState<string | null>(null);
@@ -33,36 +32,47 @@ export function attentionOf(
   return undefined;
 }
 
+const MEASURED =
+  'path, circle, ellipse, rect, line, polyline, polygon, text, image, [data-label-box]';
+
+function drawnBoxes(target: Element) {
+  return [target, ...target.querySelectorAll(MEASURED)]
+    .filter(
+      (e) => e.matches(MEASURED) && (e.matches('[data-label-box]') || !e.closest('foreignObject'))
+    )
+    .map((e) => e.getBoundingClientRect())
+    .filter((b) => b.width || b.height);
+}
+
 export function Surround({
   id,
   svgRef,
-  scope,
 }: {
   id: string;
   svgRef: React.RefObject<SVGSVGElement | null>;
-  scope: Scope;
 }) {
   const ref = useRef<SVGRectElement>(null);
   useLayoutEffect(() => {
     const rect = ref.current;
-    const found = svgRef.current?.querySelectorAll<SVGGraphicsElement>(
+    const svg = svgRef.current;
+    if (!rect || !svg) return;
+    const found = svg.querySelectorAll(
       `[data-obj="${CSS.escape(id)}"], [data-group~="${CSS.escape(id)}"]`
     );
-    const targets = [...(found ?? [])].filter(
-      (t) => typeof t.getBBox === 'function' && !t.hasAttribute('data-absent')
-    );
-    if (!rect || !targets.length) return;
-    const boxes = targets.map((t) => t.getBBox());
-    const left = Math.min(...boxes.map((b) => b.x));
-    const top = Math.min(...boxes.map((b) => b.y));
-    const right = Math.max(...boxes.map((b) => b.x + b.width));
-    const bottom = Math.max(...boxes.map((b) => b.y + b.height));
+    const boxes = [...found].filter((t) => !t.hasAttribute('data-absent')).flatMap(drawnBoxes);
+    const frame = svg.getBoundingClientRect();
+    if (!frame.width || !boxes.length) return;
+    const k = svg.viewBox.baseVal.width / frame.width;
+    const left = (Math.min(...boxes.map((b) => b.left)) - frame.left) * k;
+    const top = (Math.min(...boxes.map((b) => b.top)) - frame.top) * k;
+    const right = (Math.max(...boxes.map((b) => b.right)) - frame.left) * k;
+    const bottom = (Math.max(...boxes.map((b) => b.bottom)) - frame.top) * k;
     const pad = 8;
     rect.setAttribute('x', String(left - pad));
     rect.setAttribute('y', String(top - pad));
     rect.setAttribute('width', String(right - left + 2 * pad));
     rect.setAttribute('height', String(bottom - top + 2 * pad));
-  }, [id, svgRef, scope]);
+  });
   return (
     <rect
       ref={ref}

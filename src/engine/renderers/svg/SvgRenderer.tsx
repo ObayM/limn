@@ -528,7 +528,7 @@ export default function SvgRenderer({
         })}
         {overlays.map((o, i) => o.over && <Fragment key={i}>{o.over}</Fragment>)}
         {attention.surround?.map((id) => (
-          <Surround key={`surround-${id}`} id={id} svgRef={svgRef} scope={scope} />
+          <Surround key={`surround-${id}`} id={id} svgRef={svgRef} />
         ))}
         {marker && (
           <g pointerEvents="none">
