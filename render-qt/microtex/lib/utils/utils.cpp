@@ -16,7 +16,8 @@ bool microtex::isUnicodeLower(c32 code) {
 }
 
 bool microtex::isUnicodeDigit(c32 code) {
-  return std::isdigit((wchar_t)code, defaultLocale());
+  // the locale check matched only 0-9 anyway, and std::locale("en_US.UTF-8") throws where that locale isn't installed
+  return code >= '0' && code <= '9';
 }
 
 microtex::c32 microtex::toUnicodeUpper(c32 code) {
