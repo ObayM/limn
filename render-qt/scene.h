@@ -150,6 +150,7 @@ private:
     void load();
     void parseControls(const QJsonArray &controls);
     void rebuildFrame();
+    void fitContent();
     void refresh(bool all);
     void turn(QPointF to);
     void drag3(QPointF to);
@@ -186,6 +187,7 @@ private:
     bool chart = false;
     bool showAxes = true;
     bool equalAspect = false;
+    QRectF authored;
     QString xTitle, yTitle;
     std::vector<limn::CategoryTick> xTicks;
 

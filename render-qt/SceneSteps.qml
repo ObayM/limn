@@ -14,7 +14,7 @@ Column {
 
     leftPadding: 16
     rightPadding: 16
-    topPadding: 4
+    topPadding: 14
     bottomPadding: 14
     spacing: 12
 

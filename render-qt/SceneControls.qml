@@ -11,7 +11,8 @@ Flow {
 
     leftPadding: 16
     rightPadding: 16
-    bottomPadding: 14
+    topPadding: 12
+    bottomPadding: 12
     spacing: 8
 
     FontMetrics {

@@ -18,8 +18,8 @@ namespace limn {
 
 namespace {
 
-const double strokeScale = 0.72;
-const double defaultFill = 0.15;
+const double strokeScale = 1;
+const double defaultFill = 0.24;
 const double fitGlyph = 0.62;
 const double fitGap = 4;
 const double fitMin = 8;
@@ -42,7 +42,7 @@ QString kindOf(const QString &type)
 
 double strokePx(const Object &o, double fallback)
 {
-    return std::max(1.25, (o.width > 0 ? o.width : fallback) * strokeScale);
+    return std::max(1.75, (o.width > 0 ? o.width : fallback) * strokeScale);
 }
 
 bool finite(QPointF p) { return std::isfinite(p.x()) && std::isfinite(p.y()); }
@@ -97,10 +97,13 @@ void outline(Item &it, const QPolygonF &shape, const Object &o, double fill = de
             return;
         }
     it.fill = shape;
-    it.fillOpacity = o.opacity >= 0 ? o.opacity : fill;
+    const bool solid = o.opacity < 0 && fill == defaultFill && o.color != "neutral";
+    it.fillOpacity = o.opacity >= 0 ? o.opacity : solid ? 1 : fill;
+    if (solid)
+        it.fillColor = toneColor(paletteColor(o.fill.isEmpty() ? o.color : o.fill));
     if (o.width != 0)
         it.strokes = {closed(shape)};
-    it.width = strokePx(o, 1.5);
+    it.width = strokePx(o, 2.5);
 }
 
 void curve(const Object &o, const Context &c, Item &it)
@@ -215,7 +218,7 @@ void line(const Object &o, const Context &c, Item &it)
         return;
     }
     it.strokes = {QPolygonF{a, b}};
-    it.width = f.numberline ? std::max(2.0, (o.width > 0 ? o.width : 8) * strokeScale) : strokePx(o, 2.5);
+    it.width = f.numberline ? std::max(2.0, (o.width > 0 ? o.width : 8) * strokeScale) : strokePx(o, 3);
 }
 
 void circle(const Object &o, const Context &c, Item &it)
@@ -223,7 +226,8 @@ void circle(const Object &o, const Context &c, Item &it)
     const Frame &f = c.frame;
     const double x = o.x.number(c.scope), y = o.y.number(c.scope), r = o.r.number(c.scope);
     const QPointF center(f.toX(x), f.toY(y));
-    const double rx = std::abs(f.toX(x + r) - center.x()), ry = std::abs(f.toY(y + r) - center.y());
+    const double across = std::abs(f.toX(x + r) - center.x()), tall = std::abs(f.toY(y + r) - center.y());
+    const double rx = c.axes ? across : std::sqrt(across * tall), ry = c.axes ? tall : rx;
     QPolygonF ring;
     const int n = 96;
     for (int i = 0; i < n; i++) {
@@ -254,7 +258,7 @@ void polygon(const Object &o, const Context &c, Item &it)
 
 QPolygonF roundedBox(const QRectF &r)
 {
-    const double radius = std::min(4.0, std::min(r.width(), r.height()) * 0.12);
+    const double radius = std::min(6.0, std::min(r.width(), r.height()) * 0.16);
     const QPointF centres[] = {r.topRight() + QPointF(-radius, radius), r.bottomRight() + QPointF(-radius, -radius),
                                r.bottomLeft() + QPointF(radius, -radius), r.topLeft() + QPointF(radius, radius)};
     QPolygonF out;
@@ -287,7 +291,7 @@ void rect(const Object &o, const Context &c, Item &it)
 void arrow(Item &it, QPointF a, QPointF b)
 {
     const double angle = std::atan2(b.y() - a.y(), b.x() - a.x());
-    const double head = std::min(std::max(10.0, it.width * 4.5), QLineF(a, b).length()), spread = std::numbers::pi / 8;
+    const double head = std::min(std::max(14.0, it.width * 4.5), QLineF(a, b).length()), spread = std::numbers::pi / 6.5;
     auto back = [&](double length, double turn) {
         return b - QPointF(length * std::cos(angle + turn), length * std::sin(angle + turn));
     };
@@ -343,7 +347,7 @@ void point(const Object &o, const Context &c, Item &it)
     it.draggable = o.drag.on;
     it.open = o.open;
     it.halo = haloColor(o.color);
-    it.radius = it.draggable ? 7 : 4.5 * std::clamp(o.radius / 7, 0.6, 1.4);
+    it.radius = it.draggable ? 7 : 6.5 * std::clamp(o.radius / 7, 0.6, 1.4);
     it.anchor = f.numberline ? 1 : 0;
     it.labelAt = it.anchor == 1 ? QPointF(it.at.x(), it.at.y() - 18) : QPointF(it.at.x() + it.radius + 6, it.at.y() - it.radius - 4);
     if (it.draggable && !f.numberline && c.axes)
@@ -363,13 +367,13 @@ void label(const Object &o, const Context &c, Item &it)
     it.text = o.text.eval(c.scope);
     it.tex = o.tex;
     it.anchor = f.numberline ? 1 : o.anchor;
-    it.size = o.fontSize > 0 ? o.fontSize : o.tex ? 18 : f.numberline ? 12 : 14;
+    it.size = o.fontSize > 0 ? std::max(13.0, o.fontSize) : o.tex ? 19 : f.numberline ? 12 : 16;
     if (o.fitChars > 0 && !o.tex) {
         const double room = std::abs(f.toX(o.fitWidth) - f.toX(0)) - fitGap;
         it.size = std::round(std::max(fitMin, std::min(it.size, room / (o.fitChars * fitGlyph))) * 1000) / 1000;
     }
     if (o.color.isEmpty())
-        it.color = o.tex ? QColor("#f5f5f5") : paletteColor("neutral");
+        it.color = QColor("#f5f5f5");
 }
 
 double glyphWidth(QChar ch)
@@ -554,7 +558,7 @@ void point3(const Object &o, const Context &c, Item &it)
     it.draggable = o.drag.on;
     it.open = o.open;
     it.halo = haloColor(o.color);
-    it.radius = it.draggable ? 7 : 4.5 * std::clamp(o.radius / 7, 0.6, 1.4);
+    it.radius = it.draggable ? 7 : 6.5 * std::clamp(o.radius / 7, 0.6, 1.4);
     if (o.guides) {
         const QPointF foot = f.project({p[0], p[1], 0});
         it.guides = {QPolygonF{it.at, foot}, QPolygonF{foot, f.project({p[0], 0, 0})}, QPolygonF{foot, f.project({0, p[1], 0})}};
@@ -985,7 +989,7 @@ QRectF bounds(const Item &it)
         const double r = it.draggable ? 16 : it.radius;
         box |= QRectF(it.at.x() - r, it.at.y() - r, 2 * r, 2 * r);
         if (!it.text.isEmpty())
-            box |= textBox(it.text, false, it.labelAt + it.labelShift, 13, it.anchor, false);
+            box |= textBox(it.text, false, it.labelAt + it.labelShift, 14, it.anchor, false);
     } else if (!it.text.isEmpty()) {
         const bool plain = it.kind == "shape";
         box |= textBox(it.text, it.tex || it.mixed, it.at, plain ? 14 : it.size, plain ? 0 : it.anchor, true);
@@ -1190,11 +1194,11 @@ Item buildItem(const Object &o, const Context &c)
         return it;
     it.color = paletteColor(o.color);
     it.dash = o.dash;
-    it.visible = !o.visibleIf.valid() || o.visibleIf.truthy(c.scope);
+    it.visible = c.everything || !o.visibleIf.valid() || o.visibleIf.truthy(c.scope);
     if (o.alpha.valid()) {
         const double a = o.alpha.number(c.scope);
         it.opacity = std::isfinite(a) ? std::clamp(a, 0.0, 1.0) : 0;
-        it.visible = it.visible && it.opacity >= 0.01;
+        it.visible = it.visible && (c.everything || it.opacity >= 0.01);
     }
     if (c.frame.space3 && drawn(o, c.scope) <= 0)
         it.visible = false;
@@ -1215,7 +1219,8 @@ Item buildItem(const Object &o, const Context &c)
         hidden.kind = it.kind;
         return hidden;
     }
-    it.fillColor = o.fill.isEmpty() ? it.color : paletteColor(o.fill);
+    if (!it.fillColor.isValid())
+        it.fillColor = o.fill.isEmpty() ? it.color : paletteColor(o.fill);
     it.labelShift = o.labelOffset;
     static const QRegularExpression inlineMath(QStringLiteral("\\$[^$]+\\$"));
     it.mixed = !it.tex && (it.kind == "text" || it.kind == "mark") && it.text.contains(inlineMath);

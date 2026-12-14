@@ -13,7 +13,8 @@ namespace {
 
 const double hitRadius = 26;
 const double turnPerPixel = 0.5;
-const double focusDim = 0.18;
+const double focusDim = 0.34;
+const double fitPad = 10;
 const double dimMs = 300;
 const double pulseMs = 900;
 const int pulses = 2;
@@ -212,6 +213,7 @@ void LimnScene::setWidth(qreal width)
         return;
     const bool first = w <= 0;
     w = width;
+    fitContent();
     h = heightFor(width);
     rebuildFrame();
     if (!first || objects.empty()) {
@@ -333,6 +335,7 @@ void LimnScene::load()
     yMax = yd.at(1).toDouble(5);
     zMin = zd.at(0).toDouble(-5);
     zMax = zd.at(1).toDouble(5);
+    authored = QRectF(QPointF(xMin, yMin), QPointF(xMax, yMax));
     showGrid = space["grid"].toBool();
     chart = space["chart"].toBool();
     showAxes = space["axes"].toBool(true);
@@ -380,6 +383,7 @@ void LimnScene::load()
     }
     recomputeDefs();
     if (w > 0) {
+        fitContent();
         h = heightFor(w);
         items.resize(objects.size());
         rebuildFrame();
@@ -444,6 +448,61 @@ void LimnScene::rebuildFrame()
                                           : Frame::plane(w, h, xMin, xMax, yMin, yMax, equalAspect, showGrid, xTicks, chart, !xTitle.isEmpty(), !yTitle.isEmpty());
     frameAxes = drawAxes(frame, showGrid, showAxes, xTitle, yTitle);
     emit frameChanged();
+}
+
+void LimnScene::fitContent()
+{
+    const bool diagram = spaceType == "plane" && !showAxes && !showGrid && !chart && xTicks.empty();
+    const bool held = std::any_of(objects.begin(), objects.end(), [](const Object &o) { return o.drag.on; });
+    if (!diagram || held || objects.empty())
+        return;
+    const Scope live = scope;
+    std::vector<Scope> looks = {live};
+    for (int i = 0; i < steps(); i++) {
+        Scope look = live;
+        const QHash<QString, Value> folded = foldTo(i);
+        for (auto it = folded.begin(); it != folded.end(); ++it)
+            if (const StateVar *v = stateVar(it.key()))
+                look[v->slot] = it.value();
+        looks.push_back(look);
+    }
+    for (const StateVar &v : state) {
+        if (v.boolean || !std::isfinite(v.min) || !std::isfinite(v.max))
+            continue;
+        for (double edge : {v.min, v.max}) {
+            Scope look = live;
+            look[v.slot] = Value::of(edge);
+            looks.push_back(look);
+        }
+    }
+    xMin = authored.left();
+    xMax = authored.right();
+    yMin = authored.top();
+    yMax = authored.bottom();
+    for (int pass = 0; pass < 3; pass++) {
+        const Frame f = Frame::plane(w, heightFor(w), xMin, xMax, yMin, yMax, equalAspect, false);
+        QRectF box;
+        for (const Scope &look : looks) {
+            scope = look;
+            recomputeDefs();
+            const QHash<QString, QPointF> points = pointPositions();
+            const Context context{f, scope, points, xSlot, tSlot, nullptr, {}, false, mathNotation == u"ar", true};
+            for (const Object &o : objects)
+                box |= buildItem(o, context).box;
+        }
+        scope = live;
+        if (box.isEmpty())
+            break;
+        box.adjust(-fitPad, -fitPad, fitPad, fitPad);
+        const QRectF found = QRectF(QPointF(f.fromX(box.left()), f.fromY(box.bottom())), QPointF(f.fromX(box.right()), f.fromY(box.top()))) & authored;
+        if (found.width() <= 0 || found.height() <= 0)
+            break;
+        xMin = found.left();
+        xMax = found.right();
+        yMin = found.top();
+        yMax = found.bottom();
+    }
+    recomputeDefs();
 }
 
 QHash<QString, QPointF> LimnScene::pointPositions() const

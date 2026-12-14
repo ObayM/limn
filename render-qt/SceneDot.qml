@@ -61,6 +61,16 @@ Item {
     }
 
     Rectangle {
+        visible: !dot.model.draggable && !dot.model.open
+        width: dot.model.radius * 2 + 5
+        height: width
+        radius: width / 2
+        x: dot.cx - width / 2
+        y: dot.cy - height / 2
+        color: SceneTheme.card
+    }
+
+    Rectangle {
         width: dot.model.radius * 2
         height: width
         radius: width / 2
@@ -76,9 +86,9 @@ Item {
         x: dot.model.labelAt.x - implicitWidth * dot.model.anchor / 2 + dot.model.labelShift.x
         y: dot.model.labelAt.y + dot.model.labelShift.y - baselineOffset
         text: dot.model.label
-        color: SceneTheme.secondText
+        color: SceneTheme.text
         font.family: SceneTheme.font
-        font.pixelSize: 13
+        font.pixelSize: 14
         font.features: SceneTheme.numbers
     }
 }

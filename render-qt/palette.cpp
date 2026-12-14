@@ -48,6 +48,14 @@ QColor haloColor(const QString &token)
     return c;
 }
 
+QColor toneColor(const QColor &ink)
+{
+    const QColor card("#111111");
+    const double mix = 0.46;
+    return QColor::fromRgbF(card.redF() + (ink.redF() - card.redF()) * mix, card.greenF() + (ink.greenF() - card.greenF()) * mix,
+                            card.blueF() + (ink.blueF() - card.blueF()) * mix);
+}
+
 QString texWithColors(QString tex)
 {
     static const QRegularExpression colorCommand(QStringLiteral("\\\\(textcolor|color)\\{([^}]*)\\}"));

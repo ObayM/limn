@@ -79,6 +79,13 @@ Rectangle {
             visible: scene.error === ""
         }
 
+        Rectangle {
+            width: parent.width
+            height: 1
+            color: SceneTheme.line
+            visible: scene.error === "" && (scene.steps > 0 || scene.controls.length > 0)
+        }
+
         SceneSteps {
             width: parent.width
             scene: scene
