@@ -5,6 +5,7 @@ import { wrongNameHit } from '@/engine/checks/name';
 import { wrongConfigurationHit } from '@/engine/checks/configuration';
 import { missHit } from '@/engine/checks/mark';
 import { missHit as placeMissHit } from '@/engine/checks/place';
+import { reachMissHit, type ReachValues } from '@/engine/checks/reach';
 
 export interface Detour {
   slideId: string;
@@ -78,6 +79,10 @@ export function wrongBranch(slide: SlideIR, answer: unknown): Detour | null {
   }
   if (ex.kind === 'place') {
     const hit = placeMissHit(ex, answer);
+    specific = ex.misses?.find((m) => m.onwrong && hit(m))?.onwrong;
+  }
+  if (ex.kind === 'reach' && answer && typeof answer === 'object') {
+    const hit = reachMissHit(ex, answer as ReachValues);
     specific = ex.misses?.find((m) => m.onwrong && hit(m))?.onwrong;
   }
   if (ex.kind === 'table' && Array.isArray(answer))

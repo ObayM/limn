@@ -27,6 +27,7 @@ import {
 import { isMark, missHit } from '@/engine/checks/mark';
 import { tracePath } from '@/engine/checks/hotspot';
 import { isPlaceComplete, isPlaced, missHit as placeMissHit } from '@/engine/checks/place';
+import { isReached, reachMissHit, reachSolution, reachStart } from '@/engine/checks/reach';
 
 const sameSequence = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
 
@@ -272,6 +273,13 @@ export const exercises = {
     check: (slide, v) => isPlaced(slide.exercise, v),
     solution: (slide) => slide.exercise.pins.map((p) => p.text),
     trace: (slide, v) => missesHit(slide.exercise.misses, placeMissHit(slide.exercise, v)),
+  },
+  reach: {
+    initial: (slide) => reachStart(slide.scene),
+    isComplete: (_slide, v) => Boolean(v),
+    check: (slide, v) => isReached(slide.exercise, v),
+    solution: (slide) => reachSolution(slide.exercise),
+    trace: (slide, v) => missesHit(slide.exercise.misses, reachMissHit(slide.exercise, v)),
   },
   essay: {
     self: true,

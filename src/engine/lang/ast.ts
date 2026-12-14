@@ -1,5 +1,6 @@
 import type { PART_KINDS } from '@/engine/ir/schema';
 import type { CALLOUT_TONES } from '@/engine/ir/lesson';
+import type { ReachCondition } from '@/engine/checks/reach';
 
 export type PartKind = (typeof PART_KINDS)[number];
 export type CalloutTone = (typeof CALLOUT_TONES)[number];
@@ -241,6 +242,13 @@ export type Stmt =
       ln: number;
     }
   | {
+      k: 'reach';
+      goal: { values: ReachCondition; ln: number } | null;
+      misses: ReachMiss[];
+      common: ExerciseCommon;
+      ln: number;
+    }
+  | {
       k: 'video';
       slug: string;
       props: PropMap;
@@ -337,6 +345,8 @@ export type MarkMiss = { words: string; why?: string; onwrong?: Branch; ln: numb
 export type PlacePin = { text: string; at: Expr; ln: number; col: number };
 
 export type PlaceMiss = { chip: string; pin: string; why: string; onwrong?: Branch; ln: number };
+
+export type ReachMiss = { when: ReachCondition; why: string; onwrong?: Branch; ln: number };
 
 export type TableCell = { expr: Expr; wrong: WrongAnswer[]; ln: number };
 

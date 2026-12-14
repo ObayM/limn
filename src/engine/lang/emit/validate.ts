@@ -75,7 +75,12 @@ export function exerciseBranches(
     for (const w of exercise.wrong ?? []) if (w.onwrong) out.push(w.onwrong);
   if (exercise.kind === 'name' || exercise.kind === 'configuration')
     for (const w of exercise.wrong ?? []) if (w.onwrong) out.push(w.onwrong);
-  if (exercise.kind === 'match' || exercise.kind === 'mark' || exercise.kind === 'place')
+  if (
+    exercise.kind === 'match' ||
+    exercise.kind === 'mark' ||
+    exercise.kind === 'place' ||
+    exercise.kind === 'reach'
+  )
     for (const m of exercise.misses ?? []) if (m.onwrong) out.push(m.onwrong);
   if (exercise.kind === 'table')
     for (const cell of exercise.rows.flat())

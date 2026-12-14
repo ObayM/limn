@@ -309,6 +309,31 @@ export const EXERCISES: readonly ConstructSpec[] = [
       'scene flow {\n  box dna = "DNA in the nucleus"\n  box b1 = ?\n  box b2 = ?\n  box chain = "A chain of amino acids"\n  dna -> b1 { label: "transcription" }\n  b1 -> b2 -> chain\n}\nplace {\n  ask "Fill the two empty boxes."\n  pin "mRNA carries a copy out" -> b1\n  pin "A ribosome reads it" -> b2\n  decoy "DNA leaves the nucleus"\n  miss "DNA leaves the nucleus" -> "mRNA carries a copy out" "DNA stays in the nucleus. Only a copy leaves."\n  ! "The copy, mRNA, leaves the nucleus and a ribosome reads it into a chain."\n}',
   },
   {
+    keyword: 'reach',
+    family: 'exercise',
+    tier: 'lesson-extras',
+    syntax:
+      'reach {\n  ask "..."\n  goal: { <name>: <value>, ... }\n  [miss { <name>: <value>, ... } "why" [-> "detour-id" [retry]]]\n  [hint "..."]\n  [! "explanation"]\n}',
+    doc: "The learner moves the slide's scene into a target state and presses Check: it is how a teacher asks a question inside an interactive scene, \"step until every box holds one electron\" or \"drag the peak to where the catalyst puts it\". The slide needs a scene with something to move. `goal` lists the scene's own state names and the value each must hold, all at once. A name is a number `param` or a `bool` (moved by a slider, a stepper, a toggle or a dragged point), or `step`, the 1-based step of the scene's `step \"...\" { ... }` beats. A value is a number, `true` or `false`, or a range `[lo, hi]` (inclusive). A number must lie inside the param's `range` and be one the learner can land on exactly: with `step: s` on the param it is the minimum plus a whole number of steps, and a param with no `step` takes only a range. The goal must not already hold when the scene starts. `miss { ... } \"why\"` (repeatable) shows its why when the checked state matches every entry, with the same value forms and an optional `-> \"detour-id\"`.",
+    props: [
+      {
+        name: 'goal',
+        type: 'str',
+        required: true,
+        shows: '{ name: number | true | false | [lo, hi], ... }',
+        doc: 'the scene state to reach, every entry at once',
+      },
+      {
+        name: 'miss',
+        type: 'str',
+        shows: '{ name: value, ... } "why" [-> "detour-id"]',
+        doc: 'feedback shown when the checked state matches every entry (repeatable)',
+      },
+    ],
+    example:
+      'scene plane {\n  x: [0, 6]\n  y: [0, 2]\n  param n = 0 { range: [0, 8], step: 1 }\n  bool lit = false\n  label at (1, 1) = "electrons ${n}"\n  stepper n { step: 1 }\n  toggle lit { label: "light" }\n}\nreach {\n  ask "Step until every 3d box holds one electron."\n  goal: { n: 5 }\n  miss { n: 6 } "The sixth one pairs up. Each box takes one first."\n  miss { n: [0, 4] } "Some boxes are still empty."\n  hint "Count the empty boxes."\n  skill: "Fe3+ in boxes"\n}',
+  },
+  {
     keyword: 'table',
     family: 'exercise',
     tier: 'exercises-advanced',

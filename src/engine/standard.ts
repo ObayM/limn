@@ -109,6 +109,7 @@ function studentText(slide: SlideIR): string[] {
         ...(ex.decoys ?? []),
         ...(ex.misses ?? []).map((m) => m.why)
       );
+    if (ex.kind === 'reach') out.push(...(ex.misses ?? []).map((m) => m.why));
     if (ex.stuck) out.push(...workedLines(ex.stuck.steps), ex.stuck.text ?? '');
   }
   out.push(...slideScenes(slide).flatMap(labelTexts));

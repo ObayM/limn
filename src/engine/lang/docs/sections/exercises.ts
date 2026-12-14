@@ -83,5 +83,6 @@ export const exercisesSection: DocSection = {
     },
     docEntry(specOf('mark')),
     docEntry(specOf('place')),
+    docEntry(specOf('reach')),
   ],
 };

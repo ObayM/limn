@@ -304,6 +304,23 @@ const placeExercise = z.object({
   ...exerciseBase,
 });
 
+const reachValue = z.union([z.number(), z.boolean(), z.tuple([z.number(), z.number()])]);
+
+const reachExercise = z.object({
+  kind: z.literal('reach'),
+  goal: z.record(z.string(), reachValue),
+  misses: z
+    .array(
+      z.object({
+        when: z.record(z.string(), reachValue),
+        why: z.string(),
+        onwrong: branch.optional(),
+      })
+    )
+    .optional(),
+  ...exerciseBase,
+});
+
 const exercise = z.discriminatedUnion('kind', [
   quizExercise,
   numericExercise,
@@ -320,6 +337,7 @@ const exercise = z.discriminatedUnion('kind', [
   essayExercise,
   markExercise,
   placeExercise,
+  reachExercise,
 ]);
 
 export const goal = z.object({
