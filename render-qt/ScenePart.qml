@@ -79,7 +79,7 @@ Item {
 
             ShapePath {
                 strokeColor: SceneTheme.wire
-                strokeWidth: 14
+                strokeWidth: 12
                 fillColor: "transparent"
                 joinStyle: ShapePath.RoundJoin
                 capStyle: ShapePath.RoundCap
@@ -96,11 +96,11 @@ Item {
             Rectangle {
                 required property point modelData
 
-                x: modelData.x - 12
-                y: modelData.y - 12
-                width: 24
-                height: 24
-                radius: 12
+                x: modelData.x - 9
+                y: modelData.y - 9
+                width: 18
+                height: 18
+                radius: 9
                 color: SceneTheme.wire
             }
         }
@@ -660,11 +660,11 @@ Item {
                 Rectangle {
                     required property point modelData
 
-                    x: modelData.x - 10
-                    y: modelData.y - 10
-                    width: 20
-                    height: 20
-                    radius: 10
+                    x: modelData.x - 9
+                    y: modelData.y - 9
+                    width: 18
+                    height: 18
+                    radius: 9
                     color: part.contact
                 }
             }
@@ -686,11 +686,11 @@ Item {
                 }
 
                 Rectangle {
-                    x: -7
-                    y: -7
-                    width: (part.spec.lever ?? 0) + 14
-                    height: 14
-                    radius: 7
+                    x: -6
+                    y: -6
+                    width: (part.spec.lever ?? 0) + 12
+                    height: 12
+                    radius: 6
                     color: throw2.ink
 
                     Behavior on width {
@@ -704,11 +704,11 @@ Item {
             }
 
             Rectangle {
-                x: throw2.pivot.x - 10
-                y: throw2.pivot.y - 10
-                width: 20
-                height: 20
-                radius: 10
+                x: throw2.pivot.x - 9
+                y: throw2.pivot.y - 9
+                width: 18
+                height: 18
+                radius: 9
                 color: throw2.ink
             }
         }

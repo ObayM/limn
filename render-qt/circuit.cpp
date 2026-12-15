@@ -698,10 +698,10 @@ void part(const Object &o, const Context &c, Item &it)
     };
     static const QHash<QString, double> halfWidths = {
         {"lamp", 20}, {"battery", 26}, {"resistor", 14}, {"rheostat", 24}, {"switch", 12},
-        {"ammeter", 40}, {"voltmeter", 40}, {"wire", 7}, {"switch2", 12},
+        {"ammeter", 40}, {"voltmeter", 40}, {"wire", 6}, {"switch2", 12},
     };
     const double reach = inner ? 108 : reaches.value(kind);
-    const double size = reach > 0 ? std::clamp((length / 2 - 4) / reach, 0.0, 1.0) : 1;
+    const double size = reach > 0 ? std::clamp((length / 2 - 4) / reach, 0.0, 0.85) : 1;
     const double halfWidth = (inner ? 40 : halfWidths.value(kind)) * size;
     const double angle = std::atan2(u.y(), u.x()) * 180 / std::numbers::pi;
     m.insert({{"mid", mid}, {"angle", angle}, {"size", size}, {"flip", flip}});
