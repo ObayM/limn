@@ -221,7 +221,7 @@ Item {
                 y: part.mid.y
                 visible: part.visible && bulb.lit > 0
                 opacity: part.opacity * Math.min(1, bulb.lit * 1.7)
-                scale: Math.min(part.size * 44 * (1.3 + 1.7 * bulb.lit), Math.min(part.mid.x, part.mid.y, part.width - part.mid.x, part.height - part.mid.y) / 0.9) / 100
+                scale: Math.min(part.size * 44 * (1.1 + 0.9 * bulb.lit), Math.min(part.mid.x, part.mid.y, part.width - part.mid.x, part.height - part.mid.y) / 0.9) / 100
                 transformOrigin: Item.TopLeft
 
                 Shape {
@@ -236,11 +236,11 @@ Item {
                             focalX: 0
                             focalY: 0
 
-                            GradientStop { position: 0; color: part.fade(light.near, 0.9) }
-                            GradientStop { position: 0.25; color: part.fade(light.near, 0.6) }
-                            GradientStop { position: 0.4; color: part.fade(light.away, 0.32) }
-                            GradientStop { position: 0.6; color: part.fade(light.away, 0.12) }
-                            GradientStop { position: 0.8; color: part.fade(light.away, 0.03) }
+                            GradientStop { position: 0; color: part.fade(light.near, 0.45) }
+                            GradientStop { position: 0.25; color: part.fade(light.near, 0.3) }
+                            GradientStop { position: 0.4; color: part.fade(light.away, 0.16) }
+                            GradientStop { position: 0.6; color: part.fade(light.away, 0.06) }
+                            GradientStop { position: 0.8; color: part.fade(light.away, 0.015) }
                             GradientStop { position: 1; color: part.fade(light.away, 0) }
                         }
 
