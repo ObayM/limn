@@ -87,7 +87,7 @@ QString isolateRuns(const QString &line)
         while (end < line.size() && !rightToLeft(line[end]))
             ++end;
         qsizetype from = start, to = end;
-        while (from < to && (line[from].isSpace() || relations.contains(line[from])))
+        while (from < to && (line[from].isSpace() || loose.contains(line[from]) || relations.contains(line[from])))
             ++from;
         while (to > from && loose.contains(line[to - 1]))
             --to;
