@@ -29,6 +29,7 @@ qt_add_qml_module(limn
         SceneDot.qml
         SceneLabel.qml
         SceneTube.qml
+        ScenePart.qml
         ScenePulse.qml
         SceneImage.qml
         SceneSteps.qml
@@ -45,6 +46,7 @@ qt_add_qml_module(limn
         frame.h frame.cpp
         objects.h objects.cpp
         tube.h tube.cpp
+        circuit.h circuit.cpp
         scene.h scene.cpp
         artex.h artex.cpp
         formula.h formula.cpp

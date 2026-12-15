@@ -71,6 +71,24 @@ Item {
         }
     }
 
+    Item {
+        id: wireLayer
+
+        anchors.fill: parent
+    }
+
+    Item {
+        id: flowLayer
+
+        anchors.fill: parent
+    }
+
+    Item {
+        id: glowLayer
+
+        anchors.fill: parent
+    }
+
     Repeater {
         model: plot.scene
 
@@ -120,6 +138,17 @@ Item {
 
                 SceneImage {
                     scene: plot.scene
+                }
+            }
+
+            DelegateChoice {
+                roleValue: "part"
+
+                ScenePart {
+                    notation: plot.scene.notation
+                    wires: wireLayer
+                    flow: flowLayer
+                    glow: glowLayer
                 }
             }
 

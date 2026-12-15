@@ -21,6 +21,10 @@ QtObject {
     readonly property color blue: "#346bf1"
     readonly property color blueLight: "#5a91ff"
     readonly property color warning: "#ff9f4a"
+    readonly property color slate: "#2e2e2e"
+    readonly property color slateRim: "#5a5a5a"
+    readonly property color wire: "#3d3d3d"
+    readonly property color lamp: "#ffdc73"
 
     readonly property string font: "Inter"
     readonly property var numbers: ({ "tnum": 1 })

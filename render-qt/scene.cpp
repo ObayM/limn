@@ -181,6 +181,7 @@ QVariant LimnScene::data(const QModelIndex &index, int role) const
     case BoxRole: return it.box;
     case PulseRole: return it.pulse;
     case MixedRole: return it.mixed;
+    case PartRole: return it.part;
     }
     return {};
 }
@@ -195,7 +196,7 @@ QHash<int, QByteArray> LimnScene::roleNames() const
         {TexRole, "tex"}, {AnchorRole, "anchor"}, {SizeRole, "size"}, {LayerRole, "layer"},
         {FillColorRole, "fillInk"}, {LabelShiftRole, "labelShift"},
         {LabelAtRole, "labelAt"}, {PartsRole, "parts"}, {SourceRole, "source"},
-        {BoxRole, "box"}, {PulseRole, "pulse"}, {MixedRole, "mixed"},
+        {BoxRole, "box"}, {PulseRole, "pulse"}, {MixedRole, "mixed"}, {PartRole, "part"},
     };
 }
 
@@ -272,6 +273,7 @@ void LimnScene::load()
     state.clear();
     defs.clear();
     objects.clear();
+    circuit = {};
     items.clear();
     tweens.clear();
     tweenTimer.stop();
@@ -298,7 +300,7 @@ void LimnScene::load()
     spaceType = space["type"].toString();
     if (parseError.error != QJsonParseError::NoError)
         problem = parseError.errorString();
-    else if (spaceType != "plane" && spaceType != "numberline" && spaceType != "space3")
+    else if (spaceType != "plane" && spaceType != "numberline" && spaceType != "space3" && spaceType != "circuit")
         problem = QStringLiteral("unsupported space \"%1\"").arg(spaceType);
     if (!problem.isEmpty()) {
         endResetModel();
@@ -379,6 +381,7 @@ void LimnScene::load()
             objects.push_back(std::move(rise));
         }
     }
+    circuit.load(objects, space, names);
     for (size_t i = 0; readoutObject < 0 && i < objects.size(); i++)
         if (objects[i].type == "label3" && objects[i].fixed)
             readoutObject = int(i);
@@ -396,6 +399,7 @@ void LimnScene::load()
         setMany(foldTo(0));
         attend(timeline.front());
     }
+    measureCircuit();
     recomputeDefs();
     if (w > 0) {
         fitContent();
@@ -539,7 +543,7 @@ void LimnScene::refresh(bool all)
         rebuildFrame();
     const QHash<QString, QPointF> points = pointPositions();
     const QPointF centre = frame.space3 ? frame.project(figureCentre(objects, scope, frame)) : QPointF();
-    const Context context{frame, scope, points, xSlot, tSlot, readoutObject >= 0 ? &objects[readoutObject] : nullptr, centre, showAxes, mathNotation == u"ar"};
+    const Context context{frame, scope, points, xSlot, tSlot, readoutObject >= 0 ? &objects[readoutObject] : nullptr, centre, showAxes, mathNotation == u"ar", false, &circuit};
     std::vector<Item> next;
     next.reserve(objects.size());
     for (const Object &o : objects)
@@ -602,6 +606,33 @@ void LimnScene::recomputeDefs()
 {
     for (const auto &[slot, expr] : defs)
         scope[slot] = expr.eval(scope);
+    circuit.solve(scope);
+}
+
+void LimnScene::measureCircuit()
+{
+    if (circuit.empty())
+        return;
+    Scope init(names.count(), Value::of(std::nan("")));
+    for (const StateVar &v : state)
+        init[v.slot] = v.init;
+    std::vector<Scope> reach = {init};
+    for (const bool high : {true, false}) {
+        Scope pushed = init;
+        for (const StateVar &v : state)
+            if (!v.boolean && v.init.kind == Value::Number && std::isfinite(high ? v.max : v.min))
+                pushed[v.slot] = Value::of(high ? v.max : v.min);
+        reach.push_back(pushed);
+    }
+    const size_t bases = reach.size();
+    for (const StateVar &v : state)
+        if (v.boolean)
+            for (size_t i = 0; i < bases; i++) {
+                Scope flipped = reach[i];
+                flipped[v.slot] = Value::of(!flipped[v.slot].truthy());
+                reach.push_back(flipped);
+            }
+    circuit.measure(reach);
 }
 
 qreal LimnScene::heightFor(qreal width) const
@@ -689,6 +720,10 @@ bool LimnScene::grab(qreal x, qreal y)
     if (i < 0) {
         turning = turnable();
         return turning;
+    }
+    if (objects[i].type == u"part") {
+        set(objects[i].part.bind, !value(objects[i].part.bind).toBool());
+        return true;
     }
     grabbedIndex = i;
     grabOffset = QPointF(x, y) - items[i].at;

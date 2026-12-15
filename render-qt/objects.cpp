@@ -1,6 +1,7 @@
 #include "objects.h"
 
 #include "artex.h"
+#include "circuit.h"
 #include "palette.h"
 #include "tube.h"
 
@@ -41,7 +42,7 @@ QString kindOf(const QString &type)
         {"label3", "text"}, {"arc3", "mark"},
         {"angle", "mark"}, {"dimension", "mark"}, {"brace", "mark"}, {"callout", "mark"},
         {"slope", "mark"}, {"rise", "mark"}, {"highlight", "shape"}, {"tube", "tube"},
-        {"image", "image"},
+        {"image", "image"}, {"part", "part"},
     };
     return kinds.value(type);
 }
@@ -991,7 +992,7 @@ QRectF bounds(const Item &it)
 {
     if (it.kind == "image" || it.kind == "tube")
         return it.box;
-    QRectF box;
+    QRectF box = it.box;
     for (const QPolygonF &p : it.strokes)
         box |= p.boundingRect();
     for (const QPolygonF &p : it.guides)
@@ -1005,7 +1006,7 @@ QRectF bounds(const Item &it)
             box |= textBox(it.text, false, it.labelAt + it.labelShift, 16, it.anchor, true);
     } else if (!it.text.isEmpty()) {
         const bool plain = it.kind == "shape";
-        box |= textBox(it.text, it.tex || it.mixed, it.at, plain ? 16 : it.size, plain ? 0 : it.anchor, true);
+        box |= textBox(it.text, it.tex || it.mixed, it.kind == "part" ? it.labelAt : it.at, plain ? 16 : it.size, plain ? 0 : it.anchor, true);
     }
     return box;
 }
@@ -1091,6 +1092,28 @@ Object Object::parse(const QJsonObject &json, Names &names)
         const QJsonObject into = json["to"].toObject();
         o.into = {into["x"].toDouble(), into["y"].toDouble()};
         o.intoSize = into["size"].toDouble();
+    }
+    if (o.type == "part") {
+        auto at = [&](const char *key) {
+            const QJsonArray p = json[QLatin1String(key)].toArray();
+            return QPointF(p.at(0).toDouble(), p.at(1).toDouble());
+        };
+        o.part.kind = json["kind"].toString();
+        o.part.from = at("from");
+        o.part.to = at("to");
+        o.part.to2 = at("to2");
+        o.part.forked = json["to2"].isArray();
+        o.part.emf = compile("emf");
+        o.part.rin = compile("rin");
+        o.part.inner = compile("inner");
+        o.part.ohm = compile("ohm");
+        o.part.closed = compile("closed");
+        o.part.thrown = compile("thrown");
+        o.part.open = compile("open");
+        o.part.bind = json["bind"].toString();
+        o.part.full = json["full"].toDouble();
+        o.part.blind = json["blind"].toBool();
+        o.part.circuit = json["circuit"].toInt(-1);
     }
     const bool space3 = o.type.endsWith('3');
     for (const QJsonValue &p : json["points"].toArray()) {
@@ -1224,7 +1247,7 @@ Item buildItem(const Object &o, const Context &c)
         {"plane3", plane3}, {"label3", label3}, {"arc3", arc3}, {"angle", angle},
         {"dimension", dimension}, {"brace", brace}, {"callout", callout},
         {"slope", slope}, {"rise", rise}, {"highlight", highlight}, {"tube", tube},
-        {"image", image},
+        {"image", image}, {"part", part},
     };
     builders.value(o.type)(o, c, it);
     if (!it.visible) {
@@ -1279,6 +1302,7 @@ QList<int> changedRoles(const Item &a, const Item &b)
     check(a.box != b.box, BoxRole);
     check(a.pulse != b.pulse, PulseRole);
     check(a.mixed != b.mixed, MixedRole);
+    check(a.part != b.part, PartRole);
     return roles;
 }
 

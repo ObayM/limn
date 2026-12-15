@@ -7,6 +7,7 @@ Item {
     required property var model
     property string notation
     property bool plated
+    property point at: model.at
     readonly property bool math: model.tex && formula.status === Loader.Ready && formula.item.valid
     readonly property int pixels: Math.round(model.size)
     readonly property bool onFace: Qt.colorEqual(model.ink, SceneTheme.card)
@@ -61,8 +62,8 @@ Item {
         id: plain
 
         visible: !label.math && !label.model.mixed
-        x: label.inside(label.model.at.x - implicitWidth * label.model.anchor / 2, implicitWidth)
-        y: label.model.at.y - baselineOffset
+        x: label.inside(label.at.x - implicitWidth * label.model.anchor / 2, implicitWidth)
+        y: label.at.y - baselineOffset
         text: label.model.label
         horizontalAlignment: [Text.AlignLeft, Text.AlignHCenter, Text.AlignRight][label.model.anchor]
         color: label.model.ink
@@ -77,8 +78,8 @@ Item {
 
         active: label.model.tex
         visible: label.math
-        x: label.inside(label.model.at.x - width * label.model.anchor / 2, width)
-        y: label.model.at.y - (item?.baselineOffset ?? 0)
+        x: label.inside(label.at.x - width * label.model.anchor / 2, width)
+        y: label.at.y - (item?.baselineOffset ?? 0)
 
         sourceComponent: LimnMath {
             width: implicitWidth
@@ -94,8 +95,8 @@ Item {
         id: mixed
 
         active: label.model.mixed
-        x: label.inside(label.model.at.x - width * label.model.anchor / 2, width)
-        y: label.model.at.y + (metrics.descent - metrics.ascent - height) / 2
+        x: label.inside(label.at.x - width * label.model.anchor / 2, width)
+        y: label.at.y + (metrics.descent - metrics.ascent - height) / 2
 
         sourceComponent: LimnMathText {
             text: label.model.label

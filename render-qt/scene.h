@@ -1,5 +1,6 @@
 #pragma once
 
+#include "circuit.h"
 #include "objects.h"
 
 #include <QAbstractListModel>
@@ -156,6 +157,7 @@ private:
     void drag3(QPointF to);
     bool assign(const QString &name, const limn::Value &value);
     void recomputeDefs();
+    void measureCircuit();
     void tick();
     void parseTimeline(const QJsonArray &steps);
     QHash<QString, limn::Value> foldTo(int step) const;
@@ -198,6 +200,7 @@ private:
     std::vector<StateVar> state;
     std::vector<std::pair<int, limn::Expr>> defs;
     std::vector<limn::Object> objects;
+    limn::Circuit circuit;
     std::vector<limn::Item> items;
     int readoutObject = -1;
     int xSlot = -1;

@@ -39,6 +39,7 @@ enum ItemRole {
     BoxRole,
     PulseRole,
     MixedRole,
+    PartRole,
 };
 
 struct Item {
@@ -68,6 +69,7 @@ struct Item {
     QString source;
     QRectF box;
     double pulse = 1;
+    QVariantMap part;
     int layer = 0;
     double depth = 0;
 };
@@ -80,6 +82,17 @@ struct Drag {
     QString along;
     double snapX = 0;
     double snapY = 0;
+};
+
+struct CircuitPart {
+    QString kind;
+    QPointF from, to, to2;
+    bool forked = false;
+    Expr emf, rin, inner, ohm, closed, thrown, open;
+    QString bind;
+    double full = 0;
+    bool blind = false;
+    int circuit = -1;
 };
 
 struct Object {
@@ -125,11 +138,14 @@ struct Object {
     double tTo = 1;
     int steps = 240;
     Drag drag;
+    CircuitPart part;
 
     static Object parse(const QJsonObject &json, Names &names);
     bool supported() const;
     bool named(const QStringList &ids) const;
 };
+
+class Circuit;
 
 struct Context {
     const Frame &frame;
@@ -142,6 +158,7 @@ struct Context {
     bool axes;
     bool arabic;
     bool everything = false;
+    const Circuit *circuit = nullptr;
 };
 
 Vec3 figureCentre(const std::vector<Object> &objects, const Scope &s, const Frame &f);
