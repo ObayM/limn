@@ -11,6 +11,7 @@ using namespace limn;
 
 namespace {
 
+const QColor faceText("#111111");
 const double hitRadius = 26;
 const double turnPerPixel = 0.5;
 const double focusDim = 0.34;
@@ -94,6 +95,21 @@ void fadeFarFaces(std::vector<Item> &items, const std::vector<Object> &objects)
             items[i].opacity *= 0.4 + 0.6 * (items[i].depth - farthest) / (nearest - farthest);
 }
 
+void inkLabelsOnFaces(std::vector<Item> &items, const std::vector<Object> &objects)
+{
+    for (size_t i = 0; i < items.size(); i++) {
+        if (objects[i].type != "label" || !objects[i].color.isEmpty() || !items[i].visible)
+            continue;
+        const QPointF middle = items[i].box.center();
+        for (size_t j = 0; j < i; j++)
+            if (items[j].visible && items[j].fillOpacity == 1 && items[j].fillColor.lightnessF() > 0.5 && objects[j].type != "vector"
+                && items[j].fill.containsPoint(middle, Qt::OddEvenFill)) {
+                items[i].color = faceText;
+                break;
+            }
+    }
+}
+
 QStringList idList(const QJsonValue &v)
 {
     QStringList out;
@@ -151,7 +167,6 @@ QVariant LimnScene::data(const QModelIndex &index, int role) const
     case RadiusRole: return it.radius;
     case OpenRole: return it.open;
     case DraggableRole: return it.draggable;
-    case HaloRole: return it.halo;
     case GuidesRole: return QVariant::fromValue(it.guides);
     case TextRole: return it.text;
     case TexRole: return it.tex;
@@ -176,7 +191,7 @@ QHash<int, QByteArray> LimnScene::roleNames() const
         {KindRole, "kind"}, {VisibleRole, "shown"}, {OpacityRole, "alpha"}, {ColorRole, "ink"},
         {WidthRole, "lineWidth"}, {DashRole, "dash"}, {StrokesRole, "strokes"}, {FillRole, "fill"},
         {FillOpacityRole, "fillAlpha"}, {AtRole, "at"}, {RadiusRole, "radius"}, {OpenRole, "open"},
-        {DraggableRole, "draggable"}, {HaloRole, "halo"}, {GuidesRole, "guides"}, {TextRole, "label"},
+        {DraggableRole, "draggable"}, {GuidesRole, "guides"}, {TextRole, "label"},
         {TexRole, "tex"}, {AnchorRole, "anchor"}, {SizeRole, "size"}, {LayerRole, "layer"},
         {FillColorRole, "fillInk"}, {LabelShiftRole, "labelShift"},
         {LabelAtRole, "labelAt"}, {PartsRole, "parts"}, {SourceRole, "source"},
@@ -532,6 +547,8 @@ void LimnScene::refresh(bool all)
     if (frame.space3) {
         stack(next);
         fadeFarFaces(next, objects);
+    } else {
+        inkLabelsOnFaces(next, objects);
     }
     spotlight(next);
     for (size_t i = 0; i < objects.size(); i++) {

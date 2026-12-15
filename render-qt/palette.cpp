@@ -10,17 +10,17 @@ namespace {
 const QHash<QString, QColor> &tokens()
 {
     static const QHash<QString, QColor> table = {
-        {"primary", QColor("#5a91ff")},
-        {"accent", QColor("#b18cff")},
-        {"success", QColor("#5fd39a")},
-        {"danger", QColor("#ff8f8f")},
-        {"warning", QColor("#f2b45a")},
-        {"neutral", QColor("#a1a1a1")},
-        {"current", QColor("#4fd1e0")},
-        {"voltage", QColor("#ff9f5a")},
-        {"resistance", QColor("#4fd1a0")},
-        {"charge", QColor("#e08fff")},
-        {"field", QColor("#ff8fc8")},
+        {"primary", QColor("#5cc8f2")},
+        {"accent", QColor("#b48cff")},
+        {"success", QColor("#4fd6a0")},
+        {"danger", QColor("#ff7070")},
+        {"warning", QColor("#ff9f4a")},
+        {"neutral", QColor("#ececec")},
+        {"current", QColor("#ffdc73")},
+        {"voltage", QColor("#ff9f4a")},
+        {"resistance", QColor("#4fd6a0")},
+        {"charge", QColor("#ff7070")},
+        {"field", QColor("#b48cff")},
         {"var(--color-neutral-800)", QColor("#f5f5f5")},
         {"var(--color-neutral-500)", QColor("#a1a1a1")},
         {"var(--color-neutral-400)", QColor("#6b6b6b")},
@@ -41,19 +41,9 @@ QColor paletteColor(const QString &token)
     return parsed.isValid() ? parsed : tokens().value("primary");
 }
 
-QColor haloColor(const QString &token)
+QColor rimColor(const QColor &face)
 {
-    QColor c = token.isEmpty() || token == "primary" ? QColor("#346bf1") : paletteColor(token);
-    c.setAlphaF(0.25f);
-    return c;
-}
-
-QColor toneColor(const QColor &ink)
-{
-    const QColor card("#111111");
-    const double mix = 0.46;
-    return QColor::fromRgbF(card.redF() + (ink.redF() - card.redF()) * mix, card.greenF() + (ink.greenF() - card.greenF()) * mix,
-                            card.blueF() + (ink.blueF() - card.blueF()) * mix);
+    return QColor::fromRgbF(face.redF() * 0.7f, face.greenF() * 0.7f, face.blueF() * 0.7f);
 }
 
 QString texWithColors(QString tex)

@@ -25,7 +25,6 @@ enum ItemRole {
     RadiusRole,
     OpenRole,
     DraggableRole,
-    HaloRole,
     GuidesRole,
     TextRole,
     TexRole,
@@ -47,7 +46,7 @@ struct Item {
     bool visible = false;
     double opacity = 1;
     QColor color;
-    double width = 2;
+    double width = 4;
     int dash = 0;
     QList<QPolygonF> strokes;
     QPolygonF fill;
@@ -57,7 +56,6 @@ struct Item {
     double radius = 0;
     bool open = false;
     bool draggable = false;
-    QColor halo;
     QList<QPolygonF> guides;
     QString text;
     bool tex = false;

@@ -9,6 +9,7 @@ Item {
     property bool plated
     readonly property bool math: model.tex && formula.status === Loader.Ready && formula.item.valid
     readonly property int pixels: Math.round(model.size)
+    readonly property bool onFace: Qt.colorEqual(model.ink, SceneTheme.card)
 
     anchors.fill: parent
     z: model.layer
@@ -39,6 +40,21 @@ Item {
         radius: 4
         color: SceneTheme.card
         opacity: 0.9
+    }
+
+    Repeater {
+        model: plain.visible && !label.onFace ? 8 : 0
+
+        Text {
+            required property int index
+
+            x: plain.x + 2 * Math.cos(index * Math.PI / 4)
+            y: plain.y + 2 * Math.sin(index * Math.PI / 4)
+            text: plain.text
+            horizontalAlignment: plain.horizontalAlignment
+            color: SceneTheme.card
+            font: plain.font
+        }
     }
 
     Text {

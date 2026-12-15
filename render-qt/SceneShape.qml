@@ -33,7 +33,7 @@ Shape {
         joinStyle: ShapePath.RoundJoin
         capStyle: ShapePath.RoundCap
         strokeStyle: shape.model.dash ? ShapePath.DashLine : ShapePath.SolidLine
-        dashPattern: shape.model.dash === 2 ? [0.01, 7 / shape.model.lineWidth] : [7 / shape.model.lineWidth, 6 / shape.model.lineWidth]
+        dashPattern: [0.01, 11 / shape.model.lineWidth]
 
         PathMultiline {
             paths: shape.model.strokes
@@ -47,7 +47,7 @@ Shape {
         text: shape.model.label
         color: shape.model.ink
         font.family: SceneTheme.font
-        font.pixelSize: 14
+        font.pixelSize: 16
         font.weight: Font.Medium
         font.features: SceneTheme.numbers
     }

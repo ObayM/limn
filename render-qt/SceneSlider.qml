@@ -13,7 +13,6 @@ Item {
     }
     readonly property real span: control.max - control.min
     readonly property real fraction: span > 0 ? Math.max(0, Math.min(1, (value - control.min) / span)) : 0
-    readonly property bool active: input.pressed || input.containsMouse || activeFocus
 
     function setFraction(f) {
         const raw = control.min + Math.max(0, Math.min(1, f)) * span
@@ -69,40 +68,34 @@ Item {
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width
-            height: 4
-            radius: 2
+            height: 6
+            radius: 3
             color: SceneTheme.inputLine
         }
 
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             width: slider.fraction * parent.width
-            height: 4
-            radius: 2
-            color: SceneTheme.blueLight
+            height: 6
+            radius: 3
+            color: SceneTheme.blue
         }
 
         Rectangle {
-            width: 28
-            height: 28
-            radius: 14
-            x: slider.fraction * track.width - 14
+            objectName: "knob"
+            width: 20
+            height: 20
+            radius: 10
+            x: slider.fraction * track.width - 10
             anchors.verticalCenter: parent.verticalCenter
-            color: SceneTheme.halo
-            opacity: slider.active ? 1 : 0
-            scale: input.pressed ? 1.15 : 1
-
-            Behavior on opacity {
-                NumberAnimation {
-                    duration: SceneTheme.hoverDuration
-                }
-            }
+            color: "white"
+            scale: input.pressed ? 1.3 : input.containsMouse ? 1.1 : 1
 
             Behavior on scale {
                 enabled: SceneTheme.motion
 
                 NumberAnimation {
-                    duration: 260
+                    duration: 200
                     easing.type: Easing.BezierSpline
                     easing.bezierCurve: SceneTheme.spring
                 }
@@ -110,21 +103,11 @@ Item {
         }
 
         Rectangle {
-            objectName: "knob"
-            width: 16
-            height: 16
-            radius: 8
-            x: slider.fraction * track.width - 8
-            anchors.verticalCenter: parent.verticalCenter
-            color: "white"
-        }
-
-        Rectangle {
             visible: slider.activeFocus && !input.pressed
-            width: 22
-            height: 22
-            radius: 11
-            x: slider.fraction * track.width - 11
+            width: 28
+            height: 28
+            radius: 14
+            x: slider.fraction * track.width - 14
             anchors.verticalCenter: parent.verticalCenter
             color: "transparent"
             border.width: 2

@@ -152,10 +152,11 @@ Item {
 
             ShapePath {
                 strokeColor: SceneTheme.warning
-                strokeWidth: 2.5
+                strokeWidth: 4
                 fillColor: "transparent"
+                capStyle: ShapePath.RoundCap
                 strokeStyle: ShapePath.DashLine
-                dashPattern: [6 / 2.5, 5 / 2.5]
+                dashPattern: [0.01, 2.75]
 
                 PathRectangle {
                     x: ring.box.x

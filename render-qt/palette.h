@@ -6,8 +6,7 @@
 namespace limn {
 
 QColor paletteColor(const QString &token);
-QColor haloColor(const QString &token);
-QColor toneColor(const QColor &ink);
+QColor rimColor(const QColor &face);
 QString texWithColors(QString tex);
 
 }

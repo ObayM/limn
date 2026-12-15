@@ -16,12 +16,11 @@ QtObject {
     readonly property color hover: Qt.rgba(1, 1, 1, 0.04)
     readonly property color grid: Qt.rgba(1, 1, 1, 0.07)
     readonly property color axis: Qt.rgba(1, 1, 1, 0.22)
-    readonly property color guide: Qt.rgba(1, 1, 1, 0.28)
+    readonly property color guide: Qt.rgba(1, 1, 1, 0.35)
     readonly property color rail: Qt.rgba(1, 1, 1, 0.45)
     readonly property color blue: "#346bf1"
     readonly property color blueLight: "#5a91ff"
-    readonly property color warning: "#f2b45a"
-    readonly property color halo: Qt.rgba(0.204, 0.42, 0.945, 0.25)
+    readonly property color warning: "#ff9f4a"
 
     readonly property string font: "Inter"
     readonly property var numbers: ({ "tnum": 1 })
