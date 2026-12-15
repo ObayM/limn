@@ -475,6 +475,7 @@ Item {
             Shape {
                 x: cell.at + 30
                 rotation: -part.angle
+                transformOrigin: Item.TopLeft
                 preferredRendererType: Shape.CurveRenderer
 
                 ShapePath {
@@ -490,8 +491,9 @@ Item {
             }
 
             Shape {
-                x: cell.at - 24
+                x: cell.at - 18
                 rotation: -part.angle
+                transformOrigin: Item.TopLeft
                 preferredRendererType: Shape.CurveRenderer
 
                 ShapePath {
