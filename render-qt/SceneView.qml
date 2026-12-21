@@ -29,6 +29,7 @@ Rectangle {
         id: scene
 
         motion: SceneTheme.motion
+        light: SceneTheme.light
     }
 
     Column {

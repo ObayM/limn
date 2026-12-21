@@ -1,6 +1,7 @@
 #include "circuit.h"
 
 #include "artex.h"
+#include "palette.h"
 
 #include <QFontMetricsF>
 #include <QJsonObject>
@@ -23,7 +24,6 @@ const double inf = std::numeric_limits<double>::infinity();
 const double topSpeed = 72;
 const double maxSpeed = 300;
 const double beadGap = 30;
-const QColor labelInk("#f5f5f5");
 
 struct Element {
     enum Kind { Wire, Open, Resistor, Battery };
@@ -667,7 +667,7 @@ void part(const Object &o, const Context &c, Item &it)
         it.visible = false;
         return;
     }
-    it.color = labelInk;
+    it.color = inkColor();
     it.size = 16;
     QString text = o.label.isEmpty() ? (kind == "node" ? o.id : QString()) : o.label.eval(s);
     if (text.size() > 2 && text.startsWith('$') && text.endsWith('$')) {

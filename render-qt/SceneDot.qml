@@ -71,7 +71,7 @@ Item {
         radius: width / 2
         x: dot.cx - width / 2
         y: dot.cy - height / 2
-        color: dot.model.draggable ? "white" : dot.model.open ? SceneTheme.card : dot.model.ink
+        color: dot.model.draggable ? SceneTheme.touch : dot.model.open ? SceneTheme.card : dot.model.ink
         border.width: dot.model.open && !dot.model.draggable ? 4 : 0
         border.color: dot.model.ink
 

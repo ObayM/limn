@@ -7,7 +7,9 @@ namespace limn {
 
 namespace {
 
-const QHash<QString, QColor> &tokens()
+bool light = false;
+
+const QHash<QString, QColor> &darkTokens()
 {
     static const QHash<QString, QColor> table = {
         {"primary", QColor("#5cc8f2")},
@@ -28,6 +30,52 @@ const QHash<QString, QColor> &tokens()
     return table;
 }
 
+const QHash<QString, QColor> &lightTokens()
+{
+    static const QHash<QString, QColor> table = {
+        {"primary", QColor("#1fa2e0")},
+        {"accent", QColor("#8b5cf6")},
+        {"success", QColor("#12b37c")},
+        {"danger", QColor("#ef4f4f")},
+        {"warning", QColor("#f5891f")},
+        {"neutral", QColor("#2b2b2b")},
+        {"current", QColor("#ffd24a")},
+        {"voltage", QColor("#f5891f")},
+        {"resistance", QColor("#12b37c")},
+        {"charge", QColor("#ef4f4f")},
+        {"field", QColor("#8b5cf6")},
+        {"var(--color-neutral-800)", QColor("#1a1a1a")},
+        {"var(--color-neutral-500)", QColor("#6b6b6b")},
+        {"var(--color-neutral-400)", QColor("#a1a1a1")},
+    };
+    return table;
+}
+
+const QHash<QString, QColor> &tokens()
+{
+    return light ? lightTokens() : darkTokens();
+}
+
+}
+
+void setLightPalette(bool on)
+{
+    light = on;
+}
+
+bool lightPalette()
+{
+    return light;
+}
+
+QColor inkColor()
+{
+    return light ? QColor("#1a1a1a") : QColor("#f5f5f5");
+}
+
+QColor cardColor()
+{
+    return light ? QColor("#ffffff") : QColor("#111111");
 }
 
 QColor paletteColor(const QString &token)

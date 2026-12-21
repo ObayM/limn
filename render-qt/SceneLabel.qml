@@ -10,7 +10,7 @@ Item {
     property point at: model.at
     readonly property bool math: model.tex && formula.status === Loader.Ready && formula.item.valid
     readonly property int pixels: Math.round(model.size)
-    readonly property bool onFace: Qt.colorEqual(model.ink, SceneTheme.card)
+    readonly property bool onFace: Qt.colorEqual(model.ink, SceneTheme.faceInk)
 
     anchors.fill: parent
     z: model.layer

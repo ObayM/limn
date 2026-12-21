@@ -29,12 +29,12 @@ Item {
         if (carriers !== "electrons")
             out.push({ sense: 1, shift: both ? 4 * flip : 0, ink: SceneTheme.lamp })
         if (carriers !== "conventional")
-            out.push({ sense: -1, shift: both ? -4 * flip : 0, ink: "#5cc8f2" })
+            out.push({ sense: -1, shift: both ? -4 * flip : 0, ink: SceneTheme.sky })
         return out
     }
-    readonly property color mint: "#4fd6a0"
-    readonly property color coral: "#ff7070"
-    readonly property color chalk: "#ececec"
+    readonly property color mint: SceneTheme.mint
+    readonly property color coral: SceneTheme.coral
+    readonly property color chalk: SceneTheme.chalk
     readonly property color contact: "#8a8a8a"
 
     function rim(c) {
@@ -258,7 +258,7 @@ Item {
 
                 ShapePath {
                     strokeColor: "transparent"
-                    fillColor: "#1d1d1d"
+                    fillColor: SceneTheme.glass
 
                     PathSvg {
                         path: bulb.glass
@@ -479,7 +479,7 @@ Item {
                 preferredRendererType: Shape.CurveRenderer
 
                 ShapePath {
-                    strokeColor: SceneTheme.card
+                    strokeColor: SceneTheme.faceInk
                     strokeWidth: 4
                     fillColor: "transparent"
                     capStyle: ShapePath.RoundCap
@@ -497,7 +497,7 @@ Item {
                 preferredRendererType: Shape.CurveRenderer
 
                 ShapePath {
-                    strokeColor: part.chalk
+                    strokeColor: SceneTheme.slateInk
                     strokeWidth: 4
                     fillColor: "transparent"
                     capStyle: ShapePath.RoundCap
@@ -552,7 +552,7 @@ Item {
             id: knife
 
             readonly property bool closed: part.spec.closed === true
-            readonly property color ink: part.spec.touch === true ? "white" : part.contact
+            readonly property color ink: part.spec.touch === true ? SceneTheme.touch : part.contact
             property real sparked: 1
 
             onClosedChanged: if (closed && SceneTheme.motion) sparks.restart()
@@ -652,7 +652,7 @@ Item {
             id: throw2
 
             readonly property point pivot: part.a
-            readonly property color ink: part.spec.touch === true ? "white" : part.contact
+            readonly property color ink: part.spec.touch === true ? SceneTheme.touch : part.contact
 
             Repeater {
                 model: part.spec.throwA === undefined ? [] : [part.spec.throwA, part.spec.throwB]

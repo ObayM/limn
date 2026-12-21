@@ -1,5 +1,7 @@
 #include "tube.h"
 
+#include "palette.h"
+
 #include <QPainterPath>
 #include <algorithm>
 #include <cmath>
@@ -12,12 +14,12 @@ namespace {
 const QColor glassInk("#a1a1a1");
 const QColor edgeInk("#6b6b6b");
 const QColor stopperInk("#2e2e2e");
-const QColor cardInk("#111111");
 
 QColor shadeInk(const QString &name)
 {
+    if (name == "colourless")
+        return lightPalette() ? QColor("#dfe8ef") : QColor("#2a3036");
     static const QHash<QString, QColor> table = {
-        {"colourless", QColor("#2a3036")},
         {"white", QColor("#efefec")},
         {"milky", QColor("#bebbb3")},
         {"paleyellow", QColor("#e8dd9a")},
@@ -37,7 +39,10 @@ QColor shadeInk(const QString &name)
     return table.value(name, glassInk);
 }
 
-bool needsEdge(const QString &shade) { return shade == "black" || shade == "brown"; }
+bool needsEdge(const QString &shade)
+{
+    return shade == "black" || shade == "brown" || (lightPalette() && (shade == "white" || shade == "milky"));
+}
 
 QColor faded(QColor c, double alpha)
 {
@@ -231,7 +236,7 @@ std::vector<Part> liquid(const Object &o, const Scope &s, const Tube &t)
         const double reach = std::max(0.0, t.top - t.g.wall - 0.06 * t.g.size);
         for (const Bubble &b : bubbleSet) {
             const QPointF c = t.at(b.u * t.g.inner * 0.8, t.g.wall + b.from * (t.top - t.g.wall));
-            Part p = edged(disc(c, b.r * 0.022 * t.g.size * t.u), faded(cardInk, 0.85), glassInk, 0.75, on ? 1 : 0);
+            Part p = edged(disc(c, b.r * 0.022 * t.g.size * t.u), faded(cardColor(), 0.85), glassInk, 0.75, on ? 1 : 0);
             p.moves = 1;
             p.travel = (1 - b.from) * reach * t.u;
             p.phase = b.delay / 1.5;
@@ -358,7 +363,7 @@ std::vector<Part> delivery(const Object &o, const Tube &t)
     path.lineTo(t.at(tx, end));
     const QPolygonF run = path.toSubpathPolygons().value(0);
     out.push_back(stroked({run}, glassInk, 4));
-    out.push_back(stroked({run}, cardInk, 1.6));
+    out.push_back(stroked({run}, cardColor(), 1.6));
     return out;
 }
 
@@ -377,7 +382,7 @@ std::vector<Part> dropper(const Object &o, const Scope &s, const Tube &t)
                       o.falls.valid() && o.falls.truthy(s) ? 1 : 0);
     drop.moves = 2;
     drop.travel = std::max(0.0, start - t.top) * t.u;
-    return {edged(barrel, cardInk, glassInk, 1.1), edged(bulb.toFillPolygon(), stopperInk, glassInk, 1.1), drop};
+    return {edged(barrel, cardColor(), glassInk, 1.1), edged(bulb.toFillPolygon(), stopperInk, glassInk, 1.1), drop};
 }
 
 QVariantMap toMap(const Part &p)

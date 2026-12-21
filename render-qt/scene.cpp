@@ -1,6 +1,7 @@
 #include "scene.h"
 
 #include "artex.h"
+#include "palette.h"
 
 #include <QJsonDocument>
 #include <QLineF>
@@ -895,6 +896,16 @@ void LimnScene::setMotion(bool motion)
         return;
     moving = motion;
     emit motionChanged();
+}
+
+void LimnScene::setLight(bool light)
+{
+    if (light == lit)
+        return;
+    lit = light;
+    setLightPalette(light);
+    refresh(false);
+    emit lightChanged();
 }
 
 void LimnScene::setImageFolder(const QUrl &folder)

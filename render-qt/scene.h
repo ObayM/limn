@@ -39,6 +39,7 @@ class LimnScene : public QAbstractListModel {
     Q_PROPERTY(QStringList surrounded READ surrounded NOTIFY stepChanged)
     Q_PROPERTY(QVariantList rings READ rings NOTIFY valuesChanged)
     Q_PROPERTY(bool motion READ motion WRITE setMotion NOTIFY motionChanged)
+    Q_PROPERTY(bool light READ light WRITE setLight NOTIFY lightChanged)
     Q_PROPERTY(QUrl imageFolder READ imageFolder WRITE setImageFolder NOTIFY imagesChanged)
     Q_PROPERTY(bool network READ network WRITE setNetwork NOTIFY imagesChanged)
 
@@ -78,7 +79,9 @@ public:
     QStringList surrounded() const { return surroundIds; }
     QVariantList rings() const { return ringList; }
     bool motion() const { return moving; }
+    bool light() const { return lit; }
     void setMotion(bool motion);
+    void setLight(bool light);
     QUrl imageFolder() const { return imageBase; }
     void setImageFolder(const QUrl &folder);
     bool network() const { return networkImages; }
@@ -108,6 +111,7 @@ signals:
     void notationChanged();
     void stepChanged();
     void motionChanged();
+    void lightChanged();
     void imagesChanged();
 
 private:
@@ -224,6 +228,7 @@ private:
     QStringList surroundIds;
     QVariantList ringList;
     bool moving = true;
+    bool lit = false;
     QUrl imageBase;
     bool networkImages = false;
 };

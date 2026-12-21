@@ -89,6 +89,8 @@ Item {
             x: slider.fraction * track.width - 10
             anchors.verticalCenter: parent.verticalCenter
             color: "white"
+            border.width: SceneTheme.light ? 1 : 0
+            border.color: SceneTheme.inputLineHover
             scale: input.pressed ? 1.3 : input.containsMouse ? 1.1 : 1
 
             Behavior on scale {

@@ -391,7 +391,7 @@ void label(const Object &o, const Context &c, Item &it)
         it.size = std::round(std::max(fitMin, std::min(it.size, room / (o.fitChars * fitGlyph))) * 1000) / 1000;
     }
     if (o.color.isEmpty())
-        it.color = QColor("#f5f5f5");
+        it.color = inkColor();
 }
 
 double glyphWidth(QChar ch)
@@ -697,7 +697,7 @@ void label3(const Object &o, const Context &c, Item &it)
     it.tex = o.tex;
     it.size = o.fontSize > 0 ? o.fontSize : o.tex ? 16 : 13;
     if (o.color.isEmpty())
-        it.color = o.tex ? QColor("#f5f5f5") : paletteColor("neutral");
+        it.color = o.tex ? inkColor() : paletteColor("neutral");
 }
 
 void note(const Object &o, Item &it)
