@@ -10,6 +10,19 @@
 
 namespace microtex {
 
+/** The half arrow Arabic maths books draw over a vector, as wide as its name */
+class HalfArrowAtom : public Atom {
+private:
+  sptr<Atom> _base;
+
+public:
+  HalfArrowAtom() = delete;
+
+  explicit HalfArrowAtom(const sptr<Atom>& base) : _base(base) { _type = AtomType::ordinary; }
+
+  sptr<Box> createBox(Env& env) override;
+};
+
 class OverUnderBar : public Atom {
 private:
   sptr<Atom> _base;

@@ -27,6 +27,10 @@ inline macro(underdelim) {
 
 macro(xarrow);
 
+inline macro(halfarrow) {
+  return sptrOf<HalfArrowAtom>(Formula(tp, args[1], false)._root);
+}
+
 inline macro(overline) {
   return sptrOf<OverUnderBar>(Formula(tp, args[1], false)._root, true);
 }

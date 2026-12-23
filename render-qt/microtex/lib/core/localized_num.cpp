@@ -3,11 +3,7 @@
 using namespace microtex;
 
 microtex::c32 microtex::convertToRomanNumber(c32 c) {
-  if (c == 0x66b) {                         // Arabic dot
-    return '.';
-  } else if (0x660 <= c && c <= 0x669) {    // Arabic
-    return (c32)(c - (c32)0x630);
-  } else if (0x6f0 <= c && c <= 0x6f9) {    // Arabic
+  if (0x6f0 <= c && c <= 0x6f9) {    // Arabic
     return (c32)(c - (c32)0x6c0);
   } else if (0x966 <= c && c <= 0x96f) {    // Devanagari
     return (c32)(c - (c32)0x936);

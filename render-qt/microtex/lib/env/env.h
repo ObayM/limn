@@ -14,6 +14,7 @@ private:
   static constexpr float FIXED_TEXT_SIZE = 1000;
   // point-to-pixel conversion
   static float PIXELS_PER_POINT;
+  static float SCRIPT_BOOST;
 
   TexStyle _style = TexStyle::display;
 
@@ -40,6 +41,8 @@ public:
   // region statics
   /** Set the dot per inch target */
   static inline void setDpi(float dpi) { PIXELS_PER_POINT = dpi / 72.f; }
+
+  static inline void setScriptBoost(float boost) { SCRIPT_BOOST = boost; }
 
   static inline float pixelsPerPoint() { return PIXELS_PER_POINT; }
 

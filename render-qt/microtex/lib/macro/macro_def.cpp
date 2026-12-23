@@ -148,6 +148,7 @@ map<string, MacroInfo*> MacroInfo::_commands{
   mac(1, macro_underdelim, "underbrace"),
   mac(1, macro_underdelim, "underbracket"),
   mac(1, macro_underdelim, "underparen"),
+  mac(1, macro_halfarrow, "halfarrow"),
   mac(1, macro_overline, "overline"),
   mac(1, macro_underline, "underline"),
   mac(1, macro_Braket, "Braket"),

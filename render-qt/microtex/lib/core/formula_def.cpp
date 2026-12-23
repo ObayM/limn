@@ -100,6 +100,7 @@ map<string, string> Formula::_predefFormulaStrs{
   {"gggtr",            "\\ggg"},
   {"copyright",        "\\circledR"},
   {"micro",            "\\mu"},
+  {"|",                "\\Vert"},
   {"rVert",            "\\Vert"},
   {"lVert",            "\\Vert"},
   {"lvert",            "\\vert"},

@@ -6,13 +6,14 @@ using namespace std;
 using namespace microtex;
 
 float Env::PIXELS_PER_POINT = 1.f;
+float Env::SCRIPT_BOOST = 1.f;
 
 float Env::scale(TexStyle style) const {
   if (style < TexStyle::script) return 1;
   auto math = _fctx->mathFont().otf().mathConsts();
   i16 percent = style < TexStyle::scriptScript ? math->scriptPercentScaleDown()
                                                : math->scriptScriptPercentScaleDown();
-  return percent / 100.f;
+  return percent / 100.f * SCRIPT_BOOST;
 }
 
 float Env::scale() const {

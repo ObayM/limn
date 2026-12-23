@@ -9,6 +9,29 @@
 
 using namespace microtex;
 
+sptr<Box> HalfArrowAtom::createBox(Env& env) {
+  const auto base = (_base == nullptr ? sptrOf<EmptyAtom>() : _base)->createBox(env);
+  const auto unit = env.em();
+  const auto thickness = env.mathConsts().overbarRuleThickness() * env.scale();
+  const auto width = std::max(base->_width, unit * 0.5f);
+  const auto rise = unit * 0.11f;
+  const auto line = sptrOf<LineBox>(
+    std::vector<float>{0.f, rise, width, rise, width, rise, width - unit * 0.17f, 0.f},
+    thickness
+  );
+  line->_width = width;
+  line->_height = rise;
+  base->_shift = (width - base->_width) / 2;
+  const auto vbox = sptrOf<VBox>();
+  vbox->add(line);
+  vbox->add(sptrOf<StrutBox>(0.f, unit * 0.1f, 0.f, 0.f));
+  vbox->add(base);
+  const auto h = vbox->_height + vbox->_depth;
+  vbox->_depth = base->_depth;
+  vbox->_height = h - vbox->_depth;
+  return vbox;
+}
+
 sptr<Box> OverUnderBar::createBox(Env& env) {
   const auto base = (_base == nullptr ? sptrOf<EmptyAtom>() : _base)->createBox(env);
   const auto vbox = sptrOf<VBox>();
