@@ -14,7 +14,7 @@ Item {
     signal tapped(point at)
 
     objectName: "plot"
-    implicitHeight: scene.heightFor(width)
+    implicitHeight: scene.height
     clip: true
     onWidthChanged: scene.width = width
     Component.onCompleted: scene.width = width
