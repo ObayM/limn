@@ -83,3 +83,6 @@ target_link_libraries(limnview PRIVATE Qt6::Quick limnplugin)
 
 qt_add_executable(circuitcheck EXCLUDE_FROM_ALL tools/circuitcheck.cpp)
 target_link_libraries(circuitcheck PRIVATE Qt6::Quick limn)
+
+qt_add_executable(formulacheck EXCLUDE_FROM_ALL tools/formulacheck.cpp)
+target_link_libraries(formulacheck PRIVATE Qt6::Quick limn limnplugin)
