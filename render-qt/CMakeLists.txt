@@ -56,6 +56,7 @@ qt_add_qml_module(limn
         mathtext.h mathtext.cpp
     RESOURCES
         fonts/FiraMath-Regular.clm2
+        fonts/NotoSansArabic-Regular.ttf
 )
 
 target_include_directories(limn PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})

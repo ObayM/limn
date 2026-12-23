@@ -4,6 +4,7 @@
 #include "palette.h"
 
 #include <QFile>
+#include <QFontDatabase>
 #include <QFontMetricsF>
 #include <QHash>
 #include <QImage>
@@ -28,14 +29,20 @@ namespace {
 
 const qreal oversample = 4;
 const qsizetype cacheLimit = 512;
-const float arabicScripts = 1.15f;
+const float arabicScripts = 1.25f;
+const qreal arabicSize = 1.12;
 const qreal continuationIndent = 1.2;
 const qreal lineGap = 0.55;
 const QString displayStyle = QStringLiteral("\\displaystyle ");
 
+bool hasArabic(const QString &text)
+{
+    return std::any_of(text.begin(), text.end(), [](QChar c) { return c >= QChar(0x0600) && c <= QChar(0x06FF); });
+}
+
 bool needsReadableText(const QString &text)
 {
-    return std::any_of(text.begin(), text.end(), [](QChar c) { return (c >= QChar(0x0600) && c <= QChar(0x06FF)) || c == QChar(0x200D); });
+    return hasArabic(text) || text.contains(QChar(0x200D));
 }
 
 void flipInPlace(QPainter *painter, qreal centre)
@@ -50,21 +57,24 @@ public:
     ReadableText(const std::string &src, microtex::FontStyle style, float size)
         : text(QString::fromStdString(src).remove(QChar(0x200D)))
     {
-        font.setFamilies({QStringLiteral("Inter"), QStringLiteral("IBM Plex Sans Arabic")});
-        font.setPixelSize(int(size));
+        const bool arabic = hasArabic(text);
+        font.setFamilies({arabic ? QStringLiteral("Noto Sans Arabic") : QStringLiteral("Inter")});
+        font.setPixelSize(designSize);
+        font.setHintingPreference(QFont::PreferNoHinting);
+        scale = size * (arabic ? arabicSize : 1) / designSize;
         font.setBold(microtex::isBold(style));
         font.setItalic(microtex::isItalic(style));
     }
 
     void getBounds(microtex::Rect &r) override
     {
-        const QFontMetricsF metrics(font);
         const bool number = std::all_of(text.begin(), text.end(), [](QChar c) { return c.isDigit() || c == QChar(0x066B); });
-        const QRectF ink = metrics.tightBoundingRect(number ? QStringLiteral("٠١٢٣٤٥٦٧٨٩") : text);
+        const QRectF drawn = inkOf(number ? QStringLiteral("٠١٢٣٤٥٦٧٨٩") : text);
+        const qreal tail = number ? 0 : std::max(0.0, -drawn.left());
         r.x = 0;
-        r.y = ink.top();
-        r.w = metrics.horizontalAdvance(text);
-        r.h = ink.height();
+        r.y = drawn.top() * scale;
+        r.w = (QFontMetricsF(font).horizontalAdvance(text) + tail) * scale;
+        r.h = drawn.height() * scale;
     }
 
     void draw(microtex::Graphics2D &g2, float x, float y) override
@@ -72,13 +82,26 @@ public:
         QPainter *painter = static_cast<microtex::Graphics2D_qt &>(g2).getQPainter();
         painter->save();
         painter->setFont(font);
+        painter->translate(x, y);
+        painter->scale(scale, scale);
         if (painter->worldTransform().m11() < 0)
-            flipInPlace(painter, x + QFontMetricsF(font).horizontalAdvance(text) / 2);
-        painter->drawText(QPointF(x, y), text);
+            flipInPlace(painter, QFontMetricsF(font).horizontalAdvance(text) / 2);
+        painter->drawText(QPointF(), text);
         painter->restore();
     }
 
 private:
+    static constexpr int designSize = 100;
+
+    // QFontMetricsF leaves out marks the font places above a letter, like the hamza on أ.
+    QRectF inkOf(const QString &shownText) const
+    {
+        QPainterPath path;
+        path.addText(QPointF(), font, shownText);
+        return path.boundingRect();
+    }
+
+    qreal scale = 1;
     QFont font;
     QString text;
 };
@@ -102,6 +125,7 @@ void ensureMicroTeX()
     static const bool ready = [] {
         const microtex::FontSrcData font(size_t(clm.size()), reinterpret_cast<const unsigned char *>(clm.constData()));
         microtex::MicroTeX::init(font);
+        QFontDatabase::addApplicationFont(QStringLiteral(":/qt/qml/Limn/fonts/NotoSansArabic-Regular.ttf"));
         microtex::PlatformFactory::registerFactory("qt", std::make_unique<ReadableTextFactory>());
         microtex::PlatformFactory::activate("qt");
         microtex::MathVersion::setMathStyle(microtex::MathStyle::upright);
