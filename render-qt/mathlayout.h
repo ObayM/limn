@@ -1,7 +1,9 @@
 #pragma once
 
 #include <QAbstractTextDocumentLayout>
+#include <QLineF>
 #include <QTextObjectInterface>
+#include <QTextTable>
 #include <memory>
 #include <vector>
 
@@ -43,13 +45,23 @@ private:
         qreal depth = 0;
     };
 
+    struct Rule {
+        QLineF line;
+        qreal strength;
+    };
+
     Formula *formulaFor(const QTextFormat &format) const;
     qreal arrange(qreal width);
+    qreal arrangeBlock(const QTextBlock &block, qreal left, qreal width, qreal &y);
+    qreal arrangeTable(QTextTable *table, qreal width, qreal &y);
+    qreal arrangeCell(const QTextTableCell &cell, qreal left, qreal width, qreal &y);
+    void fitFormulas(const QTextBlock &block, qreal width);
     Reach formulaReach(const QTextBlock &block, const QTextLine &line) const;
     qreal indent(const QTextBlock &block) const;
     void drawMarker(QPainter *painter, const QTextBlock &block) const;
 
     std::vector<std::unique_ptr<Formula>> formulas;
+    std::vector<Rule> rules;
     qreal wrapWidth = 0;
     qreal minLineHeight = 0;
     QSizeF size;

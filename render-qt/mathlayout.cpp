@@ -8,6 +8,9 @@
 #include <QTextCursor>
 #include <QTextLayout>
 #include <QTextList>
+#include <QTextTable>
+#include <cmath>
+#include <numeric>
 
 namespace limn {
 
@@ -18,6 +21,8 @@ const int formulaIndex = QTextFormat::UserProperty + 1;
 const qreal unwrapped = 1e6;
 // Where QTextDocumentLayout puts the baseline of a FixedHeight line, so math replies line up with plain ones.
 const qreal fixedBaseline = 0.8;
+const QPointF cellPadding(14, 7);
+const qreal tableGap = 12;
 
 QString markerText(const QTextBlock &block)
 {
@@ -32,6 +37,13 @@ QString markerText(const QTextBlock &block)
     default:
         return list->itemText(block);
     }
+}
+
+// Qt keeps an empty paragraph on each side of a table.
+bool besideTable(const QTextBlock &block)
+{
+    const auto holdsTable = [](const QTextBlock &other) { return other.isValid() && QTextCursor(other).currentTable(); };
+    return holdsTable(block.next()) || holdsTable(block.previous());
 }
 
 bool strandsPunctuation(const QTextBlock &block, const QTextLine &line)
@@ -95,6 +107,13 @@ void MathLayout::draw(QPainter *painter, const PaintContext &context)
         if (block.textList())
             drawMarker(painter, block);
     }
+    const QColor ink = context.palette.color(QPalette::Text);
+    for (const Rule &rule : rules) {
+        QColor faint = ink;
+        faint.setAlphaF(ink.alphaF() * rule.strength);
+        painter->setPen(QPen(faint, 1));
+        painter->drawLine(rule.line);
+    }
 }
 
 QRectF MathLayout::blockBoundingRect(const QTextBlock &block) const
@@ -135,45 +154,128 @@ Formula *MathLayout::formulaFor(const QTextFormat &format) const
 
 qreal MathLayout::arrange(qreal width)
 {
-    const QFontMetricsF metrics(document()->defaultFont());
-    const qreal leading = std::max(0.0, minLineHeight - metrics.ascent() - metrics.descent());
     qreal y = 0;
     qreal gap = 0;
     qreal widest = 0;
+    rules.clear();
     for (QTextBlock block = document()->begin(); block.isValid(); block = block.next()) {
+        if (QTextTable *table = QTextCursor(block).currentTable()) {
+            y += gap;
+            widest = std::max(widest, arrangeTable(table, width, y));
+            gap = minLineHeight > 0 ? minLineHeight / 2 : tableGap;
+            block = table->lastCursorPosition().block();
+            continue;
+        }
         const QTextBlockFormat format = block.blockFormat();
-        const qreal inset = indent(block);
-        const qreal x = block.textDirection() == Qt::RightToLeft ? 0 : inset;
         y += std::max(gap, format.topMargin());
         gap = format.bottomMargin();
-        QTextLayout *text = block.layout();
-        QTextOption option;
-        option.setTextDirection(block.textDirection());
-        const Qt::Alignment natural = Qt::AlignAbsolute | (block.textDirection() == Qt::RightToLeft ? Qt::AlignRight : Qt::AlignLeft);
-        option.setAlignment(format.hasProperty(QTextFormat::BlockAlignment) ? format.alignment() : natural);
-        option.setWrapMode(QTextOption::WrapAtWordBoundaryOrAnywhere);
-        text->setTextOption(option);
-        text->beginLayout();
-        for (QTextLine line = text->createLine(); line.isValid(); line = text->createLine()) {
-            line.setLineWidth(width - inset);
-            if (strandsPunctuation(block, line))
-                line.setLineWidth(line.naturalTextWidth() - 1);
-            if (format.lineHeightType() == QTextBlockFormat::FixedHeight) {
-                const Reach reach = formulaReach(block, line);
-                const qreal above = std::max(format.lineHeight() * fixedBaseline, reach.ascent);
-                line.setPosition({x, y + above - line.ascent()});
-                y += above + std::max(format.lineHeight() * (1 - fixedBaseline), reach.depth);
-            } else {
-                const qreal extra = std::max(leading, minLineHeight - line.height());
-                line.setPosition({x, y + extra / 2});
-                y += line.height() + extra;
-            }
-            widest = std::max(widest, line.naturalTextWidth() + inset);
+        if (block.text().isEmpty() && besideTable(block)) {
+            gap = 0;
+            block.layout()->clearLayout();
+            continue;
         }
-        text->endLayout();
+        widest = std::max(widest, arrangeBlock(block, 0, width, y));
     }
     size = {width < unwrapped ? width : widest, y + gap};
     return widest;
+}
+
+qreal MathLayout::arrangeBlock(const QTextBlock &block, qreal left, qreal width, qreal &y)
+{
+    const QFontMetricsF metrics(document()->defaultFont());
+    const qreal leading = std::max(0.0, minLineHeight - metrics.ascent() - metrics.descent());
+    const QTextBlockFormat format = block.blockFormat();
+    const qreal inset = indent(block);
+    const qreal x = left + (block.textDirection() == Qt::RightToLeft ? 0 : inset);
+    qreal widest = 0;
+    fitFormulas(block, width - inset);
+    QTextLayout *text = block.layout();
+    QTextOption option;
+    option.setTextDirection(block.textDirection());
+    const Qt::Alignment natural = Qt::AlignAbsolute | (block.textDirection() == Qt::RightToLeft ? Qt::AlignRight : Qt::AlignLeft);
+    option.setAlignment(format.hasProperty(QTextFormat::BlockAlignment) ? format.alignment() : natural);
+    option.setWrapMode(QTextOption::WrapAtWordBoundaryOrAnywhere);
+    text->setTextOption(option);
+    text->beginLayout();
+    for (QTextLine line = text->createLine(); line.isValid(); line = text->createLine()) {
+        line.setLineWidth(width - inset);
+        if (strandsPunctuation(block, line))
+            line.setLineWidth(line.naturalTextWidth() - 1);
+        if (format.lineHeightType() == QTextBlockFormat::FixedHeight) {
+            const Reach reach = formulaReach(block, line);
+            const qreal above = std::max(format.lineHeight() * fixedBaseline, reach.ascent);
+            line.setPosition({x, y + above - line.ascent()});
+            y += above + std::max(format.lineHeight() * (1 - fixedBaseline), reach.depth);
+        } else {
+            const qreal extra = std::max(leading, minLineHeight - line.height());
+            line.setPosition({x, y + extra / 2});
+            y += line.height() + extra;
+        }
+        widest = std::max(widest, line.naturalTextWidth() + inset);
+    }
+    text->endLayout();
+    return widest;
+}
+
+qreal MathLayout::arrangeCell(const QTextTableCell &cell, qreal left, qreal width, qreal &y)
+{
+    qreal widest = 0;
+    for (auto it = cell.begin(); !it.atEnd(); ++it)
+        if (it.currentBlock().isValid())
+            widest = std::max(widest, arrangeBlock(it.currentBlock(), left, width, y));
+    return widest;
+}
+
+qreal MathLayout::arrangeTable(QTextTable *table, qreal width, qreal &y)
+{
+    const int columns = table->columns();
+    std::vector<qreal> widths(columns, 0);
+    for (int row = 0; row < table->rows(); row++) {
+        for (int column = 0; column < columns; column++) {
+            qreal scratch = 0;
+            widths[column] = std::max(widths[column], std::ceil(arrangeCell(table->cellAt(row, column), 0, unwrapped, scratch)));
+        }
+    }
+    const qreal padding = 2 * cellPadding.x() * columns;
+    const qreal wanted = std::accumulate(widths.begin(), widths.end(), 0.0);
+    const qreal room = std::max(1.0, width - padding);
+    if (wanted > room) {
+        const qreal fair = room / columns;
+        qreal narrow = 0;
+        qreal wide = 0;
+        for (qreal w : widths)
+            (w <= fair ? narrow : wide) += w;
+        for (qreal &w : widths)
+            if (w > fair)
+                w *= (room - narrow) / wide;
+    }
+    const qreal total = std::accumulate(widths.begin(), widths.end(), 0.0) + padding;
+    const bool rightToLeft = table->firstCursorPosition().block().textDirection() == Qt::RightToLeft;
+    const qreal start = rightToLeft && width < unwrapped ? width - total : 0;
+    for (int row = 0; row < table->rows(); row++) {
+        const qreal rowTop = y + cellPadding.y();
+        qreal rowBottom = rowTop;
+        qreal x = rightToLeft ? start + total : start;
+        for (int column = 0; column < columns; column++) {
+            const qreal outer = widths[column] + 2 * cellPadding.x();
+            x -= rightToLeft ? outer : 0;
+            qreal cellY = rowTop;
+            arrangeCell(table->cellAt(row, column), x + cellPadding.x(), widths[column] + 0.5, cellY);
+            rowBottom = std::max(rowBottom, cellY);
+            x += rightToLeft ? 0 : outer;
+        }
+        y = rowBottom + cellPadding.y();
+        if (row + 1 < table->rows())
+            rules.push_back({{start, y, start + total, y}, row == 0 ? 0.3 : 0.12});
+    }
+    return total;
+}
+
+void MathLayout::fitFormulas(const QTextBlock &block, qreal width)
+{
+    for (auto it = block.begin(); !it.atEnd(); ++it)
+        if (Formula *formula = formulaFor(it.fragment().charFormat()))
+            formula->fit(width);
 }
 
 MathLayout::Reach MathLayout::formulaReach(const QTextBlock &block, const QTextLine &line) const

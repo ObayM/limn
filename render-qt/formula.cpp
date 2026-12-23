@@ -9,13 +9,18 @@
 #include <QImage>
 #include <QPainter>
 #include <QPainterPath>
+#include <QRegularExpression>
+#include <QSet>
 #include <core/formula.h>
 #include <core/parser.h>
+#include <env/env.h>
 #include <graphic_qt.h>
 #include <microtex.h>
 #include <otf/glyph.h>
 #include <unimath/math_type.h>
 #include <unimath/uni_font.h>
+#include <functional>
+#include <utility>
 
 namespace limn {
 
@@ -23,10 +28,14 @@ namespace {
 
 const qreal oversample = 4;
 const qsizetype cacheLimit = 512;
+const float arabicScripts = 1.15f;
+const qreal continuationIndent = 1.2;
+const qreal lineGap = 0.55;
+const QString displayStyle = QStringLiteral("\\displaystyle ");
 
 bool needsReadableText(const QString &text)
 {
-    return std::any_of(text.begin(), text.end(), [](QChar c) { return c.script() == QChar::Script_Arabic || c == QChar(0x200D); });
+    return std::any_of(text.begin(), text.end(), [](QChar c) { return (c >= QChar(0x0600) && c <= QChar(0x06FF)) || c == QChar(0x200D); });
 }
 
 void flipInPlace(QPainter *painter, qreal centre)
@@ -39,7 +48,7 @@ void flipInPlace(QPainter *painter, qreal centre)
 class ReadableText : public microtex::TextLayout {
 public:
     ReadableText(const std::string &src, microtex::FontStyle style, float size)
-        : text(QString::fromStdString(src))
+        : text(QString::fromStdString(src).remove(QChar(0x200D)))
     {
         font.setFamilies({QStringLiteral("Inter"), QStringLiteral("IBM Plex Sans Arabic")});
         font.setPixelSize(int(size));
@@ -49,11 +58,13 @@ public:
 
     void getBounds(microtex::Rect &r) override
     {
-        const QRectF bounds = QFontMetricsF(font).boundingRect(text);
-        r.x = bounds.left();
-        r.y = bounds.top();
-        r.w = bounds.width();
-        r.h = bounds.height();
+        const QFontMetricsF metrics(font);
+        const bool number = std::all_of(text.begin(), text.end(), [](QChar c) { return c.isDigit() || c == QChar(0x066B); });
+        const QRectF ink = metrics.tightBoundingRect(number ? QStringLiteral("٠١٢٣٤٥٦٧٨٩") : text);
+        r.x = 0;
+        r.y = ink.top();
+        r.w = metrics.horizontalAdvance(text);
+        r.h = ink.height();
     }
 
     void draw(microtex::Graphics2D &g2, float x, float y) override
@@ -62,7 +73,7 @@ public:
         painter->save();
         painter->setFont(font);
         if (painter->worldTransform().m11() < 0)
-            flipInPlace(painter, x + QFontMetricsF(font).boundingRect(text).center().x());
+            flipInPlace(painter, x + QFontMetricsF(font).horizontalAdvance(text) / 2);
         painter->drawText(QPointF(x, y), text);
         painter->restore();
     }
@@ -142,6 +153,7 @@ const QHash<microtex::i32, Glyph> &glyphKinds()
         add(0x1D7CE, 0x1D7FF, Glyph::digit);
         add(U'A', U'Z', Glyph::upright);
         add(U'a', U'z', Glyph::upright);
+        add(0x2032, 0x2034, Glyph::upright);
         add(0x0391, 0x03C9, Glyph::upright);
         add(0x03D0, 0x03F6, Glyph::upright);
         add(0x1D400, 0x1D7CB, Glyph::upright);
@@ -274,17 +286,59 @@ private:
     microtex::i32 pathId = -1;
 };
 
-QString shaped(const QString &tex, bool arabic)
+QString shaped(const QString &tex, bool arabic, const QString &names = {})
 {
-    return texWithColors(arabic ? arabicTex(tex) : tex);
+    static const QRegularExpression tag(QStringLiteral(R"(\\tag\*?\{([^{}]*)\})"));
+    static const QRegularExpression space(QStringLiteral(R"(\\space(?![A-Za-z]))"));
+    const QString plain = QString(tex).replace(tag, QStringLiteral("\\qquad(\\1)")).replace(space, QStringLiteral("\\ ")).replace(QStringLiteral("\\overgroup"), QStringLiteral("\\overparen"));
+    static const QRegularExpression leading(QStringLiteral(R"((?<![\w}\]\^])\{\}(?=\s*[\^_]))"));
+    return texWithColors(QString(arabic ? arabicTex(plain, names) : plain).replace(leading, QStringLiteral("\\mathord{}")));
 }
 
-std::shared_ptr<microtex::Render> parse(const QString &tex, qreal pixelSize)
+enum class Break { relation, sum };
+
+// Cuts a formula before each relation or each + and - that no group, fence or environment holds.
+QStringList texPieces(const QString &tex, Break at)
+{
+    static const QRegularExpression token(QStringLiteral(R"(\\[A-Za-z]+|\\.|.)"), QRegularExpression::DotMatchesEverythingOption);
+    static const QSet<QString> relations = {
+        QStringLiteral("="), QStringLiteral("\\approx"), QStringLiteral("\\simeq"), QStringLiteral("\\equiv"), QStringLiteral("\\Rightarrow"),
+        QStringLiteral("\\implies"), QStringLiteral("\\iff"), QStringLiteral("\\Leftrightarrow"), QStringLiteral("\\therefore"),
+        QStringLiteral("\\quad"), QStringLiteral("\\qquad"),
+    };
+    static const QSet<QString> sums = {QStringLiteral("+"), QStringLiteral("-"), QStringLiteral("\\pm"), QStringLiteral("\\to"), QStringLiteral("\\rightarrow")};
+    static const QSet<QString> openers = {QStringLiteral("{"), QStringLiteral("("), QStringLiteral("["), QStringLiteral("\\left"), QStringLiteral("\\begin")};
+    static const QSet<QString> closers = {QStringLiteral("}"), QStringLiteral(")"), QStringLiteral("]"), QStringLiteral("\\right"), QStringLiteral("\\end")};
+    const QSet<QString> &breaks = at == Break::relation ? relations : sums;
+    QStringList pieces{QString()};
+    int depth = 0;
+    bool fence = false;
+    bool started = false;
+    for (const QRegularExpressionMatch &match : token.globalMatch(tex)) {
+        const QString piece = match.captured();
+        const bool wasFence = std::exchange(fence, piece == u"\\left" || piece == u"\\right");
+        if (!wasFence && openers.contains(piece)) {
+            ++depth;
+        } else if (!wasFence && closers.contains(piece)) {
+            depth = std::max(0, depth - 1);
+        } else if (depth == 0 && started && breaks.contains(piece)) {
+            pieces.append(QString());
+            started = false;
+        }
+        const bool gap = piece == u"\\quad" || piece == u"\\qquad";
+        pieces.last() += piece;
+        started = started || !(gap || piece.trimmed().isEmpty() || breaks.contains(piece));
+    }
+    return pieces;
+}
+
+std::shared_ptr<microtex::Render> parse(const QString &tex, qreal pixelSize, bool arabic)
 {
     if (tex.trimmed().isEmpty())
         return nullptr;
     ensureMicroTeX();
     const float px = float(pixelSize * oversample);
+    microtex::Env::setScriptBoost(arabic ? arabicScripts : 1);
     try {
         return std::shared_ptr<microtex::Render>(microtex::MicroTeX::parse(tex.toStdString(), 0, px, px / 3, microtex::black, false));
     } catch (...) {
@@ -292,24 +346,28 @@ std::shared_ptr<microtex::Render> parse(const QString &tex, qreal pixelSize)
     }
 }
 
-std::shared_ptr<microtex::Render> parsed(const QString &tex, qreal pixelSize)
+std::shared_ptr<microtex::Render> parsed(const QString &tex, qreal pixelSize, bool arabic)
 {
-    static QHash<std::pair<QString, qreal>, std::shared_ptr<microtex::Render>> known;
-    const std::pair key(tex, pixelSize);
+    static QHash<std::pair<QString, std::pair<qreal, bool>>, std::shared_ptr<microtex::Render>> known;
+    const std::pair key(tex, std::pair(pixelSize, arabic));
     if (const auto hit = known.constFind(key); hit != known.cend())
         return *hit;
     if (known.size() >= cacheLimit)
         known.clear();
-    return *known.insert(key, parse(tex, pixelSize));
+    return *known.insert(key, parse(tex, pixelSize, arabic));
 }
 
 }
 
-Formula::Formula(const QString &tex, qreal pixelSize, QColor ink, bool arabic)
-    : render(parsed(shaped(tex, arabic), pixelSize))
+Formula::Formula(const QString &tex, qreal pixelSize, QColor ink, bool arabic, const QString &names)
+    : source(shaped(tex, arabic, names))
+    , pixelSize(pixelSize)
+    , whole(parsed(source, pixelSize, arabic))
     , ink(ink)
     , arabic(arabic)
 {
+    if (whole)
+        place({whole});
 }
 
 Formula::~Formula() = default;
@@ -335,40 +393,95 @@ bool Formula::parsesStrictly(const QString &tex, bool arabic)
     return parses;
 }
 
-qreal Formula::width() const
+void Formula::place(const std::vector<std::shared_ptr<microtex::Render>> &renders)
 {
-    return render ? render->getWidth() / oversample : 0;
+    const qreal indent = renders.size() > 1 ? pixelSize * continuationIndent : 0;
+    qreal widest = 0;
+    for (size_t i = 0; i < renders.size(); i++)
+        widest = std::max(widest, renders[i]->getWidth() / oversample + (i > 0 ? indent : 0));
+    lines.clear();
+    qreal y = 0;
+    for (size_t i = 0; i < renders.size(); i++) {
+        const qreal inset = i > 0 ? indent : 0;
+        lines.push_back({renders[i], {arabic ? widest - inset - renders[i]->getWidth() / oversample : inset, y}});
+        y += renders[i]->getHeight() / oversample + pixelSize * lineGap;
+    }
+    size = {widest, y - pixelSize * lineGap};
+    top = (renders.front()->getHeight() - renders.front()->getDepth()) / oversample;
+    shrink = 1;
 }
 
-qreal Formula::height() const
+void Formula::fit(qreal width)
 {
-    return render ? render->getHeight() / oversample : 0;
+    if (!whole)
+        return;
+    place(whole->getWidth() / oversample <= width ? std::vector{whole} : brokenTo(width));
+    if (size.width() > width && width > 0) {
+        shrink = width / size.width();
+        size *= shrink;
+        top *= shrink;
+    }
 }
 
-qreal Formula::depth() const
+std::vector<std::shared_ptr<microtex::Render>> Formula::brokenTo(qreal width) const
 {
-    return render ? render->getDepth() / oversample : 0;
+    const QString style = source.startsWith(displayStyle) ? displayStyle : QString();
+    const auto renderOf = [&](const QString &piece) { return parsed(style + piece, pixelSize, arabic); };
+    const auto fits = [&](const QString &piece, bool first) {
+        const auto render = renderOf(piece);
+        return render && render->getWidth() / oversample + (first ? 0 : pixelSize * continuationIndent) <= width;
+    };
+    static const QRegularExpression leadingGap(QStringLiteral(R"(^(?:\s|\\q?quad(?![A-Za-z]))+)"));
+    QStringList rows;
+    const auto fill = [&](const QStringList &pieces, auto &&split) -> void {
+        bool open = false;
+        for (const QString &cut : pieces) {
+            const QString piece = open ? cut : QString(cut).remove(leadingGap);
+            if (open && fits(rows.last() + piece, rows.size() == 1)) {
+                rows.last() += piece;
+            } else if (fits(piece, rows.isEmpty()) || !split) {
+                rows.append(QString(piece).remove(leadingGap));
+                open = true;
+            } else {
+                split(piece);
+                open = true;
+            }
+        }
+    };
+    const auto atSums = [&](const QString &piece) {
+        const std::function<void(const QString &)> none;
+        fill(texPieces(piece, Break::sum), none);
+    };
+    fill(texPieces(source.mid(style.size()), Break::relation), std::function<void(const QString &)>(atSums));
+    std::vector<std::shared_ptr<microtex::Render>> out;
+    for (const QString &row : rows) {
+        const auto render = renderOf(row);
+        if (!render)
+            return {whole};
+        out.push_back(render);
+    }
+    return out;
 }
 
 void Formula::draw(QPainter *painter, QPointF topLeft) const
 {
-    if (!render)
-        return;
-    painter->save();
-    painter->setRenderHint(QPainter::Antialiasing);
-    painter->translate(topLeft);
-    painter->scale(1 / oversample, 1 / oversample);
-    render->setForeground(ink.rgba());
-    if (arabic) {
-        painter->translate(render->getWidth(), 0);
-        painter->scale(-1, 1);
-        ArabicGraphics g(painter);
-        render->draw(g, 0, 0);
-    } else {
-        microtex::Graphics2D_qt g(painter);
-        render->draw(g, 0, 0);
+    for (const Line &line : lines) {
+        painter->save();
+        painter->setRenderHint(QPainter::Antialiasing);
+        painter->translate(topLeft + line.at * shrink);
+        painter->scale(shrink / oversample, shrink / oversample);
+        line.render->setForeground(ink.rgba());
+        if (arabic) {
+            painter->translate(line.render->getWidth(), 0);
+            painter->scale(-1, 1);
+            ArabicGraphics g(painter);
+            line.render->draw(g, 0, 0);
+        } else {
+            microtex::Graphics2D_qt g(painter);
+            line.render->draw(g, 0, 0);
+        }
+        painter->restore();
     }
-    painter->restore();
 }
 
 }
