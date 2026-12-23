@@ -314,7 +314,8 @@ QString shaped(const QString &tex, bool arabic, const QString &names = {})
 {
     static const QRegularExpression tag(QStringLiteral(R"(\\tag\*?\{([^{}]*)\})"));
     static const QRegularExpression space(QStringLiteral(R"(\\space(?![A-Za-z]))"));
-    const QString plain = QString(tex).replace(tag, QStringLiteral("\\qquad(\\1)")).replace(space, QStringLiteral("\\ ")).replace(QStringLiteral("\\overgroup"), QStringLiteral("\\overparen"));
+    static const QRegularExpression relax(QStringLiteral(R"(\\relax(?![A-Za-z])\s*)"));
+    const QString plain = QString(tex).remove(relax).replace(tag, QStringLiteral("\\qquad(\\1)")).replace(space, QStringLiteral("\\ ")).replace(QStringLiteral("\\overgroup"), QStringLiteral("\\overparen"));
     static const QRegularExpression leading(QStringLiteral(R"((?<![\w}\]\^])\{\}(?=\s*[\^_]))"));
     return texWithColors(QString(arabic ? arabicTex(plain, names) : plain).replace(leading, QStringLiteral("\\mathord{}")));
 }
