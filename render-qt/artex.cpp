@@ -232,9 +232,11 @@ public:
 private:
     QString group(qsizetype end)
     {
-        static const QString apart = QStringLiteral("\\hspace{0.08em}");
+        static const QString afterDigits = QStringLiteral("\\hspace{0.08em}");
+        static const QString afterLetter = QStringLiteral("\\hspace{0.14em}");
+        static const QString afterScript = QStringLiteral("\\hspace{0.16em}");
         QString out;
-        bool afterLetter = false;
+        QString gap;
         while (i < end) {
             const QChar c = s[i];
             if (c == u'\\') {
@@ -243,21 +245,43 @@ private:
                 out += command();
             } else if (c == u'{') {
                 const qsizetype close = matching(i);
+                const bool raised = out.endsWith(u'^');
+                const bool script = raised || out.endsWith(u'_');
+                const bool leading = out.endsWith(QStringLiteral("{}^"));
                 i++;
-                out += u'{' + group(close) + u'}';
+                scripts += script;
+                out += u'{' + (raised && !leading && i < close && isLatin(s[i]) ? afterLetter : QString()) + group(close) + u'}';
+                scripts -= script;
                 i = close + 1;
+                gap = script && !leading ? afterScript : QString();
+                continue;
+            } else if (scripts > 0 && (c == u'+' || c == u'-' || c == u'=')) {
+                out += out.isEmpty() ? QString(c) : QStringLiteral("\\hspace{0.12em}%1\\hspace{0.12em}").arg(c);
+                i++;
+            } else if (c.isSpace()) {
+                out += c;
+                i++;
+                continue;
             } else if (isLatin(c)) {
-                out += (afterLetter ? apart : QString()) + letter();
-                afterLetter = true;
+                const bool raised = out.endsWith(u'^');
+                const bool script = raised || out.endsWith(u'_');
+                const bool leading = out.endsWith(QStringLiteral("{}^"));
+                out += script ? u'{' + (raised && !leading ? afterLetter : QString()) + letter() + u'}' : gap + letter();
+                gap = leading ? QString() : script ? afterScript : afterLetter;
                 continue;
             } else if (c.isDigit()) {
                 out += number();
+                gap = afterDigits;
+                continue;
             } else if (c == u'^' || c == u'_') {
                 out += c;
                 i++;
                 skipSpaces();
-                if (i < end && s[i].isDigit())
+                if (i < end && s[i].isDigit()) {
                     out += u'{' + bookNumber(s[i++]) + u'}';
+                    gap = afterScript;
+                }
+                continue;
             } else if (c == u',' || c == u'،') {
                 out += QStringLiteral("\\,\\mathpunct{\\raisebox{0.14em}{\\text{،}}}\\,");
                 i++;
@@ -267,7 +291,7 @@ private:
                 out += c;
                 i++;
             }
-            afterLetter = false;
+            gap.clear();
         }
         return out;
     }
@@ -530,6 +554,7 @@ private:
     const QString s;
     const Letters &book;
     qsizetype i = 0;
+    int scripts = 0;
 };
 
 Letters bookLetters(const QString &tex)
