@@ -297,7 +297,6 @@ QString shaped(const QString &tex, bool arabic, const QString &names = {})
 
 enum class Break { relation, sum };
 
-// Cuts a formula before each relation or each + and - that no group, fence or environment holds.
 QStringList texPieces(const QString &tex, Break at)
 {
     static const QRegularExpression token(QStringLiteral(R"(\\[A-Za-z]+|\\.|.)"), QRegularExpression::DotMatchesEverythingOption);

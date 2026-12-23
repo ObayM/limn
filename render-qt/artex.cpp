@@ -42,7 +42,6 @@ struct Spare {
     QStringList letters;
 };
 
-// Latin letters that share one Arabic letter, and what the later ones become when a formula uses both.
 const QList<Spare> &spares()
 {
     static const QList<Spare> list = {
