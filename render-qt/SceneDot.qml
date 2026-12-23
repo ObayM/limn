@@ -86,17 +86,14 @@ Item {
         }
     }
 
-    Text {
-        visible: text !== ""
-        x: dot.model.labelAt.x - implicitWidth * dot.model.anchor / 2 + dot.model.labelShift.x
-        y: dot.model.labelAt.y + dot.model.labelShift.y - baselineOffset
-        text: dot.model.label
-        color: SceneTheme.text
-        style: Text.Outline
-        styleColor: SceneTheme.card
-        font.family: SceneTheme.font
-        font.pixelSize: 16
-        font.weight: Font.DemiBold
-        font.features: SceneTheme.numbers
+    SceneName {
+        x: dot.model.labelAt.x + dot.model.labelShift.x
+        y: dot.model.labelAt.y + dot.model.labelShift.y
+        model: dot.model
+        notation: dot.scene.notation
+        ink: SceneTheme.text
+        weight: Font.DemiBold
+        outlined: true
+        shift: dot.model.anchor / 2
     }
 }

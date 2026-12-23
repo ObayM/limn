@@ -26,6 +26,7 @@ qt_add_qml_module(limn
         ScenePlot.qml
         SceneShape.qml
         SceneMark.qml
+        SceneName.qml
         SceneDot.qml
         SceneLabel.qml
         SceneTube.qml

@@ -2,6 +2,7 @@
 
 #include "artex.h"
 #include "circuit.h"
+#include "formula.h"
 #include "palette.h"
 #include "tube.h"
 
@@ -1259,6 +1260,13 @@ Item buildItem(const Object &o, const Context &c)
         it.fillColor = o.fill.isEmpty() ? it.color : paletteColor(o.fill);
     it.labelShift = o.labelOffset;
     static const QRegularExpression inlineMath(QStringLiteral("\\$[^$]+\\$"));
+    static const QRegularExpression digit(QStringLiteral("[\\d²³]"));
+    const bool named = (it.kind == "dot" || it.kind == "shape") && it.text.contains(digit);
+    if (const QString tex = c.arabic && !it.tex && (named || it.kind == "text" || it.kind == "mark") && o.type != "atom" ? sceneTex(it.text) : QString(); !tex.isEmpty()) {
+        it.tex = true;
+        it.text = tex;
+        it.size *= mathBesideInter;
+    }
     it.mixed = !it.tex && (it.kind == "text" || it.kind == "mark") && it.text.contains(inlineMath);
     if (!it.tex && !it.mixed && it.kind != "image") {
         const QString shown = withMinus(c.arabic && o.type != "atom" ? arabicSceneText(it.text) : it.text);

@@ -4,7 +4,6 @@ import Limn
 SceneShape {
     id: mark
 
-    property string notation
     property bool plated
 
     plainLabel: false

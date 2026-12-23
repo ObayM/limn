@@ -6,6 +6,7 @@ Shape {
     id: shape
 
     required property var model
+    property string notation
     property bool plainLabel: true
 
     anchors.fill: parent
@@ -40,15 +41,11 @@ Shape {
         }
     }
 
-    Text {
-        visible: shape.plainLabel && text !== ""
+    SceneName {
+        visible: shape.plainLabel
         x: shape.model.at.x
-        y: shape.model.at.y - baselineOffset
-        text: shape.model.label
-        color: shape.model.ink
-        font.family: SceneTheme.font
-        font.pixelSize: 16
-        font.weight: Font.Medium
-        font.features: SceneTheme.numbers
+        y: shape.model.at.y
+        model: shape.model
+        notation: shape.notation
     }
 }

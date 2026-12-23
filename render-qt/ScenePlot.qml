@@ -98,7 +98,9 @@ Item {
             DelegateChoice {
                 roleValue: "shape"
 
-                SceneShape {}
+                SceneShape {
+                    notation: plot.scene.notation
+                }
             }
 
             DelegateChoice {
