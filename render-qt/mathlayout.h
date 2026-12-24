@@ -22,6 +22,7 @@ public:
     void insertFormula(QTextCursor &cursor, std::unique_ptr<Formula> formula);
     void setWrapWidth(qreal width);
     void setMinLineHeight(qreal height);
+    void setMaximumLines(int count);
     qreal naturalWidth();
     void layoutAll();
 
@@ -64,6 +65,9 @@ private:
     std::vector<Rule> rules;
     qreal wrapWidth = 0;
     qreal minLineHeight = 0;
+    int maximumLines = 0;
+    int linesLeft = 0;
+    QPointF cutAt;
     QSizeF size;
 };
 

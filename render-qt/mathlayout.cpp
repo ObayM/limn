@@ -23,6 +23,7 @@ const qreal unwrapped = 1e6;
 const qreal fixedBaseline = 0.8;
 const QPointF cellPadding(14, 7);
 const qreal tableGap = 12;
+const QString ellipsis = QStringLiteral("\u2026");
 
 QString markerText(const QTextBlock &block)
 {
@@ -52,6 +53,11 @@ bool strandsPunctuation(const QTextBlock &block, const QTextLine &line)
     const QString text = block.text();
     const int end = line.textStart() + line.textLength();
     return end > 0 && end < text.size() && text[end - 1] == QChar::ObjectReplacementCharacter && closing.contains(text[end]);
+}
+
+bool hasMore(const QTextBlock &block, const QTextLine &line)
+{
+    return !QStringView(block.text()).sliced(line.textStart() + line.textLength()).trimmed().isEmpty() || !block.next().text().isEmpty();
 }
 
 }
@@ -84,6 +90,11 @@ void MathLayout::setMinLineHeight(qreal height)
     minLineHeight = height;
 }
 
+void MathLayout::setMaximumLines(int count)
+{
+    maximumLines = count;
+}
+
 qreal MathLayout::naturalWidth()
 {
     const qreal widest = arrange(unwrapped);
@@ -106,6 +117,10 @@ void MathLayout::draw(QPainter *painter, const PaintContext &context)
         block.layout()->draw(painter, {0, 0});
         if (block.textList())
             drawMarker(painter, block);
+    }
+    if (!cutAt.isNull()) {
+        painter->setFont(document()->defaultFont());
+        painter->drawText(cutAt, ellipsis);
     }
     const QColor ink = context.palette.color(QPalette::Text);
     for (const Rule &rule : rules) {
@@ -158,7 +173,14 @@ qreal MathLayout::arrange(qreal width)
     qreal gap = 0;
     qreal widest = 0;
     rules.clear();
+    linesLeft = maximumLines;
+    cutAt = {};
     for (QTextBlock block = document()->begin(); block.isValid(); block = block.next()) {
+        if (maximumLines && !linesLeft) {
+            block.layout()->clearLayout();
+            gap = 0;
+            continue;
+        }
         if (QTextTable *table = QTextCursor(block).currentTable()) {
             y += gap;
             widest = std::max(widest, arrangeTable(table, width, y));
@@ -201,6 +223,9 @@ qreal MathLayout::arrangeBlock(const QTextBlock &block, qreal left, qreal width,
         line.setLineWidth(width - inset);
         if (strandsPunctuation(block, line))
             line.setLineWidth(line.naturalTextWidth() - 1);
+        const bool cut = linesLeft == 1 && hasMore(block, line);
+        if (cut)
+            line.setLineWidth(width - inset - metrics.horizontalAdvance(ellipsis));
         if (format.lineHeightType() == QTextBlockFormat::FixedHeight) {
             const Reach reach = formulaReach(block, line);
             const qreal above = std::max(format.lineHeight() * fixedBaseline, reach.ascent);
@@ -212,6 +237,16 @@ qreal MathLayout::arrangeBlock(const QTextBlock &block, qreal left, qreal width,
             y += line.height() + extra;
         }
         widest = std::max(widest, line.naturalTextWidth() + inset);
+        if (cut) {
+            const qreal space = metrics.horizontalAdvance(ellipsis);
+            const bool rightToLeft = block.textDirection() == Qt::RightToLeft;
+            if (rightToLeft)
+                line.setPosition({line.x() + space, line.y()});
+            const QRectF words = line.naturalTextRect();
+            cutAt = {rightToLeft ? words.left() - space : words.right(), line.y() + line.ascent()};
+        }
+        if (maximumLines && !--linesLeft)
+            break;
     }
     text->endLayout();
     return widest;
