@@ -57,17 +57,20 @@ const DELIM_SIZES = [1.2, 1.8, 2.4, 3];
 const OPERATOR_CHAR = /^(?![∞∂∇∅])[\p{Sm}\p{P}]$/u;
 const ALIGN: Record<string, string> = { l: 'start', c: 'center', r: 'end' };
 
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+export const esc = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const keepEdgeSpaces = (s: string) => s.replace(/^ +| +$/g, (m) => ' '.repeat(m.length));
-const isDigit = (n: PNode | undefined) => n?.type === 'textord' && /^[0-9]$/.test(n.text ?? '');
-const isDot = (n: PNode | undefined) => n?.type === 'textord' && n.text === '.';
-const list = (x: PNode['body']): PNode[] => (!x ? [] : Array.isArray(x) ? (x as PNode[]) : [x]);
-const flat = (x: PNode['body']): PNode[] => {
+export const isDigit = (n: PNode | undefined) =>
+  n?.type === 'textord' && /^[0-9]$/.test(n.text ?? '');
+export const isDot = (n: PNode | undefined) => n?.type === 'textord' && n.text === '.';
+export const list = (x: PNode['body']): PNode[] =>
+  !x ? [] : Array.isArray(x) ? (x as PNode[]) : [x];
+export const flat = (x: PNode['body']): PNode[] => {
   const nodes = list(x);
   return nodes.length === 1 && nodes[0].type === 'ordgroup' ? flat(nodes[0].body) : nodes;
 };
 
-function symbol(text: string): string {
+export function symbol(text: string): string {
   const s = SYMBOLS[text] ?? text;
   if (s.startsWith('\\')) throw new Unsupported(text);
   return MIRRORED_ARROWS[s] ?? s;
@@ -102,7 +105,26 @@ function appliesFunction(n: PNode): boolean {
   return n.type === 'supsub' && n.base?.type === 'op' && !n.base.symbol;
 }
 
-export function toMathML(nodes: PNode[], report: Report, letters = LETTERS): string {
+export type Writer = {
+  letter(latin: string): string;
+  group(x: PNode['body']): string;
+  seq(nodes: PNode[]): string;
+  line(x: PNode['body']): string;
+  text(nodes: PNode[]): string;
+};
+
+export type Dialect = {
+  node(n: PNode, w: Writer): string | null;
+  run(nodes: PNode[], i: number, w: Writer): { html: string; next: number } | null;
+  gap(prev: PNode | undefined, n: PNode): string;
+};
+
+export function toMathML(
+  nodes: PNode[],
+  report: Report,
+  letters = LETTERS,
+  dialect?: Dialect
+): string {
   const letter = (latin: string): string => {
     const ar = letters[latin];
     if (!ar) {
@@ -202,7 +224,11 @@ export function toMathML(nodes: PNode[], report: Report, letters = LETTERS): str
     return out;
   }
 
+  const writer: Writer = { letter, group, seq, line, text };
+
   function emit(n: PNode): string {
+    const own = dialect?.node(n, writer);
+    if (own != null) return own;
     switch (n.type) {
       case 'mathord':
         return mi(n.text ?? '');
@@ -340,6 +366,13 @@ export function toMathML(nodes: PNode[], report: Report, letters = LETTERS): str
     let out = '';
     for (let i = 0; i < nodes.length; i++) {
       const n = nodes[i];
+      const run = dialect?.run(nodes, i, writer);
+      if (dialect) out += dialect.gap(nodes[i - 1], n);
+      if (run) {
+        out += run.html;
+        i = run.next - 1;
+        continue;
+      }
       if (isDigit(n) || (isDot(n) && isDigit(nodes[i + 1]))) {
         let run = '';
         while (isDigit(nodes[i]) || (isDot(nodes[i]) && isDigit(nodes[i + 1])))

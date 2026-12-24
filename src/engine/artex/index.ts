@@ -2,6 +2,8 @@ import katex from 'katex';
 import { texColors, themeTex } from '@/engine/colors';
 import { newReport, toMathML, unaryAfter, type PNode, type Report } from './emit';
 import { bookLetters } from './notation';
+import { bookAngles, bookDialect } from './book';
+import { bookLettersFor } from './bookLetters';
 
 type Parse = (src: string, settings: Record<string, unknown>) => PNode[];
 
@@ -50,6 +52,44 @@ export function arabicMath(src: string, display: boolean, breakable = false): Ar
       displayMode: display,
     });
     return { html: `<span dir="ltr">${themeTex(html)}</span>`, fallback: true, report };
+  }
+}
+
+function breaksBefore(nodes: PNode[]): PNode[][][] {
+  const lines: PNode[][][] = [[[]]];
+  nodes.forEach((n, i) => {
+    if (i > 0 && n.type === 'atom' && n.family === 'rel') lines.push([[]]);
+    else if (i > 0 && n.type === 'atom' && /^[+-]$/.test(n.text ?? '') && !unaryAfter(nodes, i))
+      lines[lines.length - 1].push([]);
+    lines[lines.length - 1].at(-1)!.push(n);
+  });
+  return lines;
+}
+
+export function bookMath(src: string, display: boolean, breakable = false, names?: string): string {
+  try {
+    const nodes = parseTex(bookAngles(src));
+    const letters = bookLettersFor(src, names);
+    const report = newReport();
+    const lines = breakable ? breaksBefore(nodes) : [[nodes]];
+    const whole = lines.flat().length === 1;
+    const mode = !display ? '' : whole ? ' display="block"' : ' displaystyle="true"';
+    const math = (piece: PNode[]) => {
+      const inner = toMathML(piece, report, letters, bookDialect);
+      const joined =
+        piece[0] === nodes[0]
+          ? inner
+          : inner.replace(/^<mo( form="prefix")?>/, '<mo form="infix">');
+      return `<math dir="rtl" class="artex book"${mode}>${joined}</math>`;
+    };
+    const html = whole
+      ? math(nodes)
+      : lines
+          .map((pieces) => `<span class="book-line">${pieces.map(math).join('<wbr>')}</span>`)
+          .join('<wbr>');
+    return themeTex(html);
+  } catch {
+    return arabicMath(src, display, breakable).html;
   }
 }
 

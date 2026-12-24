@@ -1,6 +1,8 @@
 'use client';
 import { createContext, useContext, type ReactNode } from 'react';
+import { useLook } from '@/engine/look';
 import { arabicSceneText, latinSceneText } from './sceneText';
+import { bookSceneText, figureTex } from './bookText';
 
 export type MathNotation = 'latin' | 'ar';
 
@@ -21,5 +23,14 @@ export function useMathNotation(): MathNotation {
 }
 
 export function useSceneText(): (s: string) => string {
-  return useContext(NotationContext) === 'ar' ? arabicSceneText : latinSceneText;
+  const look = useLook();
+  if (useContext(NotationContext) !== 'ar') return latinSceneText;
+  return look ? bookSceneText : arabicSceneText;
+}
+
+const wordsOnly = () => null;
+
+export function useFigureTex(): (s: string) => string | null {
+  const look = useLook();
+  return useContext(NotationContext) === 'ar' && look ? figureTex : wordsOnly;
 }

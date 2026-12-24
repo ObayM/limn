@@ -4,7 +4,8 @@ import { createPortal } from 'react-dom';
 import katex from 'katex';
 import { texColors, themeTex } from '@/engine/colors';
 import { ROLE_EVENT } from '@/engine/runtime/roleEvent';
-import { arabicMath } from '@/engine/artex';
+import { arabicMath, bookMath } from '@/engine/artex';
+import { useLook } from '@/engine/look';
 import { useMathNotation } from '@/engine/artex/context';
 import { displayFractions, displayMath, proseBlocks } from '@/engine/prose';
 import { COLOR_TOKENS } from '@/engine/roles';
@@ -32,6 +33,13 @@ const ARABIC = {
     arabicMath(src, displayMode, breakable ?? src.length > WRAP_FROM).html,
 };
 
+const bookNotation = (names) => ({
+  dir: undefined,
+  numerals: 'decimal',
+  html: (src, displayMode, breakable) =>
+    bookMath(src, displayMode, breakable ?? src.length > WRAP_FROM, names),
+});
+
 const CELL_ALIGN = { start: 'text-start', center: 'text-center', end: 'text-end' };
 const MATH_SPAN = /\$[^$]*\$/g;
 const WORDY_CELL = 28;
@@ -53,6 +61,7 @@ const EDGE = 8;
 
 function Term({ id, children }) {
   const term = useTerm(id);
+  const look = useLook();
   const [at, setAt] = useState(null);
   const trigger = useRef(null);
   const panelId = useId();
@@ -114,6 +123,7 @@ function Term({ id, children }) {
           <span
             id={panelId}
             role="note"
+            data-look={look?.theme}
             dir={at.dir}
             style={at.style}
             className="limn-root fixed z-50 block rounded-xl border border-neutral-300 bg-card px-4 py-3 text-start"
@@ -434,7 +444,9 @@ function Rich({
   fullFractions = false,
   links = false,
 }) {
-  const notation = useMathNotation() === 'ar' ? ARABIC : LATIN;
+  const look = useLook();
+  const arabic = look ? bookNotation(look.names) : ARABIC;
+  const notation = useMathNotation() === 'ar' ? arabic : LATIN;
   const sized = fullFractions
     ? { ...notation, html: (src, display) => notation.html(displayFractions(src), display, true) }
     : notation;
