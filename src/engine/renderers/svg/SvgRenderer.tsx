@@ -1,5 +1,5 @@
 'use client';
-import React, { Fragment, useRef, useState, useEffect, useLayoutEffect } from 'react';
+import React, { Fragment, useMemo, useRef, useState, useEffect, useLayoutEffect } from 'react';
 import { useScene } from '@/engine/runtime/SceneProvider';
 import { evalNumber, evalBool, alphaOf, drawOf } from '@/engine/runtime/eval';
 import { applyDrag, type Draggable } from '@/engine/runtime/drag';
@@ -33,6 +33,14 @@ import { OVERLAYS } from './overlays';
 import type { SceneIR, Scope } from '@/engine/ir/types';
 import type { CoordSystem } from './types';
 import { useSceneText } from '@/engine/artex/context';
+import { isPart } from '@/engine/circuit/parts';
+import { useLook } from '@/engine/look';
+import { flatPrimitives } from './flat/registry';
+import { FlatAxes, flatFrame, flatHeight } from './flat/frame';
+import { fitContent } from './flat/fit';
+import { CircuitLayers } from './flat/circuit';
+import { markFaces } from './flat/faces';
+import { readoutOf } from './flat/readout';
 
 const DEFAULT_W = 640;
 const ASPECT = 0.6;
@@ -72,6 +80,7 @@ export default function SvgRenderer({
 }) {
   const { scope, set, attention, traces } = useScene();
   const sceneText = useSceneText();
+  const look = useLook();
   const svgRef = useRef<SVGSVGElement>(null);
   const hoveredRole = useHoveredRole(svgRef);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -99,22 +108,25 @@ export default function SvgRenderer({
   }, []);
 
   const W = frame?.[0] ?? Math.max(240, Math.round(measuredW ?? DEFAULT_W));
+  const fitted = useMemo(() => (look && !frame ? fitContent(ir, W) : null), [ir, W, look, frame]);
   const H =
     frame?.[1] ??
-    (ir.space.fitHeight
-      ? domainHeight(ir.space, W, roomH)
-      : Math.max(
-          ABS_MIN_H,
-          Math.min(Math.max(MIN_H, Math.min(Math.round(W * ASPECT), MAX_H)), roomH ?? MAX_H)
-        ));
+    (look
+      ? flatHeight(fitted ? { ...ir.space, xDomain: fitted.x, yDomain: fitted.y } : ir.space, W)
+      : ir.space.fitHeight
+        ? domainHeight(ir.space, W, roomH)
+        : Math.max(
+            ABS_MIN_H,
+            Math.min(Math.max(MIN_H, Math.min(Math.round(W * ASPECT), MAX_H)), roomH ?? MAX_H)
+          ));
 
   useLayoutEffect(() => {
     if (svgRef.current) layoutLabels(svgRef.current, W, H);
   });
 
   if (!ir.space.yDomain) return null; // plane scenes must have yDomain
-  const xDomain = liveDomain(ir.space.xView, ir.space.xDomain, scope);
-  const yDomain = liveDomain(ir.space.yView, ir.space.yDomain, scope);
+  const xDomain = fitted?.x ?? liveDomain(ir.space.xView, ir.space.xDomain, scope);
+  const yDomain = fitted?.y ?? liveDomain(ir.space.yView, ir.space.yDomain, scope);
   const [xMin, xMax] = xDomain;
   const [yMin, yMax] = yDomain;
   const { xTicks, xAxis, yAxis } = ir.space;
@@ -131,7 +143,8 @@ export default function SvgRenderer({
     return label.length > most ? `${label.slice(0, most - 1)}…` : label;
   };
 
-  const cx: CoordSystem = planeCoords(
+  const flat = look && !frame ? flatFrame(ir.space, xDomain, yDomain, W, H) : null;
+  const plain = planeCoords(
     xDomain,
     yDomain,
     W,
@@ -142,11 +155,15 @@ export default function SvgRenderer({
     chart ? tickRoom : undefined,
     chart && yAxis ? CHART_TOP : undefined
   );
+  const cx: CoordSystem = flat?.cx ?? (look ? { ...plain, round: true } : plain);
   const plotLeft = chart ? yGutter : PLOT_PAD;
   const plotTop = chart && yAxis ? CHART_TOP : PLOT_PAD;
   const plotBottom = H - (chart ? tickRoom : PLOT_PAD);
 
-  const objects = expandObjects(ir.objects, scope);
+  const expanded = expandObjects(ir.objects, scope);
+  const objects = look ? (markFaces(expanded, scope, cx, look.theme) as typeof expanded) : expanded;
+  const primitives = look ? flatPrimitives : svgPrimitives;
+  const readout = look && readoutOf(ir.objects)?.id;
   const overlays = drawOverlays.map((draw) => draw(cx));
   const keys = objectKeys(objects);
 
@@ -156,15 +173,21 @@ export default function SvgRenderer({
     if (o.type === 'point') points[o.id] = { x: evalNumber(o.x, scope), y: evalNumber(o.y, scope) };
   }
 
-  const startDrag = (obj: { draggable?: Draggable }) => (e: React.PointerEvent) => {
+  const grabbed = (obj: SceneObjectLike, svg: SVGSVGElement, e: React.PointerEvent) => {
+    const [x, y] = toDataCoords(svg, e.clientX, e.clientY, cx);
+    return [x - evalNumber(obj.x as never, scope), y - evalNumber(obj.y as never, scope)];
+  };
+
+  const startDrag = (obj: SceneObjectLike) => (e: React.PointerEvent) => {
     if (!obj.draggable) return;
     e.preventDefault();
     const draggable = obj.draggable;
+    const held = look && svgRef.current ? grabbed(obj, svgRef.current, e) : [0, 0];
     const move = (ev: PointerEvent) => {
       const svg = svgRef.current;
       if (!svg) return;
       const [dataX, dataY] = toDataCoords(svg, ev.clientX, ev.clientY, cx);
-      const patch = applyDrag(draggable, dataX, dataY, ir, scope);
+      const patch = applyDrag(draggable, dataX - held[0], dataY - held[1], ir, scope);
       for (const key in patch) set(key, patch[key]);
     };
     const up = () => {
@@ -202,7 +225,7 @@ export default function SvgRenderer({
     for (const key in patch) set(key, patch[key]);
   };
 
-  const handleTap = (e: React.PointerEvent<SVGRectElement>) => {
+  const handleTap = (e: { clientX: number; clientY: number }) => {
     const svg = svgRef.current;
     if (!svg || !onTap) return;
     const [dataX, dataY] = toDataCoords(svg, e.clientX, e.clientY, cx);
@@ -405,7 +428,10 @@ export default function SvgRenderer({
         role={ir.space.alt ? 'group' : undefined}
         aria-label={ir.space.alt}
         className="w-full select-none [&_[role=application]:focus-visible]:outline-2 [&_[role=application]:focus-visible]:outline-offset-[-3px] [&_[role=application]:focus-visible]:outline-primary-500"
-        style={{ touchAction: 'none', ...(frame && { overflow: 'visible' }) }}
+        style={{
+          touchAction: look && (!inputLayer || inputLayer.mode === 'points') ? 'pan-y' : 'none',
+          ...(frame && { overflow: 'visible' }),
+        }}
       >
         <defs>
           <marker
@@ -420,10 +446,19 @@ export default function SvgRenderer({
             <polygon points="2,2 10,6 2,10" fill={AXIS_LINE} />
           </marker>
         </defs>
-        {grid}
-        {axes}
-        {ticks}
-        {titles}
+        {flat ? <FlatAxes {...flat.drawn} /> : grid}
+        {look ? (
+          <CircuitLayers
+            parts={objects.filter(isPart).filter((o) => isShown(o, scope, revealed))}
+            scope={scope}
+            cx={cx}
+            attend={(o) => attentionOf(o, attention, hoveredRole)}
+          />
+        ) : (
+          axes
+        )}
+        {!flat && ticks}
+        {!flat && titles}
         {onTap && (
           <rect
             x={0}
@@ -435,7 +470,7 @@ export default function SvgRenderer({
             tabIndex={0}
             role="application"
             aria-label={tapLabel}
-            onPointerDown={handleTap}
+            {...(look ? { onClick: handleTap } : { onPointerDown: handleTap })}
             onKeyDown={handleTapKey}
           />
         )}
@@ -460,7 +495,7 @@ export default function SvgRenderer({
         {objects.flatMap((obj, i) => {
           const ghost = obj.ghost;
           if (!ghost || (obj.phase === 'reveal' && !revealed)) return [];
-          const Prim = svgPrimitives[obj.type];
+          const Prim = primitives[obj.type];
           if (!Prim) return [];
           const { draggable: _drag, ...still } = obj as typeof obj & { draggable?: unknown };
           return ghost.values.map((v: number) => (
@@ -476,9 +511,8 @@ export default function SvgRenderer({
           ));
         })}
         {objects.map((obj, i) => {
-          if (obj.phase === 'reveal' && !revealed) return null;
-          if (obj.visibleIf && !evalBool(obj.visibleIf, scope)) return null;
-          const Prim = svgPrimitives[obj.type];
+          if (!isShown(obj, scope, revealed)) return null;
+          const Prim = primitives[obj.type];
           if (!Prim) return null;
           const alpha = alphaOf(obj, scope);
           const absent = alpha !== null && alpha < 0.01;
@@ -490,7 +524,11 @@ export default function SvgRenderer({
           const shown = alpha === null ? fade : alpha * fade;
           const prim = (
             <Prim
-              obj={contextual(obj)}
+              obj={
+                look
+                  ? { ...obj, readout: readout !== undefined && obj.id === readout }
+                  : contextual(obj)
+              }
               scope={scope}
               cx={cx}
               points={points}
@@ -559,6 +597,14 @@ export default function SvgRenderer({
       </svg>
     </div>
   );
+}
+
+function isShown(
+  obj: { phase?: string; visibleIf?: Parameters<typeof evalBool>[0] },
+  scope: Scope,
+  revealed?: boolean
+) {
+  return (obj.phase !== 'reveal' || revealed) && (!obj.visibleIf || evalBool(obj.visibleIf, scope));
 }
 
 function niceStep(range: number, target: number) {

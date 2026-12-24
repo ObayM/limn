@@ -4,6 +4,7 @@ import { useScene } from '@/engine/runtime/SceneProvider';
 import { evalBool } from '@/engine/runtime/eval';
 import { endsOf, isPart, nodeKey } from '@/engine/circuit/parts';
 import { useSceneText } from '@/engine/artex/context';
+import { useLook } from '@/engine/look';
 import { useT } from '@/components/i18n/LocaleProvider';
 import { LABEL_HALO, READOUT_FONT } from '@/engine/colors';
 import type { CoordSystem } from '@/engine/renderers/svg/types';
@@ -28,6 +29,7 @@ type Picks = { picks: string[]; setPicks: (p: string[]) => void };
 
 function ProbeTargets({ ir, cx, picks, setPicks }: { ir: SceneIR; cx: CoordSystem } & Picks) {
   const t = useT();
+  const look = useLook();
   const points = useProbePoints(cx, ir);
   const live = picks.filter((k) => points.has(k));
   const pick = (key: string) =>
@@ -51,7 +53,7 @@ function ProbeTargets({ ir, cx, picks, setPicks }: { ir: SceneIR; cx: CoordSyste
           onClick={() => pick(key)}
           onKeyDown={onKey(key)}
         >
-          <circle cx={x} cy={y} r={14} fill="transparent" />
+          <circle cx={x} cy={y} r={look ? 22 : 14} fill="transparent" />
         </g>
       ))}
     </g>

@@ -10,10 +10,9 @@ import { meterReading } from '@/engine/format';
 import { DEAD, potentialColor as potentialColorOf } from '@/engine/circuit/colors';
 import type { PrimProps } from '@/engine/renderers/svg/types';
 import { px } from '@/engine/renderers/svg/coords';
-import type { SceneIR } from '@/engine/ir/types';
-import { CARRIERS, type Carriers } from '@/engine/ir/schema';
 import { TexLabel } from '@/engine/renderers/svg/primitives/Label';
 import Beads, { evenGap } from './Beads';
+import { carriersOf, meterValue, texOf, texWidth } from './reading';
 import { useT } from '@/components/i18n/LocaleProvider';
 import { useCircuit } from './useCircuit';
 
@@ -28,30 +27,9 @@ function potentialColor(v: number | undefined, circuit: CircuitView): string {
   return potentialColorOf(v, circuit.vmax, circuit.short);
 }
 
-const texOf = (text: string) =>
-  text.length > 2 && text.startsWith('$') && text.endsWith('$') ? text.slice(1, -1) : null;
-
-const texWidth = (tex: string) =>
-  tex.replace(/\\[A-Za-z]+/g, 'x').replace(/[{}^_]/g, '').length * 9;
-
 // with both streams on, the conventional beads run along the outside of the
 // loop and the electrons along the inside, so neither row hides the other
 const BOTH_SHIFT = 4;
-
-function carriersOf(carriers: SceneIR['space']['carriers'], scope: PrimProps['scope']): Carriers {
-  if (!carriers) return 'conventional';
-  if (typeof carriers === 'string') return carriers;
-  const picked = scope[carriers.bind];
-  return CARRIERS.find((c) => c === picked) ?? 'conventional';
-}
-
-function meterValue(part: PartIR, circuit: CircuitView | null): number {
-  if (!circuit || circuit.short) return NaN;
-  if (part.kind === 'ammeter') return Math.abs(circuit.I[part.id] ?? 0);
-  if (part.kind !== 'voltmeter') return NaN;
-  const drop = (circuit.V[nodeKey(part.from)] ?? NaN) - (circuit.V[nodeKey(part.to)] ?? NaN);
-  return Number.isFinite(drop) ? Math.abs(drop) : 0;
-}
 
 function useTrend(value: number): number {
   const [base, setBase] = useState(value);

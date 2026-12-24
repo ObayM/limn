@@ -60,5 +60,6 @@ export const SHAPE_STROKE_WIDTH = 1.5;
 export function dash(style?: string): string | undefined {
   if (style === 'dashed') return '7 6';
   if (style === 'dotted') return '0.01 7';
+  if (style === 'dots') return '0.01 11';
   return undefined;
 }

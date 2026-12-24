@@ -10,6 +10,8 @@ export interface CoordSystem {
   H: number;
   xDomain: [number, number];
   yDomain: [number, number];
+  round?: boolean;
+  axes?: [number, number];
 }
 
 // a scene rendered in three dimensions carries the projection with it; the 2d

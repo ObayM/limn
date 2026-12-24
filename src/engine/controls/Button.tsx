@@ -1,7 +1,7 @@
 'use client';
 import { useScene } from '@/engine/runtime/SceneProvider';
 import { useSceneText } from '@/engine/artex/context';
-import { CTL_FOCUS } from './styles';
+import { useControls } from './styles';
 
 type ButtonControl = {
   as: 'button';
@@ -17,6 +17,7 @@ type ButtonControl = {
 export default function Button({ control }: { control: ButtonControl }) {
   const sceneText = useSceneText();
   const { scope, set, setMany, animate } = useScene();
+  const { focus, flat } = useControls();
 
   const onClick = () => {
     if (control.set) setMany(control.set);
@@ -35,7 +36,11 @@ export default function Button({ control }: { control: ButtonControl }) {
     <button
       type="button"
       onClick={onClick}
-      className={`min-h-[52px] flex-auto rounded-xl bg-primary-50 px-5 font-medium text-primary-600 transition-colors hover:bg-primary-100 ${CTL_FOCUS}`}
+      className={
+        flat
+          ? 'look-button'
+          : `min-h-[52px] flex-auto rounded-xl bg-primary-50 px-5 font-medium text-primary-600 transition-colors hover:bg-primary-100 ${focus}`
+      }
     >
       {sceneText(control.label)}
     </button>

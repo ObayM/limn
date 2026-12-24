@@ -16,9 +16,9 @@ function slots(phase: number, offset: number, length: number, gap: number): numb
   return out;
 }
 
-export function evenGap(loop: number | undefined): number {
-  if (!loop || !Number.isFinite(loop)) return BEAD_GAP;
-  return loop / Math.max(1, Math.round(loop / BEAD_GAP));
+export function evenGap(loop: number | undefined, usual = BEAD_GAP): number {
+  if (!loop || !Number.isFinite(loop)) return usual;
+  return loop / Math.max(1, Math.round(loop / usual));
 }
 
 export default function Beads({
@@ -31,6 +31,7 @@ export default function Beads({
   hidden = false,
   electrons = false,
   shift = 0,
+  flat,
 }: {
   from: V2;
   to: V2;
@@ -41,6 +42,7 @@ export default function Beads({
   hidden?: boolean;
   electrons?: boolean;
   shift?: number;
+  flat?: { r: number; fill: string };
 }) {
   const group = useRef<SVGGElement>(null);
   const speed = useRef(0);
@@ -48,6 +50,7 @@ export default function Beads({
   const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
   const ux = (to[0] - from[0]) / length;
   const uy = (to[1] - from[1]) / length;
+  const r = flat?.r ?? BEAD_R;
   const x1 = from[0] - uy * shift;
   const y1 = from[1] + ux * shift;
   const count = Math.ceil(length / gap) + 1;
@@ -69,7 +72,7 @@ export default function Beads({
           dot.setAttribute('r', '0');
           continue;
         }
-        dot.setAttribute('r', String(BEAD_R));
+        dot.setAttribute('r', String(r));
         dot.setAttribute('cx', String(x1 + ux * x));
         dot.setAttribute('cy', String(y1 + uy * x));
       }
@@ -99,7 +102,7 @@ export default function Beads({
       seen.disconnect();
       halt();
     };
-  }, [x1, y1, ux, uy, length, offset, gap]);
+  }, [x1, y1, ux, uy, length, offset, gap, r]);
 
   const xs = slots(0, offset, length, gap);
   return (
@@ -116,10 +119,10 @@ export default function Beads({
             key={i}
             cx={x === undefined ? x1 : x1 + ux * x}
             cy={x === undefined ? y1 : y1 + uy * x}
-            r={x === undefined ? 0 : BEAD_R}
-            fill={electrons ? 'var(--scene-charge)' : 'var(--color-neutral-800)'}
-            stroke="var(--color-card)"
-            strokeWidth={1}
+            r={x === undefined ? 0 : r}
+            fill={flat?.fill ?? (electrons ? 'var(--scene-charge)' : 'var(--color-neutral-800)')}
+            stroke={flat ? undefined : 'var(--color-card)'}
+            strokeWidth={flat ? undefined : 1}
           />
         );
       })}

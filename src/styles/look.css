@@ -1,0 +1,657 @@
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/inter-regular.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('./fonts/inter-medium.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('./fonts/inter-semibold.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans Arabic';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/ibm-plex-sans-arabic-regular.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans Arabic';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('./fonts/ibm-plex-sans-arabic-semibold.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Noto Sans Arabic';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/noto-sans-arabic.woff2') format('woff2');
+}
+
+.limn-root[data-look] {
+  --font-head: 'Inter', 'IBM Plex Sans Arabic';
+  --font-body: 'Inter', 'IBM Plex Sans Arabic';
+  --font-scene: var(--font-sans);
+  --font-readout: var(--font-sans);
+  --font-letters: 'Noto Sans Arabic';
+  --scale: 1;
+  --lead: 1;
+  --color-paper: var(--color-card);
+  --color-primary-500: #346bf1;
+  --color-success-500: var(--scene-success);
+  --color-danger-500: var(--scene-danger);
+  --color-warning-500: var(--scene-warning);
+  --color-accent-500: var(--scene-accent);
+  --color-primary-50: color-mix(in srgb, var(--color-primary-500) 10%, var(--color-card));
+  --color-primary-100: color-mix(in srgb, var(--color-primary-500) 16%, var(--color-card));
+  --color-primary-200: color-mix(in srgb, var(--color-primary-500) 28%, var(--color-card));
+  --color-primary-300: color-mix(in srgb, var(--color-primary-500) 45%, var(--color-card));
+  --color-primary-400: color-mix(in srgb, var(--color-primary-500) 72%, var(--color-card));
+  --color-primary-600: color-mix(in srgb, var(--color-primary-500) 88%, var(--look-text));
+  --color-primary-700: color-mix(in srgb, var(--color-primary-500) 72%, var(--look-text));
+  --color-primary-800: color-mix(in srgb, var(--color-primary-500) 60%, var(--look-text));
+  --color-success-50: color-mix(in srgb, var(--color-success-500) 10%, var(--color-card));
+  --color-success-100: color-mix(in srgb, var(--color-success-500) 16%, var(--color-card));
+  --color-success-200: color-mix(in srgb, var(--color-success-500) 28%, var(--color-card));
+  --color-success-300: color-mix(in srgb, var(--color-success-500) 45%, var(--color-card));
+  --color-success-400: color-mix(in srgb, var(--color-success-500) 72%, var(--color-card));
+  --color-success-600: color-mix(in srgb, var(--color-success-500) 88%, var(--look-text));
+  --color-success-700: color-mix(in srgb, var(--color-success-500) 72%, var(--look-text));
+  --color-success-800: color-mix(in srgb, var(--color-success-500) 60%, var(--look-text));
+  --color-danger-50: color-mix(in srgb, var(--color-danger-500) 10%, var(--color-card));
+  --color-danger-100: color-mix(in srgb, var(--color-danger-500) 16%, var(--color-card));
+  --color-danger-200: color-mix(in srgb, var(--color-danger-500) 28%, var(--color-card));
+  --color-danger-300: color-mix(in srgb, var(--color-danger-500) 45%, var(--color-card));
+  --color-danger-400: color-mix(in srgb, var(--color-danger-500) 72%, var(--color-card));
+  --color-danger-600: color-mix(in srgb, var(--color-danger-500) 88%, var(--look-text));
+  --color-danger-700: color-mix(in srgb, var(--color-danger-500) 72%, var(--look-text));
+  --color-danger-800: color-mix(in srgb, var(--color-danger-500) 60%, var(--look-text));
+  --color-warning-50: color-mix(in srgb, var(--color-warning-500) 10%, var(--color-card));
+  --color-warning-100: color-mix(in srgb, var(--color-warning-500) 16%, var(--color-card));
+  --color-warning-200: color-mix(in srgb, var(--color-warning-500) 28%, var(--color-card));
+  --color-warning-300: color-mix(in srgb, var(--color-warning-500) 45%, var(--color-card));
+  --color-warning-400: color-mix(in srgb, var(--color-warning-500) 72%, var(--color-card));
+  --color-warning-600: color-mix(in srgb, var(--color-warning-500) 88%, var(--look-text));
+  --color-warning-700: color-mix(in srgb, var(--color-warning-500) 72%, var(--look-text));
+  --color-warning-800: color-mix(in srgb, var(--color-warning-500) 60%, var(--look-text));
+  --color-accent-50: color-mix(in srgb, var(--color-accent-500) 10%, var(--color-card));
+  --color-accent-100: color-mix(in srgb, var(--color-accent-500) 16%, var(--color-card));
+  --color-accent-200: color-mix(in srgb, var(--color-accent-500) 28%, var(--color-card));
+  --color-accent-300: color-mix(in srgb, var(--color-accent-500) 45%, var(--color-card));
+  --color-accent-400: color-mix(in srgb, var(--color-accent-500) 72%, var(--color-card));
+  --color-accent-600: color-mix(in srgb, var(--color-accent-500) 88%, var(--look-text));
+  --color-accent-700: color-mix(in srgb, var(--color-accent-500) 72%, var(--look-text));
+  --color-accent-800: color-mix(in srgb, var(--color-accent-500) 60%, var(--look-text));
+  --text-color-primary-600: var(--scene-primary);
+  --text-color-current-600: var(--scene-current);
+  --text-color-voltage-600: var(--scene-voltage);
+  --text-color-resistance-600: var(--scene-resistance);
+  --text-color-charge-600: var(--scene-charge);
+  --text-color-field-600: var(--scene-field);
+  --text-color-warning-600: var(--scene-warning);
+  color: var(--look-text);
+}
+
+.limn-root[data-look='dark'] {
+  color-scheme: dark;
+  --color-card: #111111;
+  --color-neutral-50: #171717;
+  --color-neutral-100: #1d1d1d;
+  --color-neutral-200: #232323;
+  --color-neutral-300: #3a3a3a;
+  --color-neutral-400: #6b6b6b;
+  --color-neutral-500: #a1a1a1;
+  --color-neutral-600: #b8b8b8;
+  --color-neutral-700: #d4d4d4;
+  --color-neutral-800: #f5f5f5;
+  --color-neutral-900: #f5f5f5;
+  --scene-primary: #5cc8f2;
+  --scene-accent: #b48cff;
+  --scene-success: #4fd6a0;
+  --scene-danger: #ff7070;
+  --scene-warning: #ff9f4a;
+  --scene-neutral: #ececec;
+  --scene-current: #ffdc73;
+  --scene-voltage: #ff9f4a;
+  --scene-resistance: #4fd6a0;
+  --scene-charge: #ff7070;
+  --scene-field: #b48cff;
+  --look-text: #f5f5f5;
+  --look-second: #a1a1a1;
+  --look-faint: #6b6b6b;
+  --look-line: rgb(255 255 255 / 0.08);
+  --look-input: rgb(255 255 255 / 0.11);
+  --look-input-hover: rgb(255 255 255 / 0.22);
+  --look-hover: rgb(255 255 255 / 0.04);
+  --look-grid: rgb(255 255 255 / 0.07);
+  --look-axis: rgb(255 255 255 / 0.22);
+  --look-guide: rgb(255 255 255 / 0.35);
+  --look-rail: rgb(255 255 255 / 0.45);
+  --look-blue-light: #5a91ff;
+  --look-touch: #ffffff;
+  --look-glass: #1d1d1d;
+  --look-knob-edge: transparent;
+}
+
+.limn-root[data-look='light'] {
+  --color-card: #ffffff;
+  --color-neutral-50: #f7f7f7;
+  --color-neutral-100: #f0f0f0;
+  --color-neutral-200: #e6e6e6;
+  --color-neutral-300: #cfcfcf;
+  --color-neutral-400: #8f8f8f;
+  --color-neutral-500: #5e5e5e;
+  --color-neutral-600: #4a4a4a;
+  --color-neutral-700: #333333;
+  --color-neutral-800: #1a1a1a;
+  --color-neutral-900: #1a1a1a;
+  --scene-primary: #1fa2e0;
+  --scene-accent: #8b5cf6;
+  --scene-success: #12b37c;
+  --scene-danger: #ef4f4f;
+  --scene-warning: #f5891f;
+  --scene-neutral: #2b2b2b;
+  --scene-current: #ffd24a;
+  --scene-voltage: #f5891f;
+  --scene-resistance: #12b37c;
+  --scene-charge: #ef4f4f;
+  --scene-field: #8b5cf6;
+  --look-text: #1a1a1a;
+  --look-second: #5e5e5e;
+  --look-faint: #8f8f8f;
+  --look-line: rgb(0 0 0 / 0.08);
+  --look-input: rgb(0 0 0 / 0.13);
+  --look-input-hover: rgb(0 0 0 / 0.26);
+  --look-hover: rgb(0 0 0 / 0.04);
+  --look-grid: rgb(0 0 0 / 0.07);
+  --look-axis: rgb(0 0 0 / 0.28);
+  --look-guide: rgb(0 0 0 / 0.35);
+  --look-rail: rgb(0 0 0 / 0.4);
+  --look-blue-light: #3d73f2;
+  --look-touch: #1a1a1a;
+  --look-glass: #e2e2e2;
+  --look-knob-edge: var(--look-input-hover);
+}
+
+[data-look] .read {
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+[data-look] .read-md {
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+[data-look] .read-sm {
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+[data-look] svg text {
+  font-family: var(--font-sans);
+}
+
+[data-look] .tube-fade,
+[data-look] .look-lit {
+  transition: opacity 400ms ease;
+}
+
+[data-look] .scene-obj[data-attention='dim'] {
+  opacity: 0.34;
+}
+
+[data-look] .scene-obj[data-attention='dim'] .scene-obj {
+  opacity: 1;
+}
+
+.look-guide {
+  stroke: var(--look-guide);
+}
+
+.look-rail {
+  stroke: var(--look-rail);
+}
+
+.look-handle {
+  display: block;
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+}
+
+.look-handle:active {
+  cursor: grabbing;
+}
+
+.look-ring,
+.look-knob {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 200ms cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+
+.look-handle:active .look-ring {
+  transform: scale(1.4);
+}
+
+.look-handle:active .look-knob {
+  transform: scale(1.3);
+}
+
+.look-handle:focus-visible .look-ring,
+.look-tap:focus-visible .look-lever rect {
+  stroke: var(--look-blue-light);
+}
+
+.look-tap {
+  cursor: pointer;
+  outline: none;
+  touch-action: manipulation;
+}
+
+.look-tap:focus-visible .look-lever rect {
+  stroke-width: 3;
+}
+
+.look-lever {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  transition: transform 260ms cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+
+.look-flow {
+  transition: opacity 250ms ease;
+}
+
+.look-axes {
+  --color-neutral-400: var(--look-axis);
+  --color-neutral-600: var(--look-faint);
+}
+
+.look-axes line {
+  stroke-width: 1;
+}
+
+.look-axes text {
+  font-weight: 400;
+}
+
+.look-axes text[font-weight='700'] {
+  fill: var(--look-second);
+}
+
+.look-tube {
+  --color-neutral-300: #2e2e2e;
+  --color-neutral-400: #6b6b6b;
+  --color-neutral-500: #a1a1a1;
+  --obs-white: #efefec;
+  --obs-milky: #bebbb3;
+  --obs-paleyellow: #e8dd9a;
+  --obs-yellow: #f1d12e;
+  --obs-orange: #ef8a2b;
+  --obs-green: #4fae4c;
+  --obs-palegreen: #b4d99b;
+  --obs-yellowbrown: #c49a2c;
+  --obs-reddishbrown: #c4522a;
+  --obs-brown: #8a5a33;
+  --obs-black: #000000;
+  --obs-violet: #9874dc;
+  --obs-purple: #b04cb8;
+  --obs-blue: #4f8fe6;
+  --obs-pink: #f2a3bb;
+}
+
+[data-look='dark'] .look-tube {
+  --obs-colourless: #2a3036;
+}
+
+[data-look='light'] .look-tube {
+  --obs-colourless: #dfe8ef;
+}
+
+.look-card {
+  overflow: hidden;
+  border: 1px solid var(--color-neutral-200);
+  border-radius: 8px;
+  background: var(--color-card);
+}
+
+.look-header {
+  display: flex;
+  height: 44px;
+  align-items: center;
+  gap: 12px;
+  padding-inline: 16px;
+  font: 400 14px/1.4 var(--font-sans);
+  color: var(--look-second);
+}
+
+.look-header > span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.look-header > output {
+  direction: ltr;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--look-text);
+}
+
+.look-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  border-top: 1px solid var(--look-line);
+  padding: 6px 16px;
+}
+
+.look-control {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 12px;
+  border-radius: 6px;
+  text-align: start;
+  outline-offset: 2px;
+}
+
+.look-control:has(input) {
+  flex: 1 0 100%;
+  gap: 16px;
+}
+
+.look-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 400 14px/1.4 var(--font-sans);
+  color: var(--look-second);
+}
+
+.look-control:has(input) .look-name {
+  min-width: min(var(--look-names), 35%);
+  max-width: 35%;
+  flex: none;
+}
+
+.look-readout {
+  min-width: 36px;
+  text-align: center;
+  font: 500 14px/1.4 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--look-text);
+}
+
+.look-control:has(input) .look-readout {
+  min-width: 44px;
+  text-align: end;
+}
+
+.look-range {
+  position: relative;
+  height: 44px;
+  flex: 1;
+}
+
+.look-range input {
+  position: absolute;
+  inset: 0 -8px;
+  z-index: 1;
+  width: calc(100% + 16px);
+  height: 100%;
+  cursor: pointer;
+  opacity: 0;
+  touch-action: pan-y;
+}
+
+.look-track,
+.look-fill {
+  position: absolute;
+  left: 0;
+  top: 19px;
+  height: 6px;
+  width: 100%;
+  border-radius: 3px;
+  background: var(--look-input);
+}
+
+.look-fill {
+  background: var(--color-primary-500);
+}
+
+.look-thumb {
+  position: absolute;
+  top: 12px;
+  width: 20px;
+  height: 20px;
+  margin-left: -10px;
+  border: 1px solid var(--look-knob-edge);
+  border-radius: 10px;
+  background: #ffffff;
+  transition: scale 200ms cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+
+.look-range input:active ~ .look-thumb {
+  scale: 1.3;
+}
+
+.look-range input:focus-visible ~ .look-thumb {
+  outline: 2px solid var(--look-blue-light);
+  outline-offset: 3px;
+}
+
+.look-switch {
+  position: relative;
+  width: 42px;
+  height: 24px;
+  flex: none;
+  border-radius: 12px;
+  background: var(--look-input);
+  transition: background 150ms ease;
+}
+
+.look-switch > span {
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  background: #ffffff;
+  transition: transform 260ms cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+
+[aria-checked='true'] > .look-switch {
+  background: var(--color-primary-500);
+}
+
+[aria-checked='true'] > .look-switch > span {
+  transform: translateX(18px);
+}
+
+.look-button {
+  position: relative;
+  display: inline-flex;
+  min-width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-block: 6px;
+  border: 1px solid var(--look-input);
+  border-radius: 6px;
+  padding-inline: 14px;
+  font: 500 14px/1 var(--font-sans);
+  color: var(--look-text);
+  outline-offset: 1px;
+  touch-action: manipulation;
+  transition:
+    border-color 150ms ease,
+    scale 140ms cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+
+.look-button::after {
+  position: absolute;
+  inset: -7px;
+  content: '';
+}
+
+.look-button:hover {
+  border-color: var(--look-input-hover);
+  background: var(--look-hover);
+}
+
+.look-button:active {
+  scale: 0.97;
+}
+
+.look-button:disabled {
+  background: none;
+  border-color: var(--look-input);
+  color: var(--look-faint);
+}
+
+.look-button[data-icon] {
+  padding-inline: 7px;
+}
+
+.look-button svg {
+  width: 16px;
+  height: 16px;
+}
+
+.look-button[data-primary]:enabled,
+.look-button[aria-checked='true'] {
+  border-color: var(--color-primary-500);
+  background: var(--color-primary-500);
+  color: #ffffff;
+}
+
+:is(.look-control, .look-button):focus-visible {
+  outline: 2px solid var(--look-blue-light);
+}
+
+.look-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+
+.look-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-top: 1px solid var(--look-line);
+  padding: 14px 16px 8px;
+}
+
+.look-player {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.look-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-inline-start: 4px;
+}
+
+.look-dots > span {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--look-axis);
+}
+
+.look-dots > [data-past] {
+  background: var(--color-primary-500);
+}
+
+.look-count {
+  margin-inline-start: auto;
+  font: 400 12px/1 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--look-faint);
+}
+
+.look-hint {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 4px;
+  align-self: start;
+  margin-block: -12px;
+  font: 500 13px/1 var(--font-sans);
+  color: var(--color-primary-500);
+}
+
+math.artex.book {
+  font-family: var(--font-letters), var(--font-sans), var(--font-math);
+  font-size: calc(1.12em / var(--read-scale, 1));
+}
+
+math.artex.book :is(msub, msup, msubsup, mmultiscripts, munder, munderover) > :nth-child(n + 2),
+math.artex.book mover:not([accent]) > :nth-child(2),
+math.artex.book:not([display='block'], [displaystyle='true']) mfrac > *,
+math.artex.book :is(mfrac, mtable, mstyle[displaystyle='false']) mfrac > * {
+  font-size: 0.85em;
+}
+
+math.artex.book mstyle[displaystyle='true'] > mfrac > * {
+  font-size: 1em;
+}
+
+math.artex.book mtd:first-child {
+  padding-inline-start: 0;
+}
+
+math.artex.book mtd:last-child {
+  padding-inline-end: 0;
+}
+
+math.artex.book :is(mo, mspace) {
+  font-family: var(--font-math);
+}
+
+math.artex.book mi {
+  text-transform: none;
+}
+
+math.artex.book .comma {
+  font-family: var(--font-letters);
+  position: relative;
+  top: -0.14em;
+}
+
+.book-line {
+  display: inline-block;
+}
+
+[data-look] input[type='text'] {
+  min-height: 44px;
+  margin-block: -8px;
+}

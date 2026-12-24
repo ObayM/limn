@@ -1,11 +1,10 @@
-import katex from 'katex';
 import { evalNumber, interpolate } from '@/engine/runtime/eval';
-import { resolveColor, LABEL_HALO, texColors, themeTex } from '@/engine/colors';
+import { resolveColor, LABEL_HALO } from '@/engine/colors';
 import { ink } from '@/engine/renderers/svg/context';
 import type { Prim3Props } from '@/engine/renderers/svg/types';
 import type { Scope } from '@/engine/ir/types';
 import { px as round } from '@/engine/renderers/svg/coords';
-import { arabicMath } from '@/engine/artex';
+import { useMathHtml } from '@/engine/renderers/svg/primitives/Label';
 import { useMathNotation, useSceneText } from '@/engine/artex/context';
 import { keepInFrame, textWidth } from '@/engine/renderers/svg/textFit';
 
@@ -31,9 +30,7 @@ export function Tex3({
   room: number;
 }) {
   const arabic = useMathNotation() === 'ar';
-  const html = arabic
-    ? arabicMath(tex, false).html
-    : themeTex(katex.renderToString(texColors(tex), { throwOnError: false }));
+  const html = useMathHtml()(tex);
   return (
     <foreignObject
       x={anchor === 'start' ? x : anchor === 'end' ? x - 2 * room : x - room}

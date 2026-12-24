@@ -24,6 +24,13 @@ import { objectKeys } from './keys';
 import type { SceneIR, Scope } from '@/engine/ir/types';
 import type { Coord3 } from './types';
 import { useMathNotation, useSceneText } from '@/engine/artex/context';
+import { useLook } from '@/engine/look';
+import { flatPrimitives3 } from './flat/registry';
+import { flatHeight } from './flat/frame';
+import { farFade } from './flat/faces';
+import { markCentre } from './flat/space';
+import { readoutOf } from './flat/readout';
+import { useTurn } from './flat/turn';
 import { AXIS_NAMES } from '@/engine/artex/sceneText';
 
 const DEFAULT_W = 640;
@@ -73,6 +80,8 @@ export default function Space3Renderer({ ir, revealed }: { ir: SceneIR; revealed
   const wrapRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const hoveredRole = useHoveredRole(svgRef);
+  const look = useLook();
+  const turn = useTurn(ir);
   const [measuredW, setMeasuredW] = useState<number | null>(null);
   const [roomH, setRoomH] = useState<number | null>(null);
 
@@ -95,10 +104,12 @@ export default function Space3Renderer({ ir, revealed }: { ir: SceneIR; revealed
   }, []);
 
   const W = Math.max(240, Math.round(measuredW ?? DEFAULT_W));
-  const H = Math.max(
-    ABS_MIN_H,
-    Math.min(Math.max(MIN_H, Math.min(Math.round(W * ASPECT), MAX_H)), roomH ?? MAX_H)
-  );
+  const H = look
+    ? flatHeight(ir.space, W)
+    : Math.max(
+        ABS_MIN_H,
+        Math.min(Math.max(MIN_H, Math.min(Math.round(W * ASPECT), MAX_H)), roomH ?? MAX_H)
+      );
 
   const { xDomain, yDomain, zDomain, camera } = ir.space;
   if (!yDomain || !zDomain) return null;
@@ -175,6 +186,14 @@ export default function Space3Renderer({ ir, revealed }: { ir: SceneIR; revealed
     .map((o: Record<string, any>, i: number) => ({ o, i, d: depthOf(o, scope, cx) }))
     .sort((a, b) => a.d - b.d || a.i - b.i);
 
+  if (look) markCentre(cx, visible, scope);
+  const primitives = look ? flatPrimitives3 : space3Primitives;
+  const readout = look && readoutOf(ir.objects)?.id;
+  const fade = farFade(painted.filter(({ o }) => o.type === 'polygon3').map(({ d }) => d));
+  const axes = ir.space.axes !== false && (
+    <Axes3 cx={cx} numbered={ir.space.grid === true} labels={anchors} />
+  );
+
   return (
     <div ref={wrapRef} className="w-full">
       <svg
@@ -184,14 +203,13 @@ export default function Space3Renderer({ ir, revealed }: { ir: SceneIR; revealed
         aria-label={ir.space.alt}
         data-space3
         className="w-full select-none"
-        style={{ touchAction: 'none' }}
+        style={{ touchAction: look ? 'pan-y' : 'none' }}
+        onPointerDown={look ? turn : undefined}
       >
-        {ir.space.axes !== false && (
-          <Axes3 cx={cx} numbered={ir.space.grid === true} labels={anchors} />
-        )}
+        {look ? <g className="look-axes">{axes}</g> : axes}
         {visible.flatMap((o: Record<string, any>, i: number) => {
           const ghost = o.ghost;
-          const Prim = space3Primitives[o.type];
+          const Prim = primitives[o.type];
           if (!ghost || !Prim) return [];
           const { draggable: _drag, ...still } = o;
           return ghost.values.map((v: number) => (
@@ -200,8 +218,8 @@ export default function Space3Renderer({ ir, revealed }: { ir: SceneIR; revealed
             </g>
           ));
         })}
-        {painted.map(({ o, i }) => {
-          const Prim = space3Primitives[o.type];
+        {painted.map(({ o, i, d }) => {
+          const Prim = primitives[o.type];
           if (!Prim) return null;
           const alpha = alphaOf(o, scope);
           if (alpha !== null && alpha < 0.01) return null;
@@ -213,11 +231,21 @@ export default function Space3Renderer({ ir, revealed }: { ir: SceneIR; revealed
               data-obj={o.id}
               data-group={groupAttr(o)}
               data-attention={attentionOf(o, attention, hoveredRole)}
-              opacity={alpha === null || alpha > 0.99 ? undefined : alpha}
+              opacity={
+                look && o.type === 'polygon3'
+                  ? (alpha ?? 1) * fade(d)
+                  : alpha === null || alpha > 0.99
+                    ? undefined
+                    : alpha
+              }
               pointerEvents={o.draggable ? undefined : 'none'}
             >
               <Prim
-                obj={contextual(o)}
+                obj={
+                  look
+                    ? { ...o, readout: readout !== undefined && o.id === readout }
+                    : contextual(o)
+                }
                 scope={scope}
                 cx={cx}
                 startDrag={startDrag}

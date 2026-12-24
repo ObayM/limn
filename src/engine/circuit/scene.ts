@@ -226,3 +226,31 @@ export function circuitReference(ir: SceneIR): CircuitReference {
   for (const p of parts) if (p.kind === 'lamp') full[p.id] = p.full ?? brightest;
   return { vmax, iref, full, chain: chains(parts) };
 }
+
+const lamps = new WeakMap<SceneIR, number>();
+
+export function brightestLamp(ir: SceneIR): number {
+  const known = lamps.get(ir);
+  if (known !== undefined) return known;
+  const states = Object.entries(ir.state);
+  const pushed = (to: 'init' | 'max' | 'min'): Scope =>
+    Object.fromEntries(
+      states.map(([k, d]) => [k, (d.type === 'number' ? d[to] : undefined) ?? d.init])
+    );
+  const bases = [pushed('init'), pushed('max'), pushed('min')];
+  const flips = states
+    .filter(([, d]) => d.type === 'boolean')
+    .flatMap(([k]) => bases.map((base) => ({ ...base, [k]: !base[k] })));
+  const parts = ir.objects.filter(isPart);
+  const binds = parts.filter((p) => p.bind).map((p) => [p.bind!, true]);
+  const powers = [...bases, ...flips]
+    .flatMap((scope) => [scope, { ...scope, ...Object.fromEntries(binds) }])
+    .flatMap((scope) => {
+      const solved = solveScene(ir.objects, scope);
+      return parts.filter((p) => p.kind === 'lamp').map((p) => partPower(solved, p));
+    })
+    .filter(Number.isFinite);
+  const brightest = Math.max(0, ...powers) || 1;
+  lamps.set(ir, brightest);
+  return brightest;
+}

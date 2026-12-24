@@ -2,6 +2,8 @@ import { evalNumber, interpolate } from '@/engine/runtime/eval';
 import { px } from '@/engine/renderers/svg/coords';
 import type { CoordSystem } from '@/engine/renderers/svg/types';
 import type { Scope } from '@/engine/ir/types';
+import { useLook } from '@/engine/look';
+import Name from '@/engine/renderers/svg/flat/Name';
 
 export type Vec = [number, number];
 
@@ -51,7 +53,13 @@ export function NoteText({
   scope: Scope;
   show: (s: string) => string;
 }) {
+  const look = useLook();
   const [x, y] = along(p, away, gap + Math.abs(away[1]) * size * 0.5);
+  const anchor = away[0] > 0.35 ? 'start' : away[0] < -0.35 ? 'end' : 'middle';
+  if (look)
+    return (
+      <Name x={x} y={y + 0.35 * size} text={text as string} {...{ scope, color, size, anchor }} />
+    );
   return (
     <text
       data-label
@@ -59,7 +67,7 @@ export function NoteText({
       y={y}
       direction="ltr"
       style={{ unicodeBidi: 'isolate' }}
-      textAnchor={away[0] > 0.35 ? 'start' : away[0] < -0.35 ? 'end' : 'middle'}
+      textAnchor={anchor}
       dominantBaseline="central"
       fontSize={size}
       fontWeight={600}

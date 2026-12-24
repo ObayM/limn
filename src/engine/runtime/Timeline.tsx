@@ -3,29 +3,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Play, RotateCcw, ChevronLeft, Lightbulb } from 'lucide-react';
 import { useScene } from './SceneProvider';
 import { evalBool } from './eval';
+import { foldTo } from './steps';
+import { useLook } from '@/engine/look';
 import { useT } from '@/components/i18n/LocaleProvider';
 import RichText from '@/components/lesson/RichText';
 import type { SceneIR } from '@/engine/ir/types';
-
-function baseState(ir: SceneIR): Record<string, number | boolean> {
-  const s: Record<string, number | boolean> = {};
-  for (const [k, def] of Object.entries(ir.state)) {
-    if (def.type === 'boolean' || (def.type === 'number' && !def.keep && def.clock === undefined))
-      s[k] = def.init;
-  }
-  return s;
-}
-
-function foldTo(ir: SceneIR, i: number): Record<string, number | boolean> {
-  const s = baseState(ir);
-  const steps = ir.timeline ?? [];
-  for (let j = 0; j <= i && j < steps.length; j++) {
-    const st = steps[j];
-    if (st.set) Object.assign(s, st.set);
-    if (st.animate) Object.assign(s, st.animate);
-  }
-  return s;
-}
 
 type Player = Pick<ReturnType<typeof useScene>, 'setMany' | 'animate' | 'setAttention'>;
 
@@ -64,6 +46,7 @@ function safeBool(e: unknown, scope: Record<string, unknown>): boolean {
 
 function StepHint({ hint }: { hint: string }) {
   const t = useT();
+  const look = useLook();
   const [shown, setShown] = useState(false);
   if (shown)
     return <RichText className="block text-neutral-400 text-xs leading-relaxed">{hint}</RichText>;
@@ -71,7 +54,11 @@ function StepHint({ hint }: { hint: string }) {
     <button
       type="button"
       onClick={() => setShown(true)}
-      className="flex items-center gap-1 self-start text-xs font-semibold text-primary-500 hover:text-primary-600 transition-colors"
+      className={
+        look
+          ? 'look-hint'
+          : 'flex items-center gap-1 self-start text-xs font-semibold text-primary-500 hover:text-primary-600 transition-colors'
+      }
     >
       <Lightbulb className="w-3.5 h-3.5" />
       {t('scene.hint')}
@@ -90,6 +77,7 @@ export default function Timeline({
 }) {
   const { scope, setMany, animate, setAttention } = useScene();
   const t = useT();
+  const look = useLook();
   const steps = ir.timeline ?? [];
   const driven = step !== undefined;
   const [own, setOwn] = useState(0);
@@ -146,7 +134,7 @@ export default function Timeline({
   const current = steps[idx];
 
   return (
-    <div className="flex flex-col gap-3 border-t border-neutral-200 p-4">
+    <div className={look ? 'look-steps' : 'flex flex-col gap-3 border-t border-neutral-200 p-4'}>
       {current?.narrate && (
         <RichText
           key={`narrate-${idx}`}
@@ -158,12 +146,19 @@ export default function Timeline({
 
       {current?.hint && <StepHint key={`hint-${idx}`} hint={current.hint} />}
 
-      <div className="flex items-center gap-3 max-md:flex-wrap max-md:gap-y-2">
+      <div
+        className={look ? 'look-player' : 'flex items-center gap-3 max-md:flex-wrap max-md:gap-y-2'}
+      >
         <button
           type="button"
           onClick={() => goto(idx - 1)}
           disabled={idx === 0}
-          className="tap-target rounded-xl p-2 text-neutral-500 transition-colors hover:text-neutral-900 disabled:opacity-30 disabled:hover:text-neutral-500"
+          data-icon={look ? '' : undefined}
+          className={
+            look
+              ? 'look-button'
+              : 'tap-target rounded-xl p-2 text-neutral-500 transition-colors hover:text-neutral-900 disabled:opacity-30 disabled:hover:text-neutral-500'
+          }
           title={t('scene.prevStep')}
           aria-label={t('scene.prevStep')}
         >
@@ -174,22 +169,32 @@ export default function Timeline({
           type="button"
           onClick={() => goto(atLast ? 0 : idx + 1)}
           disabled={waiting}
-          className="flex min-h-11 items-center gap-2 rounded-xl bg-primary-500 px-5 text-sm font-medium text-white transition-colors hover:bg-primary-600 disabled:bg-neutral-100 disabled:text-neutral-400"
+          data-primary={look ? '' : undefined}
+          className={
+            look
+              ? 'look-button'
+              : 'flex min-h-11 items-center gap-2 rounded-xl bg-primary-500 px-5 text-sm font-medium text-white transition-colors hover:bg-primary-600 disabled:bg-neutral-100 disabled:text-neutral-400'
+          }
         >
           {atLast ? <RotateCcw className="w-4 h-4" /> : <Play className="w-4 h-4 fill-current" />}
           {atLast ? t('scene.replay') : t('scene.play')}
         </button>
 
-        <div className="flex gap-1.5 ml-1">
+        <div className={look ? 'look-dots' : 'flex gap-1.5 ml-1'}>
           {steps.map((_, i) => (
             <span
               key={i}
-              className={`w-2 h-2 rounded-full transition-colors ${i <= idx ? 'bg-primary-500' : 'bg-neutral-300'}`}
+              data-past={look && i <= idx ? '' : undefined}
+              className={
+                look
+                  ? undefined
+                  : `w-2 h-2 rounded-full transition-colors ${i <= idx ? 'bg-primary-500' : 'bg-neutral-300'}`
+              }
             />
           ))}
         </div>
 
-        <span className="ml-auto text-xs font-mono text-neutral-400">
+        <span className={look ? 'look-count' : 'ml-auto text-xs font-mono text-neutral-400'}>
           {idx + 1}/{steps.length}
         </span>
       </div>

@@ -5,7 +5,8 @@ import { ink } from '@/engine/renderers/svg/context';
 import { px as round } from '@/engine/renderers/svg/coords';
 import type { PrimProps } from '@/engine/renderers/svg/types';
 import type { Scope } from '@/engine/ir/types';
-import { arabicMath } from '@/engine/artex';
+import { arabicMath, bookMath } from '@/engine/artex';
+import { useLook } from '@/engine/look';
 import { useMathNotation, useSceneText } from '@/engine/artex/context';
 import { EDGE, wrapWords } from '@/engine/renderers/svg/textFit';
 
@@ -24,10 +25,18 @@ export function TexLabel({
   scope: Scope;
 }) {
   const arabic = useMathNotation() === 'ar';
-  return <HtmlLabel {...box} html={mathHtml(interpolate(text, scope), arabic)} rtl={arabic} />;
+  const html = useMathHtml();
+  return <HtmlLabel {...box} html={html(interpolate(text, scope))} rtl={arabic} />;
 }
 
-function HtmlLabel({
+export function useMathHtml(): (tex: string) => string {
+  const arabic = useMathNotation() === 'ar';
+  const look = useLook();
+  if (arabic && look) return (tex) => bookMath(tex, false, false, look.names);
+  return (tex) => mathHtml(tex, arabic);
+}
+
+export function HtmlLabel({
   x,
   y,
   html,
@@ -84,21 +93,21 @@ const mathHtml = (tex: string, arabic: boolean) =>
     ? arabicMath(tex, false).html
     : themeTex(katex.renderToString(texColors(tex), { throwOnError: false }));
 
-const INLINE_MATH = /\$[^$]+\$/;
+export const INLINE_MATH = /\$[^$]+\$/;
 const ARABIC = /[\u0600-\u06ff]/;
 
 const escapeHtml = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-const mixedHtml = (text: string, arabic: boolean) =>
+export const mixedHtml = (text: string, html: (tex: string) => string) =>
   text
     .split(/(\$[^$]+\$)/)
-    .map((piece, i) => (i % 2 ? mathHtml(piece.slice(1, -1), arabic) : escapeHtml(piece)))
+    .map((piece, i) => (i % 2 ? html(piece.slice(1, -1)) : escapeHtml(piece)))
     .join('');
 
 export default function Label({ obj, scope, cx }: PrimProps) {
   const sceneText = useSceneText();
-  const arabic = useMathNotation() === 'ar';
+  const math = useMathHtml();
   const px = cx.toX(evalNumber(obj.x, scope));
   const py = cx.toY(evalNumber(obj.y, scope));
   if (!Number.isFinite(px) || !Number.isFinite(py)) return null;
@@ -136,7 +145,7 @@ export default function Label({ obj, scope, cx }: PrimProps) {
       <HtmlLabel
         x={px}
         y={py}
-        html={mixedHtml(raw, arabic)}
+        html={mixedHtml(raw, math)}
         color={color}
         span={2 * cx.W}
         anchor={anchor}

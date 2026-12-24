@@ -3,6 +3,8 @@ import React, { useRef, useState, useEffect, useLayoutEffect } from 'react';
 import type { Attention } from '@/engine/runtime/SceneProvider';
 import { ROLE_EVENT } from '@/engine/runtime/roleEvent';
 import { resolveColor } from '@/engine/colors';
+import { useLook } from '@/engine/look';
+import { DOTS, LINE } from './flat/skin';
 
 export function useHoveredRole(svgRef: React.RefObject<SVGSVGElement | null>) {
   const [hoveredRole, setHoveredRole] = useState<string | null>(null);
@@ -52,6 +54,7 @@ export function Surround({
   svgRef: React.RefObject<SVGSVGElement | null>;
 }) {
   const ref = useRef<SVGRectElement>(null);
+  const look = useLook();
   useLayoutEffect(() => {
     const rect = ref.current;
     const svg = svgRef.current;
@@ -79,8 +82,9 @@ export function Surround({
       rx={10}
       fill="none"
       stroke={resolveColor('warning')}
-      strokeWidth={2.5}
-      strokeDasharray="6 5"
+      strokeWidth={look ? LINE : 2.5}
+      strokeLinecap={look ? 'round' : undefined}
+      strokeDasharray={look ? DOTS : '6 5'}
       pointerEvents="none"
       className="animate-fade-in"
     />

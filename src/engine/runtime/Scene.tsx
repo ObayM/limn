@@ -8,6 +8,9 @@ import NumberlineRenderer from '@/engine/renderers/svg/NumberlineRenderer';
 import Space3Renderer from '@/engine/renderers/svg/Space3Renderer';
 import { ALT_VIEWS } from '@/engine/renderers/svg/views';
 import { controlRegistry } from '@/engine/controls/registry';
+import { readoutOf, readoutText } from '@/engine/renderers/svg/flat/readout';
+import { useSceneText } from '@/engine/artex/context';
+import { useLook } from '@/engine/look';
 import type { InputLayerConfig } from '@/engine/renderers/svg/InputLayer';
 import type { SceneIR, PaneIR, Scope } from '@/engine/ir/types';
 import type { CoordSystem } from '@/engine/renderers/svg/types';
@@ -48,6 +51,7 @@ function Diagram(props: React.ComponentProps<typeof SvgRenderer>) {
 
 type ViewProps = {
   ir: SceneIR;
+  title?: string;
   pane?: PaneIR;
   onTap?: (x: number, y: number) => void;
   marker?: { x: number; y: number; correct?: boolean };
@@ -57,6 +61,26 @@ type ViewProps = {
   tapLabel?: string;
   onStepChange?: (idx: number) => void;
   step?: number;
+};
+
+function Header({ title, figures }: { title?: string; figures: SceneIR[] }) {
+  const { scope } = useScene();
+  const sceneText = useSceneText();
+  const readouts = figures
+    .flatMap((ir) => readoutOf(ir.objects) ?? [])
+    .map((o) => sceneText(readoutText(o, scope)));
+  if (!title && !readouts.length) return null;
+  return (
+    <div className="look-header">
+      <span>{title}</span>
+      {readouts.length > 0 && <output>{readouts.join('   ')}</output>}
+    </div>
+  );
+}
+
+const namesWidth = (ir: SceneIR) => {
+  const names = (ir.controls ?? []).flatMap((c) => (c.as === 'slider' ? (c.label ?? c.bind) : []));
+  return `${Math.max(0, ...names.map((name) => name.length * 0.52))}em`;
 };
 
 type RootProps = {
@@ -78,6 +102,7 @@ export function SceneRoot({ ir, onScopeChange, command, initial, children }: Roo
 
 export function SceneView({
   ir,
+  title,
   pane,
   onTap,
   marker,
@@ -90,6 +115,7 @@ export function SceneView({
 }: ViewProps) {
   const second = useMemo(() => (pane ? { ...pane, state: ir.state } : null), [pane, ir.state]);
   const figure = useRef<HTMLElement>(null);
+  const look = useLook();
   const watch = useOptionalScene()?.watch;
   useEffect(() => {
     if (watch && figure.current) return watch(figure.current);
@@ -110,31 +136,46 @@ export function SceneView({
         tapLabel={tapLabel}
       />
     );
+  const drawing = second ? (
+    <div className="@container">
+      <div className="grid grid-cols-1 items-start gap-4 @xl:grid-cols-2">
+        <div className="min-w-0">{main}</div>
+        <div className="min-w-0">
+          <Diagram ir={second} revealed={revealed} />
+        </div>
+      </div>
+    </div>
+  ) : (
+    main
+  );
   return (
     <LimnRoot
       as="figure"
       ref={figure}
-      className="overflow-hidden rounded-xl border border-neutral-200 bg-paper"
+      className={
+        look ? 'look-card' : 'overflow-hidden rounded-xl border border-neutral-200 bg-paper'
+      }
     >
       <div className="[--color-card:var(--color-paper)]">
-        {second ? (
-          <div className="@container">
-            <div className="grid grid-cols-1 items-start gap-4 @xl:grid-cols-2">
-              <div className="min-w-0">{main}</div>
-              <div className="min-w-0">
-                <Diagram ir={second} revealed={revealed} />
-              </div>
-            </div>
-          </div>
+        {look ? (
+          <>
+            <Header title={title} figures={second ? [ir, second] : [ir]} />
+            {drawing}
+          </>
         ) : (
-          main
+          drawing
         )}
       </div>
       {ir.timeline && ir.timeline.length > 0 && (
         <Timeline ir={ir} onStepChange={onStepChange} step={step} />
       )}
       {(alt || (ir.controls && ir.controls.length > 0)) && (
-        <div className="flex flex-wrap gap-2 border-t border-neutral-200 p-2.5">
+        <div
+          className={
+            look ? 'look-controls' : 'flex flex-wrap gap-2 border-t border-neutral-200 p-2.5'
+          }
+          style={look ? ({ '--look-names': namesWidth(ir) } as React.CSSProperties) : undefined}
+        >
           {alt && <alt.Toggle on={altOn} onChange={setAltOn} />}
           {ir.controls?.map((control, i) => {
             const Control = controlRegistry[control.as];

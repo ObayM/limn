@@ -6,6 +6,12 @@ JetBrains Mono: Copyright 2020 The JetBrains Mono Project Authors (https://githu
 
 Noto Sans Math: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/math)
 
+Noto Sans Arabic: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)
+
+Inter: Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
+
+IBM Plex Sans Arabic: Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"
+
 KaTeX fonts: Copyright (c) 2009-2010, Design Science, Inc. (<www.mathjax.org>)
 Copyright (c) 2014-2018 Khan Academy (<www.khanacademy.org>),
 with Reserved Font Names KaTeX_AMS, KaTeX_Caligraphic, KaTeX_Fraktur, KaTeX_Main,

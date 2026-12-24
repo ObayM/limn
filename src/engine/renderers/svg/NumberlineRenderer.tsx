@@ -22,11 +22,17 @@ import { useHoveredRole, attentionOf, Surround } from './attention';
 import { contextual, ink } from './context';
 import type { InputLayerConfig } from './InputLayer';
 import { useSceneText } from '@/engine/artex/context';
+import { useLook } from '@/engine/look';
+import { FlatAxes, flatHeight, flatLine } from './flat/frame';
+import { Dot, Handle, handleKeys, radiusOf } from './flat/Dot';
+import { labelSize } from './flat/labels';
+import Name from './flat/Name';
+import { readoutOf } from './flat/readout';
+import { INK, LINE, dots } from './flat/skin';
 
 const DEFAULT_W = 640;
-const H = 120;
+const TALL = 120;
 const PAD = 24;
-const Y_MID = H / 2;
 const BAND = 8;
 const HEAD = 14;
 const JUMP_LIFT = 6;
@@ -49,6 +55,9 @@ export default function NumberlineRenderer({
   const svgRef = useRef<SVGSVGElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const hoveredRole = useHoveredRole(svgRef);
+  const look = useLook();
+  const H = look ? flatHeight(ir.space, 0) : TALL;
+  const Y_MID = H / 2;
 
   const [measuredW, setMeasuredW] = useState<number | null>(null);
   useEffect(() => {
@@ -130,7 +139,49 @@ export default function NumberlineRenderer({
     window.addEventListener('pointercancel', up);
   };
 
+  const keyDrag = (bind: string, x: number) => (e: React.KeyboardEvent) => {
+    const dir = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key];
+    if (!dir) return;
+    e.preventDefault();
+    const by = ((xMax - xMin) / 40) * (e.shiftKey ? 5 : 1);
+    set(bind, Math.min(xMax, Math.max(xMin, x + dir * by)));
+  };
+
+  const flatPoint = (obj: any, sc: Scope, live: boolean) => {
+    const x = evalNumber(obj.x, sc);
+    if (!Number.isFinite(x)) return null;
+    const X = cx.toX(x);
+    const r = radiusOf(obj, 7);
+    const bind = live && obj.draggable?.bind;
+    return (
+      <>
+        {bind ? (
+          <Handle
+            x={X}
+            y={Y_MID}
+            onGrab={startDrag(bind)}
+            keys={handleKeys(obj, sc, [x], x, keyDrag(bind, x))}
+          />
+        ) : (
+          <Dot x={X} y={Y_MID} obj={obj} r={r} />
+        )}
+        {obj.label && (!obj.draggable || obj.id !== readout) && (
+          <Name
+            x={X + (obj.labelOffset?.[0] ?? 0)}
+            y={Y_MID - r - 10 + (obj.labelOffset?.[1] ?? 0)}
+            text={obj.label}
+            scope={sc}
+            color={INK}
+            weight={600}
+            anchor="middle"
+          />
+        )}
+      </>
+    );
+  };
+
   const pointNode = (obj: any, sc: Scope, live: boolean) => {
+    if (look) return flatPoint(obj, sc, live);
     const x = evalNumber(obj.x, sc);
     if (!Number.isFinite(x)) return null;
     const X = cx.toX(x);
@@ -175,6 +226,7 @@ export default function NumberlineRenderer({
   };
 
   const objects = expandObjects(ir.objects, scope);
+  const readout = look ? readoutOf(ir.objects)?.id : undefined;
   const keys = objectKeys(objects);
 
   return (
@@ -185,13 +237,19 @@ export default function NumberlineRenderer({
         role={ir.space.alt ? 'group' : undefined}
         aria-label={ir.space.alt}
         className="w-full select-none"
-        style={{ touchAction: 'none' }}
+        style={{ touchAction: look ? 'pan-y' : 'none' }}
       >
-        <line x1={0} y1={Y_MID} x2={W} y2={Y_MID} stroke={AXIS_LINE} strokeWidth={2} />
-        {ir.space.xAxis && (
-          <AxisTitle title={ir.space.xAxis} x={W - 8} y={Y_MID - 14} anchor="end" />
+        {look ? (
+          <FlatAxes {...flatLine([xMin, xMax], ir.space.xAxis, W, H, cx.toX)} />
+        ) : (
+          <>
+            <line x1={0} y1={Y_MID} x2={W} y2={Y_MID} stroke={AXIS_LINE} strokeWidth={2} />
+            {ir.space.xAxis && (
+              <AxisTitle title={ir.space.xAxis} x={W - 8} y={Y_MID - 14} anchor="end" />
+            )}
+            {ticks}
+          </>
         )}
-        {ticks}
 
         {objects.flatMap((obj, i) => {
           const ghost = obj.ghost;
@@ -209,7 +267,7 @@ export default function NumberlineRenderer({
           ));
         })}
         {objects.map((raw, i) => {
-          const obj = contextual(raw);
+          const obj = look ? raw : contextual(raw);
           if (obj.phase === 'reveal' && !revealed) return null;
           if (obj.visibleIf && !evalBool(obj.visibleIf, scope)) return null;
           const alpha = alphaOf(obj, scope);
@@ -240,7 +298,7 @@ export default function NumberlineRenderer({
             const x2 = evalNumber(obj.x2 ?? 0, scope);
             if (!Number.isFinite(x1) || !Number.isFinite(x2)) return null;
             const color = resolveColor(obj.color);
-            const sw = obj.strokeWidth ?? BAND;
+            const sw = look ? LINE : (obj.strokeWidth ?? BAND);
             const ends = [x1, x2].map((x) => Math.min(W, Math.max(0, cx.toX(x))));
             const leaving = [x1, x2].map((x) => x < xMin || x > xMax);
             const dir = ends[1] >= ends[0] ? 1 : -1;
@@ -269,7 +327,8 @@ export default function NumberlineRenderer({
                   y2={Y_MID}
                   stroke={color}
                   strokeWidth={sw}
-                  strokeDasharray={dash(obj.style)}
+                  strokeLinecap={look ? 'round' : undefined}
+                  strokeDasharray={look ? dots(obj.style) : dash(obj.style)}
                 />
                 {heads.map((points) => (
                   <polygon key={points} points={points} fill={color} />
@@ -282,7 +341,7 @@ export default function NumberlineRenderer({
             const X2 = cx.toX(evalNumber(obj.x2, scope));
             if (![X1, X2].every(Number.isFinite) || Math.abs(X2 - X1) < 1) return null;
             const color = resolveColor(obj.color);
-            const sw = obj.strokeWidth ?? STROKE.data;
+            const sw = look ? LINE : (obj.strokeWidth ?? STROKE.data);
             const y0 = Y_MID - JUMP_LIFT;
             const rise = Math.min(JUMP_MAX, Math.max(JUMP_MIN, Math.abs(X2 - X1) * 0.25));
             const bendX = (X1 + X2) / 2;
@@ -310,7 +369,7 @@ export default function NumberlineRenderer({
                   fill="none"
                   strokeWidth={sw}
                   strokeLinecap="round"
-                  strokeDasharray={dash(obj.style)}
+                  strokeDasharray={look ? dots(obj.style) : dash(obj.style)}
                 />
                 <polygon
                   points={`${round(X2)},${y0} ${at(head, -spread).join(',')} ${nx},${ny} ${at(head, spread).join(',')}`}
@@ -330,7 +389,7 @@ export default function NumberlineRenderer({
                 opacity={opacity}
               >
                 <Brace
-                  obj={obj}
+                  obj={look ? { ...obj, strokeWidth: LINE } : obj}
                   scope={scope}
                   cx={{ ...cx, toY: () => Y_MID - BRACE_LIFT }}
                   points={{}}
@@ -351,18 +410,31 @@ export default function NumberlineRenderer({
                 data-attention={attentionOf(obj, attention, hoveredRole)}
                 opacity={opacity}
               >
-                <text
-                  x={X}
-                  y={Y_MID - 28}
-                  textAnchor="middle"
-                  fontSize={obj.fontSize ?? 12}
-                  fill={ink(obj, resolveColor(obj.color))}
-                  stroke={LABEL_HALO}
-                  strokeWidth={2}
-                  paintOrder="stroke"
-                >
-                  {sceneText(interpolate(obj.text, scope))}
-                </text>
+                {look ? (
+                  <Name
+                    x={X}
+                    y={Y_MID - 28}
+                    text={obj.text}
+                    tex={obj.tex}
+                    scope={scope}
+                    anchor="middle"
+                    size={obj.fontSize || obj.tex ? labelSize(obj, cx) : 12}
+                    color={obj.color ? resolveColor(obj.color) : INK}
+                  />
+                ) : (
+                  <text
+                    x={X}
+                    y={Y_MID - 28}
+                    textAnchor="middle"
+                    fontSize={obj.fontSize ?? 12}
+                    fill={ink(obj, resolveColor(obj.color))}
+                    stroke={LABEL_HALO}
+                    strokeWidth={2}
+                    paintOrder="stroke"
+                  >
+                    {sceneText(interpolate(obj.text, scope))}
+                  </text>
+                )}
               </g>
             );
           }

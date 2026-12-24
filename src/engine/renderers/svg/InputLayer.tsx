@@ -11,6 +11,7 @@ import {
 import KeyboardCrosshair from './KeyboardCrosshair';
 import SketchOverlay, { type SketchOverlayConfig } from './SketchOverlay';
 import { resolveColor } from '@/engine/colors';
+import { useLook } from '@/engine/look';
 import type { Pt } from '@/engine/checks/geometry';
 import type { CoordSystem } from './types';
 
@@ -37,6 +38,7 @@ export default function InputLayer({
   maxPoints = Infinity,
   overlay,
 }: InputLayerConfig & { cx: CoordSystem; svgRef: React.RefObject<SVGSVGElement | null> }) {
+  const tapped = useLook() && mode === 'points';
   const draftRef = useRef<Pt[]>([]);
   const lastScreenRef = useRef<{ x: number; y: number } | null>(null);
   const [draft, setDraft] = useState<Pt[]>([]);
@@ -47,14 +49,19 @@ export default function InputLayer({
     return toDataCoords(svg, clientX, clientY, cx);
   };
 
+  const place = (p: Pt) => {
+    const next = [...(value ?? [])];
+    if (next.length < maxPoints) next.push(p);
+    onChange(next);
+  };
+
   const handleDown = (e: React.PointerEvent<SVGRectElement>) => {
+    if (tapped) return;
     e.preventDefault();
     const p = getPoint(e.clientX, e.clientY);
 
     if (mode === 'points') {
-      const next = [...(value ?? [])];
-      if (next.length < maxPoints) next.push(p);
-      onChange(next);
+      place(p);
       return;
     }
 
@@ -163,6 +170,7 @@ export default function InputLayer({
           role="application"
           aria-label={keyHelp}
           onPointerDown={handleDown}
+          onClick={tapped ? (e) => place(getPoint(e.clientX, e.clientY)) : undefined}
           onKeyDown={handleKey}
         />
       )}
