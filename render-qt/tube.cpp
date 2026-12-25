@@ -431,7 +431,10 @@ void tube(const Object &o, const Context &c, Item &it)
         parts = delivery(o, t);
     else if (o.piece == "dropper")
         parts = dropper(o, c.scope, t);
-    for (const Part &p : parts) {
+    for (Part &p : parts) {
+        // Qt's PathMultiline crashes on a line with no points
+        p.fill.removeIf([](const QPolygonF &shape) { return shape.isEmpty(); });
+        p.strokes.removeIf([](const QPolygonF &shape) { return shape.isEmpty(); });
         it.parts.append(toMap(p));
         for (const QPolygonF &shape : p.fill + p.strokes)
             it.box |= shape.boundingRect();
