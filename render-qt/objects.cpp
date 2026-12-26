@@ -115,7 +115,7 @@ void outline(Item &it, const QPolygonF &shape, const Object &o, double faint = 0
     }
     const bool tinted = faint == 0 && o.opacity > outlineBelow;
     it.fillOpacity = tinted ? std::clamp(o.opacity * 1.3, 0.1, 0.34) : o.opacity >= 0 ? o.opacity : faint > 0 ? faint : guideFill;
-    if (tinted ? o.width > 0 : o.width != 0)
+    if (tinted && !o.dash ? o.width > 0 : o.width != 0)
         it.strokes = {closed(shape)};
 }
 

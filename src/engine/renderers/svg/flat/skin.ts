@@ -53,7 +53,7 @@ export function skinOf(o: Shape, side: number, faint?: number) {
     };
   }
   const tinted = faint === undefined && (o.opacity ?? 0) > TINT_FROM;
-  const outlined = tinted ? (o.strokeWidth ?? 0) > 0 : o.strokeWidth !== 0;
+  const outlined = tinted && !isDotted(o.style) ? (o.strokeWidth ?? 0) > 0 : o.strokeWidth !== 0;
   return {
     fill: inner,
     fillOpacity: tinted
